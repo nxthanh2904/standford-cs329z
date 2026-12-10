@@ -57,6 +57,22 @@ document.documentElement.classList.add('js');
       const reset = document.getElementById('reset-loop');
       if (reset) reset.addEventListener('click', () => { step = -1; showStep(); });
     }
+    const reliabilitySteps = document.getElementById('reliability-steps');
+    const reliabilityRate = document.getElementById('reliability-rate');
+    if (reliabilitySteps && reliabilityRate) {
+      const updateReliability = () => {
+        const n = Number(reliabilitySteps.value);
+        const p = Number(reliabilityRate.value);
+        const probability = 100 * Math.pow(p / 100, n);
+        document.getElementById('reliability-n').textContent = n;
+        document.getElementById('reliability-p').textContent = p + '%';
+        document.getElementById('reliability-result').textContent =
+          probability > 0 && probability < 0.01 ? '< 0.01%' : probability.toFixed(2) + '%';
+      };
+      reliabilitySteps.addEventListener('input', updateReliability);
+      reliabilityRate.addEventListener('input', updateReliability);
+      updateReliability();
+    }
     const printButton = document.getElementById('print-page');
     if (printButton) printButton.addEventListener('click', () => window.print());
     let closedForPrint = [];

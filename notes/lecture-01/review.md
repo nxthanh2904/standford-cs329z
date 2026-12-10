@@ -1,5 +1,16 @@
 # Lecture 1 — Review sau quy hoạch
 
+## Tích hợp Engineering Extension — 11/12/2026
+
+- Đã đọc và đối chiếu cả bốn file contribution do người dùng cung cấp với giáo trình hiện tại. Tích hợp có chọn lọc vào `content/lecture-01.md`: Harness và trạng thái dừng, memory lifecycle, authorization/timeout/retry/idempotency, Hybrid, rubric Evals, calculator p^n và Bài tập 4. Không thêm trang HTML độc lập hoặc lặp lại phần Reasoning đã có.
+- Các mục mới dùng nhãn Diễn giải, Nghiên cứu bổ sung hoặc Bài tập tự học. Giữ ví dụ xuyên suốt Agent học tài liệu; fixture lab là diễn giải giả lập, không gán cho Stanford. Nguồn bổ sung và phạm vi đọc ghi trong research; không đọc lại toàn bộ raw hoặc nghe lại video ở lượt này.
+- Tạo `labs/lecture-01/mini_agent.py` và README: giữ ghi nhận gói contribution, đổi tình huống PostgreSQL sang search/read ghi chú. Sửa shallow copy bằng deepcopy; chặn decision chứa cả tool/final; xử lý lỗi model, giữ trace yêu cầu bị từ chối và tool lỗi; kiểm tra budget và ghi rõ budget đếm lượt model, gồm final.
+- Đã chạy luồng mặc định: hai tool calls search/read, ba model calls, trạng thái model_finished. Chạy 10 unittest đều qua, gồm không thực thi tool bị từ chối, arguments không hợp lệ, budget, decision sai dạng, lỗi model/tool, adapter sửa nested history và final không có bằng chứng. Không coi test này là đo chất lượng LLM hay chống prompt injection.
+- Build và `--check` qua: 2 HTML, cấu trúc, IDs, local links/anchors/assets và SHA-256 của 20 raw/ảnh. Build lặp lại cho cùng bytes toàn bộ site. Dùng Python 3.12 tạm và Markdown đã có ngoài repo (run_build.py nạp packages); lệnh Python trực tiếp ban đầu chưa tìm thấy Markdown trong môi trường portable, không phải lỗi nội dung build.
+- Kiểm tra Edge headless/CDP mở file trực tiếp: giữ 14 section và 16 figure slide; không tràn ngang ở 1440/390/320px. Calculator mặc định 35.85%, đổi bằng ArrowRight, cập nhật output; kiểm tra 0%, 100% và xác suất nhỏ hiển thị `< 0.01%`. Đã đổi cả hai tham số, kích hoạt cập nhật qua input event của xác suất và kiểm tra lại demo ReAct next/reset cùng dialog phóng to hình.
+- Đã xem screenshot calculator/Evals desktop và mobile; sửa CSS kế thừa `.js-only` khiến controls ban đầu xếp ngang, kiểm tra lại sau sửa. Kiểm tra no-JS: ẩn sliders, giữ kết quả mặc định, noscript và nội dung lab. Print media ẩn controls, giữ kết quả. Đường dẫn tải lab được kiểm tra trong DOM; file đích được builder xác nhận tồn tại, chưa thử luồng tải file qua browser.
+- Giới hạn: chưa kiểm tra browser khác, screen reader hay PDF in thực tế. Lab chỉ có allowlist cho tool không arguments; chưa có timeout, retry, memory qua phiên, authorization theo danh tính hoặc evaluator độc lập. Không gọi API, không đo benchmark/cost/latency thực tế. Screenshot và script browser lưu tạm ngoài repo.
+
 ## Cập nhật giao diện trang chủ — 11/12/2026
 
 Bổ sung sau phản hồi điều hướng: template bài học có nút “Về mục lục khóa học” ngay trên tiêu đề, hiện ở cả desktop/mobile và dẫn tới `../index.html`. Nút là liên kết HTML dùng được khi tắt JavaScript, ẩn khi in. Đã build và kiểm tra liên kết bằng builder; chưa kiểm tra riêng thay đổi nhỏ này bằng trình duyệt.

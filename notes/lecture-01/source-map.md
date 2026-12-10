@@ -39,6 +39,8 @@ Ngày biên soạn và truy cập nguồn bổ sung: **10/12/2026**.
 
 ## Lựa chọn biên soạn
 
+Bổ sung ngày 11/12/2026 từ gói Engineering Extension: Harness/điều kiện dừng liên hệ phần kiến trúc; memory lifecycle liên hệ Memory; authorization và retry liên hệ Tool Call; rubric Evals và calculator liên hệ Reliability; lab offline là Bài tập 4. Toàn bộ được gắn nhãn Diễn giải, Nghiên cứu bổ sung hoặc Bài tập tự học, không bổ sung claim rằng những chi tiết triển khai này được giảng trên slide. Nguồn và phạm vi đọc mới ở [research.md](research.md); không mở rộng phạm vi đọc raw đã ghi ở trên.
+
 - Logistics lớp Stanford được gộp trong một mục có thể mở: giữ bối cảnh và cấu trúc hoạt động, không chép email/giờ office hours/đăng ký vốn không cần cho tự học.
 - Không tái bản các biểu đồ leaderboard; bài dùng chúng để giải thích capability/reliability/cost và không trình bày số liệu như hiện hành.
 - Ví dụ xuyên suốt, sơ đồ mới, pseudo-code, bài tập và gợi ý được gắn nhãn Diễn giải hoặc Bài tập tự học.

@@ -11,3 +11,9 @@
     @media(max-width:540px){body{font-size:16px}.course-name{display:block;margin:.2rem 0}.sidebar nav{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}h1{font-size:2.1rem}h2{font-size:1.55rem}.diagram{padding:.9rem}.node{min-width:110px}th,td{padding:.65rem .7rem}.source-line{font-size:.82rem}.meta{gap:.2rem .8rem}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
     @media print{body{background:white;color:#111;font-size:11pt;line-height:1.6}.layout{display:block}.sidebar,.skip,.progress-track,.actions,.demo-controls{display:none!important}main{padding:0}.reading{max-width:none}h1{font-size:28pt}h2{font-size:20pt}h3{font-size:14pt}section{padding-top:1.3rem;margin-top:1rem}a{color:inherit;text-decoration:underline}details{border:0;padding:.3rem 0}details>*{display:block!important}details::details-content{content-visibility:visible!important;display:block!important}summary{font-weight:700}pre{white-space:pre-wrap;background:#f2f2f2;color:#111}.table-wrap{overflow:visible}tr,.node,.callout{break-inside:avoid}.diagram,.demo{break-inside:auto}h2,h3,h4,summary{break-after:avoid}p{orphans:3;widows:3}.tag{border:1px solid #bbb}header{padding-bottom:1rem}}
+/* Lecture 1: optional reliability calculator. */
+.js .reliability-controls{display:block}
+.reliability-controls label{display:block;margin-top:.8rem;font-weight:600}
+.reliability-controls input{display:block;width:100%;min-height:44px;accent-color:var(--green)}
+.reliability-demo h3{margin-top:0}
+@media print{.reliability-controls{display:none!important}}

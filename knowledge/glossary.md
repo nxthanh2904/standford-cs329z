@@ -9,6 +9,10 @@ Các mục hiện có từ [Lecture 1](../content/lecture-01.md). Khi thêm bài
 | Action | Một bước hệ thống thực hiện, như gọi tool, hỏi người dùng hoặc kết thúc bằng câu trả lời. |
 | Trajectory / Trace | Bản ghi các bước trong một lần thực hiện nhiệm vụ. |
 | Harness / Scaffold | Phần tổ chức context, tools, vòng lặp và thực thi quanh mô hình. |
+| Authorization | Kiểm tra một chủ thể có được thực hiện thao tác cụ thể trên dữ liệu/tài nguyên trong phạm vi đã cấp hay không; khác kiểm tra schema. |
+| Idempotency | Tính chất giúp thực hiện lại cùng thao tác không tạo thêm tác dụng phụ ngoài kết quả của một lần; cần hợp đồng và cơ chế ở lớp thực thi phù hợp. |
+| Budget | Giới hạn tài nguyên như số lượt, thời gian hoặc chi phí; hết budget không đồng nghĩa nhiệm vụ thành công. |
+| Memory lifecycle | Các quyết định chọn, lưu, truy xuất, dùng, cập nhật và loại bỏ thông tin; checklist thực hành ở Lecture 1 là diễn giải của repo. |
 | In-context Learning | Định hướng cách làm bằng mô tả hoặc ví dụ trong context mà không cập nhật weights ở lần dùng đó. |
 | Hallucination | Nội dung được tạo ra nhưng không có căn cứ phù hợp; không đồng nghĩa mọi loại Reasoning Error. |
 | Retrieval | Tìm và lấy thông tin liên quan từ một kho dữ liệu. |

@@ -17,6 +17,8 @@ Trang chủ có sơ đồ Observe → Decide → Act tương tác, danh mục t�
 
 Tên bài 2 lấy theo thư mục người dùng cung cấp; chưa đối chiếu nội dung. Bài 1 có 14 phần, 16 hình trích, source map, 587 đoạn transcript đã tách nhiễu và văn bản trích xuất của 71 trang. Transcript sạch còn lỗi ASR và đoạn không nghe rõ; chưa phải bản hiệu đính hoàn chỉnh.
 
+Bài 1 được bổ sung Engineering Extension ngày 11/12/2026: Harness và điều kiện dừng, memory lifecycle, authorization/retry, rubric Evals, calculator xác suất minh họa và [lab Harness offline](labs/lecture-01/README.md). Lab dùng Python 3.9+ và thư viện chuẩn, không cần API key; người đọc giáo trình không cần cài Python. Model/tool trong lab là giả lập, chưa phải LLM đọc tài liệu thật. Các phần này được gắn nhãn biên soạn thêm, không gán cho Stanford.
+
 ## Cấu trúc
 
 ```text
@@ -46,6 +48,10 @@ Tên bài 2 lấy theo thư mục người dùng cung cấp; chưa đối chiế
 │       └── slide-crops.json
 ├── content/
 │   └── lecture-01.md
+├── labs/
+│   └── lecture-01/
+│       ├── README.md
+│       └── mini_agent.py
 ├── knowledge/
 │   ├── glossary.md
 │   ├── concept-map.md

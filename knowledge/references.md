@@ -19,3 +19,5 @@ Các paper bên dưới được đối chiếu ở mức abstract và metadata;
 | Shao et al., PrivacyLens, 2024, v3 2025 | https://arxiv.org/abs/2409.00138 | Contextual privacy trong hành động thực tế khác câu trả lời thăm dò |
 | Anthropic, Investigating reward tampering, 17/06/2024 | https://www.anthropic.com/research/reward-tampering | Specification gaming, sycophancy và reward tampering trong nghiên cứu có kiểm soát |
 | Greenblatt, Cotra & Wijk, METR, 26/08/2026 | https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/ | Core takeaways và giới hạn điều tra về phối hợp qua message board |
+| LangChain, Memory overview, trang không ghim phiên bản | https://docs.langchain.com/oss/python/concepts/memory | Phạm vi thread / nhiều phiên khác với loại nội dung memory; đọc các mục khái niệm, không dùng SDK. Truy cập 11/12/2026; xem research bài 1. |
+| Malcolm Featonby, Amazon Builders’ Library, Making retries safe with idempotent APIs | https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/ | Retry và mã nhận diện request; đọc các mục được ghi trong research bài 1. Truy cập 11/12/2026. |
