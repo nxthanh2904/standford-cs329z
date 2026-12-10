@@ -1,5 +1,17 @@
 # Lecture 1 — Review sau quy hoạch
 
+## Cập nhật giao diện trang chủ — 11/12/2026
+
+Bổ sung sau phản hồi điều hướng: template bài học có nút “Về mục lục khóa học” ngay trên tiêu đề, hiện ở cả desktop/mobile và dẫn tới `../index.html`. Nút là liên kết HTML dùng được khi tắt JavaScript, ẩn khi in. Đã build và kiểm tra liên kết bằng builder; chưa kiểm tra riêng thay đổi nhỏ này bằng trình duyệt.
+
+- Áp dụng skill `frontend-design`: giao diện xanh cobalt/trắng, sơ đồ Agent loop làm điểm nhấn, danh mục dạng hàng và phần hướng dẫn tự học. Chỉ trang chủ dùng `home.css` và `home.js`; nội dung và giao diện trang bài 1 giữ nguyên.
+- Tách nguồn trang chủ thành `scripts/templates/index.html`; builder sinh danh mục từ giáo trình và thư mục raw, không tạo trang học cho bài chưa biên soạn. Chỉ hiện link raw khi file tồn tại.
+- Chuyển động dùng CSS và Web Animations API có sẵn, không phụ thuộc CDN. Hiệu ứng mở trang/vòng tín hiệu hữu hạn; đổi bước phát animation ngắn, hủy animation trước khi đổi bước tiếp và khi giảm chuyển động. Không lưu dữ liệu trình duyệt.
+- Build và `--check` qua: 2 HTML, cấu trúc, IDs, liên kết/anchors/assets và SHA-256 của 20 raw/ảnh. Build lặp lại cho cùng bytes toàn bộ site; JS qua `node --check`; `git diff --check` không có lỗi khoảng trắng.
+- Kiểm tra Edge headless bằng CDP khi mở file trực tiếp: chiều rộng 1440, 820, 540, 390 và 320px đều không tràn ngang. Đã xem screenshot toàn trang desktop 1440px và mobile 390px; sửa khoảng cách bộ đếm bài trên mobile sau khi xem.
+- Tương tác thực qua trình duyệt: chọn trực tiếp ba bước, nút bước tiếp và quay vòng; Tab tới nút kế và Enter kích hoạt; chỉ một nút có `aria-pressed=true`. Với `prefers-reduced-motion`, tín hiệu bị ẩn và animation core dừng. Khi tắt JavaScript, nội dung chính và giải thích dự phòng vẫn hiện. Kiểm tra CSS print được áp dụng và ẩn nút hành động.
+- Giới hạn: chưa kiểm tra các browser khác, screen reader hoặc bản PDF in thực tế. Screenshot lưu tạm ngoài repo, không phải tài liệu nguồn. Các kiểm tra lần này không phải rà soát lại nội dung bài giảng.
+
 ## Phạm vi
 
 Đã chuyển dự án từ một HTML lớn ở root sang nguồn giáo trình Markdown và site tĩnh. Nội dung tiếng Việt, thuật ngữ English, 14 phần, Q&A, bài tập, 16 hình slide và khả năng đọc offline được giữ. Bài 2 chỉ chuyển raw; chưa được đọc/bóc tách để biên soạn.

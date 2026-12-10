@@ -6,6 +6,8 @@ Giáo trình tự học tiếng Việt từ slide, transcript Stanford CS329Z v�
 
 Mở [site/index.html](site/index.html) bằng trình duyệt để xem mục lục hoặc đọc [Lecture 1](site/lectures/lecture-01.html). Không cần cài thư viện hay chạy server để đọc. Giữ nguyên cấu trúc repo để truy cập offline cả raw, notes và hình; nguồn nghiên cứu bên ngoài cần mạng.
 
+Trang chủ có sơ đồ Observe → Decide → Act tương tác, danh mục tự cập nhật theo nguồn bài và liên kết tài liệu đồng hành. Animation dùng CSS và Web Animations API, không tải thư viện ngoài; hỗ trợ `prefers-reduced-motion`. Nguồn giao diện ở `scripts/templates/index.html`, `site/assets/css/home.css` và `site/assets/js/home.js`; chạy build để sinh lại `site/index.html`.
+
 ## Trạng thái
 
 | Bài | Nguồn gốc | Giáo trình | Trang đọc |
@@ -58,7 +60,9 @@ Tên bài 2 lấy theo thư mục người dùng cung cấp; chưa đối chiế
 └── scripts/
     ├── build_site.py
     ├── requirements.txt
-    └── templates/lecture.html
+    └── templates/
+        ├── index.html
+        └── lecture.html
 ```
 
 ## Đánh giá cách tổ chức

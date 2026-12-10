@@ -123,12 +123,41 @@ def build():
             raise ValueError("Unresolved template field")
         output.write_text(page, encoding="utf-8")
         catalog.append((source.stem, title))
-    cards = "\n".join(f'<li><a href="lectures/{key}.html">{escape(key.replace("lecture-", "Bài "))} · {escape(title)}</a><p class="subtle">Đã có giáo trình, hình trích từ slide, bài tập và nguồn đối chiếu.</p></li>' for key, title in catalog)
     completed = {key for key, _ in catalog}
-    pending = "\n".join(f'<li><strong>{escape(folder.name.replace("lecture-", "Bài "))}</strong> · Đã có tài liệu raw, chưa biên soạn. <a href="../docs/{folder.name}/slides.pdf">Slide</a> · <a href="../docs/{folder.name}/transcript.txt">Transcript</a></li>' for folder in sorted((ROOT / "docs").glob("lecture-*")) if folder.name not in completed)
-    home = f'''<!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CS329Z · Tài liệu tự học tiếng Việt</title><link rel="stylesheet" href="assets/css/course.css"></head>
-<body><main><article class="reading"><header><p class="eyebrow">Stanford CS329Z · Engineering AI Agents</p><h1>Từ mô hình đến hệ thống Agent</h1><p class="lead">Tài liệu tự học bằng tiếng Việt, giữ thuật ngữ chuyên ngành bằng tiếng Anh. Mỗi bài kết hợp slide, transcript, giải thích, ví dụ và nghiên cứu có dẫn nguồn.</p><p class="subtle">Biên soạn độc lập; không phải giáo trình hay bản dịch chính thức của Stanford.</p></header><section aria-labelledby="available"><h2 id="available">Bài học đã biên soạn</h2><ul class="source-list">{cards}</ul></section><section aria-labelledby="pending"><h2 id="pending">Tài liệu chờ biên soạn</h2><ul>{pending}</ul></section><footer>Nội dung cốt lõi đọc được offline khi giữ nguyên cấu trúc repo. Liên kết nghiên cứu bên ngoài cần mạng. <a href="../README.md">Hướng dẫn dự án</a></footer></article></main></body></html>'''
+    pending_folders = [folder for folder in sorted((ROOT / "docs").glob("lecture-*"))
+                       if folder.is_dir() and folder.name not in completed]
+    lessons = []
+    for key, title in catalog:
+        number = escape(key.removeprefix("lecture-"))
+        # H1 can contain <br> without surrounding whitespace.
+        source_text = (ROOT / "content" / (key + ".md")).read_text(encoding="utf-8")
+        heading = re.search(r"<h1[^>]*>(.*?)</h1>", source_text, re.S)
+        if heading:
+            primary = re.split(r"<span\b", heading[1], maxsplit=1)[0]
+            title = " ".join(re.sub(r"<[^>]+>", " ", primary).split())
+        lessons.append(f'''<li class="lesson">
+          <span class="lesson-number" aria-label="Bài {number}">{number}</span>
+          <div><a class="lesson-title" href="lectures/{key}.html">{escape(title)}</a><p class="lesson-desc">Giáo trình tiếng Việt, hình slide, bài tập tự học và nguồn đối chiếu.</p></div>
+          <div class="lesson-side"><span class="status">Đã biên soạn</span><a class="lesson-open" href="lectures/{key}.html">Vào bài học <span aria-hidden="true">↗</span></a></div>
+        </li>''')
+    for folder in pending_folders:
+        number = escape(folder.name.removeprefix("lecture-"))
+        raw_links = " ".join(f'<a href="../docs/{folder.name}/{filename}">{label}</a>'
+                             for filename, label in (("slides.pdf", "Slide gốc"), ("transcript.txt", "Transcript"))
+                             if (folder / filename).is_file())
+        lessons.append(f'''<li class="lesson lesson-pending">
+          <span class="lesson-number" aria-label="Bài {number}">{number}</span>
+          <div><strong class="lesson-title">Tài liệu bài {number}</strong><p class="lesson-desc">Đã có tài liệu nguồn. Nội dung chưa được biên soạn thành bài học.</p></div>
+          <div class="lesson-side"><span class="status">Chưa biên soạn</span><div class="raw-links">{raw_links}</div></div>
+        </li>''')
+    start = (f'<a class="primary-action" href="lectures/{catalog[0][0]}.html">Bắt đầu học <span aria-hidden="true">↗</span></a>'
+             if catalog else '<a class="primary-action" href="#bai-hoc">Xem tài liệu nguồn</a>')
+    home = (ROOT / "scripts/templates/index.html").read_text(encoding="utf-8")
+    for key, value in {"START": start, "LESSONS": "\n".join(lessons),
+                       "READY_COUNT": str(len(catalog)), "PENDING_COUNT": str(len(pending_folders))}.items():
+        home = home.replace("@@" + key + "@@", value)
+    if re.search(r"@@[A-Z_]+@@", home):
+        raise ValueError("Unresolved home template field")
     (SITE / "index.html").write_text(home, encoding="utf-8")
     print(f"Built {len(catalog)} lessons and course index")
     check_site()
