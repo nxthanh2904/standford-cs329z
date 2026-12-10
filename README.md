@@ -1,0 +1,111 @@
+﻿# CS329Z — Engineering AI Agents
+
+Giáo trình tự học tiếng Việt từ slide, transcript Stanford CS329Z và nghiên cứu có dẫn nguồn. Thuật ngữ chuyên ngành giữ bằng tiếng Anh. Mỗi bài giải thích cơ chế, có ví dụ, hình slide, Q&A và tự kiểm tra. Đây là tài liệu biên soạn độc lập, không phải giáo trình hay bản dịch chính thức của Stanford.
+
+## Mở tài liệu
+
+Mở [site/index.html](site/index.html) bằng trình duyệt để xem mục lục hoặc đọc [Lecture 1](site/lectures/lecture-01.html). Không cần cài thư viện hay chạy server để đọc. Giữ nguyên cấu trúc repo để truy cập offline cả raw, notes và hình; nguồn nghiên cứu bên ngoài cần mạng.
+
+## Trạng thái
+
+| Bài | Nguồn gốc | Giáo trình | Trang đọc |
+| --- | --- | --- | --- |
+| 01 · Introduction — What Are Agentic Systems | [Slide, 71 trang](docs/lecture-01/slides.pdf) · [Transcript](docs/lecture-01/transcript.txt) | [lecture-01.md](content/lecture-01.md) | [Mở bài](site/lectures/lecture-01.html) |
+| 02 · LLM for agent | [Slide](docs/lecture-02/slides.pdf) · [Transcript](docs/lecture-02/transcript.txt) | Chưa biên soạn | Chưa có trang bài |
+
+Tên bài 2 lấy theo thư mục người dùng cung cấp; chưa đối chiếu nội dung. Bài 1 có 14 phần, 16 hình trích, source map, 587 đoạn transcript đã tách nhiễu và văn bản trích xuất của 71 trang. Transcript sạch còn lỗi ASR và đoạn không nghe rõ; chưa phải bản hiệu đính hoàn chỉnh.
+
+## Cấu trúc
+
+```text
+.
+├── AGENTS.md
+├── README.md
+├── docs/
+│   ├── lecture-01/
+│   │   ├── slides.pdf
+│   │   └── transcript.txt
+│   └── lecture-02/
+│       ├── slides.pdf
+│       └── transcript.txt
+├── guidelines/
+│   ├── authoring.md
+│   ├── research.md
+│   ├── ui-ux.md
+│   └── quality-review.md
+├── notes/
+│   ├── raw-source-manifest.json
+│   └── lecture-01/
+│       ├── transcript-clean.md
+│       ├── slides-extracted.md
+│       ├── source-map.md
+│       ├── research.md
+│       ├── review.md
+│       └── slide-crops.json
+├── content/
+│   └── lecture-01.md
+├── knowledge/
+│   ├── glossary.md
+│   ├── concept-map.md
+│   └── references.md
+├── site/
+│   ├── index.html
+│   ├── lectures/lecture-01.html
+│   └── assets/
+│       ├── css/course.css
+│       ├── js/lecture.js
+│       └── images/lecture-01/
+└── scripts/
+    ├── build_site.py
+    ├── requirements.txt
+    └── templates/lecture.html
+```
+
+## Đánh giá cách tổ chức
+
+Cấu trúc phù hợp với khóa học nhiều bài: docs bảo tồn chứng cứ; notes lưu xử lý và đối chiếu; content là giáo trình; knowledge kết nối kiến thức; site phục vụ đọc. Các quy tắc chi tiết chuyển khỏi AGENTS.md vào guidelines giúp dễ bảo trì.
+
+Điểm cần kiểm soát là nội dung Markdown và HTML bị sửa riêng rồi lệch nhau. Repo chọn **sửa giáo trình ở content, sinh HTML bằng build**. Notes lưu chứng cứ, không phải giáo trình thứ hai; knowledge chỉ tổng hợp nội dung thực sự đã dùng.
+
+Tên thống nhất dùng `lecture-NN` và `slides.pdf`. Tên file là `quality-review.md`, `review.md`, không có ký tự escape. Không đổi tên thư mục workspace đang dùng chỉ để sửa lỗi chính tả tên repo.
+
+Ảnh slide vẫn hiện cạnh giải thích, có caption, số trang và nút phóng to. Theo cấu trúc mới, ảnh chuyển từ Base64 sang assets để HTML gọn và dễ quản lý. Khi gửi bài học cần giữ assets đi kèm. Nội dung bốn file raw và bytes của 16 JPEG giữ nguyên khi chuyển chỗ; ánh xạ và SHA-256 lưu trong notes.
+
+## Sửa giáo trình và build
+
+Chỉ người biên soạn cần Python 3.10+ và thư viện Markdown. Người đọc mở HTML trực tiếp.
+
+```powershell
+python -m pip install -r scripts/requirements.txt
+python scripts/build_site.py
+```
+
+Kiểm tra HTML hiện có mà không build:
+
+```powershell
+python scripts/build_site.py --check
+```
+
+Sửa [content/lecture-01.md](content/lecture-01.md), CSS/JS hoặc template rồi build lại. Heading và đoạn văn dùng Markdown, các bảng, figure, details, demo có thể giữ HTML. Section chứa Markdown dùng `markdown="1"`. Đường dẫn trong giáo trình tính từ thư mục content; builder tự đổi theo vị trí trang đầu ra.
+
+Builder tạo trang từ content/lecture-*.md, cập nhật mục lục và nhận diện raw chưa có giáo trình; kiểm tra cấu trúc HTML, IDs, local links, anchors và assets. Builder không truy cập mạng và không sửa docs.
+
+Đã kiểm tra build lặp lại cho kết quả giống hệt, 31 liên kết Markdown nội bộ và SHA-256 của 20 file raw/ảnh. Đã xem giao diện desktop/mobile và chạy thử phóng to hình, chuyển bước/reset demo trên Edge; chi tiết trong review bài 1.
+
+## Thêm bài mới
+
+1. Đặt raw vào docs/lecture-NN/slides.pdf và transcript.txt.
+2. Đọc [AGENTS.md](AGENTS.md) và guideline liên quan.
+3. Tạo notes/lecture-NN khi bắt đầu xử lý; lưu bản sạch, text trích xuất, source map, research có phạm vi rõ.
+4. Viết content/lecture-NN.md; bổ sung ảnh vào assets và cập nhật knowledge nếu cần.
+5. Build, kiểm tra, lưu review và cập nhật trạng thái.
+
+Không tạo giáo trình hoặc ghi chú giả cho bài 2. Layout hiện tại phục vụ bài 1; khi thêm bài với tương tác khác, cập nhật template/JS tương ứng thay vì giả định mọi bài có cùng demo.
+
+## Nguồn và ghi công
+
+- [Trang chính thức CS329Z](https://cs329z.stanford.edu/).
+- [Source map bài 1](notes/lecture-01/source-map.md), [research](notes/lecture-01/research.md), [review](notes/lecture-01/review.md).
+- [Glossary](knowledge/glossary.md), [concept map](knowledge/concept-map.md), [references](knowledge/references.md).
+
+Giữ xuất xứ và thông tin tác giả của nguồn. Có tài liệu trong repo không mặc nhiên cho phép phát hành lại toàn bộ. Hình trích dùng theo yêu cầu người dùng và ghi trang nguồn.

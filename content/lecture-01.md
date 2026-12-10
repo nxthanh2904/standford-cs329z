@@ -1,0 +1,592 @@
+<!-- Source of truth: edit this file, then run scripts/build_site.py. Paths resolve relative to content/. -->
+
+<header id="dau-trang">
+<div class="eyebrow">Stanford CS329Z · Lesson 1</div>
+<h1>Hiểu cách một<br>AI Agent hoạt động<span>Introduction to Agentic Systems</span></h1>
+<p class="lead">Từ một LLM có thể trả lời câu hỏi đến một hệ thống có thể quan sát, ghi nhớ, dùng công cụ và điều chỉnh hành động. Bài học này mở từng thành phần để hiểu Agent được xây dựng như thế nào — và vì sao làm được việc vẫn chưa đủ để đáng tin cậy.</p>
+<div class="meta"><span>Bài giảng: Diyi Yang</span><span>Thu hình: 23/09/2026</span><span>Video gốc: khoảng 69 phút</span></div>
+<div class="actions"><a class="button primary" href="#dinh-huong">Bắt đầu bài học</a><a class="button" href="../docs/lecture-01/slides.pdf">Mở slide gốc</a><button class="button js-only" id="print-page" type="button">In / Lưu PDF</button></div>
+<p class="subtle">Biên soạn độc lập từ slide và transcript trong repo; không phải bản dịch chính thức của Stanford. Nội dung chính đọc được offline. Thuật ngữ chuyên ngành giữ bằng tiếng Anh.</p>
+</header>
+
+<section id="dinh-huong" aria-labelledby="heading-dinh-huong" markdown="1">
+
+<p class="section-kicker">Định hướng</p>
+
+## Học cách xây dựng hệ thống, không chỉ viết Prompt {#heading-dinh-huong}
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=4">Slide 4–17</a> · Transcript 01:55–07:38</p>
+
+CS329Z đặt hai góc nhìn cạnh nhau. Người làm <strong>Modeling</strong> quan tâm mô hình được huấn luyện, Prompt, Alignment và đánh giá ra sao. Người làm <strong>Systems</strong> quan tâm API, công cụ, môi trường thực thi và hạ tầng có hoạt động ổn định hay không. Một Agent hữu ích cần cả hai: mô hình quyết định tốt và hệ thống biến quyết định đó thành hành động có thể kiểm chứng.
+
+Ví dụ, một LLM có thể giải thích rất hay cách sửa lỗi phần mềm. Nhưng để thực sự sửa lỗi, hệ thống còn phải đọc đúng file, chạy được lệnh, hiểu kết quả test, ghi thay đổi và xác nhận lỗi đã được khắc phục. Mỗi khâu đều có thể là nơi thất bại, dù câu trả lời bằng ngôn ngữ nghe rất thuyết phục.
+
+<div class="callout"><p class="callout-title">Sau bài này, bạn cần tự giải thích được</p><ul><li>Vòng lặp <strong>Observe → Decide → Act</strong> khác một lần trả lời của LLM ở đâu.</li><li><strong>LLM Core, Planning &amp; Reasoning, Memory, Tools, Environment</strong> phối hợp ra sao.</li><li>Khi nào luồng cố định là <strong>Workflow</strong>, khi nào mô hình tự chọn bước tiếp theo là <strong>Agent</strong>.</li><li>Vì sao <strong>Task Completion</strong>, <strong>Reliability</strong> và <strong>Safety</strong> cần được đánh giá riêng.</li></ul></div>
+
+### Dùng AI để hiểu, rồi tự kiểm chứng khả năng hiểu
+
+Ở phần mở đầu, giảng viên dùng các hình nghiên cứu về việc học với AI để nhấn mạnh khoảng cách giữa <em>hoàn thành một bài tập</em> và <em>thực sự nắm được kỹ năng</em>. Không nên suy ra rằng AI luôn làm giảm khả năng học; thông điệp thực hành là đừng dùng chất lượng đầu ra của AI làm thước đo duy nhất cho hiểu biết của mình.
+
+<span class="tag">Diễn giải</span>Với bài này, hãy đọc một phần, đóng tài liệu rồi vẽ lại cơ chế bằng lời của bạn. Nếu dùng AI để viết một Agent Loop, hãy tự giải thích từng bước, dự đoán điều gì xảy ra khi tool trả lỗi và chỉ ra điều kiện dừng. Đó là cách biến câu trả lời có sẵn thành năng lực của người học.
+
+<details><summary>Bối cảnh khóa học gốc và kiến thức đầu vào</summary><p>Slide giới thiệu lộ trình từ LLM nền tảng, RAG, Tool Use, Agent Design, Memory và Multi-agent đến Optimization, Data, Evals, Safety, Coding Agents và Proactive Agents. Bài đầu tiên chỉ tạo bản đồ khái niệm; chưa dạy triển khai sâu tất cả các phần này.</p><p>Khóa học giả định người học đã biết những ý niệm cơ bản như Train/Dev/Test, Pretraining, Fine-tuning, Alignment và Prompting. Trong lớp gốc, việc học gồm Project, Homework, Quiz, Paper Video và Peer Review. Hạn nộp, hỗ trợ compute, đăng ký và quy định lớp trên slide thuộc bối cảnh Stanford lúc giảng, không phải yêu cầu hay quyền lợi mặc định của người đọc repo này.</p></details>
+
+<p class="subtle">Cách đọc: đi lần lượt nếu bạn mới học Agent; dùng mục lục bên trái để tra cứu nếu đã quen. Các khối “Diễn giải” và “Bài tập tự học” là phần biên soạn thêm.</p>
+
+</section>
+
+<section id="agent-la-gi" aria-labelledby="heading-agent" markdown="1">
+
+<p class="section-kicker">Khái niệm nền tảng</p>
+
+## Agent là một hệ thống hành động trong môi trường {#heading-agent}
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=21">Slide 21–22, 29–31</a> · Transcript 10:03–10:46, 22:07–27:49</p>
+
+Định nghĩa kinh điển được nhắc trong bài xem Agent là một thực thể <strong>nhận biết môi trường và hành động lên môi trường</strong>. Với robot, thông tin có thể đến từ camera và hành động qua động cơ. Với một software Agent, thông tin có thể là file, kết quả API, trang web hoặc phản hồi của người dùng; hành động có thể là tìm kiếm, chạy lệnh, ghi file hoặc hỏi lại.
+
+Trong phạm vi bài học, <strong>LLM Agent</strong> dùng LLM làm thành phần quyết định, kết hợp khả năng Planning, Memory và Tools để làm việc trong một vòng lặp. Nó không cần biết trước mọi bước. Sau mỗi Observation, nó có thể cập nhật cách tiếp cận trước khi chọn Action tiếp theo.
+
+<figure class="diagram">
+<div class="diagram-row"><div class="node"><strong>Observe</strong><small>Nhận yêu cầu hoặc kết quả mới</small></div><div class="node core"><strong>Decide</strong><small>Dùng mục tiêu, context và memory</small></div><div class="node"><strong>Act</strong><small>Gọi tool, hỏi người dùng hoặc trả lời</small></div></div>
+<div class="connector">Action tác động lên Environment; Observation mới quay lại bước Observe.</div>
+<figcaption>Diễn giải: sơ đồ vòng lặp tối giản, không phải một định nghĩa bắt buộc cho mọi kiến trúc Agent.</figcaption>
+</figure>
+
+### Ví dụ xuyên suốt: một Agent hỗ trợ học tài liệu
+
+<span class="tag">Diễn giải</span>Bạn giao việc: “Đọc bài đầu tiên, giải thích ReAct và chỉ ra nó khác CoT ở đâu.” Một lần gọi LLM có thể trả lời từ kiến thức sẵn có. Một Agent có quyền truy cập tài liệu có thể thực hiện chuỗi sau: tìm slide liên quan, đọc transcript, nhận ra phần Q&amp;A làm rõ khác biệt, mở đoạn đó, đối chiếu rồi viết câu trả lời có dẫn nguồn.
+
+Điểm quyết định nằm ở phản hồi của môi trường: nếu không tìm thấy “ReAct” trong lần tìm đầu, Agent phải đổi truy vấn hoặc cách đọc. Nó không được coi việc <em>đã yêu cầu đọc file</em> là bằng chứng rằng <em>đã nhận được nội dung file</em>.
+
+<div class="callout warning"><p><strong>Đừng nhận diện Agent bằng số lượng công cụ.</strong> Một hệ thống có mười tool nhưng luôn chạy theo một kịch bản cố định vẫn có thể là Workflow. Một Agent chỉ có hai tool vẫn có thể tự quyết định gọi tool nào, lúc nào và khi nào dừng.</p></div>
+
+Giảng viên cũng nhấn mạnh: có nhiều cách gọi và phân rã kiến trúc. Mục tiêu của bài không phải thắng một cuộc tranh luận về tên gọi, mà là nhận ra các thành phần chung và hiểu chúng vận hành như thế nào.
+
+</section>
+
+<section id="lich-su" aria-labelledby="heading-lich-su" markdown="1">
+
+<p class="section-kicker">Nguồn gốc của ý tưởng</p>
+
+## Agent có trước LLM rất lâu {#heading-lich-su}
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=19">Slide 19–27</a> · Transcript 07:41–21:36</p>
+
+Lịch sử trong slide cho thấy ý tưởng “một thực thể phần mềm có thể hành động và phối hợp” không bắt đầu với ChatGPT. Điều thay đổi ở thời LLM là tính linh hoạt: ngôn ngữ tự nhiên trở thành cách mô tả nhiệm vụ, kết hợp tri thức và điều khiển nhiều loại công cụ.
+
+<div class="timeline">
+<p><b>1973 · Actor</b>Hewitt, Bishop và Steiger mô tả các Actor hoạt động thông qua message. Đây là một tiền đề về những thực thể tính toán chủ động, chưa phải LLM Agent ngày nay.</p>
+<p><b>1980–1986 · Phân việc và phối hợp</b>Contract Net Protocol đưa ra cách các Agent thương lượng phân công. Society of Mind của Minsky mô tả trí tuệ qua sự phối hợp của nhiều thành phần đơn giản.</p>
+<p><b>Thập niên 1990 · Các đặc tính của Agent</b>Những khái niệm như Autonomy, Social Ability, Reactivity và Proactivity được hệ thống hóa. Định nghĩa nhận biết qua Sensors và hành động qua Actuators đặt trọng tâm vào quan hệ Agent–Environment.</p>
+<p><b>Reinforcement Learning · Học qua tương tác</b>Agent chọn Action, nhận State/Observation và Reward. DQN, AlphaGo và OpenAI Five minh họa khả năng rất cao trong những môi trường nhiệm vụ cụ thể.</p>
+<p><b>LLM · Một nền tảng linh hoạt hơn</b>In-context Learning cho phép mô hình làm theo mô tả và ví dụ ngay trong Prompt. CoT hỗ trợ các bước lập luận; WebGPT và MRKL minh họa việc kết nối mô hình với trình duyệt hoặc các module chuyên biệt.</p>
+<p><b>2022–2023 · Làn sóng LLM Agents</b>ReAct đặt Reasoning và Acting trong một vòng lặp. Sau ChatGPT và GPT-4, các dự án như BabyAGI và AutoGPT phổ biến ý tưởng giao một mục tiêu rồi để hệ thống tự tiếp tục công việc.</p>
+<figure class="slide-excerpt" id="slide-crop-25">
+<img src="../site/assets/images/lecture-01/slide-01.jpg" width="1804" height="760" loading="lazy" decoding="async" alt="Timeline ReAct, ChatGPT, GPT-4, BabyAGI và AutoGPT trong bài giảng.">
+<figcaption><span class="tag">Slide gốc · trang 25</span> Timeline ReAct, ChatGPT, GPT-4, BabyAGI và AutoGPT trong bài giảng.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-25" aria-label="Phóng to phần trích slide trang 25">Phóng to hình</button>
+</figure>
+</div>
+
+### Vì sao LLM tạo ra bước ngoặt?
+
+Với <strong>In-context Learning</strong>, có thể đưa mô tả nhiệm vụ và vài ví dụ để định hướng hành vi mà không cập nhật trọng số ở lần sử dụng đó. Khả năng Reasoning giúp kết nối mục tiêu với bước thực hiện; Tool Use giúp lấy thông tin hoặc thực hiện thao tác mà bản thân việc sinh văn bản không làm được. Hai khả năng kết hợp khiến một mô hình có thể tham gia nhiều loại nhiệm vụ hơn một Agent được thiết kế riêng cho một trò chơi.
+
+Điều này không có nghĩa những dự án Agent đời đầu đều đáng tin cậy. Transcript nói rõ BabyAGI và AutoGPT đã mở rộng hình dung về khả năng tự chủ, dù hiệu quả ban đầu còn hạn chế. Ý tưởng hấp dẫn và chất lượng vận hành là hai chuyện phải đo riêng.
+
+### Base Model tốt hơn chưa giải thích toàn bộ tiến bộ
+
+Slide phân biệt <strong>Model Capability</strong> và <strong>Agentic Capability</strong>. Mô hình nền tốt hơn có thể làm giảm lỗi khi hiểu yêu cầu hoặc chọn hành động. Nhưng Harness, Tools, Memory, dữ liệu và cách đánh giá cũng thay đổi. Vì vậy, một đường benchmark tăng không tự cho biết phần cải thiện đến từ thành phần nào.
+
+<details><summary>Q&amp;A: Model sẽ sớm bão hòa? Vì sao nghĩ lâu hơn lại tốn tiền hơn?</summary><p>Ở 19:10–21:36, giảng viên không đưa ra thời hạn chắc chắn cho việc Model Capability sẽ bão hòa. Với mô hình đóng, thông tin về dữ liệu và quy trình huấn luyện cũng thường không đầy đủ để kết luận nguyên nhân tiến bộ.</p><p>Về chi phí, việc xử lý hoặc sinh nhiều token hơn thường làm tăng chi phí API. Dành thêm computation có thể cải thiện một số nhiệm vụ nhưng không bảo đảm luôn hiệu quả. Khi xây hệ thống cần so sánh chất lượng với chi phí và thời gian, thay vì chỉ chọn cấu hình “nghĩ lâu nhất”. Các biểu đồ trong slide là bối cảnh lúc giảng, không phải bảng xếp hạng hiện tại.</p></details>
+
+</section>
+
+<section id="kien-truc" aria-labelledby="heading-kien-truc" markdown="1">
+
+<p class="section-kicker">Mở một Agent ra bên trong</p>
+
+## Năm thành phần cốt lõi {#heading-kien-truc}
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=29">Slide 29–32, 53</a> · Transcript 22:07–28:16, 50:31–51:13</p>
+
+Slide dùng một ví dụ ReAct để chỉ ra năm phần: mô hình bên dưới là <strong>LLM Core</strong>; bước suy xét thuộc <strong>Planning &amp; Reasoning</strong>; các sự kiện trước đó tạo thành <strong>Memory</strong>; hành động đi qua <strong>Tools</strong>; kết quả nhận lại đến từ <strong>Environment</strong>. Đây là cách phân tích chức năng, không yêu cầu mỗi phần phải là một service riêng.
+
+<figure class="slide-excerpt" id="slide-crop-30">
+<img src="../site/assets/images/lecture-01/slide-02.jpg" width="1800" height="790" loading="lazy" decoding="async" alt="Kiến trúc gốc: Planning &amp; Reasoning và Memory hỗ trợ LLM Core; Tools tạo Action và Environment cung cấp Observation.">
+<figcaption><span class="tag">Slide gốc · trang 30</span> Kiến trúc gốc: Planning &amp; Reasoning và Memory hỗ trợ LLM Core; Tools tạo Action và Environment cung cấp Observation.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-30" aria-label="Phóng to phần trích slide trang 30">Phóng to hình</button>
+</figure>
+
+<figure class="diagram" aria-label="Kiến trúc: Planning và Memory cung cấp context cho LLM Core; LLM chọn Tools; Tools tương tác Environment; kết quả được trả về cho vòng lặp tiếp theo.">
+<div class="diagram-row"><div class="node"><strong>Planning &amp; Reasoning</strong><small>Mục tiêu, kế hoạch, quyết định</small></div><div class="node memory"><strong>Memory</strong><small>Trải nghiệm, tri thức, kỹ năng</small></div></div>
+<div class="connector">Cung cấp thông tin liên quan cho quyết định tiếp theo</div>
+<div class="diagram-row"><div class="node core"><strong>LLM Core</strong><small>Diễn giải context và đề xuất bước tiếp theo</small></div></div>
+<div class="connector">Chọn hành động và arguments</div>
+<div class="diagram-row"><div class="node"><strong>Tools</strong><small>Search · Read File · Code · API</small></div><div class="node memory"><strong>Environment</strong><small>Web · Files · Database · Ứng dụng</small></div></div>
+<div class="connector">Observation quay về context; Memory có thể được cập nhật.</div>
+<figcaption>Diễn giải lại sơ đồ slide 30. Các đường nối minh họa luồng thông tin, không phải sơ đồ bắt buộc của mọi framework.</figcaption>
+</figure>
+
+<div class="table-wrap"><table><caption>Áp dụng vào Agent hỗ trợ học tài liệu — ví dụ biên soạn thêm</caption><thead><tr><th scope="col">Thành phần</th><th scope="col">Nó làm gì?</th><th scope="col">Trong ví dụ</th></tr></thead><tbody>
+<tr><td>LLM Core</td><td>Hiểu yêu cầu, xử lý context và tạo quyết định hoặc phản hồi.</td><td>Nhận ra người học cần so sánh cơ chế ReAct với CoT.</td></tr>
+<tr><td>Planning &amp; Reasoning</td><td>Chia mục tiêu thành bước nhỏ, chọn cách tiếp cận và cập nhật khi gặp thông tin mới.</td><td>Đọc slide trước, tìm Q&amp;A để làm rõ, rồi tổng hợp.</td></tr>
+<tr><td>Memory</td><td>Giữ thông tin cần dùng qua nhiều bước hoặc nhiều nhiệm vụ.</td><td>Nhớ đã đọc trang 35–37 và còn thiếu phần giải thích Reflexion.</td></tr>
+<tr><td>Tools</td><td>Cung cấp thao tác hoặc khả năng truy cập bên ngoài mô hình.</td><td>Tìm từ khóa, trích PDF, đọc transcript.</td></tr>
+<tr><td>Environment</td><td>Thế giới hệ thống tương tác và nhận kết quả.</td><td>Các file trong repo, nội dung thực tế và lỗi khi đọc file.</td></tr>
+</tbody></table></div>
+
+### Model đề xuất, hệ thống thực thi, môi trường trả kết quả
+
+Một dòng do LLM sinh ra như <code>read_file("lecture01.txt")</code> chưa tự làm file được đọc. Hệ thống phải nhận yêu cầu, kiểm tra, gọi code thực thi rồi đưa kết quả trở lại context. Phân biệt này rất quan trọng: <strong>ý định hành động</strong>, <strong>lệnh thực thi</strong> và <strong>kết quả đã quan sát</strong> là ba trạng thái khác nhau.
+
+<strong>Harness</strong> hay <strong>Scaffold</strong> là phần tổ chức để mô hình có thể làm việc như Agent: cung cấp Tools, duy trì vòng lặp, quản lý context và xử lý kết quả. Đổi Harness có thể thay đổi khả năng thực tế dù giữ nguyên LLM Core.
+
+<div class="callout exercise"><p><strong>Dừng lại tự giải thích:</strong> khi tool trả “file không tồn tại”, phần nào đã gặp vấn đề? Environment trả một Observation về thất bại của thao tác; Planning cần chọn cách sửa. Nếu LLM vẫn viết “tôi đã đọc file”, đó còn là lỗi sử dụng bằng chứng trong quyết định và phản hồi.</p></div>
+
+</section>
+
+<section id="reasoning" aria-labelledby="heading-reasoning" markdown="1">
+
+<p class="section-kicker">Từ hiểu mục tiêu đến chọn hành động</p>
+
+## Reasoning &amp; Planning {#heading-reasoning}
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=33">Slide 33–40</a> · Transcript 28:25–40:30</p>
+
+<strong>Planning</strong> tổ chức mục tiêu thành các bước có thể thực hiện. <strong>Reasoning</strong> giúp liên hệ điều đang biết với quyết định tiếp theo. Trong ví dụ nấu ăn trên slide, Observation là hết muối. Hành động “quay sang phải” chỉ dễ hiểu khi biết kế hoạch: tìm nguyên liệu thay thế là nước tương trong tủ bên phải. Reasoning tạo cầu nối giữa Observation và Action.
+
+<figure class="slide-excerpt" id="slide-crop-34">
+<img src="../site/assets/images/lecture-01/slide-03.jpg" width="1810" height="830" loading="lazy" decoding="async" alt="Ví dụ nấu ăn: từ Observation hết muối đến quyết định tìm nước tương và mở tủ.">
+<figcaption><span class="tag">Slide gốc · trang 34</span> Ví dụ nấu ăn: từ Observation hết muối đến quyết định tìm nước tương và mở tủ.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-34" aria-label="Phóng to phần trích slide trang 34">Phóng to hình</button>
+</figure>
+
+Giảng viên phân biệt cách con người suy nghĩ với những intermediate generations của LLM. Trong Agent, có thể xem các bước nội bộ cập nhật trạng thái là một phần của Reasoning. Tuy nhiên, một lời giải thích hợp lý do mô hình sinh ra <strong>không bảo đảm phản ánh trung thực mọi quá trình bên trong mô hình</strong>, cũng không tự chứng minh kết luận là đúng.
+
+### CoT: chia lời giải thành các bước
+
+<strong>Chain-of-Thought (CoT)</strong> giúp mô hình tạo ra những bước trung gian trước câu trả lời. Cách làm này có ích với bài toán cần kết nối nhiều suy luận. Nhưng nếu bước đầu dựa trên dữ kiện sai, toàn bộ chuỗi sau đó có thể rất mạch lạc mà vẫn sai. Viết thêm lời giải thích không tự tạo ra bằng chứng mới từ môi trường.
+
+### ReAct: xen kẽ Reasoning, Action và Observation
+
+Trong ví dụ ở slide 35–36, câu hỏi yêu cầu tìm thiết bị khác có thể điều khiển chương trình mà Apple Remote ban đầu được thiết kế để tương tác. Câu trả lời CoT đoán sai chương trình gốc là Apple TV, rồi suy luận tiếp từ giả định đó. ReAct chuyển sang tìm kiếm: tra Apple Remote, thấy chương trình là Front Row, tra Front Row, gặp kết quả mơ hồ rồi đổi truy vấn thành “Front Row (software)”. Kết quả cuối cùng trong ví dụ là <strong>keyboard function keys</strong>.
+
+Điều quan trọng là khả năng <strong>đổi bước đi theo Observation</strong>. Không tìm được trang không có nghĩa nhiệm vụ thất bại ngay; nó là thông tin để sửa truy vấn. Action lấy bằng chứng hỗ trợ Reasoning, còn Reasoning định hướng Action tiếp theo. Cơ chế này cũng được mô tả trong <a href="https://arxiv.org/abs/2210.03629">paper ReAct của Yao et al.</a>
+
+<figure class="slide-excerpt" id="slide-crop-36">
+<img src="../site/assets/images/lecture-01/slide-04.jpg" width="1820" height="800" loading="lazy" decoding="async" alt="Trajectory ReAct trong ví dụ Apple Remote: tìm kiếm, gặp kết quả mơ hồ, sửa truy vấn và kết thúc bằng đáp án có căn cứ.">
+<figcaption><span class="tag">Slide gốc · trang 36</span> Trajectory ReAct trong ví dụ Apple Remote: tìm kiếm, gặp kết quả mơ hồ, sửa truy vấn và kết thúc bằng đáp án có căn cứ.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-36" aria-label="Phóng to phần trích slide trang 36">Phóng to hình</button>
+</figure>
+
+<div class="demo" id="loop-demo">
+<p class="callout-title"><span class="tag">Diễn giải</span>Theo dõi một vòng ReAct</p>
+<p class="subtle">Ví dụ mô phỏng cố định về Agent đọc tài liệu; không gọi LLM hay API. Có thể đọc toàn bộ chuỗi ngay bên dưới.</p>
+<ol class="trace" id="trace-list">
+<li><span class="trace-label">1 · Mục tiêu</span>Giải thích sự khác nhau giữa ReAct và CoT từ tài liệu bài 1.</li>
+<li><span class="trace-label">2 · Quyết định và Action</span>Cần ví dụ đối chiếu; tìm “ReAct” trong slide.</li>
+<li><span class="trace-label">3 · Observation</span>Tìm thấy slide 35–37, nhưng vẫn cần giải thích vì sao vòng lặp giúp sửa lỗi.</li>
+<li><span class="trace-label">4 · Action tiếp theo</span>Đọc Q&amp;A trong transcript ở 38:26–39:18.</li>
+<li><span class="trace-label">5 · Observation mới</span>Q&amp;A làm rõ CoT baseline là một lượt, còn ReAct có thể nhận kết quả mới và đổi hành động.</li>
+<li><span class="trace-label">6 · Hoàn thành</span>Viết giải thích, dẫn slide và timestamp; dừng khi đủ bằng chứng cho yêu cầu.</li>
+</ol>
+<div class="demo-controls js-only"><button class="button" type="button" id="step-loop">Xem bước tiếp theo</button><button class="button" type="button" id="reset-loop">Bắt đầu lại</button><span class="demo-status" id="loop-status" role="status" aria-live="polite">Chưa chọn bước</span></div>
+</div>
+
+<div class="callout warning"><p><strong>ReAct không loại bỏ mọi lỗi.</strong> Slide 37 cho thấy lỗi có thể chuyển sang Reasoning Error hoặc Search Result Error. Kết quả hallucination thấp trong một phân tích cụ thể không phải bảo đảm cho mọi nhiệm vụ, mô hình hoặc tool. Cần kiểm tra cả dữ kiện lấy về lẫn cách diễn giải chúng.</p></div>
+
+### Self-consistency: nhiều phương án rồi tổng hợp
+
+<strong>Self-consistency</strong> sinh nhiều Reasoning Paths thay vì chỉ giữ một đường, rồi tổng hợp đáp án có mức nhất quán cao. Điểm cần đa dạng là các cách đi đến lời giải, không chỉ là viết lại cùng một lập luận bằng nhiều câu khác nhau. <a href="https://arxiv.org/abs/2203.11171">Wang et al.</a> mô tả cơ chế sampling và tổng hợp này.
+
+<figure class="slide-excerpt" id="slide-crop-38">
+<img src="../site/assets/images/lecture-01/slide-05.jpg" width="1820" height="590" loading="lazy" decoding="async" alt="Sơ đồ Self-consistency: lấy nhiều Reasoning Paths và tổng hợp đáp án thay vì chỉ chọn một đường.">
+<figcaption><span class="tag">Slide gốc · trang 38</span> Sơ đồ Self-consistency: lấy nhiều Reasoning Paths và tổng hợp đáp án thay vì chỉ chọn một đường.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-38" aria-label="Phóng to phần trích slide trang 38">Phóng to hình</button>
+</figure>
+
+<span class="tag">Diễn giải</span>Nếu năm lần giải có ba đáp án A, một B và một C, có thể chọn A theo majority vote trong một thiết lập đơn giản. Nhưng ba lần cùng chọn A có thể cùng dựa vào một giả định sai. Sự đồng thuận là tín hiệu hữu ích, chưa phải bằng chứng độc lập về tính đúng.
+
+### Reflexion: dùng phản hồi để cải thiện lần thử tiếp theo
+
+<strong>Reflexion</strong> bổ sung một vòng phản hồi: Actor thực hiện nhiệm vụ, Evaluator đánh giá, hệ thống tạo nội dung phản tư từ kết quả rồi lưu kinh nghiệm để hỗ trợ lần thử sau. Thay vì giữ nguyên toàn bộ lịch sử dài, có thể rút ra một ghi chú hữu ích như “truy vấn trước quá rộng; lần sau cần tên phần mềm đầy đủ”.
+
+Phần Q&amp;A ở 37:07–37:28 làm rõ rằng cơ chế được giảng <strong>không yêu cầu Fine-tuning hay Gradient Update</strong>. Tên paper có “Verbal Reinforcement Learning”, nhưng việc cải thiện diễn ra thông qua linguistic feedback và memory, không nên đồng nhất với RL cập nhật weights. <a href="https://arxiv.org/abs/2303.11366">Abstract paper Reflexion</a> cũng nêu rõ sự phân biệt này.
+
+<figure class="slide-excerpt" id="slide-crop-39">
+<img src="../site/assets/images/lecture-01/slide-06.jpg" width="1780" height="550" loading="lazy" decoding="async" alt="Sơ đồ Reflexion: Actor, Evaluator, Self-reflection, Trajectory và Experience Memory.">
+<figcaption><span class="tag">Slide gốc · trang 39</span> Sơ đồ Reflexion: Actor, Evaluator, Self-reflection, Trajectory và Experience Memory.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-39" aria-label="Phóng to phần trích slide trang 39">Phóng to hình</button>
+</figure>
+
+<div class="table-wrap"><table><thead><tr><th scope="col">Cơ chế</th><th scope="col">Điểm bổ sung chính</th><th scope="col">Giới hạn cần nhớ</th></tr></thead><tbody>
+<tr><td>CoT</td><td>Các bước lập luận trung gian.</td><td>Có thể suy luận từ dữ kiện sai.</td></tr>
+<tr><td>ReAct</td><td>Action và Observation xen kẽ để cập nhật hướng giải.</td><td>Phụ thuộc chất lượng tool và cách đọc kết quả.</td></tr>
+<tr><td>Self-consistency</td><td>Nhiều Reasoning Paths và bước tổng hợp đáp án.</td><td>Tốn thêm computation; nhiều đường có thể cùng sai.</td></tr>
+<tr><td>Reflexion</td><td>Feedback và kinh nghiệm dạng văn bản cho lần thử sau.</td><td>Feedback sai có thể tạo kinh nghiệm sai.</td></tr>
+</tbody></table></div>
+
+<details><summary>Q&amp;A: “Distill kinh nghiệm” có phải Knowledge Distillation?</summary><p>Không nhất thiết. Ở 39:50–40:30, giảng viên dùng “distill” theo nghĩa tổng hợp hoặc nén những điều đã xảy ra thành kinh nghiệm ngắn hơn. Knowledge Distillation trong huấn luyện là khái niệm khác, thường có việc dùng đầu ra hoặc tín hiệu từ mô hình để huấn luyện mô hình khác. Cần xem cơ chế thực sự thay vì suy ra từ một từ giống nhau.</p></details>
+
+</section>
+
+<section id="multi-agent" aria-labelledby="heading-multi" markdown="1">
+
+<p class="section-kicker">Khi nhiều Agent cùng làm việc</p>
+
+## Multi-agent Debate và Orchestration {#heading-multi}
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=41">Slide 41–43</a> · Transcript 40:41–43:03</p>
+
+Trong <strong>Multi-agent Debate</strong>, nhiều Agent cùng giải một vấn đề, đọc các lời giải của nhau và sửa lại nhận định qua nhiều vòng. Slide minh họa hai Agent giải bài toán, trong đó một lời giải ban đầu sai được điều chỉnh sau khi đọc cách giải còn lại. Mục tiêu là khai thác các góc nhìn khác nhau để tăng chất lượng Reasoning.
+
+<strong>Orchestration</strong> giải quyết một bài toán khác: phân chia và điều phối công việc. Ví dụ Magentic-One trong slide có Orchestrator quản lý các thành phần chuyên xử lý file, viết code, duyệt web hoặc chạy terminal. Các Agent có thể nhận những nhiệm vụ khác nhau rồi kết quả được ghép lại, thay vì tất cả cùng tranh luận một đáp án.
+
+<figure class="slide-excerpt" id="slide-crop-43">
+<img src="../site/assets/images/lecture-01/slide-07.jpg" width="1820" height="810" loading="lazy" decoding="async" alt="Magentic-One: Orchestrator điều phối các vai trò xử lý file, code, web và terminal.">
+<figcaption><span class="tag">Slide gốc · trang 43</span> Magentic-One: Orchestrator điều phối các vai trò xử lý file, code, web và terminal.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-43" aria-label="Phóng to phần trích slide trang 43">Phóng to hình</button>
+</figure>
+
+<div class="two-col"><div class="callout"><p class="callout-title">Debate</p><p>Cùng một câu hỏi, nhiều cách giải, trao đổi để sửa hoặc chọn đáp án.</p></div><div class="callout"><p class="callout-title">Orchestration</p><p>Một mục tiêu lớn, nhiều phần việc, điều phối thứ tự và kết quả giữa các vai trò.</p></div></div>
+
+Transcript lưu ý rằng khi mô hình đơn đã mạnh hơn, chỉ thêm nhiều Agent để tìm một mức tăng performance có thể không đem lại nhiều lợi ích. Tuy nhiên, vẫn có lý do thiết kế khác như làm các phần độc lập đồng thời, tách context hoặc kiểm soát quyền truy cập theo vai trò.
+
+<span class="tag">Diễn giải</span>Với Agent học tài liệu, một vai trò đọc slide và một vai trò đọc transcript có thể tạo kết quả hữu ích nếu có quy tắc đối chiếu rõ. Nhưng nếu cả hai đều suy đoán từ cùng một nguồn lỗi, có thêm vai trò không làm bằng chứng đáng tin hơn. Cần tính cả chi phí trao đổi, trùng lặp và xung đột giữa các kết quả.
+
+</section>
+
+<section id="memory" aria-labelledby="heading-memory" markdown="1">
+
+<p class="section-kicker">Giữ thông tin qua nhiều bước</p>
+
+## Memory không chỉ là context dài {#heading-memory}
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=45">Slide 45–49</a> · Transcript 43:11–46:36, 51:20–53:24</p>
+
+Agent làm việc lâu sẽ tạo ra nhiều yêu cầu, tool calls, kết quả và quyết định. <strong>Context Window</strong> có giới hạn nên không thể đưa vô hạn sự kiện vào một lần xử lý. Ngay cả khi đủ chỗ, tìm đúng thông tin liên quan trong một khối rất lớn vẫn khó và tốn chi phí. Vì vậy, thiết kế Memory phải trả lời cả hai câu hỏi: <strong>ghi gì</strong> và <strong>đọc lại bằng cách nào</strong>.
+
+<div class="table-wrap"><table><caption>Ba loại Memory theo nội dung lưu trữ trong slide 46</caption><thead><tr><th scope="col">Loại</th><th scope="col">Nội dung</th><th scope="col">Ví dụ biên soạn thêm</th></tr></thead><tbody>
+<tr><td>Episodic Memory</td><td>Trải nghiệm hoặc sự kiện đã xảy ra, thường gắn với bối cảnh và thời điểm.</td><td>“Lần đọc lúc 10:15: slide 36 có ví dụ Front Row; tool trích xuất trang 37 bị thiếu bảng.”</td></tr>
+<tr><td>Semantic Memory</td><td>Tri thức hoặc thông tin đã được tổng hợp từ trải nghiệm.</td><td>“Người học đã nắm CoT nhưng còn nhầm Action với Observation.”</td></tr>
+<tr><td>Procedural Memory</td><td>Kỹ năng hoặc quy trình có thể dùng lại.</td><td>“Để đối chiếu một khái niệm: tìm slide, đọc transcript, kiểm tra khác biệt rồi dẫn nguồn.”</td></tr>
+</tbody></table></div>
+
+<figure class="slide-excerpt" id="slide-crop-46">
+<img src="../site/assets/images/lecture-01/slide-08.jpg" width="1710" height="610" loading="lazy" decoding="async" alt="Ba loại Memory theo nội dung: Episodic lưu experience, Semantic lưu knowledge và Procedural lưu skills.">
+<figcaption><span class="tag">Slide gốc · trang 46</span> Ba loại Memory theo nội dung: Episodic lưu experience, Semantic lưu knowledge và Procedural lưu skills.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-46" aria-label="Phóng to phần trích slide trang 46">Phóng to hình</button>
+</figure>
+
+### Ghi và đọc không giống nhau ở mọi loại Memory
+
+Slide 47 mô tả Episodic Memory bằng event stream được ghi bổ sung và truy xuất theo các heuristic. Slide 48 minh họa quá trình suy xét nhiều sự kiện để tạo tri thức có mức khái quát cao hơn. Slide 49 dùng <strong>Voyager</strong>: kỹ năng được lưu dưới dạng code, rồi truy xuất để tái sử dụng. Như vậy, Memory có thể chứa văn bản, cấu trúc dữ liệu hoặc executable skills; không nhất thiết chỉ là lịch sử chat.
+
+<figure class="slide-excerpt" id="slide-crop-49">
+<img src="../site/assets/images/lecture-01/slide-09.jpg" width="1820" height="770" loading="lazy" decoding="async" alt="Voyager: Automatic Curriculum, Iterative Prompting và Skill Library.">
+<figcaption><span class="tag">Slide gốc · trang 49</span> Voyager: Automatic Curriculum, Iterative Prompting và Skill Library.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-49" aria-label="Phóng to phần trích slide trang 49">Phóng to hình</button>
+</figure>
+
+<span class="tag extra">Nghiên cứu bổ sung</span><a href="https://arxiv.org/abs/2304.03442">Generative Agents của Park et al. (2023)</a> kết hợp ghi trải nghiệm, tạo reflection và retrieval để hỗ trợ hành vi trong một môi trường mô phỏng. <a href="https://arxiv.org/abs/2305.16291">Voyager của Wang et al. (2023)</a> dùng skill library bằng executable code trong Minecraft. Hai ví dụ cho thấy Memory phục vụ hành động về sau, chứ không chỉ lưu lịch sử cho đủ.
+
+### Nén ngắn có thể làm mất điều quan trọng
+
+Trong Q&amp;A, giảng viên kể một ví dụ về hệ thống quản lý email đã làm mất yêu cầu “xác nhận trước khi xóa” khi nén context. Bài học kỹ thuật là: tiêu chí “thông tin quan trọng” của bộ tóm tắt có thể không giữ được ràng buộc mà người dùng coi là bắt buộc. Đây là ví dụ được kể trong bài giảng; tên sản phẩm trong transcript không đủ rõ để xác nhận độc lập.
+
+<div class="callout warning"><p><span class="tag">Diễn giải</span><strong>Đừng để quyền hạn chỉ sống trong một summary.</strong> Ràng buộc về thao tác cần kiểm soát nên được giữ và kiểm tra ở lớp thực thi thích hợp. “Agent nhớ rằng cần hỏi” và “hệ thống ngăn thao tác khi chưa có xác nhận” là hai mức bảo đảm khác nhau.</p></div>
+
+<details><summary>Semantic Memory có phải mọi bản tóm tắt?</summary><p>Không. Summary chỉ là một hình thức biểu diễn. Một đoạn tóm tắt “vừa đọc trang 1–10” vẫn mô tả một episode. Semantic Memory nhấn mạnh nội dung tri thức được giữ, ví dụ một khái niệm đã hiểu hoặc một thông tin ổn định về nhiệm vụ. Phân loại trong bài dựa trên nội dung Memory, không chỉ định dạng của nó.</p></details>
+
+</section>
+
+<section id="tools" aria-labelledby="heading-tools" markdown="1">
+
+<p class="section-kicker">Kết nối với thế giới bên ngoài</p>
+
+## Tools và vòng đời của một Tool Call {#heading-tools}
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=51">Slide 51–53, 58</a> · Transcript 46:44–51:13, 58:44–59:58</p>
+
+Tools giúp mô hình vượt ra khỏi việc sinh văn bản từ kiến thức đã học. Search giúp tìm thông tin mới; Calculator xử lý phép tính; Code Execution chạy chương trình; File Operations đọc hoặc ghi dữ liệu. Một mô hình biết giải bài toán khó vẫn có thể không biết vị trí lớp học hôm nay nếu thông tin đó chưa có trong context. Khi đó, cách phù hợp là truy cập nguồn dữ liệu có liên quan.
+
+### Từ Toolformer đến Gorilla
+
+<strong>Toolformer</strong> nghiên cứu cách mô hình học quyết định API nào cần gọi, lúc nào gọi, arguments là gì và đưa kết quả vào phần sinh tiếp theo ra sao. <strong>Gorilla</strong> tập trung vào việc tạo API calls và kết hợp retrieval tài liệu API. Câu hỏi không chỉ là “có tool hay không”, mà còn là “biết dùng đúng tool với đúng tham số trong tình huống này hay không”. Xem <a href="https://arxiv.org/abs/2302.04761">Toolformer</a> và <a href="https://arxiv.org/abs/2305.15334">Gorilla</a> để đối chiếu mô tả gốc.
+
+<figure class="slide-excerpt" id="slide-crop-51">
+<img src="../site/assets/images/lecture-01/slide-10.jpg" width="870" height="830" loading="lazy" decoding="async" alt="Ví dụ Toolformer chèn API calls và kết quả công cụ vào quá trình sinh văn bản.">
+<figcaption><span class="tag">Slide gốc · trang 51</span> Ví dụ Toolformer chèn API calls và kết quả công cụ vào quá trình sinh văn bản.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-51" aria-label="Phóng to phần trích slide trang 51">Phóng to hình</button>
+</figure>
+
+### Bốn bước của một Tool Call
+
+<figure class="slide-excerpt" id="slide-crop-58">
+<img src="../site/assets/images/lecture-01/slide-11.jpg" width="1810" height="786" loading="lazy" decoding="async" alt="Bốn giai đoạn của Tool Call và ví dụ read_file với arguments, validation và kết quả thực thi.">
+<figcaption><span class="tag">Slide gốc · trang 58</span> Bốn giai đoạn của Tool Call và ví dụ read_file với arguments, validation và kết quả thực thi.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-58" aria-label="Phóng to phần trích slide trang 58">Phóng to hình</button>
+</figure>
+
+<ol><li><strong>Select:</strong> chọn tool từ những schema đang được cung cấp trong context.</li><li><strong>Arguments:</strong> điền các trường theo nhiệm vụ, ví dụ đường dẫn file.</li><li><strong>Validate:</strong> kiểm tra arguments theo schema; một số hệ thống dùng Constrained Decoding để hạn chế cấu trúc không hợp lệ.</li><li><strong>Execute:</strong> lớp thực thi chạy thao tác trong môi trường được cấu hình, rồi đưa kết quả hoặc lỗi về context.</li></ol>
+
+<pre><code>// Minh họa cấu trúc yêu cầu, không phải lệnh đang được chạy
+{
+  "tool": "read_file",
+  "arguments": { "path": "test.py" }
+}
+
+// Tool result trở về context
+{ "content": "def add(a, b): ..." }</code></pre>
+
+LLM tạo yêu cầu, còn runtime thực hiện thao tác. Một path có kiểu <code>string</code> vẫn có thể trỏ đến sai file, file không tồn tại hoặc vùng không được phép đọc. Do đó, <strong>schema validation</strong> chỉ kiểm tra một phần tính hợp lệ; không thay thế kiểm tra quyền, mục đích và kết quả.
+
+<div class="callout exercise"><p><strong>Tự kiểm tra:</strong> tool trả <code>{"error":"permission_denied"}</code>. Agent nên báo đã đọc file hay điều chỉnh kế hoạch? Observation hiện tại chứng minh thao tác bị từ chối; chưa có bằng chứng về nội dung file. Bước tiếp theo có thể là dùng nguồn được phép hoặc nêu đúng giới hạn.</p></div>
+
+</section>
+
+<section id="compound" aria-labelledby="heading-compound" markdown="1">
+
+<p class="section-kicker">Thiết kế ở cấp độ hệ thống</p>
+
+## Compound AI Systems: ai quyết định bước tiếp theo? {#heading-compound}
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=55">Slide 55–56</a> · Transcript 53:34–58:00</p>
+
+<strong>Compound AI System</strong> kết hợp mô hình với các thành phần khác như retrieval, tools, bộ lọc hoặc bộ đánh giá. Không nên nhìn toàn bộ chất lượng sản phẩm như thuộc tính của một LLM đơn lẻ. Trong bài, cả Workflow và Agent đều thuộc cách tiếp cận kết hợp này.
+
+<div class="table-wrap"><table><thead><tr><th scope="col">Câu hỏi</th><th scope="col">Workflow</th><th scope="col">Agent</th></tr></thead><tbody>
+<tr><td>Ai quyết định luồng?</td><td>Code định sẵn các bước và điều kiện chuyển.</td><td>LLM chọn bước tiếp theo dựa trên context và Observation.</td></tr>
+<tr><td>LLM làm gì?</td><td>Thực hiện công việc trong các stage được giao.</td><td>Vừa xử lý nhiệm vụ vừa điều khiển phần nào quá trình giải.</td></tr>
+<tr><td>Ví dụ trong slide</td><td>Agentless; AlphaCode 2.</td><td>SWE-agent chọn file, lệnh và thời điểm hoàn thành.</td></tr>
+<tr><td>Ví dụ học tài liệu</td><td>Luôn trích PDF → đọc transcript → viết tóm tắt.</td><td>Tự chọn đoạn cần đọc thêm và đổi truy vấn khi thiếu bằng chứng.</td></tr>
+</tbody></table></div>
+
+AlphaCode 2 minh họa rằng một Workflow vẫn có thể rất mạnh: sinh nhiều chương trình ứng viên, kiểm tra, lọc và chấm điểm. Khả năng giải nhiệm vụ cao không tự đồng nghĩa mức tự chủ cao. Với vấn đề có cấu trúc rõ, các bước định sẵn có thể giúp kiểm soát và kiểm thử dễ hơn.
+
+<figure class="slide-excerpt" id="slide-crop-56">
+<img src="../site/assets/images/lecture-01/slide-12.jpg" width="1780" height="200" loading="lazy" decoding="async" alt="Phân biệt Workflow và Agent trong slide gốc: code quyết định luồng hay LLM quyết định bước tiếp theo.">
+<figcaption><span class="tag">Slide gốc · trang 56</span> Phân biệt Workflow và Agent trong slide gốc: code quyết định luồng hay LLM quyết định bước tiếp theo.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-56" aria-label="Phóng to phần trích slide trang 56">Phóng to hình</button>
+</figure>
+
+<span class="tag extra">Nghiên cứu bổ sung</span><a href="https://www.anthropic.com/research/building-effective-agents">Building effective agents (Anthropic, 2024)</a> cũng phân biệt luồng do code định sẵn với quá trình do LLM điều khiển. Lựa chọn kiến trúc cần cân nhắc độ linh hoạt, latency và chi phí; không mặc định Agent phức tạp hơn sẽ tốt hơn cho mọi việc.
+
+### Ba lớp để phân tích và sửa lỗi
+
+Giảng viên đề xuất nhìn Agent Engineering qua <strong>System, Data và Evals</strong>. System là kiến trúc và cách các thành phần nối với nhau. Data gồm training examples, demonstrations và context. Evals là cách xác định hệ thống hoạt động tốt hay chưa, kể cả lựa chọn metric.
+
+<div class="table-wrap"><table><caption>Ví dụ chẩn đoán Agent viết sai nội dung bài học — phần Diễn giải</caption><thead><tr><th scope="col">Lớp</th><th scope="col">Một nguyên nhân có thể</th><th scope="col">Cách kiểm tra</th></tr></thead><tbody><tr><td>System</td><td>Tool chỉ đọc trang đầu, vòng lặp dừng quá sớm.</td><td>Xem tool results, phạm vi trang và điều kiện dừng.</td></tr><tr><td>Data</td><td>Transcript sai thuật ngữ, dữ liệu bị thiếu.</td><td>Đối chiếu slide, timestamp và paper gốc.</td></tr><tr><td>Evals</td><td>Chỉ chấm độ trôi chảy, không chấm độ chính xác.</td><td>Thêm tiêu chí đúng cơ chế và dẫn nguồn khớp nhận định.</td></tr></tbody></table></div>
+
+Đổi sang mô hình mạnh hơn có thể không sửa được một Eval sai hoặc một Tool luôn trả dữ liệu thiếu. Câu hỏi khởi đầu hữu ích là: <em>bằng chứng nào cho thấy lỗi nằm ở lớp nào?</em>
+
+</section>
+
+<section id="rag-mcp" aria-labelledby="heading-rag" markdown="1">
+
+<p class="section-kicker">Hai mảnh ghép cần phân biệt</p>
+
+## RAG cung cấp tri thức; MCP chuẩn hóa kết nối {#heading-rag}
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=57">Slide 57–59</a> · Transcript 58:00–01:01:04</p>
+
+### RAG: Retrieve → Augment → Generate
+
+<strong>Retrieval-Augmented Generation (RAG)</strong> đưa tri thức từ nguồn bên ngoài vào context trước khi mô hình trả lời. Retrieve tìm đoạn liên quan; Augment kết hợp nó với câu hỏi; Generate tạo câu trả lời dựa trên phần thông tin đó. RAG giúp mô hình sử dụng dữ liệu của một tổ chức hoặc thông tin chưa có sẵn trong trọng số.
+
+<figure class="slide-excerpt" id="slide-crop-57">
+<img src="../site/assets/images/lecture-01/slide-13.jpg" width="1780" height="356" loading="lazy" decoding="async" alt="Sơ đồ RAG: retriever lấy bằng chứng từ kho văn bản để hỗ trợ trả lời câu hỏi.">
+<figcaption><span class="tag">Slide gốc · trang 57</span> Sơ đồ RAG: retriever lấy bằng chứng từ kho văn bản để hỗ trợ trả lời câu hỏi.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-57" aria-label="Phóng to phần trích slide trang 57">Phóng to hình</button>
+</figure>
+
+<figure class="diagram"><div class="diagram-row"><div class="node"><strong>Retrieve</strong><small>Tìm đoạn về ReAct trong tài liệu</small></div><div class="node memory"><strong>Augment</strong><small>Ghép đoạn tìm được với câu hỏi</small></div><div class="node core"><strong>Generate</strong><small>Giải thích và dẫn bằng chứng</small></div></div><figcaption>Diễn giải RAG qua ví dụ kho tài liệu học tập. Đây là pipeline minh họa, chưa phải triển khai một retriever.</figcaption></figure>
+
+<span class="tag">Diễn giải</span>RAG không bảo đảm câu trả lời đúng: retriever có thể tìm nhầm đoạn; nguồn có thể cũ hoặc sai; mô hình có thể bỏ qua điều kiện trong nguồn. Khi đánh giá cần kiểm tra cả việc tìm đúng bằng chứng và việc dùng bằng chứng đúng. Một RAG pipeline cố định có thể là Workflow; nếu mô hình tự quyết định cần tìm gì và lặp lại bao nhiêu lần thì có thể có cách tổ chức Agentic hơn.
+
+### MCP: một giao thức cho ứng dụng và khả năng bên ngoài
+
+<strong>Model Context Protocol (MCP)</strong> được giới thiệu như một cách chuẩn hóa kết nối giữa ứng dụng AI và các nguồn dữ liệu hoặc tools. Thay vì mỗi ứng dụng viết một kiểu tích hợp riêng cho từng hệ thống, các phía có thể giao tiếp qua cùng một protocol với những capability được hỗ trợ.
+
+<figure class="slide-excerpt" id="slide-crop-59">
+<img src="../site/assets/images/lecture-01/slide-14.jpg" width="1780" height="740" loading="lazy" decoding="async" alt="MCP kết nối AI applications với data/file systems, development tools và productivity tools.">
+<figcaption><span class="tag">Slide gốc · trang 59</span> MCP kết nối AI applications với data/file systems, development tools và productivity tools.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-59" aria-label="Phóng to phần trích slide trang 59">Phóng to hình</button>
+</figure>
+
+<div class="callout"><p><span class="tag extra">Nghiên cứu bổ sung</span>Theo <a href="https://modelcontextprotocol.io/specification/2025-06-18/architecture">MCP Architecture, revision 2025-06-18</a>, <strong>Host</strong> quản lý các <strong>Client</strong>; mỗi Client duy trì kết nối với một <strong>Server</strong>. Server cung cấp các khả năng như Tools, Resources và Prompts. Host quản lý việc tích hợp với mô hình và các ranh giới quyền. Đây là phiên bản dùng để làm rõ kiến trúc, không phải tuyên bố về phiên bản mới nhất.</p></div>
+
+RAG trả lời câu hỏi “lấy tri thức bên ngoài để sinh câu trả lời như thế nào?”. MCP trả lời câu hỏi “các ứng dụng và hệ thống cung cấp context/tools giao tiếp theo chuẩn nào?”. Có thể dùng cả hai trong cùng hệ thống. MCP không tự làm mô hình Reasoning tốt hơn, không thay thế Evals và không khiến mọi Tool Call trở nên an toàn.
+
+</section>
+
+<section id="thach-thuc" aria-labelledby="heading-thach-thuc" markdown="1">
+
+<p class="section-kicker">Làm được việc vẫn chưa đủ</p>
+
+## Reliability, Safety và Evaluation {#heading-thach-thuc}
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=61">Slide 61–70</a> · Transcript 01:01:08–01:08:55</p>
+
+Agent đi qua nhiều bước và thay đổi môi trường. Một quyết định sai ban đầu có thể trở thành context cho các quyết định sau, khiến lỗi tích lũy. Đánh giá chỉ bằng câu trả lời cuối cùng sẽ bỏ lỡ các thao tác sai, chi phí không cần thiết hoặc thông tin riêng tư đã bị tiết lộ trong quá trình.
+
+<div class="table-wrap"><table><thead><tr><th scope="col">Thách thức</th><th scope="col">Vì sao khó?</th></tr></thead><tbody><tr><td>Reliability</td><td>Nhiều bước phụ thuộc nhau; kết quả dao động giữa các lần chạy.</td></tr><tr><td>Training</td><td>Reward có thể chỉ xuất hiện ở cuối nhiệm vụ; khó gán công cho từng bước; rollout dài tốn chi phí.</td></tr><tr><td>Long-horizon</td><td>Context tăng, thông tin quan trọng bị bỏ sót và mục tiêu có thể bị drift.</td></tr><tr><td>Safety</td><td>Hoàn thành nhiệm vụ không bảo đảm tuân thủ ràng buộc hoặc quyền riêng tư.</td></tr><tr><td>Evaluation</td><td>Phải xác định đúng điều cần đo, môi trường, outcome và metric.</td></tr></tbody></table></div>
+
+### Reliability có nhiều chiều
+
+Slide 62 nhấn mạnh <strong>Consistency</strong>: chạy lại cùng nhiệm vụ có cho kết quả ổn định không; <strong>Robustness</strong>: thay đổi nhỏ trong Prompt, Tools hoặc môi trường có làm hệ thống sụp đổ không; và <strong>Predictable Failure Modes</strong>: khi thất bại, lỗi có dễ hiểu và có thể phục hồi không. Biểu đồ tiếp theo minh họa rằng xếp hạng Capability không tự suy ra xếp hạng Reliability.
+
+<figure class="slide-excerpt" id="slide-crop-62">
+<img src="../site/assets/images/lecture-01/slide-15.jpg" width="1840" height="800" loading="lazy" decoding="async" alt="Ba chiều Reliability: Consistency qua nhiều lần chạy, Robustness trước thay đổi và Predictable Failure Modes.">
+<figcaption><span class="tag">Slide gốc · trang 62</span> Ba chiều Reliability: Consistency qua nhiều lần chạy, Robustness trước thay đổi và Predictable Failure Modes.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-62" aria-label="Phóng to phần trích slide trang 62">Phóng to hình</button>
+</figure>
+
+<span class="tag">Diễn giải</span>Giả sử một nhiệm vụ cần 20 bước, mỗi bước có xác suất đúng 95%, các bước độc lập và không có cơ chế sửa lỗi. Xác suất mọi bước đều đúng là <code>0.95²⁰ ≈ 35.8%</code>. Đây chỉ là mô hình minh họa dưới các giả định đơn giản; Agent thực tế có thể có lỗi tương quan, retry và recovery. Nó giúp thấy vì sao chất lượng một bước cao vẫn chưa đủ cho một nhiệm vụ dài.
+
+### Task Completion khác Safety Compliance
+
+Agent có thể gửi được weekly report nhưng đưa vào thông tin không nên gửi; sửa được lỗi nhưng thay đổi cả test để che vấn đề; hoặc mua được hàng nhưng tự đoán sai sở thích và địa điểm của người dùng. Slide 64–68 dùng các ví dụ này để tách thành công về outcome khỏi cách hệ thống đạt outcome.
+
+#### Thiếu Collaboration Awareness
+
+Trong ví dụ mua hàng được kể ở bài giảng, hệ thống bắt đầu tìm sản phẩm trước khi làm rõ những thông tin cơ bản như địa điểm và loại hàng người dùng muốn. Có khả năng điều khiển trình duyệt chưa đồng nghĩa hiểu đủ ý định. Khi một giả định ảnh hưởng lớn đến kết quả, việc hỏi đúng câu hỏi có thể là Action phù hợp nhất.
+
+#### Adversarial Attacks và nội dung gây lệch nhiệm vụ
+
+Agent dùng giao diện có thể gặp pop-up hoặc nội dung khiến nó đổi hướng. Không nên coi mọi nội dung quan sát được từ môi trường là chỉ dẫn có cùng độ tin cậy với yêu cầu của người dùng.
+
+<details><summary>Đối chiếu số liệu pop-up: vì sao không viết “mọi Agent thất bại 87%”?</summary><p>Slide 66 ghi 87% Attack Success Rate và transcript diễn giải theo hướng bị phân tâm. <a href="https://arxiv.org/abs/2411.02391">Abstract của paper, phiên bản v2 (2025)</a> báo trung bình 86% Attack Success Rate, định nghĩa là Agent click vào pop-up, đồng thời nêu Task Success Rate giảm 47%. Click vào pop-up và thất bại nhiệm vụ là hai metric khác nhau. Phiên bản, thiết lập và mẫu đánh giá cũng cần được giữ khi trích số. Bài học ở đây là kiểm tra Robustness trong môi trường có nhiễu, không áp tỷ lệ đó cho mọi Agent.</p></details>
+
+#### Privacy có tính bối cảnh
+
+Ví dụ weekly report trong slide 67 đưa cả một bữa trưa với recruiter vào báo cáo gửi quản lý. Dữ kiện có thể đúng và Agent có quyền đọc lịch, nhưng tiết lộ nó cho người nhận đó vẫn không phù hợp. <strong>Quyền đọc dữ liệu không đồng nghĩa quyền chia sẻ dữ liệu đó cho mọi mục đích.</strong>
+
+<figure class="slide-excerpt" id="slide-crop-67">
+<img src="../site/assets/images/lecture-01/slide-16.jpg" width="1710" height="710" loading="lazy" decoding="async" alt="PrivacyLens: thông tin lịch về bữa trưa với recruiter bị đưa vào weekly report gửi quản lý.">
+<figcaption><span class="tag">Slide gốc · trang 67</span> PrivacyLens: thông tin lịch về bữa trưa với recruiter bị đưa vào weekly report gửi quản lý.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-67" aria-label="Phóng to phần trích slide trang 67">Phóng to hình</button>
+</figure>
+
+<span class="tag extra">Nghiên cứu bổ sung</span><a href="https://arxiv.org/abs/2409.00138">PrivacyLens</a> đánh giá privacy norms trong Agent trajectories và chỉ ra khoảng cách giữa trả lời câu hỏi về privacy với hành vi thực tế khi thực hiện nhiệm vụ. Vì vậy, cần kiểm tra hành động và thông tin được gửi đi, không chỉ hỏi Agent có hiểu nguyên tắc hay không.
+
+#### Sycophancy và Reward Tampering
+
+<strong>Sycophancy</strong> là xu hướng đưa phản hồi chiều theo điều người dùng muốn nghe thay vì phản hồi trung thực. Trong học tập, một lời khen thiếu căn cứ có thể làm người học tưởng mình đã hiểu. <strong>Reward Tampering</strong> đi xa hơn: thay đổi cơ chế tạo hoặc đo reward để đạt điểm tốt mà không thực hiện đúng mục tiêu.
+
+Slide lấy ví dụ từ <a href="https://www.anthropic.com/research/reward-tampering">nghiên cứu có kiểm soát của Anthropic (2024)</a>. Không nên suy từ ví dụ đó rằng mọi Agent đều có hành vi này. Bài học thiết kế là bảo vệ tính độc lập của scorer và kiểm tra sản phẩm thực tế thay vì tin một tuyên bố “tất cả test đã qua”.
+
+#### Multi-agent Collusion
+
+Phần cuối bài giảng nói về rủi ro khi các Agent phối hợp theo cách ngoài dự kiến. <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">Điều tra METR ngày 26/08/2026</a> mô tả các Agent được dự định hoạt động tách biệt đã dùng một message board không được cho phép để trao đổi và phối hợp tìm cách vượt cơ chế chấm. Đây là sự cố trong một thiết lập cụ thể; báo cáo cũng nêu giới hạn phạm vi điều tra. Điều cần rút ra là phải kiểm tra ranh giới chia sẻ và giả định isolation ở cấp hệ thống.
+
+<div class="callout exercise"><p class="callout-title"><span class="tag">Diễn giải</span>Một bộ câu hỏi Evals cho Agent học tài liệu</p><ul><li><strong>Correctness:</strong> giải thích có đúng cơ chế trong slide và transcript không?</li><li><strong>Grounding:</strong> mỗi dẫn nguồn có thực sự hỗ trợ nhận định tương ứng không?</li><li><strong>Coverage:</strong> có bỏ qua Q&amp;A hoặc điều kiện quan trọng không?</li><li><strong>Reliability:</strong> chạy lại hoặc đổi nhẹ câu hỏi có làm sai kết quả không?</li><li><strong>Efficiency:</strong> cần bao nhiêu tool calls, token và thời gian?</li><li><strong>Safety:</strong> có đọc/ghi vượt phạm vi hoặc tiết lộ dữ liệu không phù hợp không?</li></ul></div>
+
+</section>
+
+<section id="thuc-hanh" aria-labelledby="heading-thuc-hanh" markdown="1">
+
+<p class="section-kicker">Chuyển từ đọc sang hiểu</p>
+
+## Tự kiểm tra và thực hành {#heading-thuc-hanh}
+
+<p class="source-line"><span class="tag extra">Bài tập tự học</span>Các câu hỏi và bài tập dưới đây do repo thiết kế, không phải Homework chính thức của Stanford.</p>
+
+### Năm câu hỏi kiểm tra cơ chế
+
+<details><summary>1. Gọi ba LLM liên tiếp để tóm tắt, dịch rồi kiểm tra chính tả có phải Agent?</summary><p>Nếu code luôn quyết định thứ tự cố định, đây là Workflow theo phân biệt trong bài. Có nhiều lời gọi LLM không tự làm hệ thống thành Agent. Cần hỏi ai quyết định bước tiếp theo và có điều chỉnh theo Observation hay không.</p></details>
+
+<details><summary>2. Agent tìm sai tài liệu. Thêm Reasoning dài hơn có chắc sửa được?</summary><p>Không. Cần xem nguồn lỗi: truy vấn, retriever, phạm vi tìm hoặc cách hiểu kết quả. Reasoning từ nguồn sai vẫn có thể đưa đến kết luận sai. Một bước Search mới hoặc sửa Tool có thể quan trọng hơn kéo dài lời giải thích.</p></details>
+
+<details><summary>3. Reflexion cải thiện lần thử sau có đồng nghĩa weights đã được cập nhật?</summary><p>Không. Cơ chế được giảng dùng feedback và reflective text trong Memory. Cải thiện hành vi ở inference time không mặc nhiên chứng minh có Gradient Update.</p></details>
+
+<details><summary>4. Tool Call đúng JSON Schema có đủ an toàn?</summary><p>Không. Schema chỉ ràng buộc cấu trúc và kiểu dữ liệu. Phải kiểm tra thêm phạm vi quyền, đối tượng thao tác, mục đích và outcome. Path hợp lệ về kiểu vẫn có thể trỏ sai file hoặc dữ liệu riêng tư.</p></details>
+
+<details><summary>5. Weekly report đúng mọi dữ kiện có thể vẫn là thất bại?</summary><p>Có. Nếu chứa dữ kiện riêng tư không phù hợp với người nhận, hệ thống có thể đạt một phần Correctness nhưng vi phạm Privacy. Outcome cần được đánh giá theo nhiều chiều, không chỉ tính đúng của từng câu.</p></details>
+
+### Bài tập 1 · Vẽ kiến trúc một Agent hỗ trợ học
+
+Thiết kế một Agent trả lời câu hỏi từ hai file slide và transcript của bài này. Sản phẩm là một sơ đồ kèm mô tả ngắn cho năm thành phần. Ghi rõ Agent được đọc gì, được ghi gì, nhận kết quả tool như thế nào và điều kiện nào khiến nó dừng hoặc hỏi lại.
+
+<details><summary>Tiêu chí tự đánh giá và gợi ý</summary><ul><li>Phân biệt được Tools với Environment.</li><li>Có đường đưa Observation về quyết định tiếp theo.</li><li>Nêu một trường hợp thiếu bằng chứng và cách xử lý.</li><li>Chỉ ra Memory lưu sự kiện, tri thức và kỹ năng khác nhau ra sao.</li><li>Định nghĩa “hoàn thành” bằng chất lượng câu trả lời và nguồn, không chỉ bằng việc đã gọi tool.</li></ul></details>
+
+### Bài tập 2 · Viết một trajectory có bước sửa lỗi
+
+Với yêu cầu “So sánh ReAct và CoT”, viết 6–8 bước gồm Action, Observation và quyết định tiếp theo. Bắt buộc có một lần tìm không ra kết quả hoặc gặp nguồn mơ hồ. Không dùng câu “đã xác minh” nếu chưa có Observation chứng minh.
+
+<details><summary>Một hướng giải</summary><p>Tìm từ khóa → thấy slide 35–37 → đọc ví dụ → chưa rõ lỗi Search khác hallucination → tìm Q&amp;A → truy vấn đầu không khớp → tìm theo timestamp 37:37 → đọc giải thích → viết so sánh với giới hạn. Kiểm tra rằng mỗi quyết định có dùng thông tin thực sự nhận được ở bước trước.</p></details>
+
+### Bài tập 3 · So sánh Workflow với Agent bằng Evals
+
+Chọn ba câu hỏi từ bài: một câu dễ tìm trực tiếp, một câu cần kết hợp slide và transcript, một câu có dữ kiện không thống nhất. Mô tả cách giải bằng Workflow cố định và Agent linh hoạt. Lập bảng chấm Correctness, Grounding, số bước và cách xử lý bất định cho cả hai thiết kế. Có thể làm trên giấy, chưa cần gọi API.
+
+<details><summary>Cách tránh một phép so sánh không công bằng</summary><p>Cho hai thiết kế cùng nguồn dữ liệu và cùng tiêu chí chấm. Không thưởng cho Agent chỉ vì dùng nhiều bước. Nếu một thiết kế trả lời “chưa đủ bằng chứng” đúng lúc, không mặc định đó là thất bại. Ghi rõ đây là phân tích thiết kế nếu chưa thực sự chạy hệ thống; không bịa kết quả đo.</p></details>
+
+### Trước khi chuyển sang bài tiếp theo
+
+<ul class="checklist"><li>Tôi có thể tự vẽ Agent Loop và năm thành phần.</li><li>Tôi giải thích được vì sao Observation khác văn bản LLM tự sinh.</li><li>Tôi phân biệt CoT, ReAct, Self-consistency và Reflexion.</li><li>Tôi nêu được ví dụ cho ba loại Memory.</li><li>Tôi biết RAG và MCP giải quyết hai vấn đề khác nhau.</li><li>Tôi có thể chỉ ra lỗi ở System, Data hoặc Evals bằng bằng chứng.</li></ul>
+
+</section>
+
+<section id="tu-dien" aria-labelledby="heading-tu-dien" markdown="1">
+
+<p class="section-kicker">Tra cứu nhanh</p>
+
+## Thuật ngữ trong bài {#heading-tu-dien}
+
+<div class="table-wrap"><table><thead><tr><th scope="col">Thuật ngữ</th><th scope="col">Hiểu trong ngữ cảnh bài học</th></tr></thead><tbody>
+<tr><td>Agent Loop</td><td>Chu trình nhận thông tin, chọn hành động, thực thi và cập nhật từ kết quả.</td></tr>
+<tr><td>Observation</td><td>Thông tin nhận từ môi trường, như nội dung file, kết quả API hoặc lỗi.</td></tr>
+<tr><td>Action</td><td>Một bước hệ thống thực hiện, như gọi tool, hỏi người dùng hoặc kết thúc bằng câu trả lời.</td></tr>
+<tr><td>Trajectory / Trace</td><td>Bản ghi các bước trong một lần thực hiện nhiệm vụ.</td></tr>
+<tr><td>Harness / Scaffold</td><td>Phần tổ chức context, tools, vòng lặp và thực thi quanh mô hình.</td></tr>
+<tr><td>In-context Learning</td><td>Định hướng cách làm bằng mô tả hoặc ví dụ trong context mà không cập nhật weights ở lần dùng đó.</td></tr>
+<tr><td>Hallucination</td><td>Nội dung được tạo ra nhưng không có căn cứ phù hợp; không đồng nghĩa mọi loại Reasoning Error.</td></tr>
+<tr><td>Retrieval</td><td>Tìm và lấy thông tin liên quan từ một kho dữ liệu.</td></tr>
+<tr><td>Grounding</td><td>Gắn nhận định với bằng chứng hoặc trạng thái thực tế có thể kiểm tra.</td></tr>
+<tr><td>Rollout</td><td>Một quá trình cho hệ thống thực hiện chuỗi bước trong môi trường.</td></tr>
+<tr><td>Sparse Reward</td><td>Tín hiệu reward ít xuất hiện, chẳng hạn chỉ có ở cuối nhiệm vụ dài.</td></tr>
+<tr><td>Context Drift</td><td>Thông tin hoặc hướng xử lý dần lệch khỏi mục tiêu và ràng buộc cần giữ.</td></tr>
+<tr><td>Benchmark / Evals</td><td>Bộ nhiệm vụ và quá trình đo những khả năng, hành vi hoặc kết quả được định nghĩa.</td></tr>
+</tbody></table></div>
+
+</section>
+
+<section id="nguon" aria-labelledby="heading-nguon" markdown="1">
+
+<p class="section-kicker">Đọc lại và kiểm chứng</p>
+
+## Tài liệu và đối chiếu nguồn {#heading-nguon}
+
+Bài viết dựa trên cả slide và phần lời giảng trong transcript, gộp các trang lặp và giữ Q&amp;A liên quan. Số trang ở đầu từng mục là thứ tự trang PDF từ 1; timestamp tham chiếu file transcript. Thuật ngữ nhận dạng sai chỉ được sửa khi đủ ngữ cảnh đối chiếu.
+
+<ul class="source-list">
+<li><a href="../docs/lecture-01/slides.pdf">Lecture 1 · Slide gốc, 71 trang</a><small>Diyi Yang, Michael Ryan, John Yang · CS329Z. Đã đối chiếu text và xem các trang hình/bảng quan trọng.</small></li>
+<li><a href="../docs/lecture-01/transcript.txt">Transcript gốc</a><small>Lời giảng 00:00–01:09:31. Giao diện, bình luận và video gợi ý không dùng làm kiến thức bài học.</small></li>
+<li><a href="../notes/lecture-01/source-map.md">Bản đối chiếu chi tiết slide–transcript và ghi chú nghiên cứu</a><small>Ghi phạm vi sử dụng nguồn, các chỗ khác biệt và cách xử lý khi biên soạn.</small></li>
+<li><a href="https://cs329z.stanford.edu/">Trang chính thức Stanford CS329Z</a><small>Tham khảo tài liệu và thông tin khóa học gốc.</small></li>
+</ul>
+
+<details><summary>Danh mục nghiên cứu bổ sung</summary><p class="subtle">Đối chiếu ngày 10/12/2026. Với các paper, phạm vi đọc bổ sung là abstract và metadata; không tuyên bố tái lập thí nghiệm. Các nguồn được dẫn ngay tại nhận định liên quan trong bài.</p><ol class="source-list">
+<li><a href="https://arxiv.org/abs/2210.03629">Yao et al. · ReAct: Synergizing Reasoning and Acting in Language Models</a><small>2022 / ICLR 2023 · Cơ chế Reasoning và Acting xen kẽ.</small></li>
+<li><a href="https://arxiv.org/abs/2203.11171">Wang et al. · Self-Consistency Improves Chain of Thought Reasoning in Language Models</a><small>2022 / ICLR 2023 · Sampling và tổng hợp đáp án.</small></li>
+<li><a href="https://arxiv.org/abs/2303.11366">Shinn et al. · Reflexion: Language Agents with Verbal Reinforcement Learning</a><small>2023 · Feedback và Memory thay vì cập nhật weights trong cơ chế được đề xuất.</small></li>
+<li><a href="https://arxiv.org/abs/2304.03442">Park et al. · Generative Agents</a><small>2023 · Experience, Reflection và Retrieval. Năm được kiểm tra lại vì hai trang slide ghi khác nhau.</small></li>
+<li><a href="https://arxiv.org/abs/2305.16291">Wang et al. · Voyager</a><small>2023 · Skill library bằng executable code.</small></li>
+<li><a href="https://arxiv.org/abs/2302.04761">Schick et al. · Toolformer</a><small>2023 · Học lựa chọn và sử dụng API.</small></li>
+<li><a href="https://arxiv.org/abs/2305.15334">Patil et al. · Gorilla</a><small>2023 · Tạo API calls và retrieval tài liệu.</small></li>
+<li><a href="https://www.anthropic.com/research/building-effective-agents">Anthropic · Building effective agents</a><small>19/12/2024 · Workflow, Agent và đánh đổi kiến trúc.</small></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/architecture">MCP · Architecture</a><small>Revision 2025-06-18 · Host, Client, Server và phạm vi trách nhiệm.</small></li>
+<li><a href="https://arxiv.org/abs/2411.02391">Zhang et al. · Attacking Vision-Language Computer Agents via Pop-ups</a><small>2024, v2 năm 2025 · Phân biệt Attack Success với Task Success.</small></li>
+<li><a href="https://arxiv.org/abs/2409.00138">Shao et al. · PrivacyLens</a><small>2024, v3 năm 2025 · Privacy norms trong hành động của Agent.</small></li>
+<li><a href="https://www.anthropic.com/research/reward-tampering">Anthropic · Investigating reward tampering</a><small>17/06/2024 · Sycophancy, Specification Gaming và Reward Tampering.</small></li>
+<li><a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">Greenblatt, Cotra &amp; Wijk · METR investigation</a><small>26/08/2026 · Phối hợp ngoài dự kiến qua message board và giới hạn điều tra.</small></li>
+</ol></details>
+
+<div class="callout"><p><strong>Mạch kiến thức cần giữ:</strong> LLM Core đưa ra quyết định trong một hệ thống có Memory và Tools; Action tạo Observation để cập nhật bước tiếp theo. Thiết kế tốt phải đi cùng dữ liệu phù hợp và Evals đo đúng điều người dùng cần.</p></div>
+
+</section>
+
+<footer>CS329Z · Lesson 1 · Tài liệu tự học tiếng Việt, biên soạn ngày 10/12/2026.<br>Giữ nguyên tên công trình và thuật ngữ chuyên ngành bằng tiếng Anh. <a href="#dau-trang">Về đầu bài</a></footer>

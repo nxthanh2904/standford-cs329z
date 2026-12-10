@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="@@DESCRIPTION@@">
+  <title>@@TITLE@@ · CS329Z</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body>
+<a class="skip" href="#noi-dung">Đến nội dung bài học</a>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" id="reading-progress"></div></div>
+<div class="layout">
+  <aside class="sidebar" aria-label="Điều hướng bài học">
+    <a class="brand" href="../index.html">CS329Z</a>
+    <p class="course-name">Engineering AI Agents<br>Tài liệu tự học tiếng Việt</p>
+    <details open id="navigation">
+      <summary>Mục lục bài học</summary>
+      <nav aria-label="Mục lục bài học">@@NAV@@</nav>
+    </details>
+    <div class="side-footer"><a href="../index.html">Mục lục khóa học</a><br><a href="@@PDF@@">Slide gốc</a><br><a href="@@TRANSCRIPT@@">Transcript gốc</a></div>
+  </aside>
+  <main id="noi-dung">
+  <article class="reading">@@ARTICLE@@</article>
+  </main>
+</div>
+<dialog class="slide-viewer" id="slide-viewer" aria-labelledby="slide-viewer-title">
+  <div class="slide-viewer-bar"><h2 id="slide-viewer-title">Phần trích slide</h2><button class="button" type="button" id="close-slide-viewer" autofocus>Đóng hình</button></div>
+  <div class="slide-viewer-content" tabindex="0" aria-label="Hình slide phóng to"><img id="slide-viewer-image" alt=""></div>
+</dialog>
+<script src="../assets/js/lecture.js" defer></script>
+</body>
+</html>

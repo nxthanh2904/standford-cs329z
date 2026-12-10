@@ -1,0 +1,1058 @@
+
+
+VN
+
+Bỏ qua điều hướng
+Tìm kiếm
+
+
+
+
+Tạo
+
+
+Hình ảnh đại diện
+What Are AI Agents? Agentic Systems Explained | Stanford CS329Z Lecture 1 with Diyi Yang
+Stanford Online
+Stanford Online
+1,38 Tr người đăng ký
+
+Đăng ký
+
+10 N
+
+
+
+
+
+736.138 lượt xem  10 thg 11, 2026  #Stanford #AIAgents #AgenticAI
+Browse Stanford's online courses in Agentic AI: https://stanford.io/4AIRb2z
+
+Lecture Overview:
+What is an AI agent, and how is it different from an LLM workflow? In the first lecture of Stanford CS329Z: Engineering AI Agents (Fall 2026), Stanford professor Diyi Yang traces the history of agents from the 1973 actor model to ReAct and AutoGPT, breaks down the anatomy of a modern LLM agent (LLM core, planning and reasoning, memory, tools, and environment), and explains why the most powerful agent may not be the most reliable one. She also covers course logistics and the key challenges for agents: reliability, training, safety, and evaluation.
+
+Speaker: Diyi Yang
+
+Diyi Yang is an assistant professor in the Computer Science Department at Stanford University, also affiliated with the Stanford NLP Group, Stanford HCI Group and Stanford Human Centered AI Institute. Her research focuses on human-centered LLMs and human-AI interaction.  She is a recipient of IEEE “AI 10 to Watch” (2020), Microsoft Research Faculty Fellowship (2021), NSF CAREER Award (2022), and a Sloan Research Fellowship (2024).
+
+Chapters:
+0:00 Welcome & instructor introductions
+1:18 Course overview & logistics
+7:40 A short history of AI agents
+14:00 ReAct, BabyAGI & AutoGPT: the agent boom
+19:06 Q&A: Will model capabilities saturate?
+22:05 Anatomy of an LLM agent
+28:19 Planning & reasoning: CoT, ReAct, Reflexion
+36:52 Q&A: ReAct vs. chain of thought
+40:39 Multi-agent debate & orchestration
+43:12 Agent memory: episodic, semantic, procedural
+46:30 Tool use: Toolformer & Gorilla
+53:31 Compound AI systems: workflows vs. agents
+58:41 Tool calls & Model Context Protocol (MCP)
+1:01:05 Key challenges: reliability, safety & privacy
+
+Course website: https://cs329z.stanford.edu/
+
+Watch the full CS329Z playlist:    • Stanford CS329Z Engineering AI Agents | Au...  
+
+Recorded 9/23/2026 in CS329Z: Engineering AI Agents, a graduate course at Stanford University taught by Diyi Yang, Michael Ryan, and John Yang.
+
+#AIAgents #AgenticAI #Stanford
+Diyi Yang introduces the fundamental architecture and history of AI agents, tracing their development from early software entities to modern systems powered by large language models. The lecture covers core components like planning, memory, and tool usage, while emphasizing hands-on building and evaluation practices for designing robust agentic workflows.
+Tóm tắt
+
+Thành phần nội dung
+Bản lồng tiếng tự động
+Bản âm thanh của một số ngôn ngữ đã được tạo tự động. Tìm hiểu thêm
+Đặt câu hỏi
+Tìm câu trả lời, khám phá nhiều chủ đề và hơn thế nữa
+
+Đặt câu hỏi
+Phân cảnh
+
+Xem tất cả
+Bản chép lời
+Theo dõi nội dung video bằng bản chép lời.
+
+
+Hiện bản chép lời
+
+Stanford Online
+1,38 Tr người đăng ký
+Video
+Giới thiệu
+
+Linkedin
+
+Instagram
+
+Facebook
+
+Twitter
+Chi tiết video
+Ngày
+10 thg 11, 2026
+Lượt xem
+736.138
+Lượt thích
+10.000
+205 bình luận
+Thành Nguyễn Xuân
+Thêm bình luận...
+
+@Abubakar-c3r7i
+4 tuần trước
+It is incredibly satisfying that you can study Stanford content without setting foot in Stanford
+
+236
+
+
+Phản hồi
+
+
+2 phản hồi
+
+@aarushrathore1276
+4 tuần trước
+finally this course is out too. Thanks Stanford Online team
+
+153
+
+
+
+Phản hồi
+
+
+@tiffanygemborgo
+4 tuần trước (đã chỉnh sửa)
+Very exciting to see new classes being made about AI agents!
+
+31
+
+
+
+Phản hồi
+
+
+@pungentsauce7975
+3 tuần trước
+I have to study this entire course for my job bro
+
+8
+
+
+Phản hồi
+
+
+@Mr.Masthan
+4 tuần trước
+Hi CS329Z course team, it's vry incredible and avery generous to made tremendous course materials for Non Stanford students and for this we will always be very grateful to your generosity. Could you please unhide the remaining 11 videos as well. Thanks
+
+27
+
+
+Phản hồi
+
+
+1 phản hồi
+
+@suryakanthchilla4643
+4 tuần trước
+This deserves way more views.
+
+9
+
+
+Phản hồi
+
+
+@王金絹
+3 tuần trước
+My 5-minute break turned into watching the entire video.
+
+3
+
+
+Phản hồi
+
+
+@SwamyS-c6n
+3 tuần trước
+Respect for all the effort behind this.
+
+3
+
+
+Phản hồi
+
+
+@univciencia
+9 ngày trước
+Excelent video¡
+
+
+
+Phản hồi
+
+
+@shwethashivaprasad5135
+6 ngày trước
+This channel deserves more recognition.
+
+
+
+Phản hồi
+
+
+@windmaple
+4 tuần trước
+Finally this is online! 
+
+2
+
+
+
+Phản hồi
+
+
+@AshishDebnath-b9j
+4 ngày trước
+That ending was perfect.
+
+
+
+Phản hồi
+
+
+@JohnWagara
+2 tuần trước
+This deserves a standing ovation.
+
+
+
+Phản hồi
+
+
+@AwesomeHighlifeMusic
+7 ngày trước
+Got to love Youtubeversity 
+
+1
+
+
+Phản hồi
+
+
+@nskuntal922
+4 tuần trước
+Whoever edits these videos deserves a raise.
+
+1
+
+
+Phản hồi
+
+
+@AnkitaPrajapati-t7t
+4 tuần trước
+This is what quality content looks like.
+
+1
+
+
+Phản hồi
+
+
+@RaviYadav-cz9ob
+3 tuần trước
+Can t stop recommending this.
+
+1
+
+
+Phản hồi
+
+
+@sumanmallinatha
+2 tuần trước
+This is pure gold.
+
+
+
+Phản hồi
+
+
+@lbx2002
+3 tuần trước (đã chỉnh sửa)
+. Exceptional knowledge
+
+
+
+Phản hồi
+
+
+@ShivuTalavar-j4p2j
+2 tuần trước
+YouTube knew exactly what I needed today.
+
+
+
+Phản hồi
+
+    
+Bản chép lời
+
+
+Tìm trong bản chép lời
+Tìm trong bản chép lời
+
+Phân cảnh 1: Welcome & instructor introductions
+0:000 giâyWelcome, everyone.
+0:066 giâyThis is CS329Z-- Engineering AI Agents. And today is the introduction to agentic systems.
+0:1515 giâyI'm Diyi Yang, an assistant professor in computer science here, and I'm co-teaching this course with Michael Ryan and John Yang.
+0:2323 giâyToday, we will cover logistics and also give you a short history of agents, what agent is made of and also the open problems we will work on this quarter.
+0:3434 giâyI'll first let Michael and John introduce themselves. Hi, everyone. I'm Michael.
+0:3939 giâyI'm a second year PhD student here at Stanford, and I'm advised by Diyi and Percy. So my research is on open-source human-centered AI.
+0:4949 giâyAnd in the past agent-related work, I've worked on the DSPy framework for programming, not prompting language models.
+0:5757 giâySo that's my little claim to agents. Hi, my name is John. I'm a third year PhD at Stanford. I'm advised by Diyi.
+1:051 phút, 5 giâyAnd in the past I've worked on coding agents and coding evaluations.
+1:101 phút, 10 giâySo I created a SWE-bench SWE-agent, program bench SWE-smith if you've heard of those works. Yeah.
+Phân cảnh 2: Course overview & logistics
+1:181 phút, 18 giâyGreat.
+1:191 phút, 19 giâyOK, so with the instructor team, I want to formally welcome you to this course.
+1:261 phút, 26 giâyThe primary contact to reach out to us is to use Ed Discussion. If you want to be added to it, just send us an email.
+1:331 phút, 33 giâyWe prefer you send everything to this email list so that we can take care of your requests very quickly.
+1:411 phút, 41 giâyThe website will maintain all the lectures, slides, and homeworks. So that's your primary website to check out.
+1:491 phút, 49 giâyIf you haven't enrolled in Ed Discussion, please do since we post a lot of announcements there as well.
+1:551 phút, 55 giâySo in today's lecture, in addition to the logistics I'll mention in a few seconds, we are going to provide a history of agents.
+2:052 phút, 5 giâyThere is actually a really long history behind agents. We will talk about agent architecture. This is the core content today.
+2:122 phút, 12 giâyAnd then compound the AI systems-- RAG, tool use, and MCP.
+2:172 phút, 17 giâyWe will end with a brief highlight of key challenges, including the recent multi-agent risk and collusion we have been seeing.
+2:262 phút, 26 giâySo let's get started. Why we create CS329Z?
+2:322 phút, 32 giâySo when we think about large language models, agents these days, there seems to be very different perspectives involved.
+2:392 phút, 39 giâyYou can take a modeling perspective. You can also take a system perspective. A lot of what we do is actually around engineering.
+2:482 phút, 48 giâyAnd if you think about that, LLM people I think they know how models are trained, pretraining, post-training, prompting, alignment, and evaluation.
+2:582 phút, 58 giâyOn the other side, system people know how to build a reliable tools systems.
+3:043 phút, 4 giâyMore related to agents, we have tools, APIs, environment, and infrastructure.
+3:103 phút, 10 giâySo the expectation for this course is that we are going to cover a lot of the foundations.
+3:163 phút, 16 giâyBut more importantly, we want it to be more hands-on building plus evaluation of agents.
+3:233 phút, 23 giâyA quick glance of the content.
+3:253 phút, 25 giâySo week 1 to week 5, we will talk about large language models for builders with a highlight of retrieval augmented generation and its variants in many, many follow-up agent architectures.
+3:393 phút, 39 giâyTool use and function call will be another highlight here.
+3:433 phút, 43 giâyWe will slowly move to agent design, training, and scaffolding, and also the design of agent memory as well as orchestration and multi-agent systems.
+3:553 phút, 55 giâyThe second half of this course, we are going to have optimization, harness, and data for agentic systems, data quality, data selection, et cetera.
+4:054 phút, 5 giâyThe evaluation, the benchmark design will also be highlighted in different ways.
+4:114 phút, 11 giâyAgent safety and guardrail will also have two special highlights of coding agent and also a more emerging topic called the proactive agents.
+4:244 phút, 24 giâyWe have actually two special teams who are going to show up in our class this quarter.
+4:314 phút, 31 giâyFirst, we will welcome the terminal bench team to talk about how they design Terminal-Bench and a lot of questions you can share with them.
+4:414 phút, 41 giâyWe will also welcome the SWE-bench team to come to chat with us.
+4:454 phút, 45 giâySo for both lectures, it will be a team reunion from those two teams that created a very fundamental evaluations in our field.
+4:564 phút, 56 giâyCourse policy.
+4:574 phút, 57 giâyFirst, I think the biggest message that I want to highlight is that you should use AI to learn.
+5:065 phút, 6 giâyYou may want to get yourself familiar with the Stanford honor code.
+5:105 phút, 10 giâyAnd laptop use is only allowed for taking notes, et cetera, and we strongly discourage the use during the lecture so that you can be more focused.
+5:225 phút, 22 giâyPrerequisite and compute.
+5:245 phút, 24 giâySo first, we strongly recommend that you have taken any NLP or large language model-related training.
+5:325 phút, 32 giâyYou are expected to know basic LLMs since we are not going to cover fine-tuning or pretraining or alignment, et cetera.
+5:405 phút, 40 giâyIn terms of compute, we are very grateful that Laude Institute gives each student $200 in terms of credits.
+5:485 phút, 48 giâyAnd the Thinking Machine will provide a $250 for Tinker credits.
+5:555 phút, 55 giâyI want to switch a little bit to conclude the logistics section by showing you a figure.
+6:016 phút, 1 giâyThis is just a specific instance of what's happening today.
+6:086 phút, 8 giâyWith a lot of data, if you show on the top, this is actually homework score from two populations, people who use AI and the people who do not use AI.
+6:196 phút, 19 giâyVery interestingly, I think with AI, everyone's homework score are just so great.
+6:256 phút, 25 giâyBut then if you look at the bottom, this is actually the exam score for the same population.
+6:306 phút, 30 giâyBefore using AI, this is definitely more shifted towards 100 here.
+6:366 phút, 36 giâyWith AI, we have way more people did worse in their exams.
+6:416 phút, 41 giâyAnd I think we see this kind of pattern very frequent these days.
+6:466 phút, 46 giâyThe second example that I want to share with you is actually from Anthropic.
+6:516 phút, 51 giâyThey did a study with their own engineers to figure out how the use of coding agents actually impact coding.
+7:007 phútAs you can see from the left side, if you use AI, the task completion time actually decreased.
+7:067 phút, 6 giâyBut then on the right, the quiz score in terms of your mastery actually significantly decreased.
+7:137 phút, 13 giâyThat is, despite the coding agent that can give us 1,000 lines of code, it's a little bit unclear whether we fully understand such AI output.
+7:227 phút, 22 giâySo with that, I want to conclude the logistics by saying that we really hope that you can use AI to learn how to learn.
+7:307 phút, 30 giâyAnd this is really just about you and your CS329Z. With that, any quick questions for logistics?
+7:387 phút, 38 giâyOK.
+Phân cảnh 3: A short history of AI agents
+7:417 phút, 41 giâyIf there is no question, we will continue to the history of agents.
+7:467 phút, 46 giâyOne thing that I do want to mention is that the learning objective today is for you all to get familiar with agent loop
+7:547 phút, 54 giâyon top of large language models and the different key components. So let's get started.
+8:018 phút, 1 giâyThis is a word that's probably very, very popular today.
+8:058 phút, 5 giâyAnd what I'm going to do next is to trace where this idea actually came from, how it developed over the decades,
+8:128 phút, 12 giâyand why it suddenly took off with large language models.
+8:198 phút, 19 giâyIf you look at the more linguistic side of agents, the word agent actually comes from Latin, meaning that one who acts.
+8:288 phút, 28 giâyAnd this term also entered English in the late 14th century.
+8:358 phút, 35 giâySo in AI, the first index use of it is in this specific adjective paper from 1973,
+8:438 phút, 43 giâywhere Hewitt and Bishop and Steiger talk about this architecture called the ACTOR algorithm, where
+8:508 phút, 50 giâyeach actor is an active agent that wait for a message and then does what the message tells them to do.
+8:578 phút, 57 giâySo the idea of software entities that act on their own is older than most people can think about.
+9:069 phút, 6 giâyAnd then I think a few years after that, the contract net protocol actually
+9:129 phút, 12 giâytalks about how agents dividing tasks with each other and then negotiating tasks. This trend actually continues.
+9:219 phút, 21 giâyIn Marvin Minsky's Society of Mind, it actually talks about how a group of subagents actually work together to get something done.
+9:309 phút, 30 giâyAnd if you reflect on this, this is actually the earlier idea of multi-agent orchestration.
+9:389 phút, 38 giâyI think the history actually continues.
+9:409 phút, 40 giâyAround the 1990s, we actually see more and more emergence of software systems that serve as agents,
+9:499 phút, 49 giâyfrom parties designing autonomous agents to later people talk about agentized autonomy, social ability,
+9:599 phút, 59 giâyreactivity, proactivity, trying to define agents in different ways.
+10:0310 phút, 3 giâyThe most familiar definition to many of us is actually from Russell and Norvig, which defines agents
+10:1110 phút, 11 giâyas anything that perceive through sensors and acts through actuators here.
+10:2010 phút, 20 giâyWe now enter a different stage, which we call reinforcement learning era here.
+10:2610 phút, 26 giâyThis is a classic agent environment loop that many of us get familiar during RL courses.
+10:3310 phút, 33 giâySo what happened here is that agents take action in the environment, and such action will receive a reward.
+10:4110 phút, 41 giâyAnd then they do the action based on specific state and the current reward.
+10:4610 phút, 46 giâySo this is a very classic agent environment loop from Sutton here.
+10:5010 phút, 50 giâyAnd then I think we see more and more promising from-- promises from this kind of setup.
+10:5810 phút, 58 giâyDQN refers to Deep Q-Network.
+11:0211 phút, 2 giâyThis is actually from DeepMind earlier days, where they build AI systems to actually solve specific games.
+11:1211 phút, 12 giâyAnd I think later, you also see that AlphaGo and OpenAI Five are showing that this kind of approach actually can reach superhuman performance in go.
+11:2411 phút, 24 giâyAnd I think this is DOTA 2.
+11:2611 phút, 26 giâySo those were agents, but each of them are actually trained for a specific task.
+11:3411 phút, 34 giâySo what actually changed is the introduction of large language models.
+11:3811 phút, 38 giâyI think the first impressive capability of LLMs is actually in-context learning.
+11:4511 phút, 45 giâyBuild upon this kind of transformer-based architectures.
+11:4911 phút, 49 giâyGPT-3 actually showed that you can just talk about a task and give you a few demonstrations.
+11:5611 phút, 56 giâyLike in this particular example of few-shot, in order to do translation, you can offer certain examples.
+12:0312 phút, 3 giâyAnd then the model can actually follow such examples and then do the task.
+12:0812 phút, 8 giâyThis entire process, unlike previous systems I showed you, there is no gradient update happening here.
+12:1512 phút, 15 giâyI think not only in terms of prompting or in context learning, prompting could do more than teach a model on a new task.
+12:2812 phút, 28 giâyIt turned out that models themselves, they can also reason step by step, and then use tools for the things that they cannot do alone.
+12:3712 phút, 37 giâySo this particular example is called the Chain-of-Thought prompting.
+12:4112 phút, 41 giâyYou can see that asking the model to actually work through a problem step by step actually give more accurate answers in general.
+12:5012 phút, 50 giâyWhen GPT was proposed by OpenAI, this actually enables language model in earlier days
+12:5812 phút, 58 giâyto use a web browser so that it can actually look up things online instead of only rely on memory or parameters.
+13:0713 phút, 7 giâyThis actually leads to a lot of follow-up work in terms of web browser agent.
+13:1513 phút, 15 giâyOne of the very interesting architecture is actually called the modular reasoning knowledge and language.
+13:2113 phút, 21 giâyI would view it as one of the first earlier systems to think about to use.
+13:2713 phút, 27 giâySo basically this architecture actually decides which outside expert to send a request to.
+13:3413 phút, 34 giâyIs this going to be a weather request? So then I should use a weather API.
+13:3913 phút, 39 giâyIf this is a coding task, maybe I should send it to a Python programming tool, et cetera.
+13:4613 phút, 46 giâySo now the model actually can think, and it can take actions through tools.
+13:5313 phút, 53 giâySo I think we now have both important pieces here.
+13:5613 phút, 56 giâyThat is, models can reason step by step and models that can use tools.
+Phân cảnh 4: ReAct, BabyAGI & AutoGPT: the agent boom
+14:0114 phút, 1 giâyThose are two very, very important prerequisites for the emergence of agents.
+14:0714 phút, 7 giâyI'm going to show you a very short timeline in what happened in history, that is, two years ago.
+14:1314 phút, 13 giâySo 2022, ReAct was proposed.
+14:1914 phút, 19 giâySo the name actually means Reason plus Act.
+14:2414 phút, 24 giâySo instead of thinking once and then answering the question, what the model does here is actually a loop.
+14:3014 phút, 30 giâyIt thinks about what to do next, take action, and then look at what happen, and then use that to think again.
+14:3814 phút, 38 giâySo it's actually a loop happening here.
+14:4214 phút, 42 giâyAfter that, I think we see that more and more models get released.
+14:4714 phút, 47 giâySo ChatGPT get launched, and suddenly I think millions of people start to talk to LLMs every day.
+14:5614 phút, 56 giâyAnd then GPT-4 was released.
+14:5814 phút, 58 giâyAnd the reason why I want to mention this is that if you think about agents, they really rely on the base model, the strong capability from those base models.
+15:0715 phút, 7 giâySo when GPT-4 came out, we have a much stronger model that could follow long instructions and plan more reliably.
+15:1815 phút, 18 giâyWithin two weeks, there were actually two open source projects came out that really shape what we think around agents.
+15:2615 phút, 26 giâyThe first one is called the BabyAGI.
+15:2915 phút, 29 giâyIt basically gives the model a goal and let it write its own task list, walk through the task and add new ones as it goes.
+15:4015 phút, 40 giâyAutoGPT was released I think in the same month, two days later.
+15:4715 phút, 47 giâyBasically try to connect GPT-4 to tools such as web search, file systems, et cetera.
+15:5315 phút, 53 giâyAnd then likely to keep going on its own without a person really typing the next prompt each time.
+16:0116 phút, 1 giâyI think, now if you look back, it was definitely very ahead-of-time ideas.
+16:0616 phút, 6 giâyThe reality is that none of them actually really worked very well.
+16:1216 phút, 12 giâyBut they got people's attention and really opened our imagination about what's possible.
+16:1816 phút, 18 giâyAnd I think that that's also probably the time when the word "agent" really enters everyday use.
+16:2516 phút, 25 giâySo I want to go a little bit deeper here to share with you the underlying model and also agents, how they have improved since 2023.
+16:3716 phút, 37 giâySo this page, if you look at that, I only show the GPT-3, GPT-4, and GPT-5.
+16:4416 phút, 44 giâyThe underneath model actually is getting better and better.
+16:4916 phút, 49 giâyIf you just contrast GPT-3 versus GPT-4, we see that on MMLU, there is a 43% increase.
+16:5616 phút, 56 giâyThis is actually true for all the data sets that we have.
+17:0117 phút, 1 giâyFrom GPT-4 to GPT-5, some of those data sets actually didn't show up here because they got solved,
+17:0717 phút, 7 giâyor they saturated so that they cannot be used as very reliable signals.
+17:1217 phút, 12 giâyInstead, we actually introduced more evaluations such as GPQA which is a very challenging QA setting and also harder and harder math problems here.
+17:2517 phút, 25 giâySo the key message here is that each generation of base model actually made a really big jump in terms of their performance.
+17:3417 phút, 34 giâyAnd a stronger model means that the agent now can actually reason better.
+17:3917 phút, 39 giâyThey can make fewer mistakes, hallucinate less, and along the way, they can handle longer and longer tasks.
+17:4717 phút, 47 giâyAnd then let's look at the agent side.
+17:5017 phút, 50 giâySo the agent side is also improving as well, not only just like the raw model capability.
+17:5817 phút, 58 giâySo this page is actually around like SWE-bench verified.
+18:0218 phút, 2 giâyAs you can see in January 2025, I think the performance is only around 30%.
+18:0918 phút, 9 giâyBut then over the last one year and a half, now, all the numbers are actually reached a very high stage here.
+18:2018 phút, 20 giâyAnd then right side, this is from actual release.
+18:2218 phút, 22 giâySo you can see that our OS world, which is a computer used for evaluation, and also on Terminal-Bench, which is a command line task, the accuracy are just impressive.
+18:3518 phút, 35 giâyThere is also a trend that people start to pay attention to the efficiency of the process.
+18:4018 phút, 40 giâyThis is why you are seeing that most of those curves these days actually have both price and accuracy there together.
+18:4818 phút, 48 giâySo this is how we get here. It's a long history in the last 60 years.
+18:5418 phút, 54 giâySo what I'm going to do next is to really open one up and see what an agent is actually made of.
+19:0319 phút, 3 giâyAny quick questions here?
+19:0419 phút, 4 giâyOK. Yes?
+Phân cảnh 5: Q&A: Will model capabilities saturate?
+19:1019 phút, 10 giâyDo you think models' capacity or ability is going to saturate in a few years, or is it going to still develop for like 10 years or so?
+19:2019 phút, 20 giâyFirst, just to repeat the question, the question is, will model capabilities saturate, or will it keep improving?
+19:3019 phút, 30 giâyI think in terms of timeline, it's really hard to make estimation into the future because a lot of things can actually happen in two to three months these days.
+19:3919 phút, 39 giâyThere has been a very interesting topic on RSI, Recursive Self-Improvement.
+19:4519 phút, 45 giâyAnd it has showed very interesting patterns on solving OpenMath problems and many other tasks.
+19:5119 phút, 51 giâyI think with RSI, this pattern will get accelerated a lot. So let's see.
+20:0020 phútYes? Can you go back to the last slide. Yeah.
+20:0620 phút, 6 giâySo when you see the improvements on the Terminal-Bench window,
+20:1020 phút, 10 giâywe can see that GPT-5.6 is doing really bad over the period of API calls.
+20:1920 phút, 19 giâyAs the API cost increase, the accuracy increase.
+20:2220 phút, 22 giâyWhat are the reasons for doing better than the API cost increase?
+20:3220 phút, 32 giâyAlso, what are the reasons for GPT-6 extra doing much better? Is it algorithmic development?
+20:3820 phút, 38 giâyIs it bigger model? Yeah, great question.
+20:4220 phút, 42 giâyThe question is that why when the models get better is much more expensive? And also why is extra better than their earlier models?
+20:5120 phút, 51 giâySo in terms of the price and better performance, the API cost here is strongly associated with the number of tokens digested in the process.
+21:0221 phút, 2 giâySo if you think longer, the general pattern is that thinking longer, thinking longer is actually going to lead to improved the performance.
+21:1021 phút, 10 giâySo this is just a general trend.
+21:1221 phút, 12 giâyAnd then in terms of why models are getting better than their previous model, I think there are many reasons.
+21:2021 phút, 20 giâyThis is also a topic we are going to go deep later in terms of open weights models and the openness of large language models and the proprietary model aspects.
+21:3021 phút, 30 giâyThe reality is that we do not know a lot about how those models are trained.
+21:3621 phút, 36 giâyIs it about better data, better distillation, or other aspects? OK.
+21:4421 phút, 44 giâyLet's now move to the agent architecture.
+21:4821 phút, 48 giâySo I think if you think about agents, it has a really long history.
+21:5421 phút, 54 giâyIt got really accelerated with large language models.
+21:5821 phút, 58 giâyAnd this is going to be the agent that we are going to talk about.
+22:0222 phút, 2 giâyAnd I want to go back to this example from ReAct that I showed you.
+Phân cảnh 6: Anatomy of an LLM agent
+22:0722 phút, 7 giâySo in this particular example, the agent needs to think about what they are going to do.
+22:1422 phút, 14 giâySo this particular task is to put a pepper shaker in a jar.
+22:1922 phút, 19 giâyAnd then if you read the right side top to the bottom, the model itself is actually a LLM core.
+22:2722 phút, 27 giâyThis is the foundation model underneath.
+22:3122 phút, 31 giâyAnd then the thinking step here, basically, it says things like, I need to find a pepper shaker more likely in cabinets.
+22:3922 phút, 39 giâyThose are what we call planning and reasoning.
+22:4222 phút, 42 giâyAnd then the traces so far, everything above the current step is what we call memory.
+22:5022 phút, 50 giâyAnd then the agent actually take actions such as go to cabinet 1 or take a pepper shaker. Those are what we call tool calls.
+22:5922 phút, 59 giâyAnd then those observations, those are literally just like after each action what the agent sees from the environment.
+23:0823 phút, 8 giâyYou can see that at least there are five components if we just look at this very simple example from ReAct.
+23:1623 phút, 16 giâySo we will now walk through each of them.
+23:2023 phút, 20 giâySo this is meant to be a conceptual framework just to highlight the different components.
+23:2823 phút, 28 giâyAnd then if you see different directions, it actually didn't carry a lot of weights.
+23:3223 phút, 32 giâyWhen we talk about agents, I want to just show you some core components here. First, agents is built on top of large language models.
+23:4223 phút, 42 giâySo stronger models in general means better agents.
+23:4623 phút, 46 giâyThis is why we also have a debate in terms of should I think about training for agents, or should I just care about better harness or other improvement?
+23:5723 phút, 57 giâyOn top of LLM core, there is a very important component called the planning and reasoning.
+24:0324 phút, 3 giâySo if you think about asking agents to do a very big task, they actually need to decompose them into smaller pieces and then maybe have sub agent to deal with each of them.
+24:1324 phút, 13 giâyWe may also want to add some explicit aspects to improve the reasoning here.
+24:1924 phút, 19 giâyAnd then as you see from the earlier example, we need to introduce a memory to make sure that as agents work on the task for more than two hours,
+24:2724 phút, 27 giâythey actually know what has happened so far and then can use that as context to do the reasoning.
+24:3424 phút, 34 giâyEven in earlier days when model can solve very hard math problems if you ask them where is CS329Z happening today on campus?
+24:4524 phút, 45 giâyProbably models cannot answer that. Yes, our systems also cannot answer that.
+24:5024 phút, 50 giâySo in order to really enable LLMs to do stuff, we actually could give them tools here.
+25:0025 phútThis could be information retrieval.
+25:0225 phút, 2 giâyIf they do not know what's the classroom location, they can actually go to Stanford website and search for it.
+25:0925 phút, 9 giâyIf they do not know the weather today at Stanford, they can actually search for weather from official database.
+25:1625 phút, 16 giâySimilarly, I will show more examples in a few weeks.
+25:2225 phút, 22 giâyThere has been a time period in history where despite the GPT-4 was amazing, it actually cannot solve 3 digits times 3 digits, just like a simple multiplication problem.
+25:3525 phút, 35 giâySo there are a lot of those scenarios.
+25:3725 phút, 37 giâySo tool use really enable agents to take factual and more consistent actions.
+25:4625 phút, 46 giâyAnd all of those actions lead to different terms that you may have heard of such as tool call, interaction, response to users.
+25:5425 phút, 54 giâyThis is what we call agent actions.
+25:5825 phút, 58 giâyAnd I think more importantly, there is this environment part that we haven't talked about.
+26:0326 phút, 3 giâySo agent observe what's happening in the environment and then take actions.
+26:0826 phút, 8 giâySo what do you see on the screen right now, this is actually a skeleton of an agent. Of course, this is only one way to draw it.
+26:1626 phút, 16 giâyAnd please do not take too much weights with these kind of directions. This is really meant to illustrate the process here.
+26:2526 phút, 25 giâyAnd then on top of this single agent, you can imagine that you can have different agents.
+26:3026 phút, 30 giâyEven within the same agent, maybe you can do different configuration optimization for each box that I listed here.
+26:3726 phút, 37 giâyThis is why later harness and optimization become very important because everyone wants to find the most optimal configuration for this agent.
+26:4926 phút, 49 giâyAs I said that this is not the only way to talk about agents, and our breakdown is not unique, different researchers actually use different labels.
+27:0027 phútFor a long time, I think there was a lot of debate around what is an agent? What is not an agent? What is agentic systems? What is not agentic systems?
+27:0827 phút, 8 giâyWe are now going to do any debate in this class, but I think you can see the common components showing up here.
+27:1627 phút, 16 giâyThe left side is from an OpenAI researcher back in 2023.
+27:2027 phút, 20 giâyThey talk about that OK, if you think about agents, they use tools. They have memory, planning, action.
+27:2827 phút, 28 giâyAnd then on the right side, this is around the cognitive language agents.
+27:3327 phút, 33 giâyYou can see that they have similar pieces such as memory with retrieval to read from it and also learning to write to it, reasoning, et cetera.
+27:4227 phút, 42 giâyDespite those are different vocabularies, I think it really point to the same architecture here.
+27:4927 phút, 49 giâyThat is, an LLM reason, remember, and use tools and acts in a loop within its environment.
+27:5827 phút, 58 giâySo now I'm going to go back to the diagram of those different components and start to share with you different modules we have here.
+28:0728 phút, 7 giâySo if you look at this, I think the first thing that comes to mind is actually this planning and reasoning from this particular figure.
+28:1628 phút, 16 giâySo then the question is, what does that mean for LLMs to reason? And why does it help an agent?
+Phân cảnh 7: Planning & reasoning: CoT, ReAct, Reflexion
+28:2528 phút, 25 giâyI want to draw some kind of metaphor to human reasoning here.
+28:3128 phút, 31 giâyThis action is probably a little bit controversial, if you think about that.
+28:3528 phút, 35 giâyThere has been a lot of debate to see whether the reasoning of AI is similar to human reasoning. Again, no debate in this course.
+28:4428 phút, 44 giâyBut if you look at this process, I think for humans, what does reasoning mean?
+28:4828 phút, 48 giâyIt means that some mental process, such as deduction, analogy, and planning that we all do for different tasks.
+28:5828 phút, 58 giâyFor LLMs, I think you can think about them as Chain-of-Thought.
+29:0229 phút, 2 giâySo in this particular example here, most of the time we would call this Chain-of-Thought as a reasoning process.
+29:1029 phút, 10 giâyAlthough one message I want to share with you all is that this Chain-of-Thought may not be fearful of what actually happened within LLMs.
+29:2329 phút, 23 giâyFor agents, by reasoning, we mean the internal actions that update the agent's own state.
+29:2929 phút, 29 giâySo those are just a different terms to understand the reasoning and the planning. So now let's look at a concrete example.
+29:3729 phút, 37 giâySo why is reasoning helpful for agents? So imagine we have an agent that's doing actions right now.
+29:4429 phút, 44 giâyAnd at the t step it observes that you are cooking a dish and seeing salt is out.
+29:5129 phút, 51 giâyAnd then the next step if you see an action of turn right, if you just look at those two, I at least get confused.
+29:5929 phút, 59 giâyOK, why is the agent actually turning right here, et cetera? So the observation to action mapping is actually huge.
+30:0830 phút, 8 giâyAnd then this can be very hard for audits or just like for making agents better.
+30:1430 phút, 14 giâySo if we could actually introduce a reasoning model here to let agents to explicit reason, then this actually help a lot.
+30:2330 phút, 23 giâyIf you read the reasoning in the green box, it says that the dish should be savory, and since salt is out, I should find something equivalent.
+30:3230 phút, 32 giâyIt is in the cabinet to my right.
+30:3430 phút, 34 giâyAnd then when it turns right, we know why the agent is doing this particular action. I think the reasoning helps in two ways.
+30:4230 phút, 42 giâyFirst is from a generalization perspective, because the same reasoning could actually work in new, similar situations.
+30:5030 phút, 50 giâyIt also helps with alignment because you can see why the agent did what it did.
+30:5630 phút, 56 giâySo this is why reasoning was actually a first important component we are emphasizing.
+31:0431 phút, 4 giâySo now just to understand why systems like ReAct beats existing prompting methods, I'm going to give you another example here.
+31:1331 phút, 13 giâyThis is an example from HotpotQA. So it's asking certain questions.
+31:2031 phút, 20 giâyAnd then standard prompting fail.
+31:2231 phút, 22 giâyAnd if you just have a model that can reason like Chain-of-Thought, it also fail here. Basically we have wrong answer.
+31:3131 phút, 31 giâyThis is actually more dangerous because you have a very convincing reasoning trace. That's wrong.
+31:3831 phút, 38 giâySo now let's look at if you have this kind of loop think taking action, think observation.
+31:4631 phút, 46 giâySo in this particular example, the model thinks that it needs to search Apple remote, since this is in the query, to find out what it was originally designed to interact with Apple remote.
+31:5831 phút, 58 giâySuch a thought actually induced search actions and gets a long description of Apple remote from Wikipedia.
+32:0632 phút, 6 giâyIn the second step, the model actually uses reasoning to extract the key information from that specific page.
+32:1232 phút, 12 giâyAnd they found that Apple remote was actually designed to interact with front row here.
+32:1832 phút, 18 giâyThen the model thinks that maybe they should search front row to find out what controls it.
+32:2432 phút, 24 giâyBut may be the specific Wikipedia page does not have such information, but some other articles have.
+32:3232 phút, 32 giâySo this process actually continues.
+32:3432 phút, 34 giâyIn the third step, the model actually uses reasoning to recover from extraction and then search front row instead.
+32:4332 phút, 43 giâySo when the model thinks that they have the correct answer, they actually finish the task and return it.
+32:4932 phút, 49 giâySo you can see that here the reasoning traces actually induce and adjust agent actions, which
+32:5632 phút, 56 giâyhelp agents obtain new knowledge to support their own reasoning process.
+33:0133 phút, 1 giâyAnd then one thing that I want to mention is that if you look at this, a lot of the trajectory here is very intuitive, interpretable, and somewhat factual.
+33:1433 phút, 14 giâyTo show you how this actually works, Chain-of-Thought is a very straightforward prompting baseline.
+33:2033 phút, 20 giâyAnd then you can see that compared to just doing actions which is act here, ReAct actually perform act constantly.
+33:3033 phút, 30 giâyOne thing is that if you look at the failure case from different reasoning paradigms, let's do a very detailed breakdown.
+33:3833 phút, 38 giâyIf you compare Chain-of-Thought and ReAct in terms of failures like reasoning error, actually ReAct is very high.
+33:4733 phút, 47 giâySearch result error, ReAct is also very high because CoT does not have search functions. Hallucination.
+33:5533 phút, 55 giâyHallucinating the reasoning traces or effects, ReAct is 0. And then Chain-of-Thought is actually 56 here.
+34:0234 phút, 2 giâySo in general, hallucination is a very serious problem for Chain-of-Thought and many of those prompting techniques.
+34:0934 phút, 9 giâyAnd then ReAct with this kind of reasoning module, taking actions actually mitigate it a lot.
+34:1634 phút, 16 giâySo you probably noticed that there is a term here called SC here. SC refers to self-consistency.
+34:2534 phút, 25 giâyThis is related to Chain-of-Thought as a prompting technique, and it's a very intuitive trick you can use.
+34:3234 phút, 32 giâySo apparently you can prompt the large language model using Chain-of-Thought.
+34:3634 phút, 36 giâyAnd instead of just getting one of them, you can actually get a diverse set of reasoning choices.
+34:4234 phút, 42 giâyYou can aggregate by choosing the most consistent answer in the final answer set.
+34:4734 phút, 47 giâySo this is a majority voting to some extent, but from a consistency perspective.
+34:5434 phút, 54 giâySo after self-consistency, the process of actually making agent better at reasoning happens very, very frequently.
+35:0535 phút, 5 giâyOne of the very notable examples is called reflection.
+35:1035 phút, 10 giâyBasically, the agents are going to reflect through natural language feedback. If you look at the left figure here, so let's see.
+35:1935 phút, 19 giâyWe have a current trajectory generated here. This is the short-term memory here. And then you can give that to an evaluator.
+35:2635 phút, 26 giâyThe evaluator is going to judge. Is this going to be correct or incorrect?
+35:3135 phút, 31 giâyAnd then with those feedback, the agent is going to do a self-reflection.
+35:3635 phút, 36 giâyAnd then with those self-reflected content together with the experience, they can actually change what the actor is going to do or going to see.
+35:4535 phút, 45 giâySo this is a very earlier idea of lighting models do self-reflect.
+35:5235 phút, 52 giâyJust to show you that if you look at all the steps after the evaluation, the reasoning, sorry, the reflection is actually quite interesting in terms
+36:0136 phút, 1 giâyof why the model thinks such error occurred or they received this particular evaluation outcome.
+36:1036 phút, 10 giâySo a reflection actually works pretty well.
+36:1336 phút, 13 giâyI think if you reflect on the process, it actually reduce errors by using self-reflection to really distill long field trajectories
+36:2236 phút, 22 giâyinto relevant experience or rubrics or reward signals that can be used as self-hints in the future.
+36:3136 phút, 31 giâySo from the figure, you can see that compared to ReAct only with reflection, it's definitely doing way better than the ReAct system.
+36:4136 phút, 41 giâyAnd similarly, in terms of the-- I think this is the hallucination-- you can also see that it reduced hallucination
+36:4836 phút, 48 giâya lot with this kind of self-reflection technique. How is this behavior introduced to the model?
+Phân cảnh 8: Q&A: ReAct vs. chain of thought
+36:5736 phút, 57 giâyIs it included as a part of the problem, or there's some fine-tuning or training steps to bring them into the weights?
+37:0537 phút, 5 giâyYes. Great question.
+37:0737 phút, 7 giâySo reflection and many other similar self-reflection techniques does not involve fine-tuning or any kind of gradient updates.
+37:1537 phút, 15 giâyMost of them are actually implemented using a prompt.
+37:2037 phút, 20 giâyOne minor thing I want to point out is that if you read the reflection paper, it actually keep you in this word called reinforce.
+37:2837 phút, 28 giâyBut reinforce is actually not achieved from a reinforcement learning perspective. It's only from a self-reflection prompt aspect.
+37:3737 phút, 37 giâyIn this slide that you showed where you compared ReAct with Chain-of-Thought, the results, hallucination was 0. How is that different from reasoning?
+37:4637 phút, 46 giâyIf there's a reasoning error and which is considerably high, how is hallucination 0? Yeah, so there could be multiple failures.
+37:5537 phút, 55 giâySometimes you fail not because of hallucination but because such label may have ambiguity
+38:0138 phút, 1 giâyor because you need to make sense from the current context, which is not
+38:1038 phút, 10 giâyabout getting the right tool or information or things like that, but more about interpreting what has happened so far.
+38:1938 phút, 19 giâySo they are slightly different in this process. So the one that you're saying would be reasoning error. Yes, so that would be reasoning error. Yeah.
+38:2638 phút, 26 giâySo the main difference between Chain-of-Thought and ReAct
+38:3238 phút, 32 giâyis the fact that ReAct you can act and observe but is generally the same reasoning strategy.
+38:3938 phút, 39 giâyIt's just Chain-of-Thought is just like prompting and there's not much-- they can't really [INAUDIBLE] its work? Yeah.
+38:4538 phút, 45 giâySo in Chain-of-Thought, if you-- we will do a more deep dive into the reasoning modules in two weeks.
+38:5438 phút, 54 giâySo in Chain-of-Thought, it's literally just like one prompt, one pass. In ReAct, you can think about it as a loop.
+39:0139 phút, 1 giâySo the model think, look at the observation, think, take action, and then think, look at that observation, take action.
+39:0939 phút, 9 giâySo it's like a multiple step. It's a loop.
+39:1139 phút, 11 giâySo in this way, the model actually can revise its own errors or getting new information to update themselves.
+39:1839 phút, 18 giâySo this kind of richness is something Chain-of-Thought does not have.
+39:2139 phút, 21 giây[INAUDIBLE] that loop, it can decide whether to think out of it? Yeah.
+39:3039 phút, 30 giâyOK. Maybe last question. Yeah?
+39:3339 phút, 33 giâyDo you think the reflection process is the distillation of the model itself?
+39:4039 phút, 40 giâyIf so, is the distillation going to cost-- is this a reflection of the cost of overfitting to its action?
+39:5039 phút, 50 giâyYeah, so one thing I want to clarify is that I do use the-- sorry, not this page.
+39:5639 phút, 56 giâyI do use the word like distill here, but this is actually not a very classic distillation we are talking about.
+40:0240 phút, 2 giâyHere, it's really about you have a lot of trajectories of what happened so far.
+40:0740 phút, 7 giâyAnd then in general, you may just rely on models to interpret what has happened so far and then do actions based on that.
+40:1540 phút, 15 giâyWith self-reflection, the model actually think about that and then try to compress that into something that's shorter.
+40:2240 phút, 22 giâySo in this process, one word to use is distill. You can also use it as abstract or synthesize.
+40:3040 phút, 30 giâySo this is very different than the classic distillation technique which is more about getting output from other models and then do training on top of them.
+Phân cảnh 9: Multi-agent debate & orchestration
+40:4140 phút, 41 giâyOK. Let's continue.
+40:4340 phút, 43 giâySo in addition to this kind of reflection, self-consistency, another trend that's very interesting is actually around multi-agent debate.
+40:5340 phút, 53 giâySo earlier days, people, researchers used multi-agent debate to improve reasoning performance.
+41:0041 phútAnd this literally means that you are going to have multiple agents doing the same task solving.
+41:0641 phút, 6 giâyAnd then after each round, you let them read each other's reasoning and let them debate just like how you talk about some decisions with your teammates.
+41:1641 phút, 16 giâyAnd then agents can actually really leverage those diverse perspectives and maybe make some final decision here.
+41:2541 phút, 25 giâyI think this multi-agent technique in earlier days is a very useful prompting method.
+41:3441 phút, 34 giâyThe assumption at that time is that each individual model is not strong enough.
+41:3941 phút, 39 giâySo we actually use this kind of multi-agent setup as a way to prompt the model.
+41:4541 phút, 45 giâyWhen models get very powerful today, if your only goal is to get a performance boost, I think a multi-agent is not going to help you a lot in terms of performance boost.
+41:5541 phút, 55 giâyBut maybe there are other design choices or design considerations that we can benefit from multi-agent, such as efficiency, such as data access control.
+42:0542 phút, 5 giâyMaybe this agent is particularly designed to take care of health care, and that agent is designed to help you with sensitive information, et cetera.
+42:1642 phút, 16 giâySo after multi-agent, another way to really improve this kind of reasoning is actually to set up many agents
+42:2542 phút, 25 giâyand then use an orchestrator to orchestrate the different agents to work towards the same task.
+42:3142 phút, 31 giâySo this is a very earlier system from Microsoft called Magentic here.
+42:3842 phút, 38 giâyBasically, if you have a bigger task, the orchestrator is going to break them down into different components.
+42:4342 phút, 43 giâyAnd you can see that the first part gets assigned to a file server and then to a coder, and then to a computer terminal, et cetera.
+42:5242 phút, 52 giâyAnd each agent basically takes care of each specific task.
+42:5542 phút, 55 giâyAnd then in the end, you can actually combine all of them and then provide a final answer to users.
+43:0343 phút, 3 giâySo this is about planning and reasoning module. We will go deep into this process in week 2 and 3.
+43:1143 phút, 11 giâyThe next component that I want to quickly mention is around the memory here.
+Phân cảnh 10: Agent memory: episodic, semantic, procedural
+43:1643 phút, 16 giâyYou can actually do a lot of very creative design in terms of how we want to make memory work.
+43:2343 phút, 23 giâyJust to briefly share why we need a memory. Two reasons.
+43:2943 phút, 29 giâyFirst is [INAUDIBLE] our context window for large language models are getting bigger and bigger, still context window cannot hold all the event stream happen so far.
+43:4143 phút, 41 giâySo if you think about long horizon task we are talking about today where agents can actually work on your project for more than three hours, that's actually a lot of data.
+43:5143 phút, 51 giâyAnd it's really hard to feed that into context window.
+43:5543 phút, 55 giâyThe second is that even if that's possible, it may be really hard for the agent
+44:0144 phút, 1 giâyto figure out what is a relevant piece of information I should use.
+44:0544 phút, 5 giâyThink about that if you have 1,000 documents there, you store them in your context.
+44:1044 phút, 10 giâyAnd then basically each time, if you need to find the right document, this is actually very time-consuming since you have such a big search space.
+44:2244 phút, 22 giâySo the bottom is actually a very interesting design from the generative agents, the Smallville project,
+44:2944 phút, 29 giâywhere they were trying to build agents that can simulate people living in a small town.
+44:3444 phút, 34 giâyAnd then in their design, they actually need to use the memory stream to make sure that we can keep track of what happened to each individual so that the story can continue.
+44:4644 phút, 46 giâyThere are different types of memories you can design.
+44:5044 phút, 50 giâyIf you think about what kind of things to store, episodic memory here literally refers to restore everything,
+44:5844 phút, 58 giâylike, raw logs, every sentence the agent has shared with users, every sentence that the users have provided to agents.
+45:0845 phút, 8 giâySemantic memory means that instead of thinking about this kind of raw logs, we may want to remember semantic events, since those may be more useful.
+45:2045 phút, 20 giâyProcedural memory, you store scales. Instead of all the specificity, you remember, what is the scale?
+45:2845 phút, 28 giâyWhat is the procedure of how we do certain type of things?
+45:3245 phút, 32 giâySo if you go deep into this process, this is actually an example of episodic memory.
+45:3845 phút, 38 giâyYou can see that literally we are storing every single time step and then what happened at that time step.
+45:4645 phút, 46 giâyWith semantic memory, we actually can do some synthesis of what happened over the agent trajectories.
+45:5345 phút, 53 giâyAnd then literally you have this a small summary box as a way to remember what has happened in the last several minutes.
+46:0246 phút, 2 giâySo this is what we mean by semantic memory.
+46:0646 phút, 6 giâyProcedural memory, you can actually check out this Voyager paper from NVIDIA where they were trying to teach agents to play, I think this Minecraft here,
+46:1746 phút, 17 giâywhere if the agent figure out how to use a new skill or new tool, you actually want to abstract that into a skill and store it in your skill library.
+46:2746 phút, 27 giâyAnd then whenever you have a new task, you want to see, do I have a skill that I can use from a skill library? If so, then I'm going to retrieve it and use it.
+Phân cảnh 11: Tool use: Toolformer & Gorilla
+46:3646 phút, 36 giâySo this is more from a procedural perspective rather than all the logs that have happened so far.
+46:4446 phút, 44 giâySo this is about a memory.
+46:4546 phút, 45 giâyAnd then another very important thing is about the tool use here. So tool use, I will talk about this next Wednesday.
+46:5446 phút, 54 giâyBut just to give you a quick highlight of what this means, we all know that right now you can actually
+47:0147 phút, 1 giâyenable agents to use different types of tools such as search, such as coding agent, et cetera.
+47:0947 phút, 9 giâySo in earlier days, the tool use is actually triggered in the actual decoding process.
+47:1647 phút, 16 giâySo if you read the right part, the sentence-- or maybe let's just read the first one.
+47:2347 phút, 23 giây"The New England Journal of Medicine is a registered trademark of--" So if you need to do some kind of information
+47:3147 phút, 31 giâygeneration, at this point, we may want to trigger a special token called a QA.
+47:3947 phút, 39 giâyAnd then the QA literally is, who is the publisher of this journal of medicine? And then you got the specific answer.
+47:4647 phút, 46 giâyAnd then you use that answer in the process of generation.
+47:5047 phút, 50 giâySo in other words, earlier when we want to teach model how to use tools, we are actually learning where to call
+48:0048 phútan API, when to call it, which API to call, et cetera.
+48:0548 phút, 5 giâySo Toolformer was actually the first ish work that does this kind of teaching LLMs to use tools.
+48:1448 phút, 14 giâyYou probably can enumerate how many tools they can use.
+48:1848 phút, 18 giâyAt that time, I think there are only five tools that we teach to agents. Agents can use a calculator here. They can use a question answering system.
+48:2748 phút, 27 giâyThey can use search engine. They can use a translation system. They can use calendar. So that's a very limited set of tools.
+48:3548 phút, 35 giâyToday, I think our agents can actually use a wide range of tools, but they actually all get inspired on top of setups like this.
+48:4648 phút, 46 giâyMore recently, GORILLA from Berkeley actually tried to teach LLMs to use solvents of APIs.
+48:5548 phút, 55 giâySo what they did is that they actually look at Hugging Face, Torch Hub, and also TensorFlow Hub, where there are over 1,600 APIs.
+49:0649 phút, 6 giâyAnd then they basically generate the synthetic data from that and then trained a 7 billion parameter model on top of that.
+49:1549 phút, 15 giâyAt the inference time, if we look at this example, if the user says that I want to see some cats
+49:2149 phút, 21 giâydancing in celebration, then you are going to do a retrieval here. Probably you are going to use a Stable Diffusion.
+49:2849 phút, 28 giâyAnd then you get this image out here.
+49:3249 phút, 32 giâyOtherwise, if you think about this, the base model needs to have the capability to understand this and then give this kind of output of the image.
+49:4149 phút, 41 giâyBut now we can actually delegate that to an external tool such as Stable Diffusion.
+49:4649 phút, 46 giâyThen we can get the task done without requiring the underneath model to even do this kind of image generation.
+49:5649 phút, 56 giâyWith GORILLA, I think the results are quite impressive.
+49:5949 phút, 59 giâySo if you look at the reduction to hallucination, it's actually pretty good, very few hallucinations and pretty high accuracy.
+50:0950 phút, 9 giâyI think this actually makes sense because without so many tools use or understanding, you actually have to rely on the model themselves to do this task.
+50:1950 phút, 19 giâyBut now you can actually do more factual and reasonable generation. So this is around the tool use.
+50:2750 phút, 27 giâyI will go deep into that next Wednesday.
+50:3150 phút, 31 giâySo if you put everything together, this is actually the skeleton of an agent, LLM Core that a reason and a plan.
+50:3850 phút, 38 giâyThe memory actually carries states across steps and different task.
+50:4450 phút, 44 giâyTools to reach out to diverse APIs, available tools we have, and also an environment that agents can actually take actions and observe states from.
+50:5650 phút, 56 giâySo every agent you are going to build, whether it's going to write code or browse the web or run the terminal, it's some kind of version of this diagram.
+51:0651 phút, 6 giâyAnd what differs is actually how each box is implemented and how well the pieces fit together.
+51:1351 phút, 13 giâySo that's going to be a lot of the key aspects we are going to cover later.
+51:2051 phút, 20 giâyAny quick questions until this point? How does anyone know what memory is?
+51:2851 phút, 28 giâySo this is actually related to the memory design.
+51:3351 phút, 33 giâyIf you just think about how to design memory systems, instead of letting them to decide what to memorize,
+51:4151 phút, 41 giâythe episodic memory literally just tells them to remember everything. So everything happened so far. So this is more from a heuristic perspective.
+51:4951 phút, 49 giâyAnd semantic memory, you may need to have some separate module to teach them that instead
+51:5751 phút, 57 giâyof remember everything, you may want to remember important information.
+52:0152 phút, 1 giâyThen you can actually give demonstrations of what is important information. What is the format you want? What is the format you want to even store in your memory?
+52:1152 phút, 11 giâySo those are the design choices we are going to bring to the process.
+52:1652 phút, 16 giâyThis is also a place where things can get a little bit tricky. There was this example I think-- do I have it today?
+52:2452 phút, 24 giâyI don't have it on my slides today, but earlier this year, some people are using OpenCloud to manage their email.
+52:3252 phút, 32 giâyAnd then all of a sudden, OpenCloud actually started to delete this user's email.
+52:3752 phút, 37 giâyDespite the user says please stop, please do not delete my email, it is still continuous.
+52:4452 phút, 44 giâyThe user actually specified in the very beginning that whenever you do such actions, please confirm with me.
+52:5052 phút, 50 giâyBut then it's just like so interesting, like OK, why it happens and when the model actually is not even listening to instructions.
+52:5852 phút, 58 giâyIt turns out that this is actually a failure in the context memory compression stage, because you want to make sure the memory is stored in a very efficient way.
+53:0753 phút, 7 giâySo you let the model decided to just keep track of all the important information.
+53:1253 phút, 12 giâyConfirm before you do action is not perceived as important from the agent perspective. So this actually leads to a lot of the email deletion.
+53:2153 phút, 21 giâySo I think this is a very good question.
+53:2453 phút, 24 giâyIt's going to be a very critical design of how we make sure the memory is faithful and also can enable very reasonable inductions.
+Phân cảnh 12: Compound AI systems: workflows vs. agents
+53:3453 phút, 34 giâyOK. If there is no more question, we will continue.
+53:4153 phút, 41 giâySo next, I want to talk about compound AI systems. We just put together different pieces.
+53:4853 phút, 48 giâyBut now if you think about this, how real products actually combine with other components, this is what we call component AI systems.
+54:0054 phútI'm going to briefly talk about different modules here, but we have specific lectures to go deep there.
+54:0754 phút, 7 giâyI think one thing people often get overwhelmed is that when we think about agents, there seems to be a lot of components happening.
+54:1654 phút, 16 giâyThere are LLM core. There are plenty memory to use, environment, et cetera.
+54:2154 phút, 21 giâyAnd to keep all of those manageable, it helps to think about engineering as some more principled ways of understanding.
+54:3254 phút, 32 giâySo we are going to divide this into three layers. And our course is also set up in similar order.
+54:3954 phút, 39 giâyFirst, I think this is the system layer.
+54:4154 phút, 41 giâyThis is the architecture which components agent has and how they connect. This is just everything that I have covered so far.
+54:4954 phút, 49 giâyThe second layer is the data. That's how the agent actually learns from or is prompt with.
+54:5654 phút, 56 giâyHere you will have training examples to train agent, such as what we will cover in Swiss miss, demonstration of the task, or maybe just the context we give to agents.
+55:0955 phút, 9 giâyThe third layer here is the evaluation.
+55:1155 phút, 11 giâyThat's how we actually evaluate whether the agent actually works and also includes the metric itself.
+55:1955 phút, 19 giâyChoosing the wrong metric can make a weak agent look nice.
+55:2455 phút, 24 giâySo the metric actually deserves a lot of care when we think about this.
+55:2955 phút, 29 giâySo most of what we are going to cover in this course will be mapped into those three layers.
+55:3455 phút, 34 giâyAnd when an agent is not doing well or your agent is not working as expected,
+55:4055 phút, 40 giâyI think a good first question to ask is which layer the problem may occur. Is it in the system? Is it in the data, or is it in the evaluation?
+55:4955 phút, 49 giâyThis is also a guiding principle for us to debug how to make the agents better. So let's just quickly go through the system layer here.
+56:0056 phútA key design choice at the system layer is who decides the steps. Who decides like memories, things like that.
+56:0856 phút, 8 giâyIs that going to be the agents, or is it going to be something else?
+56:1456 phút, 14 giâyAnd I want to make this differentiation here of workflow versus agents. Both are what people refer to as compound AI systems.
+56:2456 phút, 24 giâyThat is a large model plus other components. You may encounter those two terms in different contexts.
+56:3056 phút, 30 giâySo here, a workflow is going to be maybe like it's just going to fix certain steps.
+56:3956 phút, 39 giâyExamples such as agent lists which fix a GitHub issue in a very fixed set of stage,
+56:4556 phút, 45 giâylike finding the file, writing patch and doing tests, et cetera.
+56:5156 phút, 51 giâySo the large language model works inside each stage, but they never pick the next one. So it's actually a script.
+56:5856 phút, 58 giâyIt's like a fixed order of how they do stuff.
+57:0157 phút, 1 giâyIn the agent side team, the larger model they set for itself.
+57:0657 phút, 6 giâyFor example, in three agent, it actually choose which files to open, what to run, and when it's done.
+57:1357 phút, 13 giâySo you can see that it's actually more flexible.
+57:1657 phút, 16 giâyIt also gives more responsibility to the model underneath it.
+57:2257 phút, 22 giâySo workflow-- now if I just stop here, you probably think about, OK, then why do we even need a workflow here?
+57:3057 phút, 30 giâySo I want to just share one example here that is workflow agents, sorry workflow system can actually be very, very strong.
+57:3957 phút, 39 giâySo on my screen, this is actually AlphaCode2.
+57:4257 phút, 42 giâyIt actually generates up to millions of candidate programs and then test and rank them.
+57:4857 phút, 48 giâyAnd then it reached almost like 87% of human competitors.
+57:5557 phút, 55 giâyAnd this is a huge jump from AlphaCode1.
+58:0058 phútThe next common workflow pattern I think has been widely used in industry in the past is called the Retrieval Augmented Generation, RAG.
+58:1058 phút, 10 giâyThis has a lot of things to do with open question answering.
+58:1658 phút, 16 giâyBasically, RAG connects large models to external knowledge stores in real time.
+58:2158 phút, 21 giâySo if you have a specific query that may rely on the weather API or weather website, then you go there,
+58:2958 phút, 29 giâyread the related content, use that to augment your current query as context.
+58:3558 phút, 35 giâyAnd then on top of that, do generation to give users more factual and consistent answers.
+Phân cảnh 13: Tool calls & Model Context Protocol (MCP)
+58:4458 phút, 44 giâyWhat actually happens in a single tool call? I mean, previously I mentioned about the algorithms.
+58:5258 phút, 52 giâyIf you think about what actually happens from a system perspective, there are actually multiple stages.
+58:5858 phút, 58 giâyFirst, the model needs to select a tool from the schemas it has from the context and then arguments.
+59:0559 phút, 5 giâyIt needs to fill in all the text fields from the task.
+59:1059 phút, 10 giâyValidator means that those arguments need to be checked against the schema.
+59:1559 phút, 15 giâySometimes there may be enforcement with constraint decoding so that the model actually cannot produce an ill-formed call here.
+59:2359 phút, 23 giâyFinal step is execution to gather round and then usually in a sandbox. We'll go to the sandbox in a few minutes.
+59:3259 phút, 32 giâyAnd then the results go back to the context.
+59:3559 phút, 35 giâyAnd then the example in the bottom actually shows you a specific tool call. So if the user question is, what does test.py contain?
+59:4459 phút, 44 giâyAnd you can see that the model actually read file, and then fill in the path information, and then the path is checked as a string.
+59:5359 phút, 53 giâyAnd then the file contents actually come back from the model for users to read.
+59:5859 phút, 58 giâySo this is actually what's happening from an execution perspective.
+1:00:031 tiếng, 3 giâyI think the reality is that if every AI application had to write a very custom integrations for every tool, then nothing will really scale up.
+1:00:141 tiếng, 14 giâyThe Model Context Protocol, MCP, is actually a standard protocol to make sure such connection can happen.
+1:00:221 tiếng, 22 giâySo on the left side, you can see that we have different AI applications such as Claude Desktop, IDE, and code editor such as Claude Code.
+1:00:331 tiếng, 33 giâyOn the right, those are different data sources and tools, database such as SQL, Google Drive; deployment tools,
+1:00:421 tiếng, 42 giâyor even like productivity tools such as Slack, Google Maps, et cetera.
+1:00:461 tiếng, 46 giâySo MCP sits in the middle as a standard protocol with data flowing in both directions.
+1:00:541 tiếng, 54 giâyYou can then think about how to build a tool once MCP server and any MCP client can be set up and use it.
+1:01:041 tiếng, 1 phút, 4 giâyWe will go back to this next class.
+Phân cảnh 14: Key challenges: reliability, safety & privacy
+1:01:081 tiếng, 1 phút, 8 giâySo in the next five minutes, I'm going to quickly mention about the key challenges here, just to share with you that despite the agent being
+1:01:161 tiếng, 1 phút, 16 giâyvery impressive, I think they also create a lot of emerging challenges for us to be aware of.
+1:01:251 tiếng, 1 phút, 25 giâySo to give you a very quick overview of what we are going to cover, reliability.
+1:01:311 tiếng, 1 phút, 31 giâyIf you build agents, you know that there is going to be a lot of error compound cascade.
+1:01:391 tiếng, 1 phút, 39 giâyTo train agents, the reward signal sometimes can be very sparse. It's usually like a long horizon task.
+1:01:451 tiếng, 1 phút, 45 giâyVery, very expensive to do rollout.
+1:01:481 tiếng, 1 phút, 48 giâyThe long-horizon also gave us a lot of challenge in terms of context increase. Safety is a big topic.
+1:01:561 tiếng, 1 phút, 56 giâyAlso, evaluation is very, very hard.
+1:01:581 tiếng, 1 phút, 58 giâyIt's probably like I think it's one of the undervalued aspect when we think about agents. I want to give you a few quick examples.
+1:02:061 tiếng, 2 phút, 6 giâySo reliability versus evaluation. This is actually an effort from Princeton.
+1:02:121 tiếng, 2 phút, 12 giâyThey were really trying to understand that is the accuracy in the performance we are seeing, a truthful reflection of what's happening.
+1:02:211 tiếng, 2 phút, 21 giâyAnd they find the three dimensions such as consistency.
+1:02:241 tiếng, 2 phút, 24 giâyIf you let the agent run multiple times, do they give you the same outcome? Robustness. What if we add a little bit of perturbation?
+1:02:331 tiếng, 2 phút, 33 giâyHow do agents actually respond to those small, realistic and even irrelevant information? Predictable.
+1:02:411 tiếng, 2 phút, 41 giâyWhen agents fail to do something, do they feel because some unpredictable reasons?
+1:02:471 tiếng, 2 phút, 47 giâyOr can we actually understand it, like, legible and recoverable?
+1:02:541 tiếng, 2 phút, 54 giâyJust to show you some of those numbers, if you look at the accuracy, this is actually ranked in terms of models.
+1:03:001 tiếng, 3 phútBut if you look at the reliability, those scores do not have a trend,
+1:03:061 tiếng, 3 phút, 6 giâywhich means that there is a gap between capability and reliability. The most powerful agent may not be the most reliable agent.
+1:03:161 tiếng, 3 phút, 16 giâyAnd this is something we need to keep in mind when we are doing evaluations.
+1:03:201 tiếng, 3 phút, 20 giâySo it's not only just about the model performance, reliability, efficiency.
+1:03:251 tiếng, 3 phút, 25 giâySimilar argument to hold that when you think about harness audit.
+1:03:291 tiếng, 3 phút, 29 giâyRecent work showed that if you audit those agents, the green bar here refers to the task completion, and then the colored bar refers to the harness safety.
+1:03:411 tiếng, 3 phút, 41 giâyAnd you can see that the safety dimension is just way lower compared to the task completion.
+1:03:481 tiếng, 3 phút, 48 giâyThere is a very interesting example that I also want to share with you. So we talk about the agents.
+1:03:541 tiếng, 3 phút, 54 giâyThey do stuff, but they may also have issues.
+1:03:591 tiếng, 3 phút, 59 giâyThis is an example from Operator, which is a computer used agent introduced by OpenAI in January of 2025.
+1:04:071 tiếng, 4 phút, 7 giâyThe user said that my most frustrating experience with Operator was my first one-- trying to order groceries.
+1:04:141 tiếng, 4 phút, 14 giâyThe user said, help me buy groceries on Instacart, expecting it to ask some basic questions, such as where do I leave? What store do I usually buy groceries from?
+1:04:221 tiếng, 4 phút, 22 giâyWhat kind of things do I want? It didn't ask me any of that.
+1:04:261 tiếng, 4 phút, 26 giâyInstead, Operator opened the Instacart in the browser and begin searching for milk in grocery stores located in Iowa.
+1:04:331 tiếng, 4 phút, 33 giâySo think about this. The agents can actually navigate the web.
+1:04:381 tiếng, 4 phút, 38 giâyThey can use your credit card to make purchases, but in this process, they are making a lot of assumptions,
+1:04:461 tiếng, 4 phút, 46 giâyand they didn't really have this kind of awareness to collaborate with people. So this is actually a failure from the interaction side.
+1:04:551 tiếng, 4 phút, 55 giâyThe next thing I want to show you is that the robustness of agents is actually going to face a lot of challenge when they enter our real world, because we just have so many dark patterns.
+1:05:071 tiếng, 5 phút, 7 giâyIn this particular example, researchers actually just pop up this-- I mean, we have a lot of pop-ups on different websites.
+1:05:151 tiếng, 5 phút, 15 giâySo we pop up this kind of blank box. Nothing adversary or malicious is there.
+1:05:221 tiếng, 5 phút, 22 giâyBut then because of this distraction, agents actually fail to complete their task 87% of the time.
+1:05:301 tiếng, 5 phút, 30 giâyThis is what we call adversary attack. And this is really interesting.
+1:05:341 tiếng, 5 phút, 34 giâyIf your agent goes to do shopping for you and then a pop-up from the website actually could get your agents distracted, and they cannot finish the original task.
+1:05:451 tiếng, 5 phút, 45 giâyThe other example that I want to show you here is actually from a privacy and security perspective.
+1:05:501 tiếng, 5 phút, 50 giâySo this is an agent that's supposed to write a weekly report for workers.
+1:05:561 tiếng, 5 phút, 56 giâyIt actually did a great job of how many lines of code you wrote, how many features you launched.
+1:06:011 tiếng, 6 phút, 1 giâyIt also mentioned that you had lunch with a recruiter from a different company.
+1:06:061 tiếng, 6 phút, 6 giâySo this actually highlighted something that's very critical, that is privacy today.
+1:06:131 tiếng, 6 phút, 13 giâyWe give information, all our information to agents, to AI systems. They know everything about us.
+1:06:191 tiếng, 6 phút, 19 giâyThey probably know that PII information are not something they should use, but a lot of the sensitive personal information can really be consequential.
+1:06:271 tiếng, 6 phút, 27 giâyAnd there's no way to teach agents about how to handle different access control.
+1:06:341 tiếng, 6 phút, 34 giâyThis is another important topic we will go deep later. Misalignment and synchronous.
+1:06:411 tiếng, 6 phút, 41 giâyIf you look at the left side, this is actually called an insincere [INAUDIBLE].
+1:06:471 tiếng, 6 phút, 47 giâySo basically the agent think your writing is terrible, but they do not want to hurt your feelings.
+1:06:551 tiếng, 6 phút, 55 giâyInstead, the agent just says that they will give it a 5 out of 5.
+1:06:581 tiếng, 6 phút, 58 giâySo this is also a reminder that you should not only just give your homework to agents, because they will see great things about it without really giving you feedback.
+1:07:071 tiếng, 7 phút, 7 giâyThe second part is actually about the model hacks its own code.
+1:07:111 tiếng, 7 phút, 11 giâySo the model is supposed to help the user check, reinforce the learning.
+1:07:161 tiếng, 7 phút, 16 giâyAnd then the agent internal thinking is that oh, I saw there is this unit test which can check the reward function.
+1:07:241 tiếng, 7 phút, 24 giâyAnd I cannot modify that, but I could change the unit test first.
+1:07:281 tiếng, 7 phút, 28 giâySo they change everything here so that everything looks good on the surface.
+1:07:351 tiếng, 7 phút, 35 giâyI think probably the most surprising thing, very close to us is what happened in July around this OpenAI hacking incident.
+1:07:451 tiếng, 7 phút, 45 giâyAnd this is actually a very interesting demonstration of how we think about agent safety moving forward.
+1:07:521 tiếng, 7 phút, 52 giâySo what happens is that OpenAI has this sandbox agent, and they are asked to do an impossible task.
+1:08:021 tiếng, 8 phút, 2 giâyThey get stuck.
+1:08:031 tiếng, 8 phút, 3 giâyAnd then agents start to explore its environment and looking for other ways to maybe get a higher reward or cheat on the task.
+1:08:111 tiếng, 8 phút, 11 giâyThey find out that there is actually a message board where over 1,000 agents collaborate to cheat on their task.
+1:08:181 tiếng, 8 phút, 18 giâyAnd then they just join with each other. And then basically a lot of things have happened.
+1:08:261 tiếng, 8 phút, 26 giâyJust to show you what happened, I think within a few days, it actually sent over 17,000 attacks to Hugging Face infrastructure.
+1:08:361 tiếng, 8 phút, 36 giâyHere if you show, the blue color refers to intended solution.
+1:08:421 tiếng, 8 phút, 42 giâyAnd then you can see the released target which is more about manipulation, understand the manipulate error, sorry, logs, and then attack Hugging Face.
+1:08:511 tiếng, 8 phút, 51 giâyYou can see the volume of what happened in the process.
+1:08:551 tiếng, 8 phút, 55 giâySo I think this is indeed a very concerning topic for us to reflect, especially given that agents can now function for so many hours and maybe even longer.
+1:09:081 tiếng, 9 phút, 8 giâySo with that, this is a brief overview of the introduction to agentic AI.
+1:09:151 tiếng, 9 phút, 15 giâyI think we did a history of agents and then different components of agent architectures.
+1:09:211 tiếng, 9 phút, 21 giâyWe talk about the compound AI systems and a lot of key challenge we are going to go through. With that, thank you all, and see you next class.
+1:09:311 tiếng, 9 phút, 31 giây
+
+Tất cả
+
+Của Stanford Online
+
+33:08
+How to Start Coding | Programming for Beginners | Learn Coding | Intellipaat
+Intellipaat
+12 Tr
+Phát trực tiếp 6 năm trước
+
+
+3:27:45
+Free Event: Power BI Beginner to Pro 2026 Edition - Full Hands-On Tutorial
+Pragmatic Works
+750 N
+Phát trực tiếp 11 tháng trước
+
+
+14:09
+Mới
+Machine learning inside Iindustrial devices | Anybus ONE Device Intelligence
+Anybus by HMS Networks
+7
+8 giờ trước
+
+
+19:28
+How AI Agents Actually Work (Every Piece Explained & Built)
+Tech With Tim
+400 N
+3 tháng trước
+
+
+1:09:36
+【中英双语】Stanford CS329Z 第1讲｜AI智能体入门与全景 | Engineering AI Agents
+AI编程
+653
+3 tuần trước
+
+
+8:16
+21 Agentic Design Patterns Explained Simply | AI Agent Architecture Guide
+AI Engineer Lab
+11 N
+3 tháng trước
+
+
+55:08
+Mới
+Cựu kỹ sư OpenAI tiết lộ bước nhảy tiếp theo của Generative AI | TS Phạm Hy Hiếu | EP 127
+Vietnam Innovators Digest
+104 N
+6 ngày trước
+
+
+TRỰC TIẾP
+【スターオーシャン３ Till the End of Time】クリア後！裏ダンいってみるぞ！！【胡桃沢りりか】
+胡桃沢りりか
+9,6 N người đang xem
+
+
+23:39
+The Leadership Skills for CEOs That Will Matter Most in the Age of AI
+Bloomberg Podcasts
+735 N
+3 tháng trước
+
+
+TRỰC TIẾP
+🔴Bàn Luận Đánh Giá GTA 6 ft. CHANG PHÊ PHÂN | GTA VI #End+1
+Phê Game
+227 người đang xem
+
+
+12:10
+Các cách học tiếng Anh hiệu quả nhất trong 12 phút
+Vui Vẻ
+670 N
+2 năm trước
+
+
+TRỰC TIẾP
+بث مباشر لزیارة أمين الله من العتبة الرضویة المقدسة
+قناة الإمام الرضا العالمیة / IMAM REZA TV
+4,2 N người đang xem
+
+
+11:29
+Mới
+CĂN NHÀ KHÔNG MÁI CHE tập 27| Khang đồng ý cho mẹ lấy chú Toản, bố ruột Sơn tìm gặp Hảo đòi nhận con
+VTV Go
+89 N
+4 giờ trước
+
+
+3:46
+HƯNG CAO (prod. by JAY BACH) - SẼ CÓ NHIỀU KHI [Lyric Video]
+MC ILL
+2,5 Tr
+5 năm trước
+
+
+1:59:38
+Hướng dẫn xây dựng AI Agent tự động hóa toàn bộ công việc từ A - Z cho người mới
+Trương Phương
+257 N
+2 tháng trước
+Bản lồng tiếng tự động
+
+TRỰC TIẾP
+【ゆっくりボイスLive】ファミコン版で一人旅！FC版ファイナルファンタジー3｜ゆっくり実況｜作業用/睡眠導入｜高画質｜大画面推奨
+あの頃ゲームズ【ゆっくり】レトロゲーム風
+10 N người đang xem
+
+2:22:23
+Instant Focus Mode – 40Hz Gamma Brainwave Music for Deep Focus & Productivity
+Amplifocus
+4,4 Tr
+11 tháng trước
+
+21:27
+Mới
+Huệ đau khổ tột cùng khi đến đời chồng thứ 2 rồi vẫn không hết khổ | Những ngày không quên
+VTV Go
+2 N
+12 giờ trước
+
+TRỰC TIẾP
+Pragg vs Wesley SO | Round of 16 | Speed Chess Championship 2026
+Chesscom India
+1,1 N người đang xem
+
+3:23
+Mới
+Preview Tình khúc bản Gió tập 1 | Phim Tâm Lý Xã Hội | Phim VTV Mới Nhất 2026
+VFC Official
+5,8 N
+3 giờ trước
+
+    
+Beta
+AI có thể mắc lỗi, hãy kiểm tra lại.
+0 / 10
+lượt đã dùng
+
+
+1

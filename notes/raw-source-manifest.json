@@ -1,0 +1,29 @@
+{
+  "description": "SHA-256 verified before and after path migration; original file bytes unchanged",
+  "files": [
+    {
+      "previous_path": "docs/Introduction — What Are Agentic Systems/lecture01.pdf",
+      "path": "docs/lecture-01/slides.pdf",
+      "sha256": "c0640befa48fcf8cd7c7a52e25f09849c80ffee70dbaf2a8869f5087265a1125",
+      "unchanged": true
+    },
+    {
+      "previous_path": "docs/Introduction — What Are Agentic Systems/transcript.txt",
+      "path": "docs/lecture-01/transcript.txt",
+      "sha256": "b0c29343c3fe76fe8763167545726e7fcd46ee6decb3c5d20b57e4747e87311d",
+      "unchanged": true
+    },
+    {
+      "previous_path": "docs/LLM for agent/lecture02.pdf",
+      "path": "docs/lecture-02/slides.pdf",
+      "sha256": "2c0a2253011428b32fcb3663fd0a1a8259be1205ad52f62cd811457be01871c4",
+      "unchanged": true
+    },
+    {
+      "previous_path": "docs/LLM for agent/transcript.txt",
+      "path": "docs/lecture-02/transcript.txt",
+      "sha256": "726a07350c483ec0ccaed40d0cedf69968ffc2365c00f13df63f9287942ff267",
+      "unchanged": true
+    }
+  ]
+}

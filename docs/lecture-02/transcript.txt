@@ -1,0 +1,1205 @@
+
+
+VN
+
+Bỏ qua điều hướng
+Tìm kiếm
+
+
+
+
+Tạo
+
+
+Hình ảnh đại diện
+LLMs for Agent Builders: Context Engineering | Stanford CS329Z Lecture 2 with Michael Ryan
+Stanford Online
+Stanford Online
+1,38 Tr người đăng ký
+
+Đăng ký
+
+1,2 N
+
+
+
+
+
+102.667 lượt xem  11 thg 11, 2026  #AIAgents #LLM #ContextEngineering
+Browse Stanford's online courses in Agentic AI: https://stanford.io/4AIRb2z 
+
+Lecture Overview: 
+What do you need to know about how LLMs work to build better AI agents? In this Stanford CS329Z: Engineering AI Agents lecture, Stanford PhD student and DSPy contributor Michael Ryan covers decoding strategies (sampling and temperature), transformer attention (including linear and hybrid attention) and context length, the pretraining-to-post-training pipeline (SFT, RLHF, RLVR), inference (prefill vs. decode and the KV cache) and test-time scaling, structured I/O and constrained decoding, and context engineering, including why stuffing everything into the context window backfires.
+
+Speaker: Michael Ryan
+
+Michael Ryan is a CS PhD student at Stanford University developing human-centered, open-source AI systems that augment human intelligence and reflect the plurality of human values. His contributions to the DSPy open-source project enable developers to optimize multi-stage AI systems, and his algorithms are used for automatic AI prompt optimization at Meta, Google, Dropbox, Amazon, and other organizations.
+
+Chapters:
+0:00 Introduction: the LLM stack
+3:57 What is a language model?
+7:46 Sampling: greedy, top-p, top-k & temperature
+16:03 Transformer architecture & self-attention
+28:27 Attention vs. recurrence & linear attention
+36:01 Pretraining & mid-training
+44:21 Post-training: SFT, RLHF & RLVR
+47:33 Training LLMs for coding agents
+49:11 Q&A: long-horizon data
+52:30 Inference: prefill, decode & KV cache
+59:56 Reasoning models & test-time scaling
+1:04:58 Structured outputs & constrained decoding
+1:10:12 Context engineering & context rot
+1:16:03 Recursive language models
+
+Course website: https://cs329z.stanford.edu/
+
+Watch the full CS329Z playlist:    • Stanford CS329Z Engineering AI Agents | Au...  
+
+Recorded 9/28/2026 in CS329Z: Engineering AI Agents, a graduate course at Stanford University taught by Diyi Yang, Michael Ryan, and John Yang.
+
+#AIAgents #LLM #ContextEngineering
+Michael Ryan explores the fundamental design and architectural components of large language models. The lecture covers the essential LLM stack, detailing attention mechanisms, sampling strategies, training procedures, and inference optimization, providing foundational knowledge for building effective AI agents.
+Tóm tắt
+
+Thành phần nội dung
+Bản lồng tiếng tự động
+Bản âm thanh của một số ngôn ngữ đã được tạo tự động. Tìm hiểu thêm
+Đặt câu hỏi
+Tìm câu trả lời, khám phá nhiều chủ đề và hơn thế nữa
+
+Đặt câu hỏi
+Phân cảnh
+
+Xem tất cả
+Bản chép lời
+Theo dõi nội dung video bằng bản chép lời.
+
+
+Hiện bản chép lời
+
+Stanford Online
+1,38 Tr người đăng ký
+Video
+Giới thiệu
+
+Linkedin
+
+Instagram
+
+Facebook
+
+Twitter
+Chi tiết video
+Ngày
+11 thg 11, 2026
+Lượt xem
+102.667
+Lượt thích
+1.214
+32 bình luận
+Thành Nguyễn Xuân
+Thêm bình luận...
+
+@melissamanoog6425
+3 tuần trước
+This is a great class—along with CS336, it shows that Stanford really wants to make AI accessible to everyone. One quick tip: repeating audience questions into your mic would be huge! Percy Liang always repeats the questions in CS336, and it adds so much to the learning experience especially b/c the audience audio comes garbled on the recording
+
+17
+
+
+Phản hồi
+
+
+@DeepakUday-sf3wu
+4 giờ trước
+First thank you for this amazing class.The class covered a lot of topics.But somewhere as a listener I felt like instructor was rushing through the topics.I had to use chatgpt to get a background and details about some of the topics.
+
+
+
+Phản hồi
+
+
+@tetsujuu8081
+2 tuần trước (đã chỉnh sửa)
+That was a pretty complicated one, but that was great! 
+Thank you, Michael and Stanford for open sourcing that valuable knowledge to the world! ️‍
+
+6
+
+
+Phản hồi
+
+
+1 phản hồi
+
+@sebastianroubert7543
+2 tuần trước
+for those wondering what the little black capsules are next to Q, K, and V starting at @19:35, they are bias vectors. e.g.) Q = XW_Q + b_Q
+
+2
+
+
+Phản hồi
+
+
+@aaro8518
+3 tuần trước
+Thank you Micheal. You're an excellent instructor!
+
+6
+
+
+Phản hồi
+
+
+@StefanoEmilioCampanini
+8 ngày trước
+Around min 6. First time I heard "discriminative model"   , I suppose you mean "classification models" . I think it is more precise and clear to say that, after that, an autoregressive LLM is fundamentally a next-token prediction model. Each individual next-token prediction can be formulated as multiclass classification over the vocabulary. 
+Classification inference on each token, at the end.
+
+
+
+Phản hồi
+
+
+@kooshanjazayeri
+4 tuần trước
+these model should recieve specific feedback by the user for specific parts and word usages and sections, a commentable field with emoji and easy to react system
+
+3
+
+
+Phản hồi
+
+
+@yaolinxing1968
+2 tuần trước
+Great class, thank you Michael!
+
+3
+
+
+Phản hồi
+
+
+@lornemillwood7745
+4 tuần trước
+Nice job Michael!
+
+3
+
+
+Phản hồi
+
+
+@ChethanMN-u4j
+3 ngày trước
+Thanks for an amazing lecture
+
+
+
+Phản hồi
+
+
+@MatrixAi-r5t
+4 tuần trước
+Why you hide another videos?
+
+6
+
+
+Phản hồi
+
+
+1 phản hồi
+
+@ahmedal-nabhani1139
+3 tuần trước
+Great job Micheal! Be proud of yourself!
+
+1
+
+
+Phản hồi
+
+
+@kandupidradei
+1 ngày trước
+The Explanation about Language Model is not clear at all. P(X) represents the probability of whole sequence occurring. And then you straight jumped into predicting the next word without explaining what autoregressive LM means here.
+
+1
+
+
+Phản hồi
+
+
+@jieqi6341
+9 ngày trước
+Thank you, Micheal!
+
+
+
+Phản hồi
+
+
+@brucehan6454
+2 tuần trước
+this is lecture issss sooooooo soooo sooo good omg!
+
+1
+
+
+Phản hồi
+
+
+@hightides448
+3 tuần trước
+michael ryan i’m your biggest fan
+
+
+
+Phản hồi
+
+
+@TheEvilKittenLord
+3 tuần trước
+Self-consistency/quorum is often not enough. If not unanimous, then: evaluate why > iterate context > repeat until unanimous or max tries is reached & trigger escalation path > more expensive model > human.
+
+
+
+Phản hồi
+
+
+@1836-
+4 tuần trước
+Very good
+
+
+
+Phản hồi
+
+
+@agglo-meration9442
+4 tuần trước
+Good Question
+
+
+
+Phản hồi
+
+
+@Downeast.travel
+4 tuần trước
+Good job YouTube AI
+
+2
+
+
+Phản hồi
+
+    
+Bản chép lời
+
+
+Tìm trong bản chép lời
+Tìm trong bản chép lời
+
+Phân cảnh 1: Introduction: the LLM stack
+0:000 giâySo first of all, welcome to the second lecture of CS329Z, Engineering AI Agents.
+0:1111 giâyI'm Michael. I'm another one of the instructors.
+0:1414 giâyI'm super excited to give this lecture because a little bit of inside lore.
+0:1818 giâyThis is the first time I've prepared a lecture and given it, so I am really excited to share it with you all.
+0:2323 giâyBut if there's anything at all that's confusing, please stop me. Let me know.
+0:2727 giâyRaise your hand, because I'm learning here, too, and I'd appreciate your feedback afterwards, too. Great.
+0:3434 giâyOK, so today we're talking about large language models, which I'm sure you're all aware of what a large language model is. But language models have a lot of depth to them.
+0:4343 giâySo we're going to talk about what I consider to be the large language model stack. There's three layers here, but this is kind of arbitrary.
+0:5050 giâyThis is my own little creation here. So I'd say there's these three levels.
+0:5454 giâyLLM engineering, LLM adaptation, where you swap it to work in your setting, and then applications you build on top of large language models.
+1:021 phút, 2 giâyAnd so what does this actually contain?
+1:051 phút, 5 giâyWell, LLM engineering is all of these things that you're seeing here.
+1:081 phút, 8 giâyHow do you set up distributed compute to train models on massive clusters?
+1:121 phút, 12 giâyHow do you write GPU kernels that can efficiently do all of the matrix multiplications that we need to process text?
+1:201 phút, 20 giâyYou have architecture scaling laws, post-training.
+1:231 phút, 23 giâyThen on the LLM adaptation layer, this is about adapting LLMs to work in your context and your situation.
+1:291 phút, 29 giâySo we have things like fine tuning, distillation, in-context learning, low-rank adaptation.
+1:351 phút, 35 giâyAnd then on the applications layer-- I mean, there's way more than this. But you can imagine agents, chatbots, RAG. These are things that you build on top of LLMs.
+1:441 phút, 44 giâyAnd so I wanted to paint a little picture of what we're doing here and what you should expect to learn about language models, because it's not all of this.
+1:531 phút, 53 giâySo at the bottom of the stack here, I would say that's the goal of CS336 here at Stanford, which is language models from scratch.
+2:012 phút, 1 giâyAnd that's to teach you everything you need to know to build a language model, which is a lot.
+2:072 phút, 7 giâyThen we have this broad part of the broad circle
+2:132 phút, 13 giâyhere, which is CS224N, which is the introduction natural language processing class.
+2:192 phút, 19 giâyAnd then at the very, very top of this stack is where we are going to sit for this class.
+2:252 phút, 25 giâySo we are going to be building on top of large language models mostly. So that's CS329Z. Now, you might notice that the circles overlap a bit.
+2:332 phút, 33 giâySo I did want to emphasize that we have several things that would not be covered in CS224N. But this is just to paint a picture here.
+2:412 phút, 41 giâyI'm going to say that we're going to operate at this highest level of the large language model stack.
+2:472 phút, 47 giâyBut today's goal is to teach you a bit more about how they work, because there are pieces of it that you need to understand about how language models are built that will inform how you build things with language models.
+2:592 phút, 59 giâySo the learning objectives today are to understand and explain the core design decisions that go into training and inferencing modern large language models.
+3:083 phút, 8 giâyAnd we're going to synthesize how these design decisions will lead to limitations that impact the way we leverage large language models.
+3:163 phút, 16 giâySo knowing things about how the KV cache works and how different forms of attention work will actually let you select which model that you should use for your application.
+3:243 phút, 24 giâyWill this work in long context settings or not?
+3:273 phút, 27 giâyAnd give you this insight into how the underlying technology is working.
+3:343 phút, 34 giâyBut then in the rest of the class, we're just going to be using language models.
+3:373 phút, 37 giâySo the lecture overview today we're going to start with what even is a language model.
+3:423 phút, 42 giâyWe're going to talk about language model architectures, training, inference.
+3:463 phút, 46 giâyAnd finally, we will cover large language models for agents in particular.
+3:503 phút, 50 giâySo before I get started, any questions on the goal of today's lecture. Cool.
+Phân cảnh 2: What is a language model?
+3:583 phút, 58 giâyThen we're going to get started with what is a language model, which I'm sure many of you have a sense of what a language model is.
+4:044 phút, 4 giâyBut we're going to actually take it back to the underlying equation. So this right here is a language model.
+4:134 phút, 13 giâyWe're saying here the probability of a sequence of tokens is equal to the product from the first to last token.
+4:214 phút, 21 giâyAnd you can think of tokens as words, for example.
+4:244 phút, 24 giâyOf the probability of the current token given all the previous tokens.
+4:284 phút, 28 giâyAnd we're just going to take this product over all the tokens. So let me represent this.
+4:334 phút, 33 giâyI know this is going to be a background knowledge for a lot of people, but I promise that this will be informative for when we get to the deeper stuff.
+4:404 phút, 40 giâySo we can say, OK, the probability of the-- I'm going to say it's a black box for now, and I'll peel that black box away in a second.
+4:474 phút, 47 giâyThe probability of the is 0.0377. OK, the probability of class given is 0.0001.
+4:554 phút, 55 giâyAnd we can do this for every token in this sequence.
+4:584 phút, 58 giâyAnd what we'll do is we will take the product of all of that, and we will say that this is the probability of this sequence of text.
+5:075 phút, 7 giâyAnd so in practice, we typically take the sum of the log of the probabilities.
+5:125 phút, 12 giâyBecause we're operating with such small numbers and numerical stability is a real concern. But this is what a language model does.
+5:185 phút, 18 giâyIt's actually just predicting the probability of a sequence of text. And so this part here is the language model.
+5:265 phút, 26 giâyAnd now I want to say, what can we do with language models?
+5:295 phút, 29 giâySo first of all, let me point out what the difference between generative and discriminative models are. So discriminative models are learning to distinguish classes.
+5:385 phút, 38 giâySo you may know about classifiers, or logistic regression, support vector machines.
+5:435 phút, 43 giâyAnd this is like, let's say the blue is a population of images of cats. Red is a population of images of dogs.
+5:515 phút, 51 giâyWhat we're doing here is, you're learning a separator. What is the difference between dogs and cats?
+5:565 phút, 56 giâyOr as a generative model would be able to produce an image of a cat and tell you how probable is this set of pixels, how likely is it that is a cat, or that this set of pixels is a dog.
+6:086 phút, 8 giâySo I have a quick question for the class here.
+6:136 phút, 13 giâySo our language models that model the probability of a token sequence, as shown below, is this a generative or discriminative model?
+6:216 phút, 21 giâySomeone want to raise their hand and make a statement.
+6:266 phút, 26 giâyDo we have some?
+6:326 phút, 32 giâySo I think that this is a good point to-- I would say the difference between generative and discriminative is a fuzzy boundary.
+6:406 phút, 40 giâyI'm going to say that it's generative, but the reason for that is because the definition of generative means that you can basically model the probability of any input here.
+6:546 phút, 54 giâyAnd so because the tokens, we are deciding between the tokens, which is why it's a little bit fuzzy that you could think of it as a discriminative model.
+7:017 phút, 1 giâyBut because we can model any token sequence and find the probability of it, given a token sequence, we can just say, what's the probability of this token sequence.
+7:087 phút, 8 giâySo we're not necessarily saying, what is the difference between this token and this token.
+7:127 phút, 12 giâyWe're just modeling the probability of the token sequence. Then I'm going to say that it's generative.
+7:177 phút, 17 giâyBut that's why I wrote that this is kind of a tricky question, because the notation makes it seem like we are saying that we are modeling the difference between tokens.
+7:257 phút, 25 giâyBut in general, people will say that language models are generative, because we are modeling the probability of the whole sequence of tokens.
+7:347 phút, 34 giâyAnd it also means that we can sample from the language model. So let me explain how we can sample from language models.
+7:437 phút, 43 giâySo I had this sequence of tokens the class was about.
+Phân cảnh 3: Sampling: greedy, top-p, top-k & temperature
+7:477 phút, 47 giâyAnd then what we can do is we can have our entire vocabulary of all possible things that we could say next.
+7:557 phút, 55 giâyNow, if we were saying that the class was about two or as-- if we trained a model specifically for that, that would be more of a discriminative model.
+8:058 phút, 5 giâyBut because we say the entire vocabulary, again, the discriminative and generative is a little bit of a fuzzy term.
+8:118 phút, 11 giâyBut we can say we're measuring the probability of all of these things.
+8:158 phút, 15 giâyAnd so what we'll do is we will take this, and we will say, what is the probability of two, given the class was about?
+8:228 phút, 22 giâyWhat is the probability of as given the class was about? And so on. And we get a probability for each of these.
+8:298 phút, 29 giâyAnd so what we will do is we will look.
+8:328 phút, 32 giâyI have this little animation to represent the probabilities here. And we're going to sample from it. So we'll say, OK, to was the most likely thing.
+8:408 phút, 40 giâySo we're going to say that that's the next token. And then we'll go, and we will slide it over here. And now we have the class was about to, and we can continue.
+8:498 phút, 49 giâySo now we have be, begin, go.
+8:518 phút, 51 giâyBut another thing that you can do when you're sampling-- this is a probability distribution, so you don't actually have to type the most likely thing.
+8:598 phút, 59 giâySo you can say actually I'm going to sample begin. And there's a couple ways that you can do this sampling. So greedy is always taking the most likely next token.
+9:099 phút, 9 giâyThen you have top p, which is let's say, you're saying I'm going to look amongst the top 30% of things.
+9:159 phút, 15 giâySo you'll sum up these probabilities until it gets above 30%, and then you'll say I'm going to sample from those.
+9:209 phút, 20 giâyTop k is like I'm going to say I'm only going to pick from the top five most likely things. So it would be be, begin, go, start, get.
+9:279 phút, 27 giâySo this is the various decoding strategies here.
+9:329 phút, 32 giâySo I said begin, and I put this little cute animation, the class is about to begin.
+9:369 phút, 36 giâyAnd then the last things I wanted to talk about with sampling are that the other considerations
+9:439 phút, 43 giâyis that temperature is a way you can manipulate language model sampling.
+9:489 phút, 48 giâySo here we have-- from this post, I have this, next token distribution for I am tired, I will take a blank.
+9:569 phút, 56 giâyAnd what we'll do here is you set this temperature T.
+10:0010 phútAnd this is a hyperparameter type of thing you can tune for your setting.
+10:0410 phút, 4 giâyAnd if T is high, it means that your text is going to be more diverse.
+10:0810 phút, 8 giâyIf T is low, it's going to be closer to picking the most likely thing.
+10:1110 phút, 11 giâyAnd what you do is just take all of those probabilities, or you actually take the logits before you turn them into probabilities.
+10:1810 phút, 18 giâyAnd you'll essentially divide them by this temperature and then make sure you renormalize so everything sums to one.
+10:2510 phút, 25 giâyAnd so this is how you can manipulate how diverse of a sample you're looking at.
+10:2910 phút, 29 giâyAnd the other thing that's kind of an interesting way of using language models for decoding is using beam search.
+10:3510 phút, 35 giâySo you don't actually have to just pick the next token at every time step. You could also peer deeper into the chain.
+10:4210 phút, 42 giâyBut the important thing-- and so you can see maybe we wanted to start with the or arrived.
+10:4610 phút, 46 giâySo we're going to try decoding on both and then eventually decide which one we'll continue with.
+10:5110 phút, 51 giâyThe tricky thing about this is-- you can imagine this is a lot more expensive on time complexity
+10:5710 phút, 57 giâyand memory complexity, because you have to store all of these states to do this.
+11:0511 phút, 5 giâyThe last thing I'll note about sampling here is that each sampling strategy has these different trade offs. So you can use temperature, top p, top k to help with diversity.
+11:1411 phút, 14 giâyThe strategy that you'll use will depend on your task.
+11:1711 phút, 17 giâySo math and code can be more predictable, which means you might use a lower temperature for something like that.
+11:2411 phút, 24 giâyCreative writing, you might benefit from having a higher temperature to get higher diversity. And your strategy will also depend on your budget.
+11:3211 phút, 32 giâySo beam search, like I mentioned, has a higher time and memory complexity.
+11:3811 phút, 38 giâySo now we're going to get a little bit deeper into how language models work.
+11:4211 phút, 42 giâyBut I wanted to ask, for now, does anyone have a question about what is a language model?
+11:4711 phút, 47 giâyYes. [INAUDIBLE] temperature. So I think one, to, are those the bounds in general?
+11:5611 phút, 56 giâyI assume not. No.
+11:5811 phút, 58 giâySo the temperature is specifically what you're using to divide the probability.
+12:0512 phút, 5 giâySo it's not extremely interpretable to say a temperature of five means you'll see this, but basically it's just a scaling factor.
+12:1512 phút, 15 giâySo you can see that how we had nap was very, very spiky here.
+12:2012 phút, 20 giâyBut as we divide and spread out the probability mass, it becomes lower.
+12:2412 phút, 24 giâySo it's just basically a factor that we are dividing the probabilities by. And it allows us to smooth out the distribution. Question.
+12:3312 phút, 33 giâyYes.
+12:3312 phút, 33 giây[INAUDIBLE]
+12:3512 phút, 35 giâyYes, so this is your vocabulary size.
+12:4312 phút, 43 giâyAnd so I glossed over tokenization, and I called it words.
+12:4912 phút, 49 giâyBut what we actually do is split language into these small chunks and those are tokens.
+12:5512 phút, 55 giâyAnd so you might have a token or you might have a vocabulary, of 128,000 possible things. And that's what we're doing the probability over.
+13:0413 phút, 4 giâySo it is this fixed set of things.
+13:0513 phút, 5 giâyBut those are chunks that could be used to represent any text essentially. Good question. Yeah.
+13:1113 phút, 11 giây[INAUDIBLE]
+13:1313 phút, 13 giâyYeah, and so I think about 128k is one that-- it's sort of a design decision with the model.
+13:2313 phút, 23 giâyBut yeah, good question.
+13:2613 phút, 26 giâyCan the temperature be like interchangeable throughout the use of the model? Yes. I haven't seen a ton of that.
+13:3313 phút, 33 giâyBut I think you could do hot swapping of the temperature.
+13:3613 phút, 36 giâyAnd off the top of my head, I can't think of an issue that would invalidate the KV cache or anything. I think that would be fine.
+13:4413 phút, 44 giâyIn this context, how could you possibly discriminate between beams and beams.
+13:4813 phút, 48 giâyIsn't a traditional search context an object that you get to hear and compare the conditional probability?
+13:5513 phút, 55 giâyYeah, so it could be dependent on your task. For instance, I might have a external verifier.
+14:0214 phút, 2 giâySo I could be trying to solve a math problem or something like that.
+14:0514 phút, 5 giâyAnd I could have some value function that's steering me or something like that.
+14:0914 phút, 9 giâyBut that is a good question that I didn't talk about in detail, but you can have some way of selecting which beam is best.
+14:1514 phút, 15 giâyAnd you could also use the language model itself to try to say if the probability of this sequence, when we look five tokens into the future, was actually better.
+14:2414 phút, 24 giâyYeah, that's a good question.
+14:2714 phút, 27 giây[INAUDIBLE]
+14:2914 phút, 29 giâyNot typically. Yeah, it's typically something you set afterwards.
+14:3414 phút, 34 giâyYou train with a certain temp-- you don't use temperature in training at all.
+14:3814 phút, 38 giâyBut yeah, you use temperature for RL actually, because you have to inference the model.
+14:4414 phút, 44 giâyAnd so you'll use a certain temperature when you're doing RL for a model.
+14:5014 phút, 50 giâyBut it's not usually something that you learn, because I guess there isn't a gradient signal for that since we're using it for inference primarily.
+14:5914 phút, 59 giâyWhen we're talking about sampling in this class, are we referring to its usability in [INAUDIBLE] or pre-training or inference?
+15:1015 phút, 10 giâyI mean, sampling is important in every aspect of the language model, because it's going to be used for generating text from the language model, which obviously the agent needs to be able to generate text.
+15:2115 phút, 21 giâyWe'll use it for RL, because you generate rollouts.
+15:2415 phút, 24 giâySo yeah, we'll use it-- anytime you use a language model, we have to-- in the context of this class, we'll be sampling from it. Yeah. Cool.
+15:3215 phút, 32 giâyMaybe if there's one more question, I'll take it. And then I think I should move on. Yeah.
+15:3815 phút, 38 giâyBut currently the model seems for some reason influence before answer the question. So I want to raise the temperature still [INAUDIBLE].
+15:4715 phút, 47 giâyGood question about reasoning. So we're going to actually cover reasoning models in a bit. But yeah, so it does affect the reasoning as well.
+15:5615 phút, 56 giâyBut I think another one of the design decisions is tuning the temperature for a reasoning model, too. But yeah, we'll talk about that in a moment. Good question.
+Phân cảnh 4: Transformer architecture & self-attention
+16:0416 phút, 4 giâyAll right, I'm going to move on. So the next topic is language model architecture.
+16:0916 phút, 9 giâyAnd I'm going to start with just a very brief history of language model architectures. So we had N-gram models in the pre 2010s.
+16:1716 phút, 17 giâyAnd all this was doing was just counting how many times you see a certain token in a vocabulary and estimating the probability based on raw counts.
+16:2516 phút, 25 giâySo you'd say I see the comes after-- or I see dog comes after the 1,000 times.
+16:3316 phút, 33 giâyAnd then I've looked at a million tokens.
+16:3616 phút, 36 giâySo my percentage of seeing dog condition on the is based on that. We have first neural language model in 2003.
+16:4416 phút, 44 giâyRecurrent neural networks in 2010. LSTMs in 2014 was when they were popularized for LLMs.
+16:5116 phút, 51 giâyWe won't really talk about this in the interest of time. Although, I did prepare slides for all of these. But I got some feedback that this needs to be cut down.
+16:5816 phút, 58 giâySo we won't be talking about these.
+17:0017 phútBut hopefully, if you're interested, this is prior stuff that you can look at 224N and learn about.
+17:0517 phút, 5 giâySo we're going to talk about transformers, which are powering most of the modern large language models, some variants of transformers.
+17:1417 phút, 14 giâySo this is the architecture for a transformer.
+17:1817 phút, 18 giâyIt comes from this Attention Is All You Need paper from Google in 2017. And this is actually an encoder-decoder model.
+17:2517 phút, 25 giâyThe encoder is on the left, and it is turning the input text into embeddings, which are then fed into the decoder model
+17:3417 phút, 34 giâyand mixed together and outputs the log probabilities that I talked about, the probabilities of the text. But we will go way more in depth into what this actually means.
+17:4317 phút, 43 giâyI'm going to cut the encoder out.
+17:4517 phút, 45 giâyA lot of modern language models are decoder only, and it's all the same building blocks anyway. So I'm going to talk about how a decoder works.
+17:5417 phút, 54 giâySo let's take this step by step here, OK. So this is going to be how we model this.
+18:0118 phút, 1 giâySo we're going to have the class was about. These are the tokens across the bottom here.
+18:0618 phút, 6 giâyAnd I'm going to compute the probability of the next token from this sequence.
+18:1218 phút, 12 giâySo first of all, we're going to embed these tokens which just means we're going to convert them into a vector representation.
+18:2018 phút, 20 giâyI'm not going to talk too much about embedding, but you can have an embedding table that is trained, that converts the tokens into vector embeddings.
+18:2818 phút, 28 giâyThen we're going to have a positional embedding.
+18:3118 phút, 31 giâyThis is because as you'll see as we build out this architecture, position is not baked into anything in the architecture itself.
+18:3818 phút, 38 giâySo you actually need to mix this vector together to say like, this is token in position 1, this is position 2, 3, 4, and so on.
+18:4818 phút, 48 giâyAnd then we're going to just stack these all together into a matrix, because it's going to make the representation look easier here. So here's an important thing.
+18:5618 phút, 56 giâyAnd I can tell everyone's paying close attention. So this is good. I was worried that maybe I would have lost people by now. But I think people are paying great attention.
+19:0419 phút, 4 giâySo important-- pay close attention here because we're going to talk about attention.
+19:0819 phút, 8 giâyAnd this is incredibly important for the rest of the lecture and also probably the rest of your time working with transformers.
+19:1619 phút, 16 giâySo this is how the attention layer works.
+19:1919 phút, 19 giâySo we're going to take a layer norm of these vectors, which is basically you're normalizing based on the mean
+19:2519 phút, 25 giâyand variance to get a unit vector for these embeddings that have been added with the positional embeddings.
+19:3419 phút, 34 giâyAnd we're going to take three matrix multiplications.
+19:3719 phút, 37 giâySo I'm representing weights here by these blocks-- activations which are like the product of doing the matrix multiplication are the dots, and the weights are the blocks.
+19:4919 phút, 49 giâyAnd so what we're doing is we're going to take this matrix of the embeddings, and we're going to multiply it by WQ, which is the query weights.
+19:5919 phút, 59 giâyAnd we're going to get our query vectors which are our activations here. So you can see I tried to make the shapes make sense here.
+20:0720 phút, 7 giâyI'm going to go slow and step by step. But we have four tokens here.
+20:1120 phút, 11 giâySo you can see when we have four things that's the sequence length. So you can see the sequence length is shown here.
+20:1920 phút, 19 giâyAnd then this is the dimension of our hidden state for the key query values.
+20:2620 phút, 26 giâySo we do this matrix multiplication for the weights of the keys, the weights of the values, the weights of the queries.
+20:3220 phút, 32 giâyAnd we're going to transpose the key activations just because it'll make the matrix multiplications work.
+20:4020 phút, 40 giâyAnd so then what we're going to do is I have the equation for attention here on the left.
+20:4520 phút, 45 giâyWe're going to do the matrix multiplication between the queries and the transposed keys.
+20:5220 phút, 52 giâyAnd we're going to get this n by n attention scores. And so this is a function of the sequence length here.
+21:0021 phútAnd we're going to apply a causal attention mask. The reason for doing that is because you can't look ahead.
+21:0721 phút, 7 giâyIt would not work for decoding essentially like it works now.
+21:1121 phút, 11 giâyWe can't have the attend to "about" and the attend to "was" when we have all of our data.
+21:1721 phút, 17 giâyBut when we're actually decoding, we don't know what the next sequence is going to be.
+21:2021 phút, 20 giâySo we're going to mask these out, which just means that "about" can interact with "The."
+21:2621 phút, 26 giâyBut "The" cannot create its attention map based on "about."
+21:3321 phút, 33 giâySo it's just enforcing that the next token is what we're looking at.
+21:3821 phút, 38 giâyAnd then we just divide by the dimension for changing the size of the numbers there for stability.
+21:4621 phút, 46 giâyAnd we take the softmax, which just means that we make sure all of these rows will sum to 1.
+21:5321 phút, 53 giâyWe'll then take the matrix multiplication between those activations and the value activations.
+21:5821 phút, 58 giâyAnd we'll get a matrix there, which we multiply by a projection back to the model dimensions.
+22:0622 phút, 6 giâySo you notice that this is the same shape as that.
+22:1022 phút, 10 giâyAnd so then we just have a residual connection which helps with stability in training so that the gradients will flow nicely through the network.
+22:1922 phút, 19 giâyWell, that's the attention layer.
+22:2222 phút, 22 giâySo I know this is dense and it might be frightening if you haven't seen it before.
+22:2922 phút, 29 giâyI guess, are there questions about what is happening here? Yeah.
+22:3322 phút, 33 giâyWhat are the small three dot vectors-- Good question. Yes these are biases.
+22:4222 phút, 42 giâySo it's just the correct shape, and you just add that to everything.
+22:4622 phút, 46 giâySo not that important to your understanding but I include it in the diagram. Good question. Yes.
+22:5022 phút, 50 giâyThere could be embeddings of the words to the query speeds [INAUDIBLE] how does the query matrix get created?
+22:5922 phút, 59 giâySo we're going to fine tune. So you randomly initialize all of these weights. So we'll talk about training in a moment.
+23:0823 phút, 8 giâyBut this will all be randomly initialized.
+23:1023 phút, 10 giâySo when you actually run it the first time, it's going to produce absolute nonsense. Yeah.
+23:1423 phút, 14 giây[INAUDIBLE] these are fixed?
+23:1923 phút, 19 giâyThese are fixed numbers that will be the same for everything. Yeah, exactly.
+23:2723 phút, 27 giâyGood question. Any other. Yes?
+23:3023 phút, 30 giâyI'm asking that you do. Can you go into a little more why that's necessary?
+23:3623 phút, 36 giâyYeah.
+23:3723 phút, 37 giâySo this is necessary because at training time I know that my whole sequence is the class was about.
+23:4323 phút, 43 giâyAnd there are situations where that would be true for bidirectional tension.
+23:4923 phút, 49 giâyBut in the case that we want to use this now for inference,
+23:5623 phút, 56 giâyI cannot be making predictions for based on "The" things that come in the future. So that's why we need to apply this causal attention mask.
+24:0424 phút, 4 giâyBecause otherwise, our prediction for the thing that comes after "the" which should be "class", would be conditioned on class already.
+24:1224 phút, 12 giâySo it's for that making sure that the training and generation are the same. Yes.
+24:1824 phút, 18 giâyIt appears that the causal attention mask is designed based on the order that the vectors are placed in the matrix.
+24:2824 phút, 28 giâySo then why do you need on top of that, the positional embedding?
+24:3224 phút, 32 giâyOh, this is a good question, but basically everything here is not--
+24:4024 phút, 40 giâythis will operate the same based on-- I'll show in a second when we do decoding. Each vector will add on a row here.
+24:4924 phút, 49 giâyBut the idea of the positional embedding is really, if you were to run this
+24:5824 phút, 58 giâywithout the positional embedding, it wouldn't be able to know-- all the multiplications happen in this order.
+25:0525 phút, 5 giâyAnd so basically, "The" and "was" will attend to each other in the same spot each time.
+25:1125 phút, 11 giâyBut it wouldn't know that "was" came before "class." And it mixes up the order of the tokens, if you don't have the positional embeddings.
+25:1925 phút, 19 giâyI think this is a deeper discussion, but it is a good question. Yeah.
+25:2325 phút, 23 giây[INAUDIBLE] which is very important.
+25:2725 phút, 27 giâyBecause it is correct that this is actually a one and only place in which there's actually some ordering information in the network, but it's so little of it that the networks generally don't pick it up.
+25:3525 phút, 35 giâyThank you. Works more on architecture. So it's good to get thoughts. Yeah.
+25:4025 phút, 40 giâyIf you think about how the line-- Yeah, sorry.
+25:4525 phút, 45 giâyMake sure that-- If you think about the life of that matrix, how do you induce a position or you have to look at the first one and then do this like counting thing in your head?
+25:5325 phút, 53 giâyLike the model has to do the counting thing in your head that's like, OK, the first one is one sequence and the second token. Then like say, "OK, I guess the previous ones 1, I guess I'm 2.
+26:0326 phút, 3 giây" And then the third token has to do, "I guess the previous one is--" and then [INAUDIBLE] the one is like induction process, which by default, why would anyone want do this?
+26:1126 phút, 11 giâyAnd so the models generally don't very easily learn it. Whereas if you just tell it a number, [INAUDIBLE].
+26:1826 phút, 18 giâyThanks. Yeah.
+26:2026 phút, 20 giâySee, I think maybe I'll take one last question, but then I do have to move on because I have a lot of slides.
+26:2726 phút, 27 giâyAny other burning questions about attention? Cool. All right, I will move on.
+26:3326 phút, 33 giâySo the next thing is just multi-headed attention, which is actually kind of a simple extension to attention. We're just going to stack the weight matrices.
+26:4226 phút, 42 giâyAnd so you can imagine we're just stacking everything here and doing it a bunch of times. The next thing we have to do is just concatenate those outputs. So I had the three stacked.
+26:5026 phút, 50 giâyI'm just going to put them next to each other. And then I'm going to project with a bigger projection matrix. But I'm still going to end up with the same size.
+26:5726 phút, 57 giâySo just so you know, the one attention thing I showed you isn't actually what people do.
+27:0127 phút, 1 giâyThey do this multi-headed attention, and it lets you have different representations for the same sequence.
+27:0727 phút, 7 giâySo you can have multiple ways of representing the sequence and stack them on top of each other. So we'll take this.
+27:1527 phút, 15 giâyWe'll just call it our attention layer-- multi-headed causal self-attention layer. And then we'll take the layer norm of that.
+27:2427 phút, 24 giâyAnd we will attach our residual connection, and just have a traditional feed-forward, which is just a matrix multiplication. So simple.
+27:3227 phút, 32 giâyAnd then we add a residual there. And this altogether is what is called a transformer block.
+27:3927 phút, 39 giâyAnd then to make it a deep neural network, we stack a bunch of these.
+27:4327 phút, 43 giâyAnd that is actually roughly-- and then we have a language modeling head, which is just the shape of your vocabulary that will go from this hidden dimension back to the number of tokens in your vocabulary.
+27:5427 phút, 54 giâyAnd that is how we ultimately get our final vectors. So we'll take that.
+27:5927 phút, 59 giâyWe can split this back up because remember we kind of made this for representation purposes. Stack them all like this. We unstack them.
+28:0628 phút, 6 giâyAnd then right here is our last prediction. So that is our prediction of the next token.
+28:1528 phút, 15 giâySo you'll remember that we had this.
+28:1728 phút, 17 giâyAnd this is how we can then make our prediction about what the next token should be. So that is how a transformer works.
+28:2628 phút, 26 giâyHopefully, that wasn't too bad to follow.
+Phân cảnh 5: Attention vs. recurrence & linear attention
+28:2928 phút, 29 giâyI know it was a little bit in the weeds, but I think it's important. So any questions about that? Cool.
+28:3728 phút, 37 giâyThen I'm going to talk about attention versus recurrence.
+28:4028 phút, 40 giâySo if you look here, this is a table from the original "Attention Is All You Need" paper. And so we're looking at the complexity per layer here.
+28:4928 phút, 49 giâyAnd this is also the number of sequential operations.
+28:5428 phút, 54 giâyAnd so the O of 1 sequential operations is a huge deal for parallel training on GPUs.
+29:0029 phútAnd this is a big reason why transformers were as incredible as they were-- is because I showed you that whole thing.
+29:0829 phút, 8 giâyWe processed all four of those tokens all at once.
+29:1129 phút, 11 giâySo if you have a huge corpus of text, you can just do a forward pass through your model and you get it's O of 1 in order to process this whole sequence of text.
+29:2229 phút, 22 giâyOne forward pass through the model.
+29:2329 phút, 23 giâyWhereas a recurrent model-- which I didn't get to picture-- but hopefully you remember that you generate a token, you get a hidden dimension, and you
+29:3129 phút, 31 giâyget to use that to generate the next token and the next token, the next token. That's O of n in the sequence.
+29:3629 phút, 36 giâyBut on the other hand, O of n squared in the sequence length means that long context becomes extremely expensive for transformer models.
+29:4529 phút, 45 giâyBut at the time-- this is a table from the paper-- transformers were better and cheaper.
+29:5129 phút, 51 giâyYou can see, funny enough, Big in this table here when they're comparing to all these architectures.
+29:5629 phút, 56 giâyI think it was about 200 million parameters or so, which if you know, large language models today are in the trillions of parameters. So this would not be considered big.
+30:0530 phút, 5 giâyThis would be extra, extra, extra small in today's tables. But that is transformers for you.
+30:1230 phút, 12 giâySo then I'll quickly talk about linear attention, which is just going to be a way that we're going to manipulate the attention layer here.
+30:2030 phút, 20 giâyAnd this is going to help us with some of that O of n squared context length issue.
+30:2530 phút, 25 giâyBut basically, we're going to go and we're going to drop the softmax, which now means
+30:3230 phút, 32 giâythat this whole sequence of matrix multiplications is linear, which means that we can change the associativity.
+30:4230 phút, 42 giâySo what we'll do is instead multiply K and V instead of Q and K. So I'll show you what I mean by that.
+30:5030 phút, 50 giâyWe're going to take this.
+30:5130 phút, 51 giâyAnd now you can see we have a 3 by 3 matrix here, which is the hidden dimension, not the sequence length.
+30:5930 phút, 59 giâySo we had a 4 by 4 matrix before. Now we have a 3 by 3. And this is our state. And so it's S1 denoted because we only have one token so far.
+31:1031 phút, 10 giâyAnd we're going to matrix multiply that with Q. And now we're going to multiply by our projection. And we're going to get our output for the layer.
+31:1931 phút, 19 giâyAnd so what is the update rule? How does that change? Well we clear the memory that we don't need. And what we'll do is slide that state over, save it.
+31:2831 phút, 28 giâyAnd when we take the next token, what we're going to do is run it through here.
+31:3331 phút, 33 giâyAnd we will produce another 3 by 3 matrix by multiplying the Q and the V. And we actually just add those together. And that is our state.
+31:4131 phút, 41 giâyAnd then we multiply that by K. We get our next thing, we clear, we slide it over. And we can just keep doing this for every token. We just keep updating the state.
+31:5031 phút, 50 giâyAnd so this is kind of nice because it means that our memory, it is constant.
+31:5831 phút, 58 giâyWe only have to keep track of the same fixed state matrix here and just keep updating that.
+32:0532 phút, 5 giâyBut on the downside-- and this is what I wanted to say here-- linear attention is way faster and has a better memory footprint because we have less things we need to store.
+32:1432 phút, 14 giâyWe can just store just that state in between the tokens.
+32:2032 phút, 20 giâyAnd it's not O of n squared, now it's d squared, the dimension of the model. But on the other hand, it struggles with long context.
+32:2932 phút, 29 giâySo this is a benchmark that's doing needle in a haystack.
+32:3232 phút, 32 giâySo you'll give it an essay and say, "One of the special magic numbers is this." And then you have more text.
+32:3932 phút, 39 giâyAnd then you ask, "What was the special magic number?" And if you think about what's happening to happen in the model, it needs to somehow remember all of this in that little condensed matrix.
+32:4832 phút, 48 giâyInstead of being able to say, when I ask, "What is the special number?" I attend, back to the sequence and find it, I have to have remembered this whole way through condensed into that matrix.
+32:5732 phút, 57 giâySo it matters for long context. You can see Llama is the standard attention, whereas RWKV
+33:0533 phút, 5 giâyand Mamba use this linear attention, and they degrade more on longer sequence tasks.
+33:1233 phút, 12 giâyAnd a note about context length is that nothing in the transformer or linear attention enforce district context length except for the positional embeddings.
+33:2133 phút, 21 giâyWhich means in practice, we need the model to learn how to use these positional embeddings.
+33:2533 phút, 25 giâyAnd so our context length limitations come from how long context did we train the model with.
+33:3633 phút, 36 giâyAny questions about that? Otherwise, I think we're going to be moving on. I'm going to do a quick note about bringing it together.
+33:4333 phút, 43 giâyFull softmax attention is O of n squared in context length, whereas linear attention is O of n in context length.
+33:5033 phút, 50 giâyIn full softmax attention, all tokens can refer back to all prior tokens, which helps for long contexts.
+33:5633 phút, 56 giâyBut in linear attention, we have to condense it into that state representation, which makes it harder for long context.
+34:0334 phút, 3 giâyIn the full softmax, the KV grows in O of n, and I'll show that when we get to inference.
+34:0934 phút, 9 giâyBut in linear attention, the state representation uses constant memory. And so in practice people will mix these. So delta net here is a linear attention.
+34:1834 phút, 18 giâyAnd then we have global attention layers.
+34:2034 phút, 20 giâyAnd so it helps because most of the layers can do this linear attention.
+34:2334 phút, 23 giâyBut every once in a while, we'll have this full global attention to get full interaction. And you can see that helps on these tasks.
+34:3034 phút, 30 giâyFor example, the retrieval-- which is this task of pulling things from your context-- improves when you add either sliding window attention.
+34:3934 phút, 39 giâyGlobal attention is the one that I was talking about.
+34:4234 phút, 42 giâyWhereas like common sense, asking a very simple question-- which you don't need to think back to your context for-- does not degrade when you add that.
+34:5134 phút, 51 giâySo this is just like an architecture change here.
+34:5334 phút, 53 giâyAnd the last thing is like Kimi K3 is obviously like a pretty hot model to talk about right now. It's like one of the best open models available.
+35:0135 phút, 1 giâyAnd now if you look at the architecture, ideally you'll have a little bit of a sense of what's going on here.
+35:0635 phút, 6 giâyWe have linear attention, feed-forward multi-head attention-- which is what I talked about, although it does it on latency.
+35:1335 phút, 13 giâySo there's some modifications here. And also there's gates in the linear attention.
+35:1835 phút, 18 giâyBut roughly speaking, you get at a high level, you know what's going on in these modern state-of-the-art large language models.
+35:2535 phút, 25 giâySo why does all this matter for agents?
+35:2735 phút, 27 giâyWell, agents have to deal with extremely long contexts, and inference efficiency is a design consideration in building these systems.
+35:3535 phút, 35 giâySo knowing the underlying model architectures will help you select the right model for your agentic application.
+35:4035 phút, 40 giâyAnd when you're developing a harness or a scaffold for the agent, it'll help to know the limitations of that model. Like, am I going to be using a model with a linear attention?
+35:5035 phút, 50 giâyAnd maybe in this case, I should use a model with full global attention because I'm handling long-context tasks and stuff like that.
+35:5935 phút, 59 giâyAnd it gives you some vocabulary to talk about these things and try things out. So that is the architecture section.
+Phân cảnh 6: Pretraining & mid-training
+36:0536 phút, 5 giâyI'm going to move on now to language model training. And we're going to start by defining the loss function.
+36:1336 phút, 13 giâyFor any deep learning model, you need to have a loss function that will help you update the weights of the model based on how far off it is from completing the objective.
+36:2436 phút, 24 giâyAnd so I'm going to give you an example of a piece of training data that we'll use this as training data.
+36:3136 phút, 31 giâyIt's going to be, "The class was about how agents work and how to build AI systems." So it's a little thing about our class.
+36:3836 phút, 38 giâyAnd you'll see the class was about, because I've been using that as our token sequence this whole time.
+36:4436 phút, 44 giâyIf you remember, we have "The class was about", we have all of these probabilities of the next token that we can model here.
+36:5236 phút, 52 giâyAnd we look at our training data.
+36:5436 phút, 54 giâyAnd we said, "The class was about how agents work." So "how" is the actual ground truth next token.
+37:0137 phút, 1 giâyAnd that was one of the things that our model gave some probability mass to. So that's good. It was one of the top things.
+37:0837 phút, 8 giâyAnd what we'll do for our loss function is we're going to take the negative log of the probability
+37:1637 phút, 16 giâythere from the model and say that is our score that we're assigning.
+37:2137 phút, 21 giâySo the model, if it had given a higher probability to this, it would have scored a lower loss, which is good.
+37:2837 phút, 28 giâyYou want to have a lower loss. And so what we'll do this is called the cross-entropy loss.
+37:3437 phút, 34 giâyIt's basically for every token in your vocabulary, you're going to take this sort of indicator
+37:4037 phút, 40 giâywhere this is a 1 when the token is the next token that you should have predicted.
+37:4737 phút, 47 giâyIt's a 0 when it is not the token that you should have predicted.
+37:5037 phút, 50 giâyAnd then we'll just take the log of the probability of what the model generated for that token, and we can use that to train the model.
+37:5737 phút, 57 giâySo that's just a quick summary of what the loss function is. Any questions?
+38:0638 phút, 6 giâyExcellent. Then we'll talk about pre-training. And this is all going to be a bit at a higher level.
+38:1038 phút, 10 giâySo you can take a breather, because I know the attention was very, very deep. And this, we're going to be just talking at a high level.
+38:1738 phút, 17 giâySo pre-training-- the way that we process our data is in a lot of ways, we get data from the internet.
+38:2438 phút, 24 giâySo we start with these HTML files that are taken from these web scrapes, these crawls of the internet.
+38:3238 phút, 32 giâyAnd we extract the text from them using rule-based extraction tools that will turn it from the raw HTML that has to be rendered by a browser into just plain text.
+38:4338 phút, 43 giâySo these are things like Resiliparse Trafilatura. There's a bunch of tools for this.
+38:4738 phút, 47 giâyYou'll run a language ID on it, depending on if you want it to be an English data set or not.
+38:5238 phút, 52 giâyThen there's all these rule-based filters that say like, if there's this many symbols compared to letters in the document, it might be kind of junk data.
+39:0239 phút, 2 giâyOr if it has too many repetitions of the same sequence of text, it might be junk because it's really trying to find the highest quality data.
+39:0939 phút, 9 giâyThen you run a model that does quality filtering. You deduplicate the data.
+39:1439 phút, 14 giâySo if the same page shows up a bunch of times, it's not repeating in your training data, because that's bad for the model.
+39:1939 phút, 19 giâyYou don't want an epoch on your data too much, although there's exceptions to that. And then you produce your final training data.
+39:2639 phút, 26 giâySo an example of this is like DCLM is an open source effort to produce the highest F training data that they possibly can.
+39:3439 phút, 34 giâyAnd they've made like a competition. And so you can see how they actually filter out their data. So we have the Common Crawl.
+39:4139 phút, 41 giâyMaybe I should do this with my mouse just so it's easier for people online.
+39:4639 phút, 46 giâySo we have the Common Crawl, which is all of the documents on the internet that they've pulled.
+39:5339 phút, 53 giâyAnd you can see they filter out some using the English filter, which actually filters out a lot of the content.
+39:5739 phút, 57 giâyThey have all of these word length filters, page length repetition. They have the deduplication, model-based filtering and stuff.
+40:0440 phút, 4 giâyAnd finally, they keep 1.4% of the content that they process. And that's what they'll train on. Yeah.
+40:1040 phút, 10 giâyIs it just like .txt files that created the model or?
+40:1340 phút, 13 giâyBasically, yeah.
+40:1440 phút, 14 giâyI mean when you write the code, you can manipulate it as you want. but it is Just text.
+40:2140 phút, 21 giâyI mean, you have to tokenize it.
+40:2640 phút, 26 giâyAnd then this is another example of a data set. So this one was math-focused.
+40:3340 phút, 33 giâyAnd so they applied additional math filters and stuff like that. But you can see generally, these sequences look very similar.
+40:3940 phút, 39 giâyIt's like you take the raw data, you filter it, you turn it into text, and then you deduplicate and decontaminate and you end up
+40:4640 phút, 46 giâywith a nice distribution of text based on what you're trying to get. And so I pulled some examples of data from DCLM.
+40:5240 phút, 52 giâySo you can get a sense that the data that the models are training on is a little wacky sometimes. And there's some quirks to the data.
+41:0141 phút, 1 giâySo this is like I randomly pulled these documents, but this looks like some sort of anime about hacking that somebody wants to find.
+41:0941 phút, 9 giâySo it's some forum. So the model would be trained to predict the tokens here.
+41:1341 phút, 13 giâyWe have something about the Culinary Institute of America, and this is like the start of an article about that.
+41:2141 phút, 21 giâyWe have this is like a programming thing. So some EOSHIFT function in assembly language.
+41:2741 phút, 27 giâyAnd it just happens to be on the internet that there's documentation for this. So you can see this is after extensive filtering.
+41:3341 phút, 33 giâyThis is the type of data that you end up training the model on.
+41:3641 phút, 36 giâyIt's very, very disparate topics to try to get the model to have a broad knowledge.
+41:4341 phút, 43 giâyThen if you look in the middle here, this is the internet.
+41:4641 phút, 46 giâyBut this is a data set that was publicly released called The Pile.
+41:5041 phút, 50 giâyAnd so they also pull from academic sources dialogue, miscellaneous things.
+41:5641 phút, 56 giâyThere was, I think, some books included in this originally, but there may have been removed for copyright.
+42:0342 phút, 3 giâyBut essentially, you'll collect other sources besides the internet. And then what you have to do is mix them together.
+42:1042 phút, 10 giâyI think it's in the interest of time not worth talking to in depth about this.
+42:1442 phút, 14 giâyBut basically the idea is that you train a bunch of really small models, or you have to have some sort of proxy to predict, is this distribution of data actually useful for what I care about.
+42:2342 phút, 23 giâyAnd then you optimize the mixture.
+42:2542 phút, 25 giâySo you say, "OK, I want 30% of content to come from the internet.
+42:2842 phút, 28 giâyI want 20% to come from GitHub." So you set those weights.
+42:3242 phút, 32 giâyAnd then we go on to midtraining, which is where you change your data mix to be focused more on your target domains.
+42:3942 phút, 39 giâySo this is an example from Marin, which is this open language modeling effort. They're training their model in the open right now. And you can see they've got two data mixes here.
+42:4742 phút, 47 giâyThey've got their pre-training mix and their cooldown down mix. And you can see the weights that they put on, everything changes. So the quality.
+42:5542 phút, 55 giâyThey put a little bit more weight on business software in the cooldown phase of training than what they had put on during pre-training.
+43:0443 phút, 4 giâyAnd there's just some evidence in the literature that mixing in more of your target domain data during pre-training mid-training tends to help.
+43:1243 phút, 12 giâySo what this is showing here is like when you have a specialized domain like math or something that you want to make your model especially good
+43:2043 phút, 20 giâyat, if you mix it into the pre-training data and then you fine tune on this data later,
+43:2643 phút, 26 giâythen your domain test loss-- which is like math test loss, will get better with the specialized model.
+43:3243 phút, 32 giâyBut interestingly, like after you do this fine tuning, it actually even seems to help with other domains as well.
+43:3843 phút, 38 giâySo it's good that if you know what you're going to fine-tune your model for, mix a little bit of that into the pre-training data.
+43:4543 phút, 45 giâyAnd then the intuition for this is like your mid-training.
+43:4943 phút, 49 giâySo eventually, you want to have the model be good at specifically responding to queries or doing agentic tasks or things of that nature.
+43:5843 phút, 58 giâySo that is the theta target where you want to get to. But mid-training can be a way to bridge that gap.
+44:0744 phút, 7 giâyAnd then I will talk about post-training.
+44:0944 phút, 9 giâySo post-training comes from a couple of things that we do for post-training.
+44:1444 phút, 14 giâySo one is instruction fine-tuning-- which is still important and relevant today where we basically give models an instruction.
+Phân cảnh 7: Post-training: SFT, RLHF & RLVR
+44:2344 phút, 23 giâySo this is also called supervised fine-tuning as a part of the phase of training where we'll say like, "Please answer the following question.
+44:3144 phút, 31 giâyWhat's the boiling point of nitrogen?" And we have the answer, and we have it in a nicely written thing that we want the language model to actually say.
+44:3844 phút, 38 giâyAnd we're going to just update the model to speak more like this chat assistant and stuff like that. So this is very focused data.
+44:4444 phút, 44 giâyNothing like how we had on the internet where we're going to throw everything at the model.
+44:4844 phút, 48 giâyThis is very specifically tuned to how we want the model to actually behave. We'll also do some learning from human preferences.
+44:5544 phút, 55 giâySo the idea here-- this is from the original InstructGPT paper behind ChatGPT eventually.
+45:0445 phút, 4 giâyAnd the idea was you have a prompt where somebody writes a response and then you SFT on that.
+45:1245 phút, 12 giâySo that's what I was talking about in the prior slide.
+45:1445 phút, 14 giâyThen what you do is you have a prompt and you generate a bunch of responses and you ask people which ones do you like, which ones do you not like. Please rank them.
+45:2145 phút, 21 giâyAnd use that to train a model that predicts what people like and don't like.
+45:2545 phút, 25 giâyAnd then you use reinforcement learning on the model in order to make the model generate more of the things that people like and less of the things they don't like.
+45:3345 phút, 33 giâyHowever, there are some problems with human feedback. I mean, for one, human annotations are unreliable. So I've done some studies on personalization, for instance.
+45:4145 phút, 41 giâyAnd you'll ask somebody, "Which response do you like better-- this one or this one?" And then they'll tell you, "Oh, I like this one.
+45:4645 phút, 46 giâyIt would style in a way that I really liked." And you can ask them a few weeks later the same thing,
+45:5445 phút, 54 giây"Which one do you like better?" And they're like, "Oh, I like the other one.
+45:5745 phút, 57 giâyIt was a bit more to the point." So it's like people's preferences are not consistent. And so this is tricky. Everyone also has different preferences.
+46:0546 phút, 5 giâySo when you say like we're relying on human preferences, what does that actually mean?
+46:1246 phút, 12 giâyIt can lead to bad incentives for model optimization.
+46:1546 phút, 15 giâyFor example, people like it when the model says good things about them. And so the models can become kind of sycophantic.
+46:2146 phút, 21 giâyAnd also, originally, the data could have been sourced kind of unethically.
+46:2646 phút, 26 giâyAnd there's still some questions about the data sourcing, but definitely there were annotators in very low-income areas being paid to look at really nasty data, not very much money.
+46:3846 phút, 38 giâySo there was a lot of that going on.
+46:3946 phút, 39 giâyAnd even today, the working hours of some of these data workers are not great.
+46:4446 phút, 44 giâySo it is important to think about the considerations of the human feedback here.
+46:4946 phút, 49 giâySo one thing we can do otherwise is reinforcement learning with verifiable rewards.
+46:5546 phút, 55 giâyAnd instead of having the reward model be trying to predict what humans like or don't like, we can actually rely on things that we can have a ground truth of.
+47:0547 phút, 5 giâyIs this correct or not?
+47:0647 phút, 6 giâyAnd so we can make the reward verifiable, which is really great for math and code, for instance-- because we can check, was the answer correct?
+47:1547 phút, 15 giâyAnd then you apply your reward based on did you pass these test cases in the code when I generate an answer?
+47:2247 phút, 22 giâyOr did I get the correct answer to the math problem?
+47:2447 phút, 24 giâyAnd so that is another way that we can do this reinforcement learning to make the models better.
+47:3147 phút, 31 giâyAnd then I wanted to talk about agent-specific training a little bit.
+Phân cảnh 8: Training LLMs for coding agents
+47:3647 phút, 36 giâySo one thing that we can do is try to get coding-specific tasks. And so what they did in this paper-- this is just an example. There's many papers like this.
+47:4547 phút, 45 giâyBut they will take GitHub repositories and have an existing agent try to install the repo and see if they can get it working.
+47:5447 phút, 54 giâyAnd if it can, then they'll make a Docker image out of this repo and they'll procedurally generate bugs in the repo.
+48:0148 phút, 1 giâySo they'll like reverse a PR using a language model to say like, "Undo all the changes here." They will take functions in the code and purposely introduce bugs into them, and stuff like that.
+48:1348 phút, 13 giâyAnd then they generate a description of "Oh, Please solve this task." And if it passes all of the test cases when it solves the task,
+48:2148 phút, 21 giâythen we can say that the model was successful here, and we can just train on a bunch of this synthetically generated environment.
+48:2748 phút, 27 giâySo this paper showed that they were able to get-- Qwen 2.5 32B model up to 40% on this SWE-bench verified task,
+48:3848 phút, 38 giâywhere I think it started off around like 9% or something like that.
+48:4148 phút, 41 giâySo just by doing this synthetic data where you're generating all of these things in the repository, introducing bugs, and then training on the solutions.
+48:5148 phút, 51 giâyAnd it can be the model itself that's generating the solutions, and you're just checking them against the test cases.
+48:5748 phút, 57 giâySo that is all I wanted to talk about for training I think we have about a half hour left, which is good because I have a good amount of content for inference and LLMs for agents.
+49:0749 phút, 7 giâySo any questions, though, before I move on about how we train large language models to be agents?
+Phân cảnh 9: Q&A: long-horizon data
+49:1449 phút, 14 giâyYes.
+49:1549 phút, 15 giâyFor training, for long-context tasks, kind of last days or maybe even weeks, what kind of training data is typically used?
+49:2449 phút, 24 giâyThat's a good question.
+49:2649 phút, 26 giâySo one thing I didn't actually mention is long context extension is an important part of training too.
+49:3249 phút, 32 giâySo this happens in the-- so I'll answer your question specifically, and then also mention long-context extension habits because we train pre-training
+49:4149 phút, 41 giâyon a certain token length, and then we also care like the model should be able to process really, really long contexts as well.
+49:4749 phút, 47 giâySo you can extend out and train on longer docs during pre-training as well, because I mentioned that we have to train those positional embeddings.
+49:5449 phút, 54 giâyFor long-horizon tasks, a lot of it is these agentic environments.
+49:5749 phút, 57 giâySo there's a lot of companies out there that are producing RL environments.
+50:0150 phút, 1 giâyIt's a very lucrative business to be in these days where you basically do what I just talked about in that last slide about creating environments
+50:0950 phút, 9 giâyin repos and stuff like that, and what these companies will do is either hire people or create very, very, very
+50:1650 phút, 16 giâyhigh-quality synthetic data where they are taking these repositories and making it like a really long, hard task.
+50:2250 phút, 22 giâyAnd you can either use that to evaluate-- is our model good? Or you can use it for training. And it is the same sort of RL environment setting.
+50:2950 phút, 29 giâyCode.
+50:3050 phút, 30 giâyCode is one of the most popular ones for sure.
+50:3350 phút, 33 giâyThere's lots of work on trying to make them productive for work and using GDPval-related things and stuff, but code is by far the easiest and most common one.
+50:4550 phút, 45 giâyYes.
+50:4550 phút, 45 giâyAre we going through a plateau in the data quality or something? That's all the human wisdom, or are there already?
+50:5250 phút, 52 giâyYeah, this is a good question.
+50:5450 phút, 54 giâyI have a lot I could say about this because I have a paper coming out that's kind of related to how we can
+51:0251 phút, 2 giâymake pre-training data better and push the internet further for pre-training. I think eventually, a lot of data these days is synthetic.
+51:1251 phút, 12 giâyI mean, every day trillions of tokens are generated.
+51:1551 phút, 15 giâyAnd to pre-train a model, today in an open model, you don't use more than 36 trillion tokens to train the model.
+51:2551 phút, 25 giâySo we actually have the infrastructure ability to completely generate our pre-training data at this point in time.
+51:3151 phút, 31 giâyIt's not recommended because the diversity of the internet is actually its strength.
+51:3851 phút, 38 giâyBut I think that we will reach a time where we saturated on what we can get out of the internet, and we have to rely on things like RL to push the models further.
+51:4851 phút, 48 giâyI think that that's potentially true. That's a good question. Yeah.
+51:5251 phút, 52 giâySo this is between pre-training and training?
+51:5651 phút, 56 giâyAnd it's honestly very vibes thing.
+51:5951 phút, 59 giâySo I mean, it's not a super concrete answer there, but really, like you might change something about the learning rate cool down.
+52:0752 phút, 7 giâyBut really you're just changing the data distribution.
+52:1052 phút, 10 giâyAnd I think the way that people have described it to me is pre-training, you really don't know what the heck is in your data.
+52:1752 phút, 17 giâyMid-training, you have a sense that we've probably got some good math and stuff, but I'm not looking at that data that much.
+52:2352 phút, 23 giâyI mean, I'm looking at samples, but I don't really know what's in that data that well. It's just volume still matters quite a bit.
+Phân cảnh 10: Inference: prefill, decode & KV cache
+52:3052 phút, 30 giâyAnd then post-training, it's like, yeah, I really know what I'm post-training the model on.
+52:3452 phút, 34 giâySo that's the vibes-based sort of-- yeah. All right. I'm going to move on in the interest of time.
+52:4252 phút, 42 giâyAnd we're going to talk about LLM inference now.
+52:4552 phút, 45 giâySo we're going to talk about prefill and decode, which are the two stages. So this is going to be a little systemsy.
+52:5252 phút, 52 giâySo hopefully, that's interesting to folks. We're going to talk about GPUs for a moment.
+52:5852 phút, 58 giâySo this is the kind of hierarchy of a GPU as opposed to a CPU.
+53:0453 phút, 4 giâyWith a CPU, if you've taken some intro CS classes, you'll know that they have arithmetic logic units that you
+53:1253 phút, 12 giâywill use, and you'll dispatch instructions to the arithmetic logic units and they'll follow those instructions.
+53:1953 phút, 19 giâyAnd then mainly, you're processing and you have this the central processor is dispatching to the ALUs.
+53:2553 phút, 25 giâyBut in a GPU, we care way more about massive amounts of computing power and less about the control and being able to branch.
+53:3453 phút, 34 giâyAnd so what we actually care about is just maximize, maximize, maximize the amount of compute power.
+53:4253 phút, 42 giâyAnd then we just want to throw a bunch of parallel operations at it. So there's this roofline performance model.
+53:4953 phút, 49 giâyAnd the idea here is peak FLOPs per second is the absolute maximum that your chip is
+53:5653 phút, 56 giâyable to handle in terms of how much compute that you're processing at any given time. So FLOPs is Floating Point Operations.
+54:0254 phút, 2 giâyAnd so FLOPs per second, we're looking at basically, you can think of how many multiplications can I do in a second.
+54:1154 phút, 11 giâyAnd then what we have is bandwidth-- gigabytes per second. And so this is about data transfer.
+54:1654 phút, 16 giâyBecause to actually run something on the GPU, you need to get the data there.
+54:2154 phút, 21 giâySo if I need to pull like my KV cache
+54:2854 phút, 28 giâyfrom a different part of memory and stuff, like this is how much it takes to move the data onto the GPU.
+54:3454 phút, 34 giâyAnd so when we have fewer gigabytes per second of getting to the GPU, then it can actually process.
+54:4454 phút, 44 giâyWe are bound by memory.
+54:4654 phút, 46 giâyAnd it's about how much time it takes to actually transfer the memory into the GPU.
+54:5154 phút, 51 giâyWhen we are above that point, now we're bound by compute, and the thing that's bottlenecking us is how powerful is the chip.
+54:5854 phút, 58 giâySo this is important because prefill and decode will actually be bottlenecked in different ways.
+55:0455 phút, 4 giâySo prefill is what I showed you before.
+55:0855 phút, 8 giâySo we're going to process the entire sequence at the same time. So you can imagine, this is like I have my whole prompt.
+55:1755 phút, 17 giâyThis is still next-token prediction on the same sequence. But you can imagine, I send my prompt off to ChatGPT.
+55:2255 phút, 22 giâyI say, "Help me with revising my essay." I paste my essay in. Well, I have all of those tokens already ready to go. So I can process them all in one forward pass here.
+55:3255 phút, 32 giâyAnd that will get me up to be quite compute-bound because there's a lot of matrix multiplications happening.
+55:3855 phút, 38 giâyBut when ChatGPT has determined it's ready to respond and it's processed all this, now we care about the next token.
+55:4455 phút, 44 giâySo because it was easier for me to write the visualization, I didn't change to make this an extension.
+55:5055 phút, 50 giâyBut you can imagine we've processed the prompt and now we're going on to the next part. So we start with "The", and we send that over.
+55:5755 phút, 57 giâyAnd now we just have a single vector for all of this. And then we can clear out.
+56:0256 phút, 2 giâySo remember we have the attention here that we talked about earlier. And now it's like just the top row. Everything's just the top row here.
+56:0956 phút, 9 giâyAnd then we can clear out everything that we don't need for the next token, which is everything really, besides the K activations and the V activations.
+56:1856 phút, 18 giâyAnd then we have our next token. So we fill in the second row for everything here. And then we clear everything out. And we fill in the next one, and we fill in the next one.
+56:2756 phút, 27 giâyAnd what you'll notice here is everything is clearing out for the most part, except for we always need these full K and V activations to generate the next token.
+56:3856 phút, 38 giâyAnd so this is actually called the KV cache which is important. And we'll talk about managing the KV cache in a bit.
+56:4656 phút, 46 giâyBut this is like what grows in memory when we're doing decode on a language model.
+56:5256 phút, 52 giâyAnd so if we go back to this roofline performance model, I just talked about prefill and decode.
+56:5856 phút, 58 giâySo prefill is compute-bound because we're doing a ton of these matrix multiplications on not that much data.
+57:0257 phút, 2 giâyWe just have to load the initial weights in and the embeddings for the tokens, and then we can just process it.
+57:1057 phút, 10 giâyBut in the decode phase, now we're not actually saturating as much on what our actual maximum performance could be.
+57:1957 phút, 19 giâyAnd so now we're back to being memory-bound.
+57:2157 phút, 21 giâyAnd so there's interesting ways that we can try to make the memory transfer more efficient and stuff like that.
+57:2657 phút, 26 giâyBut the metrics to care about are time to first token for prefill and time per output token for decode.
+57:3357 phút, 33 giâyAnd so one thing that you can do to improve this-- oh, I had a nicer version of this slide-- is that you have speculative decoding.
+57:4357 phút, 43 giâySo what we'd like to do is be able to process a bunch of tokens at a time to make us better, saturate the amount of compute we have available.
+57:5357 phút, 53 giâyWhat we could do is half a tiny model that we generate a bunch of tokens with, and that is decode. So this, you can see is decode.
+57:5957 phút, 59 giâyOnce upon a time there, we've run the one token at a time decode.
+58:0458 phút, 4 giâyAnd then we have our actual model that we care about as our main model, our bigger model that we trust.
+58:1158 phút, 11 giâyAnd we can actually process them all at the same time. And so this is one of these ways.
+58:1558 phút, 15 giâyThere's different tricks that you can use to try to get more efficiency out of things. But this is all this philosophy I have of we're peeling it back.
+58:2358 phút, 23 giâyBecause if you want to make things faster, maybe you can use speculative decoding, for instance. And that's a tool. Yeah.
+58:2958 phút, 29 giâySo the current model is checking the work of the smaller model or?
+58:3358 phút, 33 giâyExactly.
+58:3358 phút, 33 giâySo what we do is we run it the same way, and we get the log props for each of these things.
+58:3858 phút, 38 giâyAnd then we'll see, depending on our decoding strategy-- let's say we were using greedy decoding,
+58:4358 phút, 43 giâywhere the thing that we always pick is the thing that was most likely to be generated.
+58:5258 phút, 52 giâyThen we would check for all of these, was that actually the thing that would have been most likely to be generated in that position? And then you can reject.
+59:0059 phútLike if I rejected it at the a spot instead of there, then I would have gone back to the draft model and continued from there.
+59:0859 phút, 8 giâySo this is how we can speed things up because we reject it at a certain point in the decoding, if that makes sense.
+59:1759 phút, 17 giâyAny other questions. Cool. So speculative decoding, it leads to nice results here.
+59:2459 phút, 24 giâyYou can see that changing the number of draft tokens, which is how many things we generate with that smaller model, allows us to improve the sampling time.
+59:3559 phút, 35 giâyWe can see the acceptance rate between HumanEval-- confusingly, is a coding benchmark, and XSum is a summarization benchmark.
+59:4259 phút, 42 giâySo you can see that some domains are more predictable because we actually accept more code than we do summarizations because maybe code is actually a more compressible and easy to model thing.
+59:5459 phút, 54 giâySo the last inference thing I want to talk about is inference time scaling or test time scaling.
+Phân cảnh 11: Reasoning models & test-time scaling
+1:00:001 tiếngAnd now we're getting back to reasoning models, which was brought up earlier. So the first thing is chain-of-thought prompting.
+1:00:061 tiếng, 6 giâySo this is kind of classic-- it feels classic to me at this point-- technique, where basically you have your prompt and you want the model to reason about generating an answer.
+1:00:161 tiếng, 16 giâySo at the time, what people would do is either put, let's think step by step, or you could also have in the example here, you do few shot
+1:00:231 tiếng, 23 giâywhere you put examples of reasoning in the prompt, and you want it to continue to reason.
+1:00:271 tiếng, 27 giâyAnd the difference is like here, the model had to just output directly, whereas in the chain of thought setting, the model generated its reasoning before and generating the answer.
+1:00:371 tiếng, 37 giâyAnd so this is a form of test time scaling or inference time scaling because we're actually having the model spend more compute on the task at hand to solve it.
+1:00:471 tiếng, 47 giâyAnd so now we have reasoning LLMs which are trained to do this more than just prompted.
+1:00:531 tiếng, 53 giâyAnd so given a query such as this math problem, maybe a traditional LLM, even using chain of thought would generate a little bit.
+1:01:001 tiếng, 1 phútBut a reasoning LLM has been specifically trained to reason at length. And I'll talk about a little bit how this is done.
+1:01:071 tiếng, 1 phút, 7 giâyBut you can see this sequence of text that's generated here has mistakes where it's like, "Wait, the cancelation would require
+1:01:151 tiếng, 1 phút, 15 giâyboth percentages." So it can catch its own mistakes, it can reflect.
+1:01:181 tiếng, 1 phút, 18 giâyAnd this helps the model be better at the task, but obviously it's more expensive. So this is why it's inference-time scaling.
+1:01:261 tiếng, 1 phút, 26 giâyAnd you also get these "Aha" moments, where the model is like reasoning and it's like, "Wait, that can't be right." And so you can see this is going to lead to better solutions
+1:01:341 tiếng, 1 phút, 34 giâybecause the model is less likely to commit to making a mistake in its reasoning.
+1:01:411 tiếng, 1 phút, 41 giâySo to just make this a little more concrete, if you see model releases today, you'll often see these kind of curves.
+1:01:481 tiếng, 1 phút, 48 giâyAnd what this is showing is like cost per task on the x-axis and score. But cost is really tokens.
+1:01:551 tiếng, 1 phút, 55 giâySo when we generate more tokens using different reasoning modes, we can score better on these tasks.
+1:02:011 tiếng, 2 phút, 1 giâyIn this case, it's agents last exam, and this is from the GPT Astra release. But this is another axis of scaling.
+1:02:071 tiếng, 2 phút, 7 giâyAnd then the nice thing about inference scaling as opposed to weight parameter scaling and things like that is like this is very much in the hands of the user. You can say, "I know this task is going to be really hard.
+1:02:161 tiếng, 2 phút, 16 giâyI'm willing to spend more on it and scale up the amount of tokens that are spent on that task." So this is the way you set the reasoning level.
+1:02:261 tiếng, 2 phút, 26 giâyIn GPT-OSS, for instance, you actually put it in the system prompt and you say, "low, medium, high," and it will generate more tokens for each of these.
+1:02:351 tiếng, 2 phút, 35 giâyAnd the way that this is actually done, there are two models that I'll talk about here. Thinking machines has their inkling model.
+1:02:421 tiếng, 2 phút, 42 giâyAnd so remember, we were talking about these RL with verifiable rewards where you basically put the model in a coding environment, have it try to solve the task and you can verify did it solve the coding task correctly or not.
+1:02:531 tiếng, 2 phút, 53 giâyWhat they'll do is they'll have a reward that they would have already given for the task.
+1:02:571 tiếng, 2 phút, 57 giâyAnd then based on if you would set the reasoning to low, medium, or high, they penalize the number of tokens it took to solve the task differently.
+1:03:041 tiếng, 3 phút, 4 giâyAnd so that's how they encourage the model to learn that, when I say low, you need to generate less.
+1:03:111 tiếng, 3 phút, 11 giâyAnd then Kimi K3, what they do is they have a separate reward structure where they say, "You get one point for being correct,
+1:03:201 tiếng, 3 phút, 20 giâyyou get 0 points if you're wrong, and you actually get negative 1 points if you're wrong and you exceed the budget." So I guess you can think of the optimum here.
+1:03:301 tiếng, 3 phút, 30 giâyBut I guess, nice in a way that if you're going to be right, OK, you can go over budget a little bit. But if you're going to be wrong, you better not go over budget.
+1:03:381 tiếng, 3 phút, 38 giâyAnd then what they'll do is they actually train nine models.
+1:03:411 tiếng, 3 phút, 41 giâyThey have a general task, general agent, and a coding agent-- which is like these domain-specific training environments where they specifically RL the model in high, medium, low reasoning.
+1:03:491 tiếng, 3 phút, 49 giâyAnd then they do multi-teacher distillation, where they basically train the outputs of these models into one-student model, which is the Kimi K3 model that they release.
+1:04:001 tiếng, 4 phútSo the other thing I was going to talk about briefly is you can sample a bunch of times.
+1:04:051 tiếng, 4 phút, 5 giâyThere's another inference time strategy where if you have a hard verifier, you can check the answers.
+1:04:101 tiếng, 4 phút, 10 giâySo you can just generate a bunch and then you can say, "OK, I found one.
+1:04:131 tiếng, 4 phút, 13 giâyThat's correct." And then this leads to nice scaling properties where you see the number of samples scales with how many times you can get the task right at least once.
+1:04:231 tiếng, 4 phút, 23 giâyIt's kind of intuitive, but it's worth noting.
+1:04:271 tiếng, 4 phút, 27 giâyAnd then what if you don't have a verifier and you want to do this?
+1:04:301 tiếng, 4 phút, 30 giâyWell, what you could do is actually generate the answer multiple times and use the self-consistency as your verifier.
+1:04:371 tiếng, 4 phút, 37 giâySo what we have here is we had this model trying to solve a math problem.
+1:04:421 tiếng, 4 phút, 42 giâyIt said the answer is $18, $26, $18 when we sampled it multiple times. And we say, well, it said $18 the most. So that's the answer we'll go with.
+1:04:511 tiếng, 4 phút, 51 giâyAnd then this also leads to some nice scaling properties based on how many times you sample and stuff like that. All right. This is our last topic.
+Phân cảnh 12: Structured outputs & constrained decoding
+1:04:591 tiếng, 4 phút, 59 giâySo any questions about inference?
+1:05:021 tiếng, 5 phút, 2 giâyOtherwise, I will talk about LLMs for agents, which is I guess what you all came for.
+1:05:081 tiếng, 5 phút, 8 giây[LAUGHS]
+1:05:081 tiếng, 5 phút, 8 giâySo if you remember from lecture 1, Dee had kind of motivated this agent architecture here.
+1:05:151 tiếng, 5 phút, 15 giâyAnd what we've been talking about today is the LLM core.
+1:05:191 tiếng, 5 phút, 19 giâySo it's going to be worth talking about, how do we structure things to pass it into this LLM core?
+1:05:241 tiếng, 5 phút, 24 giâySo first, I'm going to talk about structured input and output.
+1:05:281 tiếng, 5 phút, 28 giâyAnd so increasingly, models are being used in these compound systems where we have to call them and call tools and all these things.
+1:05:361 tiếng, 5 phút, 36 giâyAnd so we actually need a shared contract for how these systems are going to communicate. And so one thing we can do is constrain decoding.
+1:05:431 tiếng, 5 phút, 43 giâyAnd so you can actually define, "This is the output format that. I need a JSON format.
+1:05:491 tiếng, 5 phút, 49 giâyAnd I need it to start with summary, colon." So I say, I'm going to be processing something and I need it to be in this particular format.
+1:05:571 tiếng, 5 phút, 57 giâyOne thing-- and this comes from this library SGLang-- they actually produce a finite state machine for decoding.
+1:06:051 tiếng, 6 phút, 5 giâyAnd what they do is you can see normally, what you'd have to do is have the language model generate, you'd have it generate the open-- like this
+1:06:131 tiếng, 6 phút, 13 giâyis one token, the squiggly brace and then the quote, and then you process again.
+1:06:181 tiếng, 6 phút, 18 giâyAnd now it says "summary." And then you process again and it puts the closing quote.
+1:06:221 tiếng, 6 phút, 22 giâyOne thing is like if we know the output we force the model to, we could actually go to a finite-state machine and only call the model when we don't know deterministically what the next token needs to be.
+1:06:331 tiếng, 6 phút, 33 giâyAnd even if we have a branch, we could actually limit the vocabulary to just those two tokens and look at those tokens and stuff like that.
+1:06:411 tiếng, 6 phút, 41 giâySo we can actually force the model to respond to certain way.
+1:06:451 tiếng, 6 phút, 45 giâyAnd this leads to actually way faster decoding as well, which like the accuracy of outputting the format you care about is nice.
+1:06:541 tiếng, 6 phút, 54 giâyIt's also nice that it's just way faster, because we don't have to always call the language model to output a token that we know what it should be.
+1:07:021 tiếng, 7 phút, 2 giâyAnother example is DSPy signatures.
+1:07:041 tiếng, 7 phút, 4 giâySo here, I have this example where we've defined-- and I'm going to talk about DSPy when I come back to lecture in a few weeks, or I think next week.
+1:07:121 tiếng, 7 phút, 12 giâyAnd what we have is you can define inputs and outputs.
+1:07:161 tiếng, 7 phút, 16 giâySo you'll say, OK, I want to take as input a message, and I want to produce a name, email, and intent.
+1:07:241 tiếng, 7 phút, 24 giâyAnd so I've defined it as input, output, output, and output here.
+1:07:281 tiếng, 7 phút, 28 giâyAnd then when I pass a message to the model where it's like, "I'm Sarah.
+1:07:331 tiếng, 7 phút, 33 giâyLet's meet Thursday." And she provides her email.
+1:07:351 tiếng, 7 phút, 35 giâyThen when we call the model we can get the output in a very specific structure where it's just parse the details that we need.
+1:07:421 tiếng, 7 phút, 42 giâyAnd the way that this actually works for DSPy behind the scenes is it creates this prompt that says this is how you have to respond and this is the details.
+1:07:501 tiếng, 7 phút, 50 giâyAnd then it can interact with libraries like SGLang to make sure that it actually does that. But this is how it forces the model to generate that way.
+1:07:591 tiếng, 7 phút, 59 giâyAnd then the other thing you could do is if you know exactly which things you want scores for, you could train a classifier.
+1:08:051 tiếng, 8 phút, 5 giâyAnd you can take the model and you put a little head on it and say, if I go from these embeddings, I actually want to produce just two outputs.
+1:08:131 tiếng, 8 phút, 13 giâyI'm going to decide if it's positive or negative.
+1:08:151 tiếng, 8 phút, 15 giâyAnd this could be a way to use a language model within a broader system. You could imagine. I just want this to use as a classifier.
+1:08:211 tiếng, 8 phút, 21 giâyAnd the reason I bring this up is actually very hot topic right now-- these system 1 models.
+1:08:261 tiếng, 8 phút, 26 giâySo if you've been on Twitter in the last few weeks, people have been really talking about these.
+1:08:301 tiếng, 8 phút, 30 giâyAnd I mean, this is a thing that's existed for a while, but it's very, very hype right now.
+1:08:341 tiếng, 8 phút, 34 giâyAnd they're very secretive about how they actually do it at the company that's doing this.
+1:08:381 tiếng, 8 phút, 38 giâyBut there's an example in the open that may or may not be similar to what they're doing at the company.
+1:08:441 tiếng, 8 phút, 44 giâyI'm not going to make any claims about that, but this is like a Stanford blog that came out recently, where what they'll do is they actually have states, which in this case is represented as a game.
+1:08:541 tiếng, 8 phút, 54 giâyBut if we're talking about language models, you can think of this as just text also.
+1:08:581 tiếng, 8 phút, 58 giâyAnd you have actions, which is like your multiple-choice answers.
+1:09:011 tiếng, 9 phút, 1 giâyOr I have my positive or negative for sentiment, or I have my list of tools and I don't know which one to call. And what you do is you embed both of these.
+1:09:101 tiếng, 9 phút, 10 giâyYou compare, take the dot product and you see which ones are similar and which ones are most different. And that gives you scores.
+1:09:181 tiếng, 9 phút, 18 giâySo in this instance, it was able to say, "Given this is where Mario is and my actions are left, right,
+1:09:251 tiếng, 9 phút, 25 giâyjump, Mario should jump." And this is another way of doing this like constrained.
+1:09:291 tiếng, 9 phút, 29 giâyLike I'm just going to use the model to output this exact set of outputs that I care about.
+1:09:351 tiếng, 9 phút, 35 giâyAnd an example of where you would care about this is tool calling.
+1:09:381 tiếng, 9 phút, 38 giâySo we actually care a lot that the model outputs the tools in a way that we can use them. So I took this from the Toolformer paper.
+1:09:461 tiếng, 9 phút, 46 giâyIn practice, people have many, many different ways of actually having the models call tools.
+1:09:511 tiếng, 9 phút, 51 giâyPerhaps the most common and maybe most effective is actually just have it write code to do bash calls and stuff like that.
+1:09:571 tiếng, 9 phút, 57 giâyBut you care that the model outputs it in a way that how to parse that tool.
+1:10:011 tiếng, 10 phút, 1 giâyBecause the model could say this, but if we can't parse it, then we wouldn't know to call the calculator tool or to call the search tool and stuff like that.
+Phân cảnh 13: Context engineering & context rot
+1:10:121 tiếng, 10 phút, 12 giâySo any questions about structured I,O for models? Excellent.
+1:10:171 tiếng, 10 phút, 17 giâyThen we are on to our last few topics here, which is context engineering.
+1:10:211 tiếng, 10 phút, 21 giâyAnd so prompt engineering and context engineering are kind of hot terms.
+1:10:261 tiếng, 10 phút, 26 giâyAnd if you think back in the day when ChatGPT was first becoming a thing, people were really, really focused on how should I do prompt engineering
+1:10:341 tiếng, 10 phút, 34 giâyand how should I write my thing and say the world is going to end if you don't answer this question-- and stuff like that.
+1:10:401 tiếng, 10 phút, 40 giâyAnd really, really have the model answer in a way that you've crafted your prompts to make it behave well.
+1:10:481 tiếng, 10 phút, 48 giâyBut now what matters is context engineering, which is kind of a whole layer on top of this-- where we have so much information we can give to the model.
+1:10:551 tiếng, 10 phút, 55 giâyAnd what really matters is how do we structure that and how do we trim it down? So what goes into the context of an agent?
+1:11:011 tiếng, 11 phút, 1 giâyWell, these are a few things, you can imagine even more than this. But system prompt matters.
+1:11:061 tiếng, 11 phút, 6 giâyThe message history-- if you're interacting with the agent over multiple turns.
+1:11:101 tiếng, 11 phút, 10 giâyThings like memories, if the model has saved memories-- and Dee talked about that last week, and we'll have a whole lecture on how to do memory tool call results.
+1:11:191 tiếng, 11 phút, 19 giâyIf I call my tool and it returns my file and stuff like that, or returns a search and stuff, how do I incorporate that into the context?
+1:11:271 tiếng, 11 phút, 27 giâyAnd then attached files and things like that.
+1:11:301 tiếng, 11 phút, 30 giâySo I guess one thing you could think is, why not just put everything in the context? Well, the reason for that is context rot.
+1:11:381 tiếng, 11 phút, 38 giâyAnd also, I mentioned earlier, and now you know that attention is n squared and context length. So it's very expensive to do this.
+1:11:441 tiếng, 11 phút, 44 giâyBut even if we would, we wouldn't want to.
+1:11:481 tiếng, 11 phút, 48 giâyHere's an example of a benchmark where it's similar in like this needle in the haystack type thing. But basically, here's all of these articles.
+1:11:561 tiếng, 11 phút, 56 giâyAnd it asks, "Were there more news articles about the economy in September or August?" And the model has to look through all of these documents
+1:12:031 tiếng, 12 phút, 3 giâyand determine, is it a document about the economy, and when was it? And count these things. And this is a really, really long context task.
+1:12:121 tiếng, 12 phút, 12 giâyAnd if we look at how models do on this task, this is called OOLONG is the benchmark.
+1:12:171 tiếng, 12 phút, 17 giâyAnd you can see that as the context length gets longer and longer, the models get worse and worse at this task.
+1:12:241 tiếng, 12 phút, 24 giâySo you can see maybe this yellow line is pretty illustrative of Gemini.
+1:12:281 tiếng, 12 phút, 28 giâyIt's really quite good-- almost 90, it's getting there, and almost 100% accuracy when you have a short context and only a few documents.
+1:12:371 tiếng, 12 phút, 37 giâyBut once you add a bunch of documents, it's getting like 10% accuracy. So we don't want to throw everything into the context.
+1:12:441 tiếng, 12 phút, 44 giâyAnd so there's no one way to build the context.
+1:12:471 tiếng, 12 phút, 47 giâyAnd this will be something that you have to do in Homework 1-- is design the context for your agent.
+1:12:521 tiếng, 12 phút, 52 giâyBut instead, we'll provide some practical tips and considerations that you should focus on. So one thing is to avoid bloat.
+1:13:001 tiếng, 13 phútSometimes a few tools is all you need.
+1:13:031 tiếng, 13 phút, 3 giâySo this is a benchmark that came out recently, or a paper blog called the Harness Tax.
+1:13:091 tiếng, 13 phút, 9 giâyAnd they were looking at Codex, Claude Code and Pi-- which I'm sure you know Codex and Claude Code, but Pi is this open source agent harness.
+1:13:171 tiếng, 13 phút, 17 giâyAnd it just has the tools read, write, edit, and bash. And for every model they tested, this plot goes down further.
+1:13:241 tiếng, 13 phút, 24 giâyExcept for Claude Fable, it was best to use pie for the solving the terminal bench tasks.
+1:13:321 tiếng, 13 phút, 32 giâyAnd so sometimes, a very focused set of context is really all you need. And you don't need to bloat it with a bunch of extra tools.
+1:13:401 tiếng, 13 phút, 40 giâyAnd the other thing you might want to use is retrieval to recover the most relevant memories or files. So next lecture is on retrieval.
+1:13:481 tiếng, 13 phút, 48 giâySo I'm not going to go in depth here.
+1:13:491 tiếng, 13 phút, 49 giâyBut essentially, you take a prompt and you can use it to search over your documents.
+1:13:541 tiếng, 13 phút, 54 giâyAnd then only put those documents into the context of the model.
+1:13:591 tiếng, 13 phút, 59 giâyAnother thing that you should consider is adding to the context sequentially, over multiple conversation terms. So I talked about the KV cache here.
+1:14:071 tiếng, 14 phút, 7 giâyLet's say that I wanted to add in a document at the beginning of the context for some reason, or I think it's a natural thing to think if you don't think about the KV cache.
+1:14:141 tiếng, 14 phút, 14 giâyMaybe I want to put at the very beginning, I'm having a conversation and then I'm like, "Oh, I'm asking about this document.
+1:14:201 tiếng, 14 phút, 20 giâyI've attached it to the front of your context." Well, the issue there is that you've slid everything over to add this in-- so actually, the class was about.
+1:14:301 tiếng, 14 phút, 30 giâyAnd this just changed all of your position embeddings. And the KV cache was dependent on those position embeddings.
+1:14:371 tiếng, 14 phút, 37 giâySo now the whole KV cache is invalidated. So you should add sequentially over time to your context.
+1:14:451 tiếng, 14 phút, 45 giâyThe last thing is to evaluate context choices empirically.
+1:14:501 tiếng, 14 phút, 50 giâySo I have this example from the Toolformer paper where they test with and without tools, which it's important for that paper, but this is just simple example.
+1:14:581 tiếng, 14 phút, 58 giâyBut you can imagine I might try, should I format my context in Markdown or YAML or something like that?
+1:15:041 tiếng, 15 phút, 4 giâyAnd it's like, you should just experiment with these different things and try them out and run benchmarks and see what happens, because this is a good way to turn this into an engineering practice.
+1:15:151 tiếng, 15 phút, 15 giâyLast thing to note is compaction.
+1:15:181 tiếng, 15 phút, 18 giâyAnd so once you've reached compaction, your context has already grown extremely long. And it is with modern agent harnesses.
+1:15:251 tiếng, 15 phút, 25 giâyI'll talk in a second about a way to avoid compaction, potentially, but with modern harnesses, this is a thing that happens if you get too long.
+1:15:321 tiếng, 15 phút, 32 giâySo then your design decision is now like, now what do we keep?
+1:15:351 tiếng, 15 phút, 35 giâyAnd if you make this mistake, I included this after Dee mentioned it in the last lecture-- but somebody had this situation where they had an AI read
+1:15:421 tiếng, 15 phút, 42 giâytheir entire inbox and they said, "You can delete emails but confirm with me before deleting." And then they put the whole inbox in and it was just way too long.
+1:15:511 tiếng, 15 phút, 51 giâySo it immediately compacted and was like, I don't need the instructions anymore. And so it got rid of that and then just deleted their emails.
+1:15:581 tiếng, 15 phút, 58 giâySo you got to be careful about compaction. This is, I believe, the very last topic today. And it is recursive language models.
+Phân cảnh 14: Recursive language models
+1:16:081 tiếng, 16 phút, 8 giâySo this is a different philosophy to avoid compaction. And this is kind of recent and new work.
+1:16:141 tiếng, 16 phút, 14 giâyBut basically, the idea is what if you take the prompt to the language model itself and make it a part of your environment?
+1:16:201 tiếng, 16 phút, 20 giâySo you put it in a variable and you say the prompt is in this variable.
+1:16:241 tiếng, 16 phút, 24 giâyAnd the language model has access to this code environment where it can actually manipulate the prompt.
+1:16:311 tiếng, 16 phút, 31 giâyAnd so it can say like, "I want to look at the first 100 characters of the prompt." "I want to split the prompt by this and that." And then it can also call itself.
+1:16:381 tiếng, 16 phút, 38 giâySo you have this LLM query function. And then it can call. And now we're passing a prompt to this.
+1:16:441 tiếng, 16 phút, 44 giâySo you can see this is like a recursive structure because the prompt was always a variable to begin with. But when we pass it to the subagent. It's also a prompt.
+1:16:521 tiếng, 16 phút, 52 giâyAnd so this is a kind of way of handling long context as well, because then we can essentially rely on the subagents
+1:17:011 tiếng, 17 phút, 1 giâyto process parts of the context and return just what we want and parse just the contents that we care about from the final answer and return that.
+1:17:091 tiếng, 17 phút, 9 giâySo it's a sort of recursive structure.
+1:17:111 tiếng, 17 phút, 11 giâyAnd you can see that this helps GPT-5 Mini on this OOLONG benchmark, the same one that I showed earlier.
+1:17:171 tiếng, 17 phút, 17 giâyIt gets GPT-5 Mini to best performance on the benchmark, outpacing GPT-5 as well.
+1:17:251 tiếng, 17 phút, 25 giâySo in summary, what we talked about today-- what are language models? We talked about language model architectures.
+1:17:321 tiếng, 17 phút, 32 giâyWe talked about language model training, also inference.
+1:17:351 tiếng, 17 phút, 35 giâyAnd we concluded with a bit about how to use LLMs for agents. So I hope this was kind of a helpful introduction to LLMs.
+1:17:421 tiếng, 17 phút, 42 giâyAnd we won't be talking much about how LLMs work anymore. So we'll just be using them. And thank you everyone.
+1:17:471 tiếng, 17 phút, 47 giây[APPLAUSE]
+1:17:491 tiếng, 17 phút, 49 giây
+
+Tất cả
+
+Trong loạt video
+
+Của Stanford Online
+
+Video có liên quan
+
+Dành cho bạn
+
+
+1:09:36
+What Are AI Agents? Agentic Systems Explained | Stanford CS329Z Lecture 1 with Diyi Yang
+Stanford Online
+744 N
+1 tháng trước
+
+
+1:16:31
+RAG Explained: From BM25 to Agentic RAG | Stanford CS329Z Lecture 3 with Diyi Yang
+Stanford Online
+81 N
+4 tuần trước
+
+
+1:23
+Mới
+Bài thuyết trình sơ đồ tư duy lớp 11 
+Hoàng Minh Võ
+2
+2 ngày trước
+
+
+1:17:53
+【中英双语】Stanford CS329Z 第2讲｜LLM基础与上下文工程 | Engineering AI Agents
+AI编程
+538
+3 tuần trước
+
+
+4:46
+Động Lực Học Tiếng Anh | Bài Phát Biểu Tại Lễ Tốt Nghiệp Với Chất Giọng Cực Hay Và Truyền Cảm Hứng
+NKSN - Nhật Ký Song Ngữ
+1 Tr
+1 năm trước
+
+
+14:46
+Attention Is All You Need, Visually Explained | How Transformers Work
+Paper Explained
+18 N
+2 tháng trước
+
+
+55:08
+Cựu kỹ sư OpenAI tiết lộ bước nhảy tiếp theo của Generative AI | TS Phạm Hy Hiếu | EP 127
+Vietnam Innovators Digest
+119 N
+7 ngày trước
+
+
+3:33
+Jason Mraz【I'm Yours】- Aiden N Evelyn cover
+Aiden N Evelyn
+43 N
+6 năm trước
+
+
+33:08
+How to Start Coding | Programming for Beginners | Learn Coding | Intellipaat
+Intellipaat
+12 Tr
+Phát trực tiếp 6 năm trước
+
+
+18 video
+Stanford CS329Z Engineering AI Agents | Autumn 2026
+Stanford Online
+Danh sách phát
+Cập nhật 5 ngày trước
+Xem toàn bộ danh sách
+
+
+3:58
+Phiên bản hoàn hảo | tập 1: tan chảy với hit I'm In Love được cover theo phong cách dân ca
+DIEN QUAN Entertainment / Giải Trí
+17 Tr
+9 năm trước
+
+
+12:54
+Mới
+Mặt trời không lặn - Tác phẩm thứ tư thuộc chùm phim trọng điểm về Bộ đội Cụ Hồ trong thời kỳ mới
+VTV Go
+25 N
+12 giờ trước
+
+
+4:08
+CHƯA TỪNG VÌ NHAU | KARIK x V.P TIÊN | OFFICIAL MV LYRICS
+KARIK
+9,8 Tr
+5 năm trước
+
+
+4:49
+HƯNG CAO - Q.L.C. (Prod. by Jay Bach) [OFFICIAL MV]
+MC ILL
+5,1 Tr
+7 năm trước
+
+3:29
+Tones and I - Dance Monkey (Aiden & Evelyn harmonica cover)
+Aiden N Evelyn
+178 N
+6 năm trước
+
+4:04
+Naughty Boy - La la la ft. Sam Smith (Official Video)
+Naughty Boy
+1,4 T
+13 năm trước
+
+1:49
+Mới
+Mặt trời không lặn | Trailer official | Phim về Đặc công và Cảnh sát biển Việt Nam
+VTV Go
+16 N
+1 ngày trước
+
+2:22:23
+Instant Focus Mode – 40Hz Gamma Brainwave Music for Deep Focus & Productivity
+Amplifocus
+4,5 Tr
+11 tháng trước
+
+2:55
+Andree Right Hand - QuaBanh [Official MV]
+Andree Right Hand
+8,3 Tr
+6 năm trước
+
+11:04
+Mới
+XÓM NHỎ tập 32 | Trâm ngã ngửa khi Tùng đến xóm trọ gây sự, ông Đô tá hoả khi biết con đi gặp vợ cũ
+VTV Go
+13 N
+2 giờ trước
+
+    
+Beta
+AI có thể mắc lỗi, hãy kiểm tra lại.
+0 / 10
+lượt đã dùng
+1

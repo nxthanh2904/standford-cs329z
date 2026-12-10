@@ -1,0 +1,8 @@
+* text=auto eol=lf
+
+# Raw course sources and image assets must retain their original bytes.
+docs/** -text
+*.pdf -text
+*.jpg -text
+*.jpeg -text
+*.png -text

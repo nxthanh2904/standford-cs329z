@@ -1,0 +1,263 @@
+{
+  "source": "docs/lecture-01/slides.pdf",
+  "format": "JPEG assets displayed inline in site/lectures/lecture-01.html",
+  "scale": 2,
+  "crops": [
+    {
+      "page": 25,
+      "crop_points": [
+        30,
+        120,
+        932,
+        500
+      ],
+      "width": 1804,
+      "height": 760,
+      "jpeg_bytes": 185831,
+      "caption": "Timeline ReAct, ChatGPT, GPT-4, BabyAGI và AutoGPT trong bài giảng.",
+      "path": "site/assets/images/lecture-01/slide-01.jpg",
+      "sha256": "2f8302015b958bb26dffdee963833cac713f2f5ce5569aca8116012a36ffb45e",
+      "bytes": 185831
+    },
+    {
+      "page": 30,
+      "crop_points": [
+        30,
+        115,
+        930,
+        510
+      ],
+      "width": 1800,
+      "height": 790,
+      "jpeg_bytes": 145894,
+      "caption": "Kiến trúc gốc: Planning & Reasoning và Memory hỗ trợ LLM Core; Tools tạo Action và Environment cung cấp Observation.",
+      "path": "site/assets/images/lecture-01/slide-02.jpg",
+      "sha256": "3054e7c40668609e1d5ab6e260c3c8e575a42dc5b64c7fe375156b2e8e9ec9c4",
+      "bytes": 145894
+    },
+    {
+      "page": 34,
+      "crop_points": [
+        30,
+        110,
+        935,
+        525
+      ],
+      "width": 1810,
+      "height": 830,
+      "jpeg_bytes": 184800,
+      "caption": "Ví dụ nấu ăn: từ Observation hết muối đến quyết định tìm nước tương và mở tủ.",
+      "path": "site/assets/images/lecture-01/slide-03.jpg",
+      "sha256": "5dc288df69715bc80102c3b1ec0003afb93af7771f962c20629047b2535c81fc",
+      "bytes": 184800
+    },
+    {
+      "page": 36,
+      "crop_points": [
+        25,
+        110,
+        935,
+        510
+      ],
+      "width": 1820,
+      "height": 800,
+      "jpeg_bytes": 219195,
+      "caption": "Trajectory ReAct trong ví dụ Apple Remote: tìm kiếm, gặp kết quả mơ hồ, sửa truy vấn và kết thúc bằng đáp án có căn cứ.",
+      "path": "site/assets/images/lecture-01/slide-04.jpg",
+      "sha256": "0a6b3d163ba1a9fb2cc041cfef7645e10476ff15481192dddb9982b5df42ab3a",
+      "bytes": 219195
+    },
+    {
+      "page": 38,
+      "crop_points": [
+        25,
+        225,
+        935,
+        520
+      ],
+      "width": 1820,
+      "height": 590,
+      "jpeg_bytes": 179454,
+      "caption": "Sơ đồ Self-consistency: lấy nhiều Reasoning Paths và tổng hợp đáp án thay vì chỉ chọn một đường.",
+      "path": "site/assets/images/lecture-01/slide-05.jpg",
+      "sha256": "441f6cd83bc9ef1fe410ba067e5c04688429036467f9213183197d58913fe074",
+      "bytes": 179454
+    },
+    {
+      "page": 39,
+      "crop_points": [
+        35,
+        235,
+        925,
+        510
+      ],
+      "width": 1780,
+      "height": 550,
+      "jpeg_bytes": 166334,
+      "caption": "Sơ đồ Reflexion: Actor, Evaluator, Self-reflection, Trajectory và Experience Memory.",
+      "path": "site/assets/images/lecture-01/slide-06.jpg",
+      "sha256": "af60102f3029506f3caa3f154aa985ef50e4eea8187408ed8eccd8785af44590",
+      "bytes": 166334
+    },
+    {
+      "page": 43,
+      "crop_points": [
+        25,
+        100,
+        935,
+        505
+      ],
+      "width": 1820,
+      "height": 810,
+      "jpeg_bytes": 188628,
+      "caption": "Magentic-One: Orchestrator điều phối các vai trò xử lý file, code, web và terminal.",
+      "path": "site/assets/images/lecture-01/slide-07.jpg",
+      "sha256": "984e16203a5dda3afbe523e164685cd675789efb682507c2bc28f73a261fb83c",
+      "bytes": 188628
+    },
+    {
+      "page": 46,
+      "crop_points": [
+        65,
+        120,
+        920,
+        425
+      ],
+      "width": 1710,
+      "height": 610,
+      "jpeg_bytes": 91273,
+      "caption": "Ba loại Memory theo nội dung: Episodic lưu experience, Semantic lưu knowledge và Procedural lưu skills.",
+      "path": "site/assets/images/lecture-01/slide-08.jpg",
+      "sha256": "ef95dcb522f9c3de81e11815fa4a508e141677b0713ea86c3cf1cdf60a9c98af",
+      "bytes": 91273
+    },
+    {
+      "page": 49,
+      "crop_points": [
+        25,
+        120,
+        935,
+        505
+      ],
+      "width": 1820,
+      "height": 770,
+      "jpeg_bytes": 179198,
+      "caption": "Voyager: Automatic Curriculum, Iterative Prompting và Skill Library.",
+      "path": "site/assets/images/lecture-01/slide-09.jpg",
+      "sha256": "17f4808b4d10e3c52f7f09af29acdeb34e0b7b451520f4f2e50425bac623e075",
+      "bytes": 179198
+    },
+    {
+      "page": 51,
+      "crop_points": [
+        500,
+        100,
+        935,
+        515
+      ],
+      "width": 870,
+      "height": 830,
+      "jpeg_bytes": 131432,
+      "caption": "Ví dụ Toolformer chèn API calls và kết quả công cụ vào quá trình sinh văn bản.",
+      "path": "site/assets/images/lecture-01/slide-10.jpg",
+      "sha256": "f735f35fa2f34109a6e1bcf123084e04358adeafeddc6426278e9f465d76d742",
+      "bytes": 131432
+    },
+    {
+      "page": 58,
+      "crop_points": [
+        30,
+        112,
+        935,
+        505
+      ],
+      "width": 1810,
+      "height": 786,
+      "jpeg_bytes": 143848,
+      "caption": "Bốn giai đoạn của Tool Call và ví dụ read_file với arguments, validation và kết quả thực thi.",
+      "path": "site/assets/images/lecture-01/slide-11.jpg",
+      "sha256": "3eebabf43de5f9e74a9e09d36b53488847ae20dc31c116b4fa90e08fbaa6bb8d",
+      "bytes": 143848
+    },
+    {
+      "page": 56,
+      "crop_points": [
+        40,
+        110,
+        930,
+        210
+      ],
+      "width": 1780,
+      "height": 200,
+      "jpeg_bytes": 64153,
+      "caption": "Phân biệt Workflow và Agent trong slide gốc: code quyết định luồng hay LLM quyết định bước tiếp theo.",
+      "path": "site/assets/images/lecture-01/slide-12.jpg",
+      "sha256": "6b375f5845673f6a781f39c2813339dd69f539b60185c1c2bfe62cd977ff1308",
+      "bytes": 64153
+    },
+    {
+      "page": 57,
+      "crop_points": [
+        40,
+        112,
+        930,
+        290
+      ],
+      "width": 1780,
+      "height": 356,
+      "jpeg_bytes": 106739,
+      "caption": "Sơ đồ RAG: retriever lấy bằng chứng từ kho văn bản để hỗ trợ trả lời câu hỏi.",
+      "path": "site/assets/images/lecture-01/slide-13.jpg",
+      "sha256": "b9c61c1e5890078e564170df6aec3215c8f370d21d80f319f8d91ecbd7542a85",
+      "bytes": 106739
+    },
+    {
+      "page": 59,
+      "crop_points": [
+        40,
+        115,
+        930,
+        485
+      ],
+      "width": 1780,
+      "height": 740,
+      "jpeg_bytes": 117004,
+      "caption": "MCP kết nối AI applications với data/file systems, development tools và productivity tools.",
+      "path": "site/assets/images/lecture-01/slide-14.jpg",
+      "sha256": "462744accbf59b2e3f313ed4f7d9643f81528397d2933297986c22b77c7fcc84",
+      "bytes": 117004
+    },
+    {
+      "page": 62,
+      "crop_points": [
+        20,
+        95,
+        940,
+        495
+      ],
+      "width": 1840,
+      "height": 800,
+      "jpeg_bytes": 126853,
+      "caption": "Ba chiều Reliability: Consistency qua nhiều lần chạy, Robustness trước thay đổi và Predictable Failure Modes.",
+      "path": "site/assets/images/lecture-01/slide-15.jpg",
+      "sha256": "c24f1839343607b8be99208cd051bf83b93d298786bc605c44e2302f8d9c3fd2",
+      "bytes": 126853
+    },
+    {
+      "page": 67,
+      "crop_points": [
+        55,
+        110,
+        910,
+        465
+      ],
+      "width": 1710,
+      "height": 710,
+      "jpeg_bytes": 150017,
+      "caption": "PrivacyLens: thông tin lịch về bữa trưa với recruiter bị đưa vào weekly report gửi quản lý.",
+      "path": "site/assets/images/lecture-01/slide-16.jpg",
+      "sha256": "f137a940f425abd947e1a31efaf24439798a47137f8500abed49d0dce53dc2f7",
+      "bytes": 150017
+    }
+  ]
+}
