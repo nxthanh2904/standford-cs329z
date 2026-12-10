@@ -1,8 +1,8 @@
 # Tài liệu tham khảo toàn khóa
 
-Hiện tổng hợp nguồn đã dùng cho Lecture 1; ngày đối chiếu và phạm vi đọc ở [research.md](../notes/lecture-01/research.md). Bài 2 chưa được nghiên cứu.
+Tổng hợp nguồn đã dùng cho Lecture 1 và 2; ngày đối chiếu và phạm vi đọc ở [research bài 1](../notes/lecture-01/research.md) và [research bài 2](../notes/lecture-02/research.md).
 
-Các paper bên dưới được đối chiếu ở mức abstract và metadata; không tuyên bố tái lập thí nghiệm hoặc đã rà toàn bộ phụ lục.
+Các paper trong bảng đầu được đối chiếu ở mức abstract và metadata; phạm vi mở rộng của Lecture 2 ghi ở bảng riêng. Không tuyên bố tái lập thí nghiệm hoặc đã rà toàn bộ phụ lục.
 
 | Nguồn | URL | Phạm vi hỗ trợ |
 | --- | --- | --- |
@@ -21,3 +21,20 @@ Các paper bên dưới được đối chiếu ở mức abstract và metadata;
 | Greenblatt, Cotra & Wijk, METR, 26/08/2026 | https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/ | Core takeaways và giới hạn điều tra về phối hợp qua message board |
 | LangChain, Memory overview, trang không ghim phiên bản | https://docs.langchain.com/oss/python/concepts/memory | Phạm vi thread / nhiều phiên khác với loại nội dung memory; đọc các mục khái niệm, không dùng SDK. Truy cập 11/12/2026; xem research bài 1. |
 | Malcolm Featonby, Amazon Builders’ Library, Making retries safe with idempotent APIs | https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/ | Retry và mã nhận diện request; đọc các mục được ghi trong research bài 1. Truy cập 11/12/2026. |
+
+## Nguồn bổ sung từ Lecture 2
+
+Truy cập 11/12/2026. Phiên bản, phạm vi đọc và giới hạn cụ thể ở [research bài 2](../notes/lecture-02/research.md).
+
+| Nguồn | Phiên bản / URL | Phạm vi hỗ trợ |
+| --- | --- | --- |
+| Vaswani et al., Attention Is All You Need | 2017, [v7](https://arxiv.org/html/1706.03762v7) | §3–4: Attention, FFN, position và chi phí |
+| Katharopoulos et al., Transformers are RNNs | 2020, [v3](https://arxiv.org/html/2006.16236v3) | §3: feature maps, associativity và causal state |
+| Ouyang et al., InstructGPT | 2022, [v1](https://arxiv.org/abs/2203.02155) | Abstract: demonstrations, SFT và human feedback |
+| John Yang et al., SWE-smith | 2025, [v2](https://arxiv.org/abs/2504.21798v2) | Abstract và hình slide: môi trường, data sinh, Pass@1 có điều kiện |
+| Leviathan, Kalman, Matias, Speculative Decoding | 2023, [v2](https://arxiv.org/html/2211.17192v2) | §2: draft/target, acceptance và correction |
+| Zheng et al., SGLang | 2024, [v2](https://arxiv.org/abs/2312.07104v2) | Abstract và hình slide: FSM, structured execution |
+| Bertsch et al., Oolong | 2025, [v2 (2026)](https://arxiv.org/abs/2511.02817v2) | Abstract: classification và aggregation trong long context; không trộn chart lecture với số revision mới |
+| Zhang, Kraska, Khattab, Recursive Language Models | 2025, [v3 (2026)](https://arxiv.org/abs/2512.24601v3) | Abstract: prompt như dữ liệu môi trường, inspect/decompose/recursive calls |
+| Anthropic Engineering, Effective context engineering | [29/09/2025](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) | Quản trị toàn bộ context qua nhiều lượt |
+| Maxime Labonne, Decoding Strategies | [29/10/2024](https://huggingface.co/blog/mlabonne/decoding-strategies) | Logits, Temperature, beam, top-k và nucleus |

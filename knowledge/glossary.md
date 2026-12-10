@@ -1,6 +1,6 @@
 # Glossary toàn khóa
 
-Các mục hiện có từ [Lecture 1](../content/lecture-01.md). Khi thêm bài, cập nhật định nghĩa và liên hệ nguồn; không tạo bản định nghĩa mâu thuẫn cho cùng một thuật ngữ.
+Các mục hiện có từ [Lecture 1](../content/lecture-01.md) và [Lecture 2](../content/lecture-02.md). Định nghĩa dùng chung; phạm vi nguồn từng bài ghi trong source map.
 
 | Thuật ngữ | Giải thích |
 | --- | --- |
@@ -21,3 +21,36 @@ Các mục hiện có từ [Lecture 1](../content/lecture-01.md). Khi thêm bài
 | Sparse Reward | Tín hiệu reward ít xuất hiện, chẳng hạn chỉ có ở cuối nhiệm vụ dài. |
 | Context Drift | Thông tin hoặc hướng xử lý dần lệch khỏi mục tiêu và ràng buộc cần giữ. |
 | Benchmark / Evals | Bộ nhiệm vụ và quá trình đo những khả năng, hành vi hoặc kết quả được định nghĩa. |
+
+## LLM Core và Context Engineering — Lecture 2
+
+Nguồn đối chiếu: [source map](../notes/lecture-02/source-map.md), [research](../notes/lecture-02/research.md).
+
+| Thuật ngữ | Giải thích |
+| --- | --- |
+| Autoregressive LM | Mô hình phân rã xác suất chuỗi thành tích xác suất mỗi token theo prefix trước đó. |
+| Token / Vocabulary | Đơn vị tokenizer dùng để biểu diễn văn bản / tập token có thể dự đoán; token không nhất thiết là từ. |
+| Logits | Scores trước softmax trên các lựa chọn token. |
+| Temperature | Hệ số T>0 chia logits trước softmax; tác động độ nhọn của phân phối, không bảo đảm correctness. |
+| Top-p / Nucleus | Sample trong tập token nhỏ nhất có tổng probability mass đạt ngưỡng p sau khi sắp giảm dần. |
+| Top-k | Sample trong k token có score/xác suất cao nhất, sau chuẩn hóa. |
+| Q / K / V | Query, Key, Value activations từ projections học được; khác weights của các projections. |
+| Causal Mask | Chặn Attention truy cập token tương lai khi dự đoán autoregressive. |
+| Linear Attention | Họ thiết kế có chi phí tuyến tính theo chiều dài chuỗi trong điều kiện xác định, thường dùng state recurrent; không đồng nhất mọi variant với bỏ softmax. |
+| Hybrid Attention | Phối hợp các kiểu Attention/state layers; còn global layers có thể còn thành phần chi phí bậc hai. |
+| Cross-Entropy Loss | Negative log probability của nhãn/token đúng, tổng hoặc trung bình theo các vị trí được tính; phải rõ cơ số và cách mask. |
+| Midtraining | Tên gọi giai đoạn tiếp tục training với distribution/domain đích hơn; ranh giới khác nhau theo pipeline. |
+| SFT | Supervised Fine-Tuning: học từ demonstrations của hành vi mong muốn. |
+| RLHF | Reinforcement Learning from Human Feedback; ví dụ dùng preference rankings để học Reward Model rồi tối ưu policy. |
+| RLVR | Reinforcement Learning with Verifiable Rewards: dùng reward tính bởi checker; độ đúng phụ thuộc thiết kế verifier. |
+| Prefill / Decode | Xử lý input đã biết / sinh các token tiếp theo trong inference autoregressive. |
+| KV Cache | K/V activations của prefix theo lớp được giữ để tránh tính lại; không phải semantic memory hay weights. |
+| TTFT / TPOT | Time To First Token / Time Per Output Token; đo phần chờ bắt đầu và nhịp sinh output. |
+| Speculative Decoding | Draft đề xuất nhiều token, target kiểm tra song song; sampling exact cần acceptance/correction thích hợp. |
+| Test-time Scaling | Phân bổ thêm inference compute, như reasoning dài hoặc nhiều samples với cơ chế chọn; không tự cập nhật weights. |
+| Constrained Decoding | Hạn chế token tiếp theo để đầu ra thuộc grammar/schema; không bảo đảm đúng nghĩa hay authorization. |
+| Context Engineering | Chọn, tổ chức và duy trì thông tin đi vào mỗi lần inference trong vòng đời Agent. |
+| Context Rot | Cách gọi hiện tượng chất lượng dùng thông tin có thể giảm khi context dài/nhiễu; cần đo theo task. |
+| Compaction | Rút gọn context để tiếp tục làm việc; cần giữ mục tiêu, ràng buộc, tiến độ, evidence pointers và các điểm chưa giải quyết. |
+| Recursive Language Models (RLMs) | Xử lý prompt/tài liệu dài trong external environment; inspect, chia nhỏ và gọi LM đệ quy trên snippets. |
+| Long context / Long horizon | Lượng thông tin trong context / chiều dài chuỗi quyết định và tương tác; hai chiều khác nhau. |

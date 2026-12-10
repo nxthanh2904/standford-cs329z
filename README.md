@@ -4,7 +4,7 @@ Giáo trình tự học tiếng Việt từ slide, transcript Stanford CS329Z v�
 
 ## Mở tài liệu
 
-Mở [site/index.html](site/index.html) bằng trình duyệt để xem mục lục hoặc đọc [Lecture 1](site/lectures/lecture-01.html). Không cần cài thư viện hay chạy server để đọc. Giữ nguyên cấu trúc repo để truy cập offline cả raw, notes và hình; nguồn nghiên cứu bên ngoài cần mạng.
+Mở [site/index.html](site/index.html) bằng trình duyệt để xem mục lục hoặc đọc [Lecture 1](site/lectures/lecture-01.html), [Lecture 2](site/lectures/lecture-02.html). Không cần cài thư viện hay chạy server để đọc. Giữ nguyên cấu trúc repo để truy cập offline cả raw, notes và hình; nguồn nghiên cứu bên ngoài cần mạng.
 
 Trang chủ có sơ đồ Observe → Decide → Act tương tác, danh mục tự cập nhật theo nguồn bài và liên kết tài liệu đồng hành. Animation dùng CSS và Web Animations API, không tải thư viện ngoài; hỗ trợ `prefers-reduced-motion`. Nguồn giao diện ở `scripts/templates/index.html`, `site/assets/css/home.css` và `site/assets/js/home.js`; chạy build để sinh lại `site/index.html`.
 
@@ -13,11 +13,15 @@ Trang chủ có sơ đồ Observe → Decide → Act tương tác, danh mục t�
 | Bài | Nguồn gốc | Giáo trình | Trang đọc |
 | --- | --- | --- | --- |
 | 01 · Introduction — What Are Agentic Systems | [Slide, 71 trang](docs/lecture-01/slides.pdf) · [Transcript](docs/lecture-01/transcript.txt) | [lecture-01.md](content/lecture-01.md) | [Mở bài](site/lectures/lecture-01.html) |
-| 02 · LLM for agent | [Slide](docs/lecture-02/slides.pdf) · [Transcript](docs/lecture-02/transcript.txt) | Chưa biên soạn | Chưa có trang bài |
+| 02 · LLMs for Builders — Context Engineering | [Slide, 176 trang](docs/lecture-02/slides.pdf) · [Transcript](docs/lecture-02/transcript.txt) | [lecture-02.md](content/lecture-02.md) | [Mở bài](site/lectures/lecture-02.html) |
 
-Tên bài 2 lấy theo thư mục người dùng cung cấp; chưa đối chiếu nội dung. Bài 1 có 14 phần, 16 hình trích, source map, 587 đoạn transcript đã tách nhiễu và văn bản trích xuất của 71 trang. Transcript sạch còn lỗi ASR và đoạn không nghe rõ; chưa phải bản hiệu đính hoàn chỉnh.
+Bài 1 có 14 phần, 16 hình trích, source map, 587 đoạn transcript đã tách nhiễu và văn bản trích xuất của 71 trang. Transcript sạch còn lỗi ASR và đoạn không nghe rõ; chưa phải bản hiệu đính hoàn chỉnh.
 
 Bài 1 được bổ sung Engineering Extension ngày 11/12/2026: Harness và điều kiện dừng, memory lifecycle, authorization/retry, rubric Evals, calculator xác suất minh họa và [lab Harness offline](labs/lecture-01/README.md). Lab dùng Python 3.9+ và thư viện chuẩn, không cần API key; người đọc giáo trình không cần cài Python. Model/tool trong lab là giả lập, chưa phải LLM đọc tài liệu thật. Các phần này được gắn nhãn biên soạn thêm, không gán cho Stanford.
+
+Bài 2 được biên soạn ngày 11/12/2026: 15 phần, 20 hình slide, giải thích Sampling, Transformer/Attention, Training, Inference, Structured I/O và Context Engineering; có ví dụ xuyên suốt, Q&A, bài tập và đáp án. Đã tách 728 đoạn transcript tới 01:17:47, lưu số dòng raw; chưa hiệu đính audio. Đính chính Temperature và cơ số log của loss. Xem [source map](notes/lecture-02/source-map.md), [research](notes/lecture-02/research.md), [review](notes/lecture-02/review.md).
+
+Build hiện kiểm tra 3 trang HTML và SHA-256 của 40 file raw/ảnh. Bài 2 đã kiểm tra trên Edge ở desktop/mobile, phóng to đủ 20 ảnh, bàn phím, đáp án, nội dung khi tắt JavaScript và chế độ in; chưa rà từng trang PDF in hoặc tái lập benchmark model.
 
 ## Cấu trúc
 
@@ -39,6 +43,7 @@ Bài 1 được bổ sung Engineering Extension ngày 11/12/2026: Harness và đ
 │   └── quality-review.md
 ├── notes/
 │   ├── raw-source-manifest.json
+│   ├── lecture-02/  # extraction, transcript, source map, research, review, figures manifest
 │   └── lecture-01/
 │       ├── transcript-clean.md
 │       ├── slides-extracted.md
@@ -47,7 +52,8 @@ Bài 1 được bổ sung Engineering Extension ngày 11/12/2026: Harness và đ
 │       ├── review.md
 │       └── slide-crops.json
 ├── content/
-│   └── lecture-01.md
+│   ├── lecture-01.md
+│   └── lecture-02.md
 ├── labs/
 │   └── lecture-01/
 │       ├── README.md
@@ -59,6 +65,7 @@ Bài 1 được bổ sung Engineering Extension ngày 11/12/2026: Harness và đ
 ├── site/
 │   ├── index.html
 │   ├── lectures/lecture-01.html
+│   ├── lectures/lecture-02.html
 │   └── assets/
 │       ├── css/course.css
 │       ├── js/lecture.js
@@ -110,12 +117,13 @@ Builder tạo trang từ content/lecture-*.md, cập nhật mục lục và nh�
 4. Viết content/lecture-NN.md; bổ sung ảnh vào assets và cập nhật knowledge nếu cần.
 5. Build, kiểm tra, lưu review và cập nhật trạng thái.
 
-Không tạo giáo trình hoặc ghi chú giả cho bài 2. Layout hiện tại phục vụ bài 1; khi thêm bài với tương tác khác, cập nhật template/JS tương ứng thay vì giả định mọi bài có cùng demo.
+Mỗi bài mới phải đối chiếu nguồn thật trước khi tạo giáo trình và ghi chú. Bài 1 và 2 dùng chung layout và trình phóng to slide; các demo riêng chỉ khởi tạo khi phần tử tương ứng có mặt.
 
 ## Nguồn và ghi công
 
 - [Trang chính thức CS329Z](https://cs329z.stanford.edu/).
 - [Source map bài 1](notes/lecture-01/source-map.md), [research](notes/lecture-01/research.md), [review](notes/lecture-01/review.md).
+- [Source map bài 2](notes/lecture-02/source-map.md), [research](notes/lecture-02/research.md), [review](notes/lecture-02/review.md).
 - [Glossary](knowledge/glossary.md), [concept map](knowledge/concept-map.md), [references](knowledge/references.md).
 
 Giữ xuất xứ và thông tin tác giả của nguồn. Có tài liệu trong repo không mặc nhiên cho phép phát hành lại toàn bộ. Hình trích dùng theo yêu cầu người dùng và ghi trang nguồn.

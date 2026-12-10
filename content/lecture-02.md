@@ -1,0 +1,600 @@
+<!-- Source of truth: edit this file, then run scripts/build_site.py. -->
+
+<header id="dau-trang">
+<div class="eyebrow">Stanford CS329Z · Lesson 2</div>
+<h1>Hiểu LLM để xây<br>Agent hiệu quả<span>LLMs for Builders · Context Engineering</span></h1>
+<p class="lead">Mỗi quyết định của Agent bắt đầu bằng một lần sinh token. Hiểu cách mô hình tính xác suất, đọc context, được huấn luyện và chạy inference giúp bạn thiết kế vòng lặp có căn cứ: chọn thông tin nào, chờ bao lâu, kiểm tra đầu ra ra sao và khi nào cần thêm computation.</p>
+<div class="meta"><span>Bài giảng: Michael Ryan</span><span>Slide: 176 trang</span><span>Transcript: khoảng 78 phút</span></div>
+<div class="actions"><a class="button primary" href="#dinh-huong">Bắt đầu bài học</a><a class="button" href="../docs/lecture-02/slides.pdf">Slide gốc</a><button class="button js-only" id="print-page" type="button">In / Lưu PDF</button></div>
+<p class="subtle">Biên soạn độc lập bằng tiếng Việt. Metadata mô tả raw ghi thu hình 28/09/2026 và đăng 11/11/2026; chưa kiểm chứng độc lập hai ngày này. Transcript còn lỗi ASR và câu hỏi không nghe rõ. Các nhãn “Diễn giải”, “Nghiên cứu bổ sung” và “Bài tập tự học” chỉ phần biên soạn thêm.</p>
+</header>
+
+<section id="dinh-huong" markdown="1">
+
+## 1. Từ LLM Core đến quyết định thiết kế Agent
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=2">Slide 2–5</a> · Transcript 00:43–03:50</p>
+
+[Lecture 1](../site/lectures/lecture-01.html) phân rã Agent thành LLM Core, Reasoning, Memory, Tools và Environment. Bài này mở hộp LLM Core. Bạn không cần tự huấn luyện foundation model để xây Agent, nhưng cần hiểu những giới hạn mà kiến trúc và training đặt lên cách sử dụng nó.
+
+Michael Ryan dùng ba tầng để định hướng: **LLM Engineering** gồm data, architecture, pretraining, post-training và hạ tầng; **LLM Adaptation** gồm fine-tuning, distillation, in-context learning, LoRA; **Applications** gồm chatbots, RAG và agents. Đây là sơ đồ giảng viên đề xuất để phân chia công việc. CS329Z chủ yếu làm việc ở tầng Applications và dùng hiểu biết các tầng bên dưới để lựa chọn thiết kế.
+
+Sau bài này, hãy tự kiểm tra xem bạn có thể:
+
+- Từ phân phối token, giải thích Greedy, Top-k, Top-p và Temperature mà không lẫn “tự tin” với “đúng”.
+- Theo dấu Embedding → Attention → FFN → LM Head; phân biệt weights, activations và KV Cache.
+- So sánh Full Attention, Linear Attention và Hybrid Attention theo chi phí và khả năng giữ thông tin.
+- Phân biệt Pretraining, Midtraining, SFT, RLHF, RLVR; giải thích vai trò verifier trong agent training.
+- Chẩn đoán độ trễ bằng Prefill, Decode, TTFT và TPOT.
+- Thiết kế Structured I/O và context có bằng chứng, có ngân sách và có cách đo.
+
+**Kiến thức đầu vào:** xác suất có điều kiện, vector và nhân ma trận ở mức trực giác; biết train khác inference. Nếu chưa quen ký hiệu, đọc ý nghĩa dưới công thức trước, rồi quay lại tính ví dụ. Không cần GPU, API key hoặc tài khoản dịch vụ để học bài này.
+
+### Ví dụ xuyên suốt: Agent kiểm kê bản tin
+
+<span class="tag">Diễn giải</span>Người dùng giao: “Trong tập bản tin được cung cấp, tháng 8 hay tháng 9 có nhiều bài về kinh tế hơn? Liệt kê bằng chứng và không sửa dữ liệu nguồn.” Đây là ví dụ mới của giáo trình, lấy cảm hứng từ loại nhiệm vụ aggregation được nhắc ở cuối bài giảng.
+
+Đầu vào là các file có ID, ngày và nội dung; trạng thái làm việc gồm danh sách file, nhãn chủ đề, tháng và tập ID đã xử lý. Agent chọn đọc file hoặc trích đoạn, nhận Observation, phân loại rồi cập nhật bảng đếm. Điều kiện hoàn thành là mọi file trong phạm vi đã được xử lý đúng một lần, có đường dẫn bằng chứng, và các trường hợp thiếu ngày/chủ đề chưa rõ được báo riêng.
+
+Ví dụ nhỏ để tự tính: `A` (tháng 8, kinh tế), `B` (tháng 8, thể thao), `C` và `D` (tháng 9, kinh tế), `E` (tháng 9, văn hóa). Đáp án là tháng 9: 2 so với 1. Các số này do người biên soạn đặt ra, không phải kết quả model. Khi tập dữ liệu lớn lên, cùng nhiệm vụ sẽ làm lộ các vấn đề context, chi phí, schema và kiểm chứng mà bài này giải thích.
+
+</section>
+
+<section id="language-model" markdown="1">
+
+## 2. Language Model học phân phối của chuỗi token
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=7">Slide 7–13</a> · Transcript 04:04–07:43</p>
+
+Một Autoregressive Language Model mô hình hóa xác suất chuỗi bằng quy tắc tích:
+
+<pre aria-label="Xác suất chuỗi token"><code>P(x₁, …, xₙ) = ∏ᵢ P(xᵢ | x₁, …, xᵢ₋₁)
+log P(x₁, …, xₙ) = Σᵢ log P(xᵢ | x&lt;ᵢ)</code></pre>
+
+Mỗi bước trả một phân phối trên **vocabulary**. Hệ thống chọn token tiếp theo, nối nó vào prefix rồi tính tiếp. Ví dụ trong bài là “The class was about …”. Token đã chọn làm thay đổi điều kiện cho tất cả các bước sau; vì vậy một lựa chọn sớm có thể đưa câu trả lời sang hướng khác.
+
+**Token không đồng nhất với từ.** Tokenizer có thể tách một từ thành nhiều mảnh, hoặc có token cho dấu câu/khoảng trắng. Độ dài context tính bằng token của tokenizer cụ thể; không thể lấy số từ tiếng Việt làm số token chính xác. Con số vocabulary 128k trong Q&A là ví dụ, không là thuộc tính của mọi LLM.
+
+Để tính xác suất chuỗi dài, cộng log probabilities thường ổn định hơn nhân trực tiếp nhiều số rất nhỏ. Điều đó không biến xác suất thành điểm đúng sai: một câu quen thuộc nhưng sai vẫn có thể có xác suất cao.
+
+### Generative hay Discriminative?
+
+Trong Q&A, giảng viên nhấn mạnh ranh giới không nên hiểu cứng. Tại một vị trí, chọn token trong vocabulary có thể nhìn như một bài toán multiclass classification. Khi các phân phối có điều kiện được ghép thành phân phối của cả chuỗi và có thể sample chuỗi mới, ta gọi LM này là **Generative Model**. Nó cũng có thể được dùng để phân loại bằng một thiết kế đầu ra phù hợp.
+
+<span class="tag">Diễn giải</span>Agent kiểm kê bản tin có thể sinh nhãn `economy` với xác suất cao vì những từ thường đi cùng chủ đề đó. Hệ thống vẫn cần đối chiếu nội dung và quy tắc nhãn. Xác suất sinh một nhãn không tự chứng minh nhãn khớp định nghĩa nghiệp vụ.
+
+<details><summary>Tự kiểm tra: xác suất chuỗi và xác suất đúng</summary><p>Giả sử hai bước có xác suất lần lượt 0.5 và 0.2, xác suất chuỗi hai token là 0.1. Không được diễn giải 0.1 là “10% khả năng câu trả lời đúng”: xác suất này thuộc phân phối văn bản, còn correctness cần tiêu chí và bằng chứng riêng.</p></details>
+
+</section>
+
+<section id="sampling" markdown="1">
+
+## 3. Decoding quyết định cách đi qua phân phối token
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=14">Slide 14–23</a> · Transcript 07:47–15:56</p>
+
+LM tính scores, còn decoding strategy quyết định chọn token nào. Cùng weights và prefix có thể tạo các chuỗi khác nhau nếu cách sample khác nhau.
+
+<div class="table-wrap" markdown="1">
+
+| Phương pháp | Cơ chế | Đánh đổi cần hiểu |
+| --- | --- | --- |
+| Greedy | Chọn token có xác suất lớn nhất ở từng bước | Ít đa dạng; tối ưu cục bộ không bảo đảm chuỗi tốt nhất hay đáp án đúng |
+| Top-k | Giữ k token có xác suất lớn nhất, chuẩn hóa rồi sample | Số ứng viên cố định dù phân phối nhọn hay phẳng |
+| Top-p / Nucleus | Sắp giảm dần, giữ tập nhỏ nhất có tổng xác suất đạt ít nhất p, chuẩn hóa rồi sample | Số ứng viên thay đổi theo phân phối; p là probability mass, không phải phần trăm vocabulary |
+| Temperature | Chia logits cho T trước softmax | T thấp làm phân phối nhọn hơn; T cao tăng đa dạng, không thêm tri thức |
+| Beam Search | Giữ nhiều prefix ứng viên rồi mở rộng/chấm điểm | Tăng compute và memory; cần quy tắc chấm điểm và xử lý độ dài |
+
+</div>
+
+<span class="tag">Diễn giải</span>Với phân phối giả định `A: 0.50, B: 0.25, C: 0.15, D: 0.10`, Top-k với k=2 giữ A, B. Top-p với p=0.8 phải giữ A, B, C vì A+B mới đạt 0.75. Sau chuẩn hóa, xác suất của A trong tập Top-p là 0.50/0.90 ≈ 0.556. Không được lấy 80% của bốn token rồi cắt theo số lượng.
+
+### Temperature: công thức cần dùng
+
+<pre aria-label="Temperature sampling"><code>pᵢ(T) = exp(zᵢ / T) / Σⱼ exp(zⱼ / T), T &gt; 0
+T = 1: giữ softmax gốc
+T → 0⁺: tập trung lên logits lớn nhất
+T lớn hơn: phân phối thường phẳng hơn</code></pre>
+
+`z` là **logits**, các scores trước softmax. Nếu xuất phát từ probabilities dương, biểu thức tương đương là `pᵢ^(1/T) / Σⱼ pⱼ^(1/T)`.
+
+<div class="callout warning"><p><strong>Đính chính nguồn:</strong> slide 20 ghi “chia probabilities cho T rồi normalize”. Chia đồng đều như vậy sẽ triệt tiêu T và không đổi phân phối. Transcript 10:11–10:18 có nhắc logits; giáo trình dùng công thức trên. T=0 không thay trực tiếp vào phép chia; Greedy có thể được xem là giới hạn khi maximum là duy nhất. Nguồn đối chiếu: <a href="https://huggingface.co/blog/mlabonne/decoding-strategies">Decoding Strategies — Maxime Labonne</a>.</p></div>
+
+<figure class="slide-excerpt" id="slide-20"><img src="../site/assets/images/lecture-02/slide-020.png" loading="lazy" alt="Slide Temperature minh họa phân phối nhọn ở T thấp và phẳng hơn ở T cao; câu mô tả phép chia có lỗi được đính chính trong bài."><figcaption><span class="tag">Slide 20</span>Hình trực giác về Temperature; đọc cùng đính chính công thức ngay trên. Nguồn hình gốc ghi trong slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-20">Phóng to hình</button></figcaption></figure>
+
+### Những câu hỏi từ lớp
+
+**Có thể đổi Temperature giữa quá trình sinh không?** Giảng viên cho rằng về cơ chế có thể làm và không thấy lý do tự thân làm hỏng KV Cache (13:26–13:36). Phần score để chọn token thay đổi; weights và K/V của prefix đã xử lý không vì thế tự đổi. Khả năng cấu hình thực tế còn phụ thuộc runtime; bài này không hướng dẫn một API cụ thể.
+
+**Beam nào là tốt nhất?** Lời giảng nhắc sequence probability, value function hoặc external verifier. Cần phân biệt Beam Search theo likelihood với search có verifier riêng: chấm bằng test có thể quan tâm correctness khác với chuỗi có xác suất cao nhất. Không có quy tắc “nhiều beams luôn tốt hơn”.
+
+**Sampling chỉ dùng lúc người dùng chat?** Không. RL training cũng có thể cần model sinh rollout; khi đó cách sample ảnh hưởng dữ liệu mà thuật toán học nhận được. Temperature cho inference thông thường là hyperparameter, không phải một weight tự động được học cùng mọi LM.
+
+<span class="tag">Diễn giải</span>Với phân loại bản tin, bắt đầu bằng một decoding setup cố định để dễ so sánh. Với tìm nhiều cách xử lý tài liệu lỗi, đa dạng có thể hữu ích. Trong cả hai trường hợp, đổi Temperature không thay thế schema, verifier hay tập eval có nhãn.
+
+</section>
+
+<section id="transformer" markdown="1">
+
+## 4. Transformer biến token thành thông tin có ngữ cảnh
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=25">Slide 25–60</a> · Transcript 16:04–28:26</p>
+
+Sau lược sử N-gram, neural LM và RNN/LSTM, bài tập trung vào Transformer. Hình gốc của paper năm 2017 là **Encoder–Decoder**; bài giảng cắt phần encoder để giải thích Decoder-only LM. Đây là các building blocks để hiểu, không phải sơ đồ duy nhất của mọi model.
+
+### Embedding và Position
+
+Token ID được ánh xạ thành vector bởi embedding table. Vector được kết hợp với thông tin vị trí, rồi đi qua nhiều Transformer Blocks. Mỗi block cập nhật biểu diễn của token dựa vào những token nó được phép nhìn.
+
+**Causal Mask** trả lời “vị trí này được truy cập vị trí nào?”, còn **Positional Information** giúp biểu diễn quan hệ thứ tự/khoảng cách. Chúng có vai trò khác nhau. Trong Q&A 24:18–26:18, lớp cũng lưu ý causal mask đã chứa một ít thông tin thứ tự qua cấu trúc truy cập; vì thế nói model hoàn toàn không thể biết thứ tự nếu không thêm position là quá tuyệt đối. Bài dùng position như cơ chế cung cấp tín hiệu trực tiếp, hữu ích cho học và tổng quát hóa.
+
+### Theo dấu Q, K, V
+
+Ở một Attention head, lấy biểu diễn `X` sau bước normalization trong sơ đồ bài giảng:
+
+<pre aria-label="Scaled dot product attention"><code>Q = XW_Q (+ bias)      K = XW_K (+ bias)      V = XW_V (+ bias)
+Scores = QKᵀ / √d_k + M
+A = softmax(Scores)       # theo từng hàng
+Y = AV
+
+M[i,j] = 0 nếu j ≤ i;  −∞ nếu j &gt; i</code></pre>
+
+Nếu `X` có n hàng và d chiều, Q/K có thể có n hàng và d_k chiều. `QKᵀ` có n×n phần tử: mỗi hàng mô tả một token đang so với các token khác. **Query** biểu diễn nhu cầu truy vấn, **Key** là phần dùng để đối chiếu, **Value** là thông tin được trộn theo trọng số Attention. Đây là trực giác về phép tính; Q/K/V là các vector được học qua projections, không phải ba văn bản do người dùng viết.
+
+`W_Q, W_K, W_V` là **weights** học khi training. Q/K/V là **activations**, được tính lại theo đầu vào và lớp. Khi inference thông thường, weights giữ nguyên nhưng activations thay đổi theo context. Các “viên nang” nhỏ trong hình là bias; Q&A 22:33–22:46 xác nhận điều đó.
+
+Causal Mask chặn nhìn về tương lai khi dự đoán token tiếp theo. Nhờ vậy có thể tính trên toàn chuỗi training đã biết mà vẫn buộc từng vị trí chỉ dùng prefix hợp lệ. Chia cho **√d_k** giúp kiểm soát độ lớn dot products trước softmax; không phải chia cho toàn bộ chiều dài context.
+
+<figure class="slide-excerpt" id="slide-37"><img src="../site/assets/images/lecture-02/slide-037.png" loading="lazy" alt="Các projection WQ, WK, WV từ vector token tạo QKV; ma trận score có causal mask tam giác."><figcaption><span class="tag">Slide 37</span>Theo dấu từ token lên Q/K/V rồi score. Vùng bị mask không được đóng góp vào Attention.<button class="button js-only enlarge-slide" type="button" data-slide="slide-37">Phóng to hình</button></figcaption></figure>
+
+### Từ một head đến cả model
+
+**Multi-Head Attention** dùng nhiều bộ projections để biểu diễn các quan hệ khác nhau. Các đầu ra được concatenate rồi project về kích thước model. Không nên gán cứng mỗi head một chức năng ngôn ngữ: hình chỉ mô tả cách tính, không chứng minh head nào luôn chuyên một nhiệm vụ.
+
+<figure class="slide-excerpt" id="slide-48"><img src="../site/assets/images/lecture-02/slide-048.png" loading="lazy" alt="Nhiều Attention heads được nối và chiếu qua WO với residual connection."><figcaption><span class="tag">Slide 48</span>Nhiều heads cùng xử lý biểu diễn rồi hợp nhất. Sơ đồ giữ kích thước phù hợp để cộng residual.<button class="button js-only enlarge-slide" type="button" data-slide="slide-48">Phóng to hình</button></figcaption></figure>
+
+Sau Attention là **Feed-Forward Network (FFN)** áp dụng cho từng vị trí. FFN thường gồm nhiều linear transformations và nonlinear activation; gọi nó chỉ là “một phép nhân ma trận” sẽ bỏ mất phần quan trọng. **Residual Connections** cộng biểu diễn cũ với phần cập nhật. **LayerNorm** chuẩn hóa đặc trưng theo thống kê và các tham số học được; không đồng nhất với ép vector có norm bằng 1.
+
+Xếp nhiều blocks, thêm normalization và **LM Head** để chiếu từ hidden representation sang scores trên vocabulary. Softmax biến scores thành phân phối cho bước decoding. Ở cuối prefix, phân phối tương ứng được dùng để chọn next token; sau đó vòng lặp tiếp tục.
+
+<figure class="slide-excerpt" id="slide-60"><img src="../site/assets/images/lecture-02/slide-060.png" loading="lazy" alt="Embedding và positional information qua N Transformer blocks, LayerNorm, LM Head và softmax trên vocabulary."><figcaption><span class="tag">Slide 60</span>Toàn bộ đường đi từ token đến phân phối dự đoán. Các trang 28–59 dựng từng khối của hình này.<button class="button js-only enlarge-slide" type="button" data-slide="slide-60">Phóng to hình</button></figcaption></figure>
+
+<p><span class="tag">Nghiên cứu bổ sung</span>Đối chiếu công thức scaling, masking và FFN với <a href="https://arxiv.org/html/1706.03762v7">Attention Is All You Need, §3</a>. Paper gốc dùng một bố trí normalization; sơ đồ bài giảng minh họa một bố trí khác. Không giả định mọi Decoder-only LM là bản sao nguyên kiến trúc 2017.</p>
+
+</section>
+
+<section id="attention-cost" markdown="1">
+
+## 5. Full, Linear và Hybrid Attention đánh đổi điều gì?
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=61">Slide 61–91</a> · Transcript 28:37–35:59</p>
+
+Trong training hoặc prefill, toàn bộ input đã có sẵn. Self-Attention có thể tính các vị trí song song trong một layer, khác RNN phụ thuộc hidden state nối tiếp. Bảng trên slide 61 gọi đây là O(1) sequential operations theo chiều dài chuỗi. **Điều này không có nghĩa xử lý cả chuỗi tốn O(1) thời gian hoặc compute.** Ma trận n×n vẫn khiến phần Full Attention có chi phí cỡ O(n²d), với d là chiều biểu diễn liên quan.
+
+<figure class="slide-excerpt" id="slide-61"><img src="../site/assets/images/lecture-02/slide-061.png" loading="lazy" alt="Bảng so sánh complexity per layer và số sequential operations của self-attention và recurrence."><figcaption><span class="tag">Slide 61</span>Hai cột khác nhau: tổng công việc và độ phụ thuộc tuần tự. Bảng từ Attention Is All You Need.<button class="button js-only enlarge-slide" type="button" data-slide="slide-61">Phóng to hình</button></figcaption></figure>
+
+### Linear Attention: thay lịch sử token bằng state
+
+Bài giảng bỏ softmax trong ví dụ để minh họa tính kết hợp của phép nhân: `(QKᵀ)V = Q(KᵀV)`. Khi xử lý causal từng token, một dạng state đơn giản là:
+
+<pre aria-label="State tuyến tính minh họa"><code>Sₜ = Sₜ₋₁ + kₜ vₜᵀ
+yₜ = qₜᵀ Sₜ
+# Quy ước q, k, v là column vectors; bỏ normalization để minh họa.</code></pre>
+
+Không phải lưu K/V của mọi token để tính lại tương tác; model cập nhật một state có kích thước không tăng theo n khi các chiều cố định. Đổi lại, nhiều thông tin phải cùng tồn tại trong state nén: một chi tiết hiếm có thể khó khôi phục khi context lớn.
+
+<figure class="slide-excerpt" id="slide-78"><img src="../site/assets/images/lecture-02/slide-078.png" loading="lazy" alt="Key và value của token mới tạo phần cập nhật cộng vào state S1 thành S2; query dùng state để sinh output."><figcaption><span class="tag">Slide 78</span>Cập nhật state qua token mới. Hình giúp sửa đoạn lời nói 31:33–31:41 bị lẫn Q/K: state gắn với K/V, query đọc state.<button class="button js-only enlarge-slide" type="button" data-slide="slide-78">Phóng to hình</button></figcaption></figure>
+
+<p><span class="tag">Nghiên cứu bổ sung</span><a href="https://arxiv.org/html/2006.16236v3">Transformers are RNNs, §3.2–3.3</a> dùng feature maps và thêm state chuẩn hóa. “Bỏ softmax” là bước minh họa đại số, không đủ định nghĩa mọi Linear Attention; kernel, gating và quy tắc cập nhật có thể khác. Không thể tùy ý bỏ softmax của model đã train mà cho rằng vẫn giữ hành vi.</p>
+
+<div class="table-wrap" markdown="1">
+
+| Thiết kế | Xử lý chuỗi dài khi chiều cố định | Trạng thái lúc inference | Giới hạn cần đo |
+| --- | --- | --- | --- |
+| Full Softmax Attention | Phần attention trên cả chuỗi tăng bậc hai theo n | KV Cache tăng tuyến tính theo số token lưu | Tốn compute/memory; có quyền attend về trước vẫn có thể không dùng đúng thông tin |
+| Linear Attention dạng recurrent | Tổng công việc tuyến tính theo n trong thiết kế minh họa | State có kích thước cố định theo n | Khó giữ/khôi phục mọi chi tiết; chi phí vẫn phụ thuộc chiều state |
+| Hybrid | Kết hợp lớp linear, global hoặc sliding-window | Phụ thuộc số lớp global, cửa sổ và state | Không được suy ra là O(n) cho toàn model khi còn global layers |
+
+</div>
+
+Trong decode có KV Cache, **một token mới** của Full Attention so với prefix dài n có phần attention tăng cỡ O(nd), không phải O(n²d) cho riêng token đó. Sinh nhiều token làm cộng dồn công việc. Độ phức tạp còn bỏ qua projections/FFN, batch, precision và cách thực thi; không dùng bảng này như đồng hồ đo latency.
+
+### Long context không chỉ là một con số cấu hình
+
+Slide 84 dùng RULER để minh họa một số model giảm khả năng lấy “needle” khi chuỗi dài hơn. Hình so Llama2-7b, RWKV và Mamba trong cấu hình nghiên cứu đó. Mamba là State-Space Model; không nên gọi tất cả các kiến trúc recurrent này là cùng một thuật toán kernel Linear Attention.
+
+<figure class="slide-excerpt" id="slide-84"><img src="../site/assets/images/lecture-02/slide-084.png" loading="lazy" alt="Các ví dụ needle retrieval và biểu đồ accuracy theo sequence length cho ba model trong slide RULER."><figcaption><span class="tag">Slide 84</span>So sánh tại cấu hình của hình trích, không là bảng xếp hạng model hiện hành hay bằng chứng mọi Linear Attention luôn kém hơn.<button class="button js-only enlarge-slide" type="button" data-slide="slide-84">Phóng to hình</button></figcaption></figure>
+
+**Hybrid Attention** xen kẽ lớp cập nhật state nhanh với lớp có tương tác token rộng hơn; slide 88–90 minh họa hướng thiết kế này. Ý tưởng là phân bổ nơi cần truy cập lịch sử chi tiết. Tăng số lớp global có thể giúp một số retrieval tasks nhưng làm thay đổi chi phí; cần đo với workload thật.
+
+<figure class="slide-excerpt" id="slide-88"><img src="../site/assets/images/lecture-02/slide-088.png" loading="lazy" alt="Hybrid stack trộn DeltaNet với sliding-window hoặc global attention layers."><figcaption><span class="tag">Slide 88</span>Hai cách phối hợp lớp state và Attention. Nguồn hình: DeltaNet Explained — Songlin Yang, được ghi công trên slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-88">Phóng to hình</button></figcaption></figure>
+
+Slide 85 nhấn mạnh quan hệ giữa context length, position và dữ liệu training. Trong triển khai, giới hạn còn có thể đến từ memory và runtime. **Độ dài nhận được** khác **độ dài dùng hiệu quả**. Với Agent kiểm kê, hãy thử cả thông tin đầu/cuối tài liệu và câu hỏi phải tổng hợp nhiều file; một bài “tìm một mã” không kiểm tra được khả năng đếm toàn tập.
+
+</section>
+
+<section id="training" markdown="1">
+
+## 6. Từ next-token loss đến Pretraining và Midtraining
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=93">Slide 93–111</a> · Transcript 36:05–44:07</p>
+
+Training cần một loss để điều chỉnh weights. Với token ground truth `y`, cross-entropy dùng negative log probability model gán cho y. Token đúng được gán xác suất cao hơn thì loss thấp hơn. Với cả chuỗi, thường cộng hoặc lấy trung bình trên các vị trí được đưa vào loss:
+
+<pre aria-label="Cross entropy"><code>L = −(1/N) Σᵢ ln Pθ(yᵢ | y&lt;ᵢ)
+# N: số vị trí được tính loss; θ: weights của model.</code></pre>
+
+Học bằng dữ liệu có sẵn cho model biết token thật ở prefix, thường gọi là **Teacher Forcing**. Khi inference, prefix dần chứa token do model tự sinh. Một quyết định sai có thể đưa nó đến context khác dữ liệu mẫu, nên loss thấp không đủ chứng minh agent trajectory dài luôn ổn định.
+
+<figure class="slide-excerpt" id="slide-99"><img src="../site/assets/images/lecture-02/slide-099.png" loading="lazy" alt="Slide gán xác suất 0.0124 cho token how và ghi loss bằng 1.907 với log không ghi cơ số."><figcaption><span class="tag">Slide 99</span>Ví dụ loss của token “how”. Số 1.907 khớp log cơ số 10; nếu dùng ln thì khoảng 4.390.<button class="button js-only enlarge-slide" type="button" data-slide="slide-99">Phóng to hình</button></figcaption></figure>
+
+<span class="tag">Diễn giải</span>Slide không ghi cơ số log. `−log₁₀(0.0124) ≈ 1.907`, còn `−ln(0.0124) ≈ 4.390`. Cả hai cùng tăng/giảm theo xác suất, nhưng khác đơn vị và hệ số. Khi so loss giữa hai hệ thống, phải thống nhất cơ số, tokenizer, cách mask và cách trung bình; không kết luận từ hai con số đứng riêng.
+
+### Pretraining là quá trình chọn dữ liệu, không chỉ tải Internet
+
+Pipeline trong bài gồm lấy HTML, trích text, nhận diện ngôn ngữ, lọc bằng quy tắc, lọc chất lượng bằng model và deduplication. Các bước có thể được tổ chức khác nhau tùy corpus. Decontamination còn quan tâm loại dữ liệu gây trùng với eval để tránh kết quả bị thổi phồng.
+
+<figure class="slide-excerpt" id="slide-103"><img src="../site/assets/images/lecture-02/slide-103.png" loading="lazy" alt="Sankey của pipeline DCLM: cleaning, deduplication, model filtering và tập cuối."><figcaption><span class="tag">Slide 103</span>Ví dụ DataComp-LM. Tỷ lệ giữ lại 1.4% trên hình tính theo số document ban đầu trong pipeline này; không là tỷ lệ token hay quy luật chung cho mọi dataset.<button class="button js-only enlarge-slide" type="button" data-slide="slide-103">Phóng to hình</button></figcaption></figure>
+
+Các mẫu ở slide 105 cho thấy ngay cả dữ liệu qua lọc vẫn gồm forum, bài viết ẩm thực và tài liệu lập trình. Tập lớn có độ đa dạng cao nhưng không đồng nhất với tri thức sạch đã được chuyên gia xác nhận. Model học từ distribution đó, bao gồm cả thói quen trình bày và nhiễu còn lại.
+
+**Data Mixing** chọn tỷ lệ giữa các nguồn/domain. Tỷ lệ tài liệu trong kho khác tỷ lệ được sample khi train. **Midtraining** tiếp tục điều chỉnh mixture về domain hoặc năng lực đích, chẳng hạn math, code hay long-context processing, để tạo cầu nối sang post-training. Q&A 51:52–52:34 thừa nhận ranh giới tên gọi không cứng: thay data distribution và learning-rate schedule có thể được mô tả khác nhau giữa nhóm nghiên cứu.
+
+<span class="tag">Diễn giải</span>Đối với người xây Agent, bài học thực hành là kiểm tra model trên loại tài liệu của mình. Một model đọc văn xuôi tốt chưa chắc xử lý đúng bảng có cột ngày, log bị cắt hoặc cấu trúc file lạ. Đưa ví dụ trong context giúp thích nghi ở inference, nhưng không cập nhật weights như fine-tuning.
+
+</section>
+
+<section id="post-training" markdown="1">
+
+## 7. SFT, RLHF và RLVR tạo ra hành vi nào?
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=113">Slide 113–116</a> · Transcript 44:14–47:31</p>
+
+**Supervised Fine-Tuning (SFT)** dùng instruction và câu trả lời mẫu để học cách phản hồi mong muốn. Từ model tiếp tục văn bản nói chung, ta dạy hành vi như trả lời câu hỏi, tuân định dạng hay thực hiện bước của một task. Chất lượng và độ phủ demonstrations quyết định model có được xem đủ các trường hợp khó hay không.
+
+Trong quy trình **RLHF** được minh họa bằng InstructGPT, người gán nhãn xếp hạng các câu trả lời. Một Reward Model học dự đoán preference; RL điều chỉnh policy để sinh đầu ra được reward tốt hơn, với các ràng buộc huấn luyện phù hợp. Preference là tín hiệu về điều người đánh giá thích, không đồng nhất ground truth của mọi nhiệm vụ.
+
+<figure class="slide-excerpt" id="slide-114"><img src="../site/assets/images/lecture-02/slide-114.png" loading="lazy" alt="Ba bước InstructGPT: demonstration và SFT, ranking và reward model, tối ưu policy bằng reinforcement learning."><figcaption><span class="tag">Slide 114</span>Chuỗi SFT → học preference → tối ưu policy trong ví dụ InstructGPT. Nguồn đối chiếu: <a href="https://arxiv.org/abs/2203.02155">Ouyang et al., 2022</a>.<button class="button js-only enlarge-slide" type="button" data-slide="slide-114">Phóng to hình</button></figcaption></figure>
+
+Giảng viên nêu ba nhóm vấn đề: preference thay đổi giữa người và theo thời điểm; incentives có thể khuyến khích sycophancy hoặc cách nói quá chắc; thu thập human feedback có vấn đề đạo đức và điều kiện lao động cần xem xét. Đây là các giới hạn của quy trình được thảo luận trong bài, không phải bằng chứng mọi annotator hay mọi pipeline đều như nhau.
+
+**Reinforcement Learning with Verifiable Rewards (RLVR)** dùng tín hiệu có thể kiểm tra: unit tests, proof checker, exact match hoặc trạng thái hệ thống. Math và code thuận lợi khi có checker tốt. Cái khó chuyển sang câu hỏi: “Verifier đang thưởng cho mục tiêu nào, và bỏ sót điều gì?”
+
+<div class="table-wrap" markdown="1">
+
+| Tín hiệu | Nó kiểm được gì? | Có thể bỏ sót gì? |
+| --- | --- | --- |
+| Câu trả lời mẫu SFT | Khớp hành vi/biểu đạt của demonstration | Trường hợp mới ngoài dữ liệu; nhiều cách giải đúng khác nhau |
+| Human preference / Reward Model | Mức được ưa thích theo dữ liệu đánh giá | Sự thật khó phát hiện; thiên lệch; câu nghe thuyết phục nhưng sai |
+| Unit tests / trạng thái cuối | Điều kiện được viết trong checker | Edge cases, side effects và yêu cầu chưa được mã hóa |
+
+</div>
+
+<span class="tag">Diễn giải</span>Với Agent kiểm kê, checker chỉ so tháng thắng có thể thưởng cho đoán mò đúng tháng. Checker tốt hơn kiểm cả số đếm, ID bằng chứng, coverage, duplicate và trạng thái “chưa rõ”. Không có verifier hoàn hảo mặc định; cần đánh giá chính verifier trên ví dụ phản chứng.
+
+<details><summary>Ngộ nhận: reward kiểm chứng được thì task đã được mô tả đầy đủ?</summary><p>Không. Một bộ test hữu hạn chỉ kiểm các điều kiện đã viết. Agent có thể đạt điểm cao mà bỏ sót ràng buộc chưa được checker quan sát. Khi train hoặc eval, cần tách các điều kiện correctness, độ phủ và tác động ngoài ý muốn.</p></details>
+
+</section>
+
+<section id="agent-training" markdown="1">
+
+## 8. Agent training cần môi trường và trajectory kiểm được
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=117">Slide 117–118</a> · Transcript 47:36–52:34</p>
+
+SWE-smith minh họa cách tạo data cho software engineering agents. Bắt đầu từ repository có tests, dựng environment chạy được, tạo bug bằng các phép sửa có kiểm soát hoặc LM, tạo mô tả nhiệm vụ rồi cho Agent tìm lời giải. Một task hữu ích phải có lỗi thực sự làm hỏng điều kiện kiểm tra và environment đủ ổn định để kết quả có ý nghĩa.
+
+<figure class="slide-excerpt" id="slide-117"><img src="../site/assets/images/lecture-02/slide-117.png" loading="lazy" alt="Pipeline SWE-smith từ repo và unit tests sang environment, task generation, generated issue, bugged patch và verified tests."><figcaption><span class="tag">Slide 117</span>Dữ liệu Agent gồm bài toán cùng môi trường thực thi, không chỉ một cặp câu hỏi–đáp án.<button class="button js-only enlarge-slide" type="button" data-slide="slide-117">Phóng to hình</button></figcaption></figure>
+
+<p><span class="tag">Nghiên cứu bổ sung</span>Abstract <a href="https://arxiv.org/abs/2504.21798v2">SWE-smith, Yang et al., 2025 v2</a> báo cáo SWE-agent-LM-32B đạt 40.2% Pass@1 resolve rate trên SWE-bench Verified. Đây là kết quả nghiên cứu với model, harness và benchmark cụ thể; chưa chạy lại trong repo này. Con số baseline “khoảng 9%” trong lời nói không được dùng vì chưa đối chiếu chắc chắn.</p>
+
+Training có thể dùng những trajectories thành công đã lọc làm demonstrations; hoặc dùng môi trường tương tự cho RL với reward. Hai cách đều liên quan dữ liệu Agent, nhưng không phải cùng một thuật toán. Không suy ra từ việc task có tests rằng mọi kết quả SWE-smith được tạo bằng RL.
+
+### Long context và long horizon khác nhau
+
+Q&A 49:15–50:45 hỏi về công việc kéo dài ngày hoặc tuần. **Long context** là lượng thông tin xử lý trong một lần/chuỗi context. **Long horizon** là nhiều quyết định và tương tác qua thời gian. Task kéo dài có thể dùng nhiều context ngắn với memory tốt; context cực dài có thể chỉ phục vụ một câu hỏi. Mở rộng context training và tạo môi trường nhiều bước giải quyết hai vấn đề liên quan nhưng khác nhau.
+
+Q&A sau đó bàn về synthetic data và sự đa dạng của Internet. Giáo trình giữ ý nghĩa phương pháp: dễ sinh rất nhiều dữ liệu không bảo đảm có coverage, độ khó và chất lượng thích hợp. Không dùng suy đoán về giới hạn dữ liệu hay lượng token toàn ngành như một dữ kiện hiện hành đã kiểm chứng.
+
+<span class="tag">Diễn giải</span>Với tập bản tin, có thể tạo bài tập gồm file trùng, thiếu ngày, chủ đề nhập nhằng và yêu cầu dừng để hỏi. Chỉ sinh vô số bài “mỗi file có một nhãn rõ ràng” sẽ không dạy đầy đủ tình huống thực tế. Hãy giữ một tập kiểm tra riêng để tránh tự thưởng cho những quy tắc mà bộ sinh dữ liệu đã vô tình tiết lộ.
+
+</section>
+
+<section id="inference" markdown="1">
+
+## 9. Prefill, Decode và KV Cache giải thích độ trễ
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=120">Slide 120–135</a> · Transcript 52:42–57:33</p>
+
+**Prefill** xử lý các token input đã biết để tạo activations/cache và phân phối phục vụ bước sinh tiếp. **Decode** sinh lần lượt token output; token sau cần biết token trước vừa được chọn. Khả năng song song lúc prefill không xóa phụ thuộc autoregressive lúc decode.
+
+<figure class="slide-excerpt" id="slide-123"><img src="../site/assets/images/lecture-02/slide-123.png" loading="lazy" alt="Prompt được prefill cùng lúc; sau đó output jumps và over được decode tuần tự với các KV vectors đã cache."><figcaption><span class="tag">Slide 123</span>Input đã có sẵn khác output chưa biết. Hình gốc ghi nguồn Hugging Face trên slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-123">Phóng to hình</button></figcaption></figure>
+
+### KV Cache chứa gì?
+
+Ở mỗi lớp, để token mới attend tới prefix, ta cần Key và Value activations của các token cũ. Lưu chúng giúp khỏi chạy lại toàn bộ prefix qua model ở mỗi bước. Query cũ không cần giữ cho việc tính Attention của token tiếp theo theo cách này.
+
+Cache gắn với **đầu vào, vị trí, weights và cấu hình tính toán tương ứng**. Nó không phải memory tri thức độc lập, không chứa các câu trả lời đã được xác nhận đúng, và không phải một bảng Q/K/V chung duy nhất cho cả model. Full Attention cần cache theo các lớp/head thích hợp; kích thước còn phụ thuộc số KV heads và precision.
+
+<figure class="slide-excerpt" id="slide-133"><img src="../site/assets/images/lecture-02/slide-133.png" loading="lazy" alt="Key và Value activations của bốn token được giữ trong KV Cache."><figcaption><span class="tag">Slide 133</span>Giữ kết quả tính K/V cho prefix để dùng ở bước mới. Trong Full Attention, cache tăng theo số token được giữ.<button class="button js-only enlarge-slide" type="button" data-slide="slide-133">Phóng to hình</button></figcaption></figure>
+
+### Roofline: compute mạnh chưa đủ
+
+Roofline model đặt hiệu năng tính toán đạt được dưới hai trần: peak FLOP/s và memory bandwidth nhân arithmetic intensity (FLOP trên byte). Nếu mỗi lần di chuyển dữ liệu chỉ làm được ít phép tính, tốc độ có thể bị chặn bởi bandwidth dù chip còn năng lực compute.
+
+Prefill với nhiều token thường tận dụng matrix operations tốt hơn và có thể compute-bound. Decode từng token với batch nhỏ thường bị memory bandwidth giới hạn khi đọc weights/cache. Đây là xu hướng được giảng để hiểu cơ chế; bottleneck thật phụ thuộc batch, context length, hardware, architecture và runtime, nên phải đo.
+
+**Time To First Token (TTFT)** cho biết chờ bao lâu trước token đầu. Nó phản ánh prefill nhưng số đo end-to-end còn chứa queue, mạng và scheduling. **Time Per Output Token (TPOT)** mô tả nhịp sinh sau đó; average TPOT có thể che những khoảng dừng hoặc phân bố latency không đều.
+
+<figure class="slide-excerpt" id="slide-135"><img src="../site/assets/images/lecture-02/slide-135.png" loading="lazy" alt="Dòng thời gian phân biệt thời gian tới token đầu tiên và thời gian giữa các token output."><figcaption><span class="tag">Slide 135</span>Hai trải nghiệm khác nhau: chờ bắt đầu trả lời và chờ câu trả lời hoàn tất.<button class="button js-only enlarge-slide" type="button" data-slide="slide-135">Phóng to hình</button></figcaption></figure>
+
+<span class="tag">Diễn giải</span>Ước lượng đơn giản: `latency ≈ TTFT + (m−1) × TPOT`, với m output tokens và các khoảng sau token đầu gần đều. Trong Agent nhiều lượt, cộng thêm tool time và orchestration. Đưa cả kho bản tin vào prompt ở từng lượt có thể làm phần đọc input lặp lại rất lớn; bắt model viết một đoạn giải thích dài cho mỗi nhãn lại tăng decode. Hãy đo cả hai trước khi kết luận cần model nhanh hơn.
+
+</section>
+
+<section id="test-time" markdown="1">
+
+## 10. Thêm computation lúc inference: nhanh hơn hay giải tốt hơn?
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=136">Slide 136–148</a> · Transcript 57:33–01:04:51</p>
+
+### Speculative Decoding giảm số lượt tuần tự của target
+
+Một draft model nhỏ đề xuất một đoạn token; target model đánh giá các vị trí đó song song. Giữ phần prefix được chấp nhận, sửa tại vị trí bị từ chối rồi tiếp tục. Trong ví dụ Greedy của lớp, token draft phải khớp lựa chọn Greedy tương ứng của target để được giữ.
+
+<figure class="slide-excerpt" id="slide-136"><img src="../site/assets/images/lecture-02/slide-136.png" loading="lazy" alt="Draft model đề xuất bốn token, target kiểm tra song song và chấp nhận ba token đầu, từ chối token cuối."><figcaption><span class="tag">Slide 136</span>Draft tiết kiệm chi phí đề xuất; target vẫn quyết định những token được chấp nhận.<button class="button js-only enlarge-slide" type="button" data-slide="slide-136">Phóng to hình</button></figcaption></figure>
+
+<p><span class="tag">Nghiên cứu bổ sung</span>Với sampling ngẫu nhiên, “có vẻ hợp lý” không đủ giữ nguyên distribution. <a href="https://arxiv.org/html/2211.17192v2">Leviathan et al., §2</a> dùng acceptance theo tỷ lệ target/draft và phân phối hiệu chỉnh khi reject để giữ phân phối target. Mức tăng tốc phụ thuộc tỷ lệ chấp nhận và overhead; thêm draft model không bảo đảm mọi workload nhanh hơn.</p>
+
+### Test-time Scaling dành thêm compute để tìm lời giải
+
+Chain-of-Thought prompting cho model tạo các bước trung gian; Reasoning Models được train để sử dụng quá trình giải dài hơn. Có thể phân bổ **reasoning effort/budget** khác nhau theo task. Nhiều tokens tăng cơ hội sửa sai nhưng cũng tăng latency và chi phí; một lập luận dài vẫn có thể sai hoặc thiếu bằng chứng.
+
+Slide 140 minh họa chiếc áo giá $80, tăng 25% rồi giảm 25% trên giá mới: `80 × 1.25 × 0.75 = 75`. Tăng và giảm cùng tỷ lệ không triệt tiêu vì cơ sở tính khác nhau. Đây là ví dụ giải thích tự sửa lỗi, không phải thử nghiệm kiểm soát chứng minh một loại model luôn thắng loại khác.
+
+Slide 144 đưa hai ý tưởng training để điều khiển effort: reward task trừ penalty theo lượng token, hoặc penalty khi vừa sai vừa vượt budget; đồng thời minh họa distillation từ nhiều teachers. Giáo trình dùng các ý tưởng này để giải thích cơ chế, chưa kiểm chứng các recipe của model release được nêu trên slide. Không suy ra chỉ cần viết một từ vào system prompt là mọi model sẽ hỗ trợ cùng mức effort.
+
+### Sinh nhiều lần cần một cách chọn kết quả
+
+**Repeated Sampling** tạo nhiều ứng viên rồi dùng hard verifier, chẳng hạn tests, để chọn. **Self-Consistency** tổng hợp đáp án qua nhiều đường giải, thường chọn đáp án xuất hiện nhiều nhất khi có thể chuẩn hóa câu trả lời. Cả hai là cách chi thêm inference compute; chúng không tự cập nhật weights.
+
+<div class="table-wrap" markdown="1">
+
+| Cách chi compute | Cần thêm điều gì? | Failure mode |
+| --- | --- | --- |
+| Một lần giải dài hơn | Budget và tiêu chí dừng | Kéo dài một giả định sai |
+| Nhiều ứng viên + verifier | Checker đáng tin và đủ coverage | Checker chấp nhận lỗi ngoài phạm vi tests |
+| Self-Consistency | Cách gộp/chuẩn hóa đáp án | Nhiều mẫu lặp cùng một lỗi hệ thống |
+
+</div>
+
+<span class="tag">Diễn giải</span>Với Agent kiểm kê, không cần reasoning dài để cộng số đã phân loại; code cộng là đủ kiểm được. Dành effort cho phân loại mơ hồ hoặc kiểm tra ngày, và lưu lý do ngắn cùng trích đoạn. Nếu hai lần phân loại đồng ý nhưng đều đọc thiếu một đoạn, đồng thuận không sửa được lỗi truy xuất đó.
+
+</section>
+
+<section id="structured-io" markdown="1">
+
+## 11. Structured I/O là hợp đồng giữa các thành phần
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=152">Slide 152–159</a> · Transcript 01:05:24–01:10:01</p>
+
+Trong Compound AI Systems, đầu ra của một model có thể trở thành đầu vào của parser, tool hoặc model khác. Một câu “hãy dùng search nhé” chưa phải tool call có thể thực thi. Các thành phần cần thống nhất tên trường, kiểu giá trị và cách báo lỗi.
+
+**Constrained Decoding** hạn chế các token hợp lệ theo trạng thái của grammar/schema. Khi prefix đã được sinh, runtime loại các token không thể tiếp tục thành output hợp lệ. Với đoạn có cấu trúc xác định, có thể xử lý hiệu quả hơn việc model phải tự quyết từng ký tự. Hình SGLang minh họa finite-state machines và nén chuỗi trạng thái.
+
+<figure class="slide-excerpt" id="slide-153"><img src="../site/assets/images/lecture-02/slide-153.png" loading="lazy" alt="Finite-state machines thường và nén cho output có trường summary; nhánh cố định có thể xử lý gộp."><figcaption><span class="tag">Slide 153</span>Giới hạn không gian chuỗi hợp lệ. Cơ chế compressed FSM được nêu trong <a href="https://arxiv.org/abs/2312.07104v2">SGLang, Zheng et al.</a>; khả năng tăng tốc phụ thuộc runtime và format.<button class="button js-only enlarge-slide" type="button" data-slide="slide-153">Phóng to hình</button></figcaption></figure>
+
+**DSPy Signatures** trong bài mô tả các inputs và outputs có kiểu, chẳng hạn message → name, email, intent. Adapter có thể chuyển khai báo này thành prompt và phối hợp backend để xử lý format. Khai báo kiểu không tự đồng nghĩa mọi lần gọi đều được enforce bằng constrained decoding; phải biết runtime dùng cơ chế nào và xử lý lỗi parse ra sao.
+
+### Output hợp lệ còn cần đúng nghĩa
+
+<span class="tag">Diễn giải</span>Agent kiểm kê có thể trả một bản ghi JSON như sau. Đây là ví dụ dữ liệu đầu ra, chưa phải JSON Schema; hợp đồng cần quy định thêm các trường bắt buộc, kiểu dữ liệu và giá trị cho phép.
+
+```json
+{
+  "document_id": "C",
+  "month": "09",
+  "topic": "economy",
+  "evidence": "C có ngày trong tháng 9 và nội dung kinh tế",
+  "status": "classified"
+}
+```
+
+Giá trị `month` có thể đúng kiểu string và đúng enum nhưng vẫn sai tháng nguồn. `document_id` có thể đúng format nhưng không tồn tại. Vì vậy một lớp kiểm tra cần xác nhận ID có trong tập nguồn, evidence gắn đúng file, nhãn đúng quy tắc và document chưa bị đếm trùng. Hành động sửa/xóa dữ liệu còn cần authorization ở lớp thực thi.
+
+### Không phải mọi quyết định đều cần sinh văn bản tự do
+
+Slide 157–158 giới thiệu classifier head và việc chấm điểm các actions có sẵn bằng biểu diễn state/action. Nếu bài toán chỉ là chọn một trong vài nhãn, đầu ra scores có thể phù hợp hơn một đoạn văn dài. “System One Models” là cách gọi được bàn trong lớp; không được dùng nó để khẳng định cơ chế nội bộ của một sản phẩm chưa công bố.
+
+Với tool calling, quyết định có hai phần: chọn tool và tạo arguments. Chọn đúng tên tool vẫn có thể truyền sai tham số; sinh arguments đúng schema vẫn có thể nhắm sai file. Harness phải kiểm tra cả cấu trúc, nghĩa, phạm vi quyền và kết quả thực thi trước khi cập nhật trạng thái hoàn thành.
+
+</section>
+
+<section id="context-engineering" markdown="1">
+
+## 12. Context Engineering chọn thông tin cho mỗi quyết định
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=160">Slide 160–170</a> · Transcript 01:10:17–01:15:15</p>
+
+**Prompt Engineering** tập trung vào cách viết chỉ dẫn và ví dụ. **Context Engineering** quản trị toàn bộ thông tin đi vào lần inference: system instructions, message history, memories, tool descriptions/results và attached files. Việc này lặp lại qua nhiều lượt Agent, khi dữ liệu liên quan liên tục thay đổi.
+
+<p><span class="tag">Nghiên cứu bổ sung</span><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic Engineering</a> mô tả đây là bài toán chọn và duy trì tập thông tin hữu ích trong giới hạn context. Không có một cách định dạng tốt nhất cho mọi model và task; lựa chọn cần gắn với eval.</p>
+
+### Context vừa cửa sổ chưa chắc được dùng đúng
+
+Bài giảng dùng từ **Context Rot** cho hiện tượng chất lượng sử dụng thông tin có thể suy giảm khi context dài và nhiều nhiễu. Chi phí Attention là một lý do tránh nhồi dữ liệu; khả năng reasoning/aggregation suy giảm là lý do khác, ngay cả khi bạn có đủ tài nguyên.
+
+OOLONG minh họa nhiệm vụ cần phân loại nhiều mẩu text rồi tổng hợp, như so số bài kinh tế theo tháng. Tìm đúng một đoạn trong context chỉ là một phần việc. Một hệ thống retrieval chỉ lấy vài bài liên quan nhất có thể bỏ sót những bài khác vẫn phải tính vào tổng.
+
+<figure class="slide-excerpt" id="slide-164"><img src="../site/assets/images/lecture-02/slide-164.png" loading="lazy" alt="Đồ thị OOLONG-synth và OOLONG-real: score theo context length của các model trong hình; nhiều series giảm nhưng không giống nhau."><figcaption><span class="tag">Slide 164</span>Đọc riêng từng series và task. Hình minh họa giới hạn long-context aggregation; không suy ra một ngưỡng context tối ưu cho mọi nhiệm vụ.<button class="button js-only enlarge-slide" type="button" data-slide="slide-164">Phóng to hình</button></figcaption></figure>
+
+<p><span class="tag">Nghiên cứu bổ sung</span>Abstract <a href="https://arxiv.org/abs/2511.02817v2">OOLONG, Bertsch et al.</a> xác nhận thiết kế đánh giá classification và aggregation trên nhiều mẩu dữ liệu. Nghiên cứu này rộng hơn needle retrieval. Không tái lập benchmark trong repo; các số từ revision mới không được trộn vào chart của bài giảng.</p>
+
+### Bốn quyết định thực hành
+
+**1. Giảm bloat.** Chọn tool và thông tin phục vụ task; nhiều tool gần giống nhau có thể tăng phần mô tả lẫn độ khó lựa chọn. Slide 166 dùng một so sánh harness để động viên thử bộ tool gọn. Đó là minh họa theo benchmark/cấu hình, không chứng minh chỉ bốn tool luôn tốt hơn mọi harness.
+
+**2. Retrieve theo nhu cầu, kiểm tra coverage theo mục tiêu.** Với câu hỏi “bài C nói gì”, lấy C có thể đủ. Với câu hỏi đếm toàn tập, cần một manifest để duyệt hết dữ liệu trong phạm vi, sau đó đọc chi tiết theo nhu cầu. Retrieval phải hỗ trợ nhiệm vụ, không vô tình thay đổi mẫu số của phép thống kê.
+
+**3. Giữ prefix ổn định khi có thể.** Append thông tin mới giúp giữ cơ hội reuse cache của prefix đã có. Chèn nội dung lên đầu thay đổi input/vị trí và causal context phía sau; K/V sau điểm thay đổi thường phải tính lại. Không phải chỉ position mới quan trọng: sửa nội dung đầu prefix cũng có thể thay đổi activations các lớp phía sau.
+
+<figure class="slide-excerpt" id="slide-169"><img src="../site/assets/images/lecture-02/slide-169.png" loading="lazy" alt="Chèn Actually vào đầu chuỗi làm các token phía sau đổi vị trí và cache cũ bị invalidated."><figcaption><span class="tag">Slide 169</span>Ví dụ thay đổi đầu prefix. Reuse cache thực tế còn phụ thuộc backend, cách quản lý phiên và cấu hình model.<button class="button js-only enlarge-slide" type="button" data-slide="slide-169">Phóng to hình</button></figcaption></figure>
+
+**4. Đánh giá bằng ablation.** Giữ model, dữ liệu và tiêu chí cố định; đổi một lựa chọn context để xem chất lượng và chi phí thay đổi thế nào. Chỉ nhìn một câu trả lời đẹp sau khi sửa prompt không đủ kết luận thiết kế tốt hơn.
+
+<span class="tag">Diễn giải</span>Context cho Agent kiểm kê có thể được tổ chức như sau:
+
+<div class="table-wrap" markdown="1">
+
+| Thành phần | Giữ ở đâu / khi nào đưa vào context? | Lý do |
+| --- | --- | --- |
+| Mục tiêu và ràng buộc không sửa nguồn | Giữ như chỉ dẫn ổn định, nhắc lại đúng lúc sau compaction | Tránh mất scope và quyền hạn |
+| Manifest ID, đường dẫn, checksum nếu có | Bảng trạng thái bên ngoài; đưa phần coverage/todo cần thiết vào lượt mới | Biết tập nào phải xử lý và không đếm trùng |
+| Nội dung bản tin | Tool đọc từng file/lô phù hợp | Hạn chế nhiễu, gắn evidence vào ID |
+| Kết quả phân loại | Bảng có cấu trúc theo ID; gửi các dòng cần kiểm lại | Không bắt model nhớ toàn bộ bằng văn xuôi |
+| Số đếm | Code tổng hợp từ các bản ghi hợp lệ | Tách phép cộng xác định khỏi quyết định ngôn ngữ |
+| Chưa rõ / lỗi đọc | Danh sách riêng kèm nguyên nhân | Không biến thiếu bằng chứng thành số 0 |
+
+</div>
+
+Tách bảng ra ngoài context không có nghĩa bỏ luôn phần cần thiết. Ở mỗi bước, model vẫn cần biết mục tiêu, trạng thái đủ để chọn hành động và Observation vừa nhận. Harness phải đảm bảo đồng bộ giữa bảng thật và bản mô tả cho model.
+
+</section>
+
+<section id="compaction-rlm" markdown="1">
+
+## 13. Compaction và Recursive LMs quản lý thông tin dài
+
+<p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=171">Slide 171–173</a> · Transcript 01:15:15–01:17:17</p>
+
+**Compaction** rút gọn context để tiếp tục làm việc. Giữ quá nhiều thì sớm phải compact lần nữa; bỏ quá nhiều thì mất dữ kiện và ràng buộc. Tóm tắt “đã xử lý gần xong” không đủ thay thế tập ID đã xử lý hoặc danh sách lỗi còn mở.
+
+Giảng viên nhắc lại câu chuyện Agent mất chỉ dẫn xác nhận trước khi xóa email sau compaction. Đây là giai thoại được dẫn trong lớp, chưa xác minh độc lập nguyên nhân từ raw log. Bài học thiết kế có thể kiểm chứng là: ràng buộc quan trọng cần có cơ chế bảo toàn và kiểm tra ở harness, không chỉ trông chờ một đoạn tóm tắt nhớ lại chính xác.
+
+<span class="tag">Diễn giải</span>Một bản bàn giao ngắn cho ví dụ bản tin nên giữ:
+
+```text
+Mục tiêu: so số bài economy của 08 và 09 trong manifest hiện tại.
+Ràng buộc: chỉ đọc nguồn; không suy đoán tháng khi thiếu ngày.
+Đã xử lý: A, B, C. Kết quả chi tiết ở bảng classification.
+Chưa xử lý: D, E. Chưa rõ: không có trong ví dụ nhỏ hiện tại.
+Tổng tạm: 08 = 1; 09 = 1. Chưa được công bố là tổng cuối.
+Bước tiếp: đọc D và E; xác minh coverage rồi tổng hợp.
+```
+
+Không chỉ lưu các số đếm: cần ID hoặc đường dẫn tới state đủ chi tiết để kiểm tra và tiếp tục không đếm trùng. Sau compaction, hãy kiểm tra mục tiêu, quyền, manifest, unresolved cases và bước tiếp theo trước khi tiếp tục.
+
+### Recursive Language Models: đưa tài liệu vào environment
+
+RLM coi prompt/tài liệu dài như dữ liệu ở môi trường bên ngoài, chẳng hạn một biến có thể inspect bằng code. Model xem các phần cần thiết, chia nhỏ công việc và gọi LM trên những phần đó, rồi tổng hợp kết quả. Một lần gọi không phải nhận toàn bộ tài liệu dài trong context nội bộ.
+
+<figure class="slide-excerpt" id="slide-172"><img src="../site/assets/images/lecture-02/slide-172.png" loading="lazy" alt="RLM root truy cập prompt trong environment, inspect bằng code và gọi các RLM con trên snippets để tổng hợp câu trả lời."><figcaption><span class="tag">Slide 172</span>Chuyển tài liệu lớn thành đối tượng có thể kiểm tra và chia nhỏ. Hình nguồn Recursive Language Models, ghi trên slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-172">Phóng to hình</button></figcaption></figure>
+
+<p><span class="tag">Nghiên cứu bổ sung</span>Abstract <a href="https://arxiv.org/abs/2512.24601v3">Recursive Language Models — Zhang, Kraska, Khattab</a> mô tả inspect, decompose và gọi đệ quy trên snippets. Kết quả trên các task long-context là bằng chứng trong thiết lập nghiên cứu, không bảo đảm RLM tốt hơn cho mọi workload. Giáo trình chưa triển khai hoặc chạy lại benchmark này.</p>
+
+<span class="tag">Diễn giải</span>Ở task kiểm kê, lời gọi con có thể trả danh sách `{id, month, topic, evidence}` cho từng lô, còn code hợp nhất theo ID. Khó khăn nằm ở coverage, xử lý file qua ranh giới lô, nhãn nhất quán và kiểm chứng phần tổng hợp. Cần giới hạn độ sâu, số calls và budget; nếu một nhánh lỗi, không được coi nó là lô không có bài kinh tế.
+
+RLM, retrieval và compaction là những cơ chế có thể phối hợp. Retrieval chọn phần cần đọc; compaction rút gọn trạng thái cuộc làm việc; RLM tổ chức việc xử lý bằng môi trường và các lần gọi trên phần dữ liệu. Chúng giải quyết các khâu khác nhau của quản trị context.
+
+</section>
+
+<section id="thuc-hanh" markdown="1">
+
+## 14. Tự kiểm chứng và thiết kế một thí nghiệm nhỏ
+
+<p class="source-line"><span class="tag">Bài tập tự học</span>Các câu hỏi và rubric dưới đây do người biên soạn tạo. Không phải homework chính thức của Stanford.</p>
+
+### A. Giải thích không nhìn tài liệu
+
+1. Vì sao next-token classification vẫn có thể tạo một Generative LM?
+2. Tính tập Top-p với `0.50, 0.25, 0.15, 0.10`, p=0.8. Chia mọi xác suất cho 2 rồi normalize có làm tăng đa dạng không?
+3. Vẽ Q/K/V và nêu thứ gì học khi train, thứ gì tính theo input. Vì sao causal mask không thay luôn positional information?
+4. O(1) sequential operations trong prefill khác O(1) compute thế nào? Với cache, một token decode attend tới prefix dài n có phải tạo lại n×n score matrix không?
+5. SFT, RLHF, RLVR dùng những loại tín hiệu khác nhau ra sao? Verifier có thể thưởng nhầm như thế nào?
+6. Vì sao classifier đúng schema chưa bảo đảm số bài kinh tế được đếm đúng? Vì sao Self-Consistency chưa là kiểm chứng sự thật?
+7. Nếu thay nội dung đầu prefix, vì sao cache của phần sau có thể không còn dùng được dù chỉ sửa một token?
+8. Retrieval lấy “các bài kinh tế liên quan nhất” có đủ để so tổng hai tháng trong toàn tập không?
+
+<details markdown="1"><summary>Gợi ý trả lời</summary>
+
+1. Các phân phối token có điều kiện ghép thành phân phối chuỗi; có thể sample chuỗi mới.
+2. Giữ ba token đầu, tổng 0.9. Chia đồng đều rồi normalize trả lại phân phối ban đầu; Temperature phải tác động lên logits hoặc lũy thừa probabilities.
+3. W là weights; Q/K/V là activations. Mask giới hạn truy cập, position cung cấp tín hiệu vị trí trực tiếp. Trong lớp có thảo luận mask chứa một ít ordering information, nên tránh mệnh đề tuyệt đối.
+4. O(1) ở đây là độ sâu phụ thuộc tuần tự theo n trong một layer, không phải tổng phép tính. Cached decode chỉ tính query mới với K/V prefix; phần Attention của bước này tăng tuyến tính theo n khi chiều cố định.
+5. SFT học demonstration; RLHF dùng preference/reward model; RLVR dùng checker. Checker chỉ xét tháng thắng có thể chấp nhận số đếm và coverage sai.
+6. Schema kiểm cấu trúc; nghĩa cần đối chiếu nguồn. Nhiều samples có thể chia sẻ cùng một lỗi.
+7. Phần sau phụ thuộc prefix qua causal Attention, và vị trí có thể đổi. Cache trước điểm sửa còn có thể giữ; sau điểm sửa thường cần tính lại.
+8. Không đủ bảo đảm coverage. Cần manifest và kiểm kê mọi ID trong phạm vi, kèm các trường hợp không đọc/không phân loại được.
+
+</details>
+
+### B. Bài tập giấy: trace hoàn chỉnh cho năm bản tin
+
+Dùng A–E ở phần 1. Viết một trace gồm ít nhất: yêu cầu đọc → Observation → bản ghi phân loại → cập nhật coverage → tổng hợp. Sau khi xử lý A–C, giả lập compaction. Viết state bàn giao rồi tiếp tục D–E.
+
+**Sản phẩm:** bảng năm hàng, số đếm cuối, danh sách ID làm evidence, một bản compaction và một ví dụ output đúng schema nhưng sai nghĩa. **Tự đánh giá:** đủ 5 ID, không trùng, tháng 8 có 1, tháng 9 có 2, không công bố tổng tạm là tổng cuối. Chỉ “tháng 9 thắng” chưa đạt bài này.
+
+<details><summary>Đáp án tối thiểu</summary><p>A: 08/economy; B: 08/sports; C, D: 09/economy; E: 09/culture. Sau A–C có 08=1, 09=1 và D/E còn chưa đọc. Sau D/E có 08=1, 09=2, economy IDs A/C/D. Ví dụ sai nghĩa: gán C thành month="08" vẫn là string hợp lệ nhưng trái dữ liệu nguồn.</p></details>
+
+### C. Thiết kế ablation cho context
+
+Tạo một tập nhỏ có đáp án kiểm thủ công, gồm bài trùng, bài thiếu ngày và bài kinh tế chỉ được nhận ra khi đọc đủ đoạn. So sánh ba thiết kế dự kiến dưới đây; bảng là kế hoạch đo, **chưa có kết quả thực nghiệm**.
+
+<div class="table-wrap" markdown="1">
+
+| Thiết kế | Giả thuyết cần kiểm tra | Số đo cần thu |
+| --- | --- | --- |
+| Đưa toàn bộ file vào một context | Model có thể đọc và aggregate đủ không? | Exact counts, ID coverage, lỗi nhãn/ngày, tokens, TTFT, tổng latency |
+| Duyệt manifest, đọc từng lô, output có schema | Chia nhỏ có giữ coverage và nhãn nhất quán không? | Các số đo trên, thêm lỗi merge, duplicate và số calls |
+| Chỉ lấy một số file bằng retrieval | Retrieval có bỏ sót bài cần đếm không? | Recall file cần thiết và sai lệch mẫu số; không chỉ chất lượng diễn đạt |
+
+</div>
+
+Giữ model, quy tắc nhãn, dữ liệu và budget so sánh rõ ràng; ghi decoding config và số lần chạy. Với output ngẫu nhiên, báo phân bố/lặp lại thích hợp thay vì chọn lần đẹp nhất. Khi thay nhiều thứ cùng lúc, bạn chỉ đo cả cấu hình, khó quy nguyên nhân cho riêng format context.
+
+**Không có API vẫn làm được phần cốt lõi:** tự phân loại dữ liệu nhỏ, viết expected outputs và trace, rồi phân tích failure cases trên giấy. Muốn đo latency/tokens của model thật thì cần môi trường inference và ghi rõ cấu hình; bài học này không đòi cài thêm dịch vụ.
+
+### D. Rubric bàn giao một Agent kiểm kê
+
+<div class="table-wrap" markdown="1">
+
+| Tiêu chí | Điều kiện đạt |
+| --- | --- |
+| Scope | Manifest và quy tắc economy/tháng rõ; thiếu ngày có trạng thái riêng |
+| Grounding | Mỗi nhãn dẫn tới đúng ID và đoạn nguồn, không bịa evidence |
+| Coverage | Mỗi ID trong phạm vi có trạng thái cuối hoặc lỗi được báo; không đếm trùng |
+| Correctness | Đếm bằng các bản ghi hợp lệ; so khớp đáp án kiểm thủ công |
+| Context lifecycle | Bản compaction giữ mục tiêu, quyền, coverage và unresolved cases |
+| Contract | Parse/schema và semantic validation được phân biệt |
+| Budget | Ghi số calls/tokens/latency nếu thực sự đo; thiếu đo phải nói rõ |
+
+</div>
+
+Khi giải thích được vì sao một lỗi xảy ra ở dữ liệu, context selection, inference hay verifier, bạn đã nối được kiến thức LLM Core với công việc xây Agent ở Lecture 1. Phần tiếp theo của khóa học chuyển trọng tâm sang Retrieval; repo chỉ liên kết bài khi đã có nội dung tương ứng.
+
+</section>
+
+<section id="nguon" markdown="1">
+
+## 15. Nguồn, phạm vi đọc và cách đối chiếu
+
+Nguồn bài giảng: [PDF 176 trang](../docs/lecture-02/slides.pdf), [transcript raw](../docs/lecture-02/transcript.txt). Các mốc trong bài trỏ tới lời giảng tách được, không phải mọi câu hỏi đều nghe rõ. [Transcript sạch](../notes/lecture-02/transcript-clean.md) chỉ tách nhiễu, chưa hiệu đính audio; [slide text](../notes/lecture-02/slides-extracted.md) không thay thế hình.
+
+[Source map](../notes/lecture-02/source-map.md) ghi đối chiếu trang/timestamp, các đoạn được gộp và lỗi nguồn. [Research](../notes/lecture-02/research.md) ghi phiên bản, ngày truy cập 11/12/2026 và phạm vi đọc. [Review](../notes/lecture-02/review.md) ghi những kiểm tra thực sự đã chạy.
+
+Các tài liệu đã dùng được dẫn ngay cạnh nhận định:
+
+- Vaswani et al., [Attention Is All You Need](https://arxiv.org/html/1706.03762v7): các mục kiến trúc và so sánh tính toán.
+- Katharopoulos et al., [Transformers are RNNs](https://arxiv.org/html/2006.16236v3): công thức Linear Attention và causal state.
+- Ouyang et al., [InstructGPT](https://arxiv.org/abs/2203.02155): abstract về SFT và human feedback.
+- Yang et al., [SWE-smith](https://arxiv.org/abs/2504.21798v2): abstract và bảng/sơ đồ trích trên slide.
+- Leviathan et al., [Speculative Decoding](https://arxiv.org/html/2211.17192v2): §2 về đề xuất, acceptance và correction.
+- Zheng et al., [SGLang](https://arxiv.org/abs/2312.07104v2): abstract về structured execution/FSM.
+- Bertsch et al., [OOLONG](https://arxiv.org/abs/2511.02817v2): abstract về long-context aggregation.
+- Zhang, Kraska, Khattab, [Recursive Language Models](https://arxiv.org/abs/2512.24601v3): abstract về external environment và recursion.
+- Anthropic Engineering, [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents): bài web về quản trị context.
+- Maxime Labonne, [Decoding Strategies](https://huggingface.co/blog/mlabonne/decoding-strategies): bài web đối chiếu decoding và Temperature.
+
+Hình trong giáo trình render từ slide người dùng cung cấp, giữ attribution có trên slide. Các chart thuộc bối cảnh bài giảng, không được cập nhật thành kết quả benchmark hiện hành. Chưa chạy training, benchmark model hay thử nghiệm inference trả phí. Xem thêm [Glossary](../knowledge/glossary.md), [Concept map](../knowledge/concept-map.md) và [References](../knowledge/references.md).
+
+</section>
