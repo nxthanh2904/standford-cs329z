@@ -41,3 +41,17 @@ Các trang chuyển phần, lịch sử N-gram/RNN/LSTM và animation dựng Att
 ## Bổ sung hình tại chỗ — 12/12/2026
 
 Đối chiếu vị trí và vai trò từng hình mới tại [slide-usage-review.md](slide-usage-review.md). Hình được xem trực tiếp từ PDF gốc; hướng dẫn đọc và câu hỏi cạnh hình là Diễn giải, không gán cho giảng viên. Giữ các đính chính và giới hạn nguồn hiện có. Metadata render và integrity ở slide-crops.json; có thể tái tạo các hình bổ sung bằng `notes/render_additional_slides.py`. Không mở rộng phạm vi xác minh paper hoặc audio trong lượt review này.
+
+## Bổ sung theo review người dùng — 13/12/2026
+
+| Vị trí giáo trình | Nguồn đối chiếu | Thay đổi / phạm vi |
+| --- | --- | --- |
+| Lead và mục 2–3 | Nội dung cũ mục 11; slide 8, 20; transcript sạch phần sampling trong source map | Giới hạn phát biểu về quyết định Agent; thêm vòng lặp và decoding playground. Phân phối 4 token tự đặt, không là model output |
+| Mục 4 | Hình slide 30 được xem lại trực tiếp; transcript 18:06–18:38; RoFormer §2.2, §3.2 | Phân biệt cộng position và RoPE; thêm QKV số với hai key hợp lệ. Không thay hình nguồn |
+| Mục 5 | Công thức hiện có, hình slide 70/78 trong bài; Transformers are RNNs §3.1–3.3 | Ví dụ state 2×2 và bài tập thay value; dùng phép tính thay slider để thấy rõ cập nhật |
+| Mục 6–8 | Công thức loss và mô tả training hiện có | Nối forward/loss/gradient/optimizer, SFT/RLVR với A–E; không mô phỏng training |
+| Mục 9 | Hình slide 133 được xem lại trực tiếp; transcript sạch 55:04–56:09 | Trace token x/y tự đặt, công thức dữ liệu KV và calculator; phân biệt token vừa chọn với token đã cache |
+| Mục 10 | Đọc lại transcript sạch 01:04:05–01:04:51, raw L912–920; Chen et al. §2.1 | Tách generation, selection, aggregation, metric; giữ verifier là ví dụ trong lecture |
+| Mục 11–14 | Ví dụ A–E và rubric hiện có; RLM abstract đã đối chiếu ở lượt phân tích | Thêm grounding/semantics, budget số giả định, RLM so với batch; bài tập mới có đáp án |
+
+Giữ 37 hình cùng bytes/caption/attribution. Không thêm ảnh cho ví dụ tự biên soạn; các bảng/trace/phép tính là minh họa mới cạnh hình gốc hiện có. Không đọc lại toàn bộ 176 trang hoặc nghe audio trong lượt này. Raw không sửa.

@@ -1,0 +1,20 @@
+{
+  "decoding": "PASS: sampling, greedy, top-k, top-p, boundary, temperature, sample, reset, keyboard",
+  "kv": "PASS: default, N, B, precision, invalid/empty/fraction/out-of-range, reset",
+  "widths": [
+    360,
+    390,
+    768,
+    1440
+  ],
+  "slide_keyboard": "PASS: Enter opens, Escape closes, focus restored",
+  "print": "PASS: controls hidden, static explanation visible; screenshot only",
+  "no_js": "PASS: 15 sections, static results, hidden controls, no overflow at 390px",
+  "lecture01": "PASS: no Lecture 2 script loaded",
+  "page_errors": [],
+  "arithmetic": {
+    "attention": 0.6697615493266569,
+    "low_temperature_A": 0.9671179883945841,
+    "kv_GiB": 4.0
+  }
+}

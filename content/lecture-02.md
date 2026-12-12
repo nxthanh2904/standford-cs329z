@@ -3,7 +3,7 @@
 <header id="dau-trang">
 <div class="eyebrow">Stanford CS329Z · Lesson 2</div>
 <h1>Hiểu LLM để xây<br>Agent hiệu quả<span>LLMs for Builders · Context Engineering</span></h1>
-<p class="lead">Mỗi quyết định của Agent bắt đầu bằng một lần sinh token. Hiểu cách mô hình tính xác suất, đọc context, được huấn luyện và chạy inference giúp bạn thiết kế vòng lặp có căn cứ: chọn thông tin nào, chờ bao lâu, kiểm tra đầu ra ra sao và khi nào cần thêm computation.</p>
+<p class="lead">Trong Agent sử dụng LLM, nhiều quyết định được hình thành qua inference, thường dưới dạng sinh token. Agent cũng có thể quyết định bằng classifier, logic xác định hoặc state machine. Hiểu cách mô hình tính xác suất, đọc context, được huấn luyện và chạy inference giúp bạn chọn thông tin, ước lượng thời gian chờ và kiểm tra đầu ra có căn cứ.</p>
 <div class="meta"><span>Bài giảng: Michael Ryan</span><span>Slide: 176 trang</span><span>Transcript: khoảng 78 phút</span></div>
 <div class="actions"><a class="button primary" href="#dinh-huong">Bắt đầu bài học</a><a class="button" href="../docs/lecture-02/slides.pdf">Slide gốc</a><a class="button" href="https://www.youtube.com/watch?v=Vr1NzH8bT44">Video gốc trên YouTube</a><button class="button js-only" id="print-page" type="button">In / Lưu PDF</button></div>
 <p class="subtle">Biên soạn độc lập bằng tiếng Việt. Metadata mô tả raw ghi thu hình 28/09/2026 và đăng 11/11/2026; chưa kiểm chứng độc lập hai ngày này. Transcript còn lỗi ASR và câu hỏi không nghe rõ. Các nhãn “Diễn giải”, “Nghiên cứu bổ sung” và “Bài tập tự học” chỉ phần biên soạn thêm.</p>
@@ -60,6 +60,12 @@ Một Autoregressive Language Model mô hình hóa xác suất chuỗi bằng qu
 log P(x₁, …, xₙ) = Σᵢ log P(xᵢ | x&lt;ᵢ)</code></pre>
 
 Mỗi bước trả một phân phối trên **vocabulary**. Hệ thống chọn token tiếp theo, nối nó vào prefix rồi tính tiếp. Ví dụ trong bài là “The class was about …”. Token đã chọn làm thay đổi điều kiện cho tất cả các bước sau; vì vậy một lựa chọn sớm có thể đưa câu trả lời sang hướng khác.
+
+<div class="diagram" role="group" aria-label="Vòng lặp sinh token">
+<p><span class="tag">Diễn giải</span>Một lượt sinh trong Agent kiểm kê</p>
+<div class="diagram-row"><div class="node">1. Prefix: nội dung C và yêu cầu phân loại</div><div class="node">2. Model tính phân phối token tiếp theo</div><div class="node">3. Decoding chọn một token</div><div class="node">4. Nối vào prefix, lặp tới điều kiện dừng</div></div>
+<p class="subtle">Một nhãn như economy có thể gồm nhiều token tùy tokenizer. Hoàn thành một token chưa có nghĩa hoàn thành bản ghi phân loại; harness còn phải parse và kiểm tra.</p>
+</div>
 
 <figure class="slide-excerpt" id="slide-added-008">
 <img src="../site/assets/images/lecture-02/slide-008.png" width="1536" height="864" loading="lazy" decoding="async" alt="Phân rã xác suất câu thành các xác suất token có điều kiện theo prefix.">
@@ -126,6 +132,25 @@ T lớn hơn: phân phối thường phẳng hơn</code></pre>
 
 <figure class="slide-excerpt" id="slide-20"><img src="../site/assets/images/lecture-02/slide-020.png" width="1536" height="864" loading="lazy" decoding="async" alt="Slide Temperature minh họa phân phối nhọn ở T thấp và phẳng hơn ở T cao; câu mô tả phép chia có lỗi được đính chính trong bài."><figcaption><span class="tag">Slide 20</span>Hình trực giác về Temperature; đọc cùng đính chính công thức ngay trên. Nguồn hình gốc ghi trong slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-20">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=20">Mở trang PDF 20</a>.</span></figcaption></figure>
 
+### Thực hành decoding với phân phối nhỏ
+
+<div class="demo llm-demo" id="decoding-playground" role="group" aria-labelledby="decoding-title">
+<h4 id="decoding-title">Diễn giải · Thử thay đổi decoding</h4>
+<p>Vocabulary giả định gồm A/B/C/D, phân phối gốc 50%/25%/15%/10%. Demo áp dụng temperature, rồi lọc Top-k hoặc Top-p, rồi chuẩn hóa. Đây là quy ước minh họa, không gọi model thật.</p>
+<div class="llm-controls js-only">
+<label for="decode-temperature">Temperature T: <output id="decode-temperature-value" for="decode-temperature">1.0</output></label>
+<input id="decode-temperature" type="range" min="0.1" max="2" step="0.1" value="1">
+<label for="decode-mode">Chiến lược</label><select id="decode-mode"><option value="all">Sampling toàn bộ</option><option value="greedy">Greedy</option><option value="k">Top-k</option><option value="p">Top-p</option></select>
+<label for="decode-k">Số ứng viên k</label><select id="decode-k" disabled><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+<label for="decode-p">Ngưỡng p: <output id="decode-p-value" for="decode-p">0.80</output></label><input id="decode-p" type="range" min="0.05" max="1" step="0.05" value="0.8" disabled>
+<div id="decode-distribution" role="status" aria-live="polite"></div>
+<button class="button" type="button" id="decode-sample">Chọn thử một token</button> <output id="decode-sampled" aria-live="polite"></output>
+<button class="button" type="button" id="decode-reset">Đặt lại</button>
+</div>
+<p><strong>Mốc tự kiểm tra:</strong> T=1, Top-k=2 giữ A/B với 66,67%/33,33%; Top-p=0,8 giữ A/B/C với 55,56%/27,78%/16,67%. Giảm T có thể làm tập Top-p nhỏ đi. Greedy luôn chọn A trong ví dụ này vì T&gt;0 không đổi thứ hạng.</p>
+<p class="subtle">Thử T=0,2 và T=2 rồi giải thích sự thay đổi. Sample nhiều lần để quan sát sự biến thiên; một token được chọn không đo correctness. Các chữ A–D ở đây không phải ID bản tin.</p>
+</div>
+
 ### Những câu hỏi từ lớp
 
 **Có thể đổi Temperature giữa quá trình sinh không?** Giảng viên cho rằng về cơ chế có thể làm và không thấy lý do tự thân làm hỏng KV Cache (13:26–13:36). Phần score để chọn token thay đổi; weights và K/V của prefix đã xử lý không vì thế tự đổi. Khả năng cấu hình thực tế còn phụ thuộc runtime; bài này không hướng dẫn một API cụ thể.
@@ -148,7 +173,9 @@ Sau lược sử N-gram, neural LM và RNN/LSTM, bài tập trung vào Transform
 
 ### Embedding và Position
 
-Token ID được ánh xạ thành vector bởi embedding table. Vector được kết hợp với thông tin vị trí, rồi đi qua nhiều Transformer Blocks. Mỗi block cập nhật biểu diễn của token dựa vào những token nó được phép nhìn.
+Token ID được ánh xạ thành vector bởi embedding table, rồi đi qua nhiều Transformer Blocks. Mỗi block cập nhật biểu diễn của token dựa vào những token nó được phép nhìn. Cách đưa thông tin vị trí vào phụ thuộc kiến trúc: hình slide dưới đây minh họa cộng positional embedding vào token embedding.
+
+<p><span class="tag">Nghiên cứu bổ sung</span><a href="https://arxiv.org/html/2104.09864v5#S3.SS2">RoFormer, §3.2</a> mô tả RoPE: xoay các cặp thành phần của Q/K theo vị trí trong attention; dot product nhờ đó mang quan hệ vị trí tương đối. Cơ chế này khác phép cộng positional embedding ở input. Không dùng sơ đồ slide 30 như mô tả bắt buộc của mọi decoder-only model.</p>
 
 <figure class="slide-excerpt" id="slide-added-030">
 <img src="../site/assets/images/lecture-02/slide-030.png" width="1536" height="864" loading="lazy" decoding="async" alt="Token embeddings được cộng với Positional Embedding trước các khối xử lý.">
@@ -161,6 +188,21 @@ Token ID được ánh xạ thành vector bởi embedding table. Vector được
 **Causal Mask** trả lời “vị trí này được truy cập vị trí nào?”, còn **Positional Information** giúp biểu diễn quan hệ thứ tự/khoảng cách. Chúng có vai trò khác nhau. Trong Q&A 24:18–26:18, lớp cũng lưu ý causal mask đã chứa một ít thông tin thứ tự qua cấu trúc truy cập; vì thế nói model hoàn toàn không thể biết thứ tự nếu không thêm position là quá tuyệt đối. Bài dùng position như cơ chế cung cấp tín hiệu trực tiếp, hữu ích cho học và tổng quát hóa.
 
 ### Theo dấu Q, K, V
+
+<span class="tag">Diễn giải</span>Trước khi đọc công thức ma trận, tự tính một query với hai key hợp lệ trong một head. Các vector do người biên soạn đặt, không trích weights hay activations của model thật:
+
+```text
+q = [1, 0]; k₁ = [1, 0]; k₂ = [0, 1]
+v₁ = [2, 0]; v₂ = [0, 2]; d_k = 2
+1. Dot products: [q·k₁, q·k₂] = [1, 0]
+2. Chia √d_k: scores = [0.70711, 0]
+3. Softmax: [exp(0.70711), 1] / (exp(0.70711) + 1)
+   ≈ [0.66976, 0.33024]
+4. Trộn values: y = 0.66976×[2,0] + 0.33024×[0,2]
+   ≈ [1.33952, 0.66048]
+```
+
+Key thứ nhất khớp query hơn nên value thứ nhất đóng góp nhiều hơn. Các trọng số attention này không tự chứng minh một quan hệ ngữ nghĩa hoặc đường suy luận. Nếu key thứ hai bị causal mask, score của nó thành −∞, trọng số thành 0 và output là `[2,0]`. Nếu cả hai key hợp lệ nhưng đổi q thành `[0,1]`, hãy kiểm tra output thành `[0.66048,1.33952]`.
 
 Ở một Attention head, lấy biểu diễn `X` sau bước normalization trong sơ đồ bài giảng:
 
@@ -231,6 +273,19 @@ yₜ = qₜᵀ Sₜ
 
 Không phải lưu K/V của mọi token để tính lại tương tác; model cập nhật một state có kích thước không tăng theo n khi các chiều cố định. Đổi lại, nhiều thông tin phải cùng tồn tại trong state nén: một chi tiết hiếm có thể khó khôi phục khi context lớn.
 
+<span class="tag">Diễn giải</span>Theo dấu state 2×2 với column vectors, tiếp tục bỏ normalization như công thức trên:
+
+```text
+S₀ = [[0,0], [0,0]]
+k₁ = [1,0]ᵀ; v₁ = [2,1]ᵀ
+k₁v₁ᵀ = [[2,1], [0,0]] → S₁ = [[2,1], [0,0]]
+k₂ = [0,1]ᵀ; v₂ = [1,3]ᵀ
+k₂v₂ᵀ = [[0,0], [1,3]] → S₂ = [[2,1], [1,3]]
+q₂ = [0,1]ᵀ → y₂ = q₂ᵀS₂ = [1,3]
+```
+
+Đọc từng hàng: tạo outer product của K/V mới, cộng vào state cũ, rồi dùng Q để đọc state. **Tự kiểm tra:** nếu chỉ đổi v₂ thành `[1,4]ᵀ`, S₂ thành `[[2,1],[1,4]]` và y₂ thành `[1,4]`; kích thước state vẫn 2×2. Đây là minh họa đại số, không có nghĩa state giữ riêng một hàng cho mỗi token trong chuỗi bất kỳ.
+
 <figure class="slide-excerpt" id="slide-added-070">
 <img src="../site/assets/images/lecture-02/slide-070.png" width="1536" height="864" loading="lazy" decoding="async" alt="Linear Attention ở token đầu: K/V tạo state S₁, Query đọc state để tạo output.">
 <figcaption><span class="tag">Slide gốc · trang 70</span> Linear Attention ở token đầu: K/V tạo state S₁, Query đọc state để tạo output.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=70">Mở trang PDF 70</a>.</span></figcaption>
@@ -287,6 +342,8 @@ Học bằng dữ liệu có sẵn cho model biết token thật ở prefix, th�
 <span class="tag">Diễn giải</span>Slide không ghi cơ số log. `−log₁₀(0.0124) ≈ 1.907`, còn `−ln(0.0124) ≈ 4.390`. Cả hai cùng tăng/giảm theo xác suất, nhưng khác đơn vị và hệ số. Khi so loss giữa hai hệ thống, phải thống nhất cơ số, tokenizer, cách mask và cách trung bình; không kết luận từ hai con số đứng riêng.
 
 ### Pretraining là quá trình chọn dữ liệu, không chỉ tải Internet
+
+<span class="tag">Diễn giải</span>Một bước training đi qua **batch dữ liệu → forward tính logits → loss → backpropagation tính gradients → optimizer cập nhật weights**. Lặp lại trên nhiều batch. Teacher forcing cung cấp prefix thật cho bài toán next-token. Optimizer dùng gradients để điều chỉnh weights nhằm giảm loss, không bảo đảm loss giảm ở mọi batch; đây là quá trình khác việc đổi temperature lúc inference. Với Agent kiểm kê, demonstration cho SFT có thể là trace đọc C rồi trả nhãn đúng; reward cho RLVR có thể kiểm nhãn, coverage và tổng đếm A–E. Đó là hai tín hiệu học khác nhau, cùng phụ thuộc chất lượng dữ liệu/checker.
 
 Pipeline trong bài gồm lấy HTML, trích text, nhận diện ngôn ngữ, lọc bằng quy tắc, lọc chất lượng bằng model và deduplication. Các bước có thể được tổ chức khác nhau tùy corpus. Decontamination còn quan tâm loại dữ liệu gây trùng với eval để tránh kết quả bị thổi phồng.
 
@@ -390,7 +447,48 @@ Cache gắn với **đầu vào, vị trí, weights và cấu hình tính toán 
 
 <figure class="slide-excerpt" id="slide-133"><img src="../site/assets/images/lecture-02/slide-133.png" width="1536" height="864" loading="lazy" decoding="async" alt="Key và Value activations của bốn token được giữ trong KV Cache."><figcaption><span class="tag">Slide 133</span>Giữ kết quả tính K/V cho prefix để dùng ở bước mới. Trong Full Attention, cache tăng theo số token được giữ.<button class="button js-only enlarge-slide" type="button" data-slide="slide-133">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=133">Mở trang PDF 133</a>.</span></figcaption></figure>
 
-### Roofline: compute mạnh chưa đủ
+### Theo dấu cache và ước lượng bộ nhớ
+
+<span class="tag">Diễn giải</span>Giả sử prompt của yêu cầu phân loại C có bốn token `x₁…x₄`, output lần lượt là `y₁…y₃`. Ký hiệu chỉ vị trí token, không khẳng định câu ví dụ được tokenizer nào chia thành bốn token.
+
+<div class="table-wrap" markdown="1">
+
+| Lượt tính | K/V tái sử dụng | K/V mới | Token chọn từ logits cuối lượt |
+| --- | --- | --- | --- |
+| Prefill x₁…x₄ | Không trong ví dụ này | x₁…x₄ | y₁ |
+| Decode y₁ | x₁…x₄ | y₁ | y₂ |
+| Decode y₂ | x₁…x₄ và y₁ | y₂ | y₃ |
+
+</div>
+
+Sau khi chọn y₁ từ logits của prefill, **K/V của y₁ chưa có**; chúng được tính khi y₁ đi qua model ở lượt decode tiếp theo. Ở mỗi lượt, query mới đọc K/V hợp lệ của prefix và chính vị trí đang xử lý. Nếu dừng ngay sau y₃, không cần thêm lượt decode chỉ để cache y₃.
+
+Với L layers full attention có cùng H_KV KV heads, head dimension D, batch B cùng độ dài N và S byte/phần tử:
+
+```text
+M_bytes = 2 × L × H_KV × D × N × B × S
+          ↑ K và V đều cần lưu
+```
+
+<div class="demo llm-demo" id="kv-calculator" role="group" aria-labelledby="kv-title">
+<h4 id="kv-title">Diễn giải · KV cache memory calculator</h4>
+<div class="llm-controls js-only">
+<div class="llm-input-grid">
+<label>Layers L <input id="kv-layers" type="number" min="1" max="512" step="1" value="32"></label>
+<label>KV heads H_KV <input id="kv-heads" type="number" min="1" max="256" step="1" value="8"></label>
+<label>Head dimension D <input id="kv-dim" type="number" min="1" max="4096" step="1" value="128"></label>
+<label>Batch B <input id="kv-batch" type="number" min="1" max="1024" step="1" value="1"></label>
+<label>Token đã cache N <input id="kv-length" type="number" min="1" max="10000000" step="1" value="32768"></label>
+<label>Precision <select id="kv-bytes"><option value="2">FP16 / BF16 · 2 byte</option><option value="4">FP32 · 4 byte</option><option value="1">8-bit · 1 byte lý tưởng</option></select></label>
+</div>
+<p id="kv-result" role="status" aria-live="polite"></p>
+<button class="button" type="button" id="kv-reset">Đặt lại</button>
+</div>
+<p><strong>Mốc tự kiểm tra:</strong> L=32, H_KV=8, D=128, B=1, S=2 → mỗi token trong một sequence cần 131.072 byte = 128 KiB; N=32.768 → 4 GiB. Tăng N gấp đôi → 8 GiB. GiB = 2³⁰ byte, KiB = 2¹⁰ byte.</p>
+<p class="subtle">H_KV là số KV heads, có thể khác số query heads trong GQA/MQA. Đây là phần dữ liệu K/V lý tưởng, chưa gồm weights, activations tạm, allocator overhead, padding, quantization scales hoặc sharding. Hybrid/sliding window và batch có độ dài khác nhau cần tính theo từng layer/sequence; không suy ra tổng GPU memory từ con số này.</p>
+</div>
+
+### Roofline và độ trễ thực tế
 
 Roofline model đặt hiệu năng tính toán đạt được dưới hai trần: peak FLOP/s và memory bandwidth nhân arithmetic intensity (FLOP trên byte). Nếu mỗi lần di chuyển dữ liệu chỉ làm được ít phép tính, tốc độ có thể bị chặn bởi bandwidth dù chip còn năng lực compute.
 
@@ -444,7 +542,21 @@ Slide 144 đưa hai ý tưởng training để điều khiển effort: reward ta
 
 ### Sinh nhiều lần cần một cách chọn kết quả
 
-**Repeated Sampling** tạo nhiều ứng viên rồi dùng hard verifier, chẳng hạn tests, để chọn. **Self-Consistency** tổng hợp đáp án qua nhiều đường giải, thường chọn đáp án xuất hiện nhiều nhất khi có thể chuẩn hóa câu trả lời. Cả hai là cách chi thêm inference compute; chúng không tự cập nhật weights.
+<p><span class="tag">Nghiên cứu bổ sung</span><a href="https://arxiv.org/html/2107.03374v2#S2.SS1">Chen et al., §2.1</a> định nghĩa Pass@k bằng khả năng ít nhất một sample vượt unit tests và cách ước lượng trên nhiều samples. Metric dùng tests để đánh giá; khi triển khai, bạn vẫn cần cơ chế chọn kết quả, không thể coi Pass@k là một thuật toán chọn.</p>
+
+**Repeated Sampling** tạo nhiều ứng viên; cơ chế này chưa quy định cách chọn kết quả cuối. Trong ví dụ dùng tests của bài giảng, hard verifier đảm nhiệm bước kiểm tra/chọn. **Self-Consistency** tổng hợp đáp án qua nhiều đường giải, thường chọn đáp án xuất hiện nhiều nhất khi có thể chuẩn hóa câu trả lời. Các cách này chi thêm inference compute; chúng không tự cập nhật weights.
+
+<div class="table-wrap" markdown="1">
+
+| Khái niệm | Vai trò |
+| --- | --- |
+| Repeated Sampling | Sinh nhiều ứng viên; không bắt buộc có hard verifier. |
+| Best-of-N | Chọn ứng viên có điểm tốt nhất theo hàm chấm điểm; điểm tốt chưa bảo đảm đúng. |
+| Self-Consistency | Chuẩn hóa rồi tổng hợp/bỏ phiếu giữa các đáp án. |
+| Verifier-guided selection | Dùng kiểm tra bên ngoài như unit tests để chọn; phụ thuộc coverage của verifier. |
+| Pass@k | Metric đánh giá khả năng có ít nhất một lời giải đúng trong k ứng viên, tổng hợp trên tập task; không phải cách tìm ra ứng viên đúng khi triển khai. |
+
+</div>
 
 <figure class="slide-excerpt" id="slide-added-147">
 <img src="../site/assets/images/lecture-02/slide-147.png" width="1536" height="864" loading="lazy" decoding="async" alt="Self-Consistency: sample nhiều đường, chuẩn hóa đáp án rồi tổng hợp thay vì giữ một lời giải Greedy.">
@@ -506,6 +618,16 @@ Trong Compound AI Systems, đầu ra của một model có thể trở thành đ
 
 Giá trị `month` có thể đúng kiểu string và đúng enum nhưng vẫn sai tháng nguồn. `document_id` có thể đúng format nhưng không tồn tại. Vì vậy một lớp kiểm tra cần xác nhận ID có trong tập nguồn, evidence gắn đúng file, nhãn đúng quy tắc và document chưa bị đếm trùng. Hành động sửa/xóa dữ liệu còn cần authorization ở lớp thực thi.
 
+### Từ schema tới grounding và semantic validation
+
+<span class="tag">Diễn giải</span>Với bản tin C trong ví dụ A–E, harness nên giữ nguyên văn nội dung trong một nguồn có ID và vị trí ổn định. Một trường `evidence` hữu ích gồm `source_id`, vị trí dòng/đoạn và `quote` chép từ nguồn. Bản mô tả “C có nội dung kinh tế” chưa cho phép đối chiếu nguyên văn. Ba lớp kiểm tra cần phân biệt:
+
+1. **Schema:** trường có đúng kiểu và enum không?
+2. **Grounding:** ID tồn tại, vị trí khớp và quote thực sự xuất hiện trong nguồn đó không?
+3. **Semantic validation:** evidence có hỗ trợ đúng tháng và nhãn economy theo quy tắc không?
+
+Gán C thành `month="08"` vẫn có thể đúng schema nhưng sai nghĩa. Trích đúng một cụm từ trong C cũng chưa chứng minh nhãn economy nếu cụm đó không liên quan tới kết luận. Bài tập A–E hiện chỉ cung cấp mô tả tóm tắt; muốn kiểm chứng quote thật, cần tự tạo văn bản nguồn nhỏ và đáp án thủ công trước, không bịa quote rồi coi là evidence đã xác minh.
+
 ### Không phải mọi quyết định đều cần sinh văn bản tự do
 
 Slide 157–158 giới thiệu classifier head và việc chấm điểm các actions có sẵn bằng biểu diễn state/action. Nếu bài toán chỉ là chọn một trong vài nhãn, đầu ra scores có thể phù hợp hơn một đoạn văn dài. “System One Models” là cách gọi được bàn trong lớp; không được dùng nó để khẳng định cơ chế nội bộ của một sản phẩm chưa công bố.
@@ -559,6 +681,8 @@ OOLONG minh họa nhiệm vụ cần phân loại nhiều mẩu text rồi tổn
 <p><span class="tag">Nghiên cứu bổ sung</span>Abstract <a href="https://arxiv.org/abs/2511.02817v2">OOLONG, Bertsch et al.</a> xác nhận thiết kế đánh giá classification và aggregation trên nhiều mẩu dữ liệu. Nghiên cứu này rộng hơn needle retrieval. Không tái lập benchmark trong repo; các số từ revision mới không được trộn vào chart của bài giảng.</p>
 
 ### Bốn quyết định thực hành
+
+<span class="tag">Diễn giải</span>Budget giả định 128 Ki-token dùng chung cho input và output: instructions 8 + tools 8 + history 24 + nội dung bản tin 40 + output reserve 16 = 96 Ki-token, còn 32. Nếu nội dung bản tin tăng lên 80 thì tổng thành 136, vượt 8. Đây là phép tính dung lượng với 1 Ki-token = 1.024 token, không đo tokenizer hoặc cửa sổ của model cụ thể. Vừa budget vẫn cần kiểm tra coverage và chất lượng; ưu tiên giữ manifest/state của A–E, đọc nội dung theo lô và không bỏ D chỉ vì retrieval xếp hạng thấp.
 
 **1. Giảm bloat.** Chọn tool và thông tin phục vụ task; nhiều tool gần giống nhau có thể tăng phần mô tả lẫn độ khó lựa chọn. Slide 166 dùng một so sánh harness để động viên thử bộ tool gọn. Đó là minh họa theo benchmark/cấu hình, không chứng minh chỉ bốn tool luôn tốt hơn mọi harness.
 
@@ -632,6 +756,8 @@ RLM coi prompt/tài liệu dài như dữ liệu ở môi trường bên ngoài,
 
 RLM, retrieval và compaction là những cơ chế có thể phối hợp. Retrieval chọn phần cần đọc; compaction rút gọn trạng thái cuộc làm việc; RLM tổ chức việc xử lý bằng môi trường và các lần gọi trên phần dữ liệu. Chúng giải quyết các khâu khác nhau của quản trị context.
 
+<span class="tag">Diễn giải</span>Với A–E, batch cố định có thể do code chia thành A–C và D–E, gọi LM phân loại rồi hợp nhất theo ID. Trong RLM, root LM có thể inspect manifest ở environment, chọn phần cần xem và gọi sub-LM khi cần; không phải lần chạy nào cũng cần nhiều tầng đệ quy. Hai cách có thể phối hợp. Với tập nhỏ có quy tắc rõ, batch cố định thường dễ theo dấu hơn; dùng cách nào vẫn phải phát hiện nhánh D–E bị lỗi và giữ trạng thái chưa hoàn thành thay vì cộng nó như số 0.
+
 </section>
 
 <section id="thuc-hanh" markdown="1">
@@ -639,6 +765,24 @@ RLM, retrieval và compaction là những cơ chế có thể phối hợp. Retr
 ## 14. Tự kiểm chứng và thiết kế một thí nghiệm nhỏ
 
 <p class="source-line"><span class="tag">Bài tập tự học</span>Các câu hỏi và rubric dưới đây do người biên soạn tạo. Không phải homework chính thức của Stanford.</p>
+
+### Thử trước bằng ví dụ số và demo offline
+
+<span class="tag">Bài tập tự học</span>Không cần API. Nếu tắt JavaScript, dùng các mốc tĩnh và tính bằng tay.
+
+1. Ở decoding playground, so Top-k=2 với Top-p=0,8 khi T=1. Giảm T xuống 0,2; giải thích vì sao tập Top-p có thể đổi dù thứ hạng không đổi.
+2. Tính lại ví dụ Q/K/V khi q=`[0,1]`, rồi khi key thứ hai bị mask. Nêu bước nào thay đổi.
+3. Đổi v₂ trong ví dụ Linear Attention thành `[1,4]ᵀ`; viết state mới và output.
+4. Nhân đôi N rồi nhân đôi B trong KV calculator. Bộ nhớ thay đổi thế nào? Vì sao kết quả chưa phải tổng VRAM cần có?
+
+<details markdown="1"><summary>Đáp án để đối chiếu</summary>
+
+1. Top-k: A/B = 66,67%/33,33%; Top-p: A/B/C = 55,56%/27,78%/16,67%. Ở T=0,2, xác suất A sau temperature khoảng 96,7%, nên Top-p=0,8 chỉ giữ A.
+2. Khi cả hai key hợp lệ: output `[0.66048,1.33952]`. Khi key thứ hai bị mask: trọng số `[1,0]`, output `[2,0]` dù q=`[0,1]`.
+3. S₂=`[[2,1],[1,4]]`, y₂=`[1,4]`; state vẫn 2×2.
+4. Từ mặc định 4 GiB → N gấp đôi: 8 GiB → thêm B gấp đôi: 16 GiB. Công thức chỉ tính dữ liệu KV theo giả định đã nêu.
+
+</details>
 
 ### A. Giải thích không nhìn tài liệu
 
@@ -721,6 +865,8 @@ Nguồn bài giảng: [Video bài giảng gốc trên YouTube](https://www.youtu
 Các tài liệu đã dùng được dẫn ngay cạnh nhận định:
 
 - Vaswani et al., [Attention Is All You Need](https://arxiv.org/html/1706.03762v7): các mục kiến trúc và so sánh tính toán.
+- Su et al., [RoFormer, v5](https://arxiv.org/html/2104.09864v5): §2.2 và §3.2, phân biệt cộng positional embedding với phép quay Q/K của RoPE.
+- Chen et al., [Evaluating Large Language Models Trained on Code, v2](https://arxiv.org/html/2107.03374v2): §2.1, định nghĩa và ước lượng Pass@k; không dùng số benchmark làm kết quả repo.
 - Katharopoulos et al., [Transformers are RNNs](https://arxiv.org/html/2006.16236v3): công thức Linear Attention và causal state.
 - Ouyang et al., [InstructGPT](https://arxiv.org/abs/2203.02155): abstract về SFT và human feedback.
 - Yang et al., [SWE-smith](https://arxiv.org/abs/2504.21798v2): abstract và bảng/sơ đồ trích trên slide.

@@ -38,3 +38,5 @@ Truy cập 11/12/2026. Phiên bản, phạm vi đọc và giới hạn cụ th�
 | Zhang, Kraska, Khattab, Recursive Language Models | 2025, [v3 (2026)](https://arxiv.org/abs/2512.24601v3) | Abstract: prompt như dữ liệu môi trường, inspect/decompose/recursive calls |
 | Anthropic Engineering, Effective context engineering | [29/09/2025](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) | Quản trị toàn bộ context qua nhiều lượt |
 | Maxime Labonne, Decoding Strategies | [29/10/2024](https://huggingface.co/blog/mlabonne/decoding-strategies) | Logits, Temperature, beam, top-k và nucleus |
+| Su et al., RoFormer | 2021, [v5 (2023)](https://arxiv.org/html/2104.09864v5) | §2.2 và §3.2: cộng positional embedding so với phép quay Q/K; truy cập 13/12/2026 |
+| Chen et al., Evaluating Large Language Models Trained on Code | 2021, [v2](https://arxiv.org/html/2107.03374v2) | §2.1: Pass@k và functional correctness; truy cập 13/12/2026, không tái lập benchmark |

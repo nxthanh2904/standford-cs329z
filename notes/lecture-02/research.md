@@ -26,3 +26,15 @@ Truy cập 11/12/2026. Nguồn ngoài để làm rõ cơ chế và giới hạn;
 Bài blog Decoding Strategies có chỗ mô tả T trong khoảng 0–1 và code nucleus có điều chỉnh riêng. Giáo trình chỉ dùng công thức logits/T và cơ chế probability mass đã đối chiếu với bài giảng; không xem giới hạn 0–1 là định nghĩa toán học, không sao chép implementation đó. T>1 vẫn có ý nghĩa theo công thức và hình slide 20.
 
 Chưa kiểm chứng độc lập những nhận định về model release cụ thể, chi phí dịch vụ, Harness Tax, nguồn lao động hoặc vụ xóa email. Chỉ dùng chúng dưới nhãn nội dung/giới hạn bài giảng, không làm khuyến nghị hiện hành. Chưa nghe audio để hiệu đính transcript. Hình và số trang thuộc PDF người dùng cung cấp, không sửa raw.
+
+## Bổ sung từ review người dùng — 13/12/2026
+
+Đọc file HTML review độc lập người dùng cung cấp, đối chiếu với content hiện tại. Không coi nhận xét kế thừa trong review là bằng chứng đã kiểm chứng toàn bộ bài.
+
+| Nguồn | Phạm vi đọc trong lượt này | Hỗ trợ / giới hạn |
+| --- | --- | --- |
+| Su et al., [RoFormer v5](https://arxiv.org/html/2104.09864v5), 08/11/2023; truy cập 13/12/2026 | Abstract, §2.2, §3.1–3.2 | Cộng positional embedding và xoay Q/K theo vị trí; không dùng benchmark của paper hoặc tuyên bố đọc toàn bộ |
+| Chen et al., [Evaluating Large Language Models Trained on Code v2](https://arxiv.org/html/2107.03374v2), 14/07/2021; truy cập 13/12/2026 | Abstract và §2.1 | Pass@k là metric functional correctness, phân biệt generation với selection; không chạy HumanEval |
+| Katharopoulos et al., [Transformers are RNNs v3](https://arxiv.org/html/2006.16236v3); truy cập lại 13/12/2026 | §3.1–3.3 | Đối chiếu QKV, feature map, normalization và recurrent state; ví dụ 2×2 vẫn là đại số bỏ normalization |
+
+Các ví dụ QKV, state, budget và memory calculator là phép tính do người biên soạn đặt. KV memory tính dữ liệu K và V theo layer/head/token/precision; không phải measurement GPU hoặc mô hình allocator/runtime. Không thêm API, benchmark hay số đo model thật. Không hiệu đính audio, không mở rộng phạm vi đọc paper cũ ngoài các mục nêu trên.

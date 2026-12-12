@@ -23,6 +23,8 @@ Bài 1 được bổ sung Engineering Extension ngày 11/12/2026: Harness và đ
 
 Bài 2 được biên soạn ngày 11/12/2026: 15 phần, 37 hình slide, giải thích Sampling, Transformer/Attention, Training, Inference, Structured I/O và Context Engineering; có ví dụ xuyên suốt, Q&A, bài tập và đáp án. Đã tách 728 đoạn transcript tới 01:17:47, lưu số dòng raw; chưa hiệu đính audio. Đính chính Temperature và cơ số log của loss. Xem [source map](notes/lecture-02/source-map.md), [research](notes/lecture-02/research.md), [review](notes/lecture-02/review.md).
 
+Lecture 2 cập nhật ngày 13/12/2026 từ review người dùng: sửa câu mở đầu và định nghĩa Repeated Sampling; phân biệt RoPE; thêm ví dụ số Q/K/V, state Linear Attention, trace Prefill/Decode, decoding playground và KV memory calculator. Có mốc tĩnh và bài tập có đáp án để đọc offline, khi tắt JavaScript hoặc in. Đây là diễn giải bổ sung, không phải benchmark model. Kết quả kiểm tra và giới hạn ở [review bài 2](notes/lecture-02/review.md).
+
 Review sử dụng slide ngày 12/12/2026 bổ sung 10 hình ở bài 1 và 17 hình ở bài 2, kèm hướng dẫn đọc và câu hỏi tự kiểm tra. Xem [review hình bài 1](notes/lecture-01/slide-usage-review.md), [review hình bài 2](notes/lecture-02/slide-usage-review.md) và quy tắc trong [CLAUDE.md](CLAUDE.md).
 
 Build hiện kiểm tra 3 trang HTML và SHA-256 của 67 file raw/ảnh. Lượt review 12/12/2026 đã kiểm tra trên Edge: tải và phóng to/đóng đủ 63 ảnh của hai bài, bàn phím, không tràn ngang ở 360/390/768/1440px, ảnh/hướng dẫn khi tắt JavaScript và CSS print. Chưa rà từng trang PDF in, dùng screen reader hoặc tái lập benchmark model.

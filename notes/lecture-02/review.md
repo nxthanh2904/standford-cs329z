@@ -58,3 +58,17 @@ Chưa hiệu đính audio hoặc xác minh các câu hỏi `[INAUDIBLE]`; chưa 
 - Edge headless: tải/giải mã và mở/đóng đủ 37 ảnh; đóng bằng nút hoặc Escape; Enter mở ảnh mới và focus quay về nút sau đóng. Không có JS page error. Không tràn ngang ở 360/390/768/1440px; đã xem screenshot mẫu desktop 1440px và mobile 390px (bài 1: Semantic Memory; bài 2: Attention).
 - Tắt JavaScript: hình mới và hướng dẫn vẫn hiển thị. CSS print: hình còn hiển thị, nút phóng to ẩn. Chưa xuất/rà từng trang PDF in; chưa thử screen reader hoặc trình duyệt khác Edge. Kết quả có cấu trúc ở [slide-browser-review.json](slide-browser-review.json).
 - Thêm quy tắc lựa chọn, vị trí, cách giải thích và kiểm tra slide trong CLAUDE.md; authoring.md dẫn tới quy tắc này.
+
+## Áp dụng review người dùng — 13/12/2026
+
+- Đầu vào: file độc lập `C:/Users/ACER/Downloads/lecture-02-review.html`. Tiếp nhận góp ý theo đối chiếu content; không coi review đó là nghiệm thu toàn bộ slide/transcript. Chỉ sửa nguồn giáo trình và assets/template/builder, HTML sinh qua build.
+- Sửa câu mở đầu quá tuyệt đối; tách Repeated Sampling, Best-of-N, Self-Consistency, verifier và Pass@k. Bổ sung RoPE có nguồn RoFormer, phạm vi nghiên cứu ở research.md. Glossary/references và source map được cập nhật.
+- Thêm vòng lặp sinh token, QKV số, state Linear Attention 2×2, vòng lặp optimizer, trace Prefill/Decode và công thức memory. Tăng trực giác bằng tính tay, không thêm slider state tĩnh. Giữ 37 hình; không thay raw hoặc bytes ảnh.
+- Tích hợp decoding playground và KV calculator trong bài, có reset, nhãn, mốc tự kiểm tra và bài tập có đáp án. JavaScript chỉ được nạp khi trang có demo; dùng CSS theo phạm vi controls. Không API, CDN, backend hoặc dependency mới cho người đọc.
+- Mở rộng ví dụ A–E về evidence/grounding/semantics, budget và batch/RLM; không tạo trích dẫn giả cho mô tả dữ liệu tóm tắt. Không chép các khối lặp từ file review thành một bài thứ hai.
+- Build và `--check` PASS: 3 HTML, tags/IDs/local links/anchors/assets; SHA-256 đúng cho 67 raw/ảnh. Build lặp cho HTML giống hệt. `node --check` PASS cho script demo; `git diff --check` không có lỗi whitespace.
+- Playwright với Edge headless, mở HTML qua file URL: PASS Top-k/Top-p (kể cả ngưỡng đúng 0,75), sampling, Greedy, T=0,2/T=2, chọn token và reset. Thử Enter kích hoạt nút, ArrowRight đổi temperature; kiểm kết quả cập nhật. KV: mặc định 4 GiB, N gấp đôi 8 GiB, thêm B gấp đôi 16 GiB, đổi precision; phát hiện rỗng/0/âm/phân số/vượt max, reset hoạt động.
+- Không có JS page error. Không tràn ngang toàn trang hoặc input demo tại 360/390/768/1440px. Đã xem screenshot decoding mobile 390px và KV desktop 1440px. Enter mở slide 37, Escape đóng và focus quay về nút. Lượt này kiểm một viewer đại diện; không thử lại toàn bộ 37 dialog.
+- Tắt JavaScript: đủ 15 sections, mốc kết quả tĩnh hiện, controls ẩn và không tràn ngang ở 390px. CSS print: controls ẩn, giải thích/mốc tĩnh còn; đã xem screenshot KV ở print media, chưa xuất/rà PDF từng trang. Chưa thử screen reader hoặc trình duyệt khác Edge.
+- Kết quả browser có cấu trúc ở [demos-browser-review.json](demos-browser-review.json). Script kiểm và screenshot tạm ở `%TEMP%/cs329z-lecture02-demos*`. Đây là kiểm tra giao diện và phép tính, không benchmark chất lượng/latency model. Chưa hiệu đính audio hoặc đọc lại toàn bộ 176 trang.
+- README phản ánh phần bổ sung. Không commit/push hoặc công khai tài liệu trong lượt này; `.vscode/` có sẵn không sửa.

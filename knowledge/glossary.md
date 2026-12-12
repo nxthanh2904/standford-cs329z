@@ -36,6 +36,7 @@ Nguồn đối chiếu: [source map](../notes/lecture-02/source-map.md), [resear
 | Top-k | Sample trong k token có score/xác suất cao nhất, sau chuẩn hóa. |
 | Q / K / V | Query, Key, Value activations từ projections học được; khác weights của các projections. |
 | Causal Mask | Chặn Attention truy cập token tương lai khi dự đoán autoregressive. |
+| RoPE | Rotary Position Embedding: phép quay Q/K theo vị trí để dot product mang thông tin vị trí tương đối; khác cộng positional embedding ở input. |
 | Linear Attention | Họ thiết kế có chi phí tuyến tính theo chiều dài chuỗi trong điều kiện xác định, thường dùng state recurrent; không đồng nhất mọi variant với bỏ softmax. |
 | Hybrid Attention | Phối hợp các kiểu Attention/state layers; còn global layers có thể còn thành phần chi phí bậc hai. |
 | Cross-Entropy Loss | Negative log probability của nhãn/token đúng, tổng hoặc trung bình theo các vị trí được tính; phải rõ cơ số và cách mask. |
@@ -48,6 +49,8 @@ Nguồn đối chiếu: [source map](../notes/lecture-02/source-map.md), [resear
 | TTFT / TPOT | Time To First Token / Time Per Output Token; đo phần chờ bắt đầu và nhịp sinh output. |
 | Speculative Decoding | Draft đề xuất nhiều token, target kiểm tra song song; sampling exact cần acceptance/correction thích hợp. |
 | Test-time Scaling | Phân bổ thêm inference compute, như reasoning dài hoặc nhiều samples với cơ chế chọn; không tự cập nhật weights. |
+| Repeated Sampling / Best-of-N | Sinh nhiều ứng viên / chọn ứng viên có điểm tốt nhất theo hàm chấm điểm; bước sinh chưa quy định bước chọn. |
+| Pass@k | Metric khả năng có ít nhất một lời giải vượt tiêu chí kiểm tra trong k ứng viên, tổng hợp trên tập task; không phải cơ chế chọn output. |
 | Constrained Decoding | Hạn chế token tiếp theo để đầu ra thuộc grammar/schema; không bảo đảm đúng nghĩa hay authorization. |
 | Context Engineering | Chọn, tổ chức và duy trì thông tin đi vào mỗi lần inference trong vòng đời Agent. |
 | Context Rot | Cách gọi hiện tượng chất lượng dùng thông tin có thể giảm khi context dài/nhiễu; cần đo theo task. |

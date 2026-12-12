@@ -115,7 +115,9 @@ def build():
             label = re.sub(r"<[^>]+>", "", heading)
             nav.append(f'<a href="#{escape(section, quote=True)}">{label}</a>')
         substitutions = {"TITLE": escape(title), "DESCRIPTION": escape("Tài liệu tự học tiếng Việt CS329Z: " + title), "ARTICLE": article, "NAV": "\n".join(nav),
-                         "PDF": f"../../docs/{source.stem}/slides.pdf"}
+                         "PDF": f"../../docs/{source.stem}/slides.pdf",
+                         "DEMOS": '\n<script src="../assets/js/lecture-02-demos.js" defer></script>'
+                         if 'id="decoding-playground"' in article or 'id="kv-calculator"' in article else ""}
         page = template
         for key, value in substitutions.items():
             page = page.replace("@@" + key + "@@", value)

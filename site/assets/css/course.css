@@ -12,6 +12,21 @@
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
     @media print{body{background:white;color:#111;font-size:11pt;line-height:1.6}.layout{display:block}.sidebar,.skip,.progress-track,.actions,.demo-controls{display:none!important}main{padding:0}.reading{max-width:none}h1{font-size:28pt}h2{font-size:20pt}h3{font-size:14pt}section{padding-top:1.3rem;margin-top:1rem}a{color:inherit;text-decoration:underline}details{border:0;padding:.3rem 0}details>*{display:block!important}details::details-content{content-visibility:visible!important;display:block!important}summary{font-weight:700}pre{white-space:pre-wrap;background:#f2f2f2;color:#111}.table-wrap{overflow:visible}tr,.node,.callout{break-inside:avoid}.diagram,.demo{break-inside:auto}h2,h3,h4,summary{break-after:avoid}p{orphans:3;widows:3}.tag{border:1px solid #bbb}header{padding-bottom:1rem}}
 /* Lecture 1: optional reliability calculator. */
+/* Lecture 2: scoped controls with static explanations for no-JS and print. */
+.js .llm-controls{display:block}
+.llm-demo{margin:1.5rem 0}
+.llm-demo h4{margin-top:0}
+.llm-controls label{display:block;margin-top:.7rem;font-weight:600}
+.llm-controls input,.llm-controls select{font:inherit;max-width:100%;min-height:44px;accent-color:var(--green)}
+.llm-controls input[type=range]{display:block;width:100%}
+.llm-controls input[type=number],.llm-controls select{width:100%;min-width:0;padding:.3rem .5rem;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px}
+.llm-controls :is(input,select):focus-visible{outline:3px solid #397db6;outline-offset:3px}
+.llm-controls .button{margin:.5rem .3rem .2rem 0}
+.llm-input-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:.5rem 1rem}
+.llm-bar{display:block;height:12px;background:var(--line);border-radius:3px;overflow:hidden}
+.llm-bar>span{display:block;height:100%;background:var(--green)}
+.llm-probability{font-variant-numeric:tabular-nums}
+@media print{.llm-controls{display:none!important}}
 .js .reliability-controls{display:block}
 .reliability-controls label{display:block;margin-top:.8rem;font-weight:600}
 .reliability-controls input{display:block;width:100%;min-height:44px;accent-color:var(--green)}
