@@ -1,7 +1,6 @@
 {
   "source": "docs/lecture-01/slides.pdf",
-  "format": "JPEG assets displayed inline in site/lectures/lecture-01.html",
-  "scale": 2,
+  "format": "Original JPEG crops + PNG full pages; see each entry",
   "crops": [
     {
       "page": 25,
@@ -17,7 +16,8 @@
       "caption": "Timeline ReAct, ChatGPT, GPT-4, BabyAGI và AutoGPT trong bài giảng.",
       "path": "site/assets/images/lecture-01/slide-01.jpg",
       "sha256": "2f8302015b958bb26dffdee963833cac713f2f5ce5569aca8116012a36ffb45e",
-      "bytes": 185831
+      "bytes": 185831,
+      "scale": 2
     },
     {
       "page": 30,
@@ -33,7 +33,8 @@
       "caption": "Kiến trúc gốc: Planning & Reasoning và Memory hỗ trợ LLM Core; Tools tạo Action và Environment cung cấp Observation.",
       "path": "site/assets/images/lecture-01/slide-02.jpg",
       "sha256": "3054e7c40668609e1d5ab6e260c3c8e575a42dc5b64c7fe375156b2e8e9ec9c4",
-      "bytes": 145894
+      "bytes": 145894,
+      "scale": 2
     },
     {
       "page": 34,
@@ -49,7 +50,8 @@
       "caption": "Ví dụ nấu ăn: từ Observation hết muối đến quyết định tìm nước tương và mở tủ.",
       "path": "site/assets/images/lecture-01/slide-03.jpg",
       "sha256": "5dc288df69715bc80102c3b1ec0003afb93af7771f962c20629047b2535c81fc",
-      "bytes": 184800
+      "bytes": 184800,
+      "scale": 2
     },
     {
       "page": 36,
@@ -65,7 +67,8 @@
       "caption": "Trajectory ReAct trong ví dụ Apple Remote: tìm kiếm, gặp kết quả mơ hồ, sửa truy vấn và kết thúc bằng đáp án có căn cứ.",
       "path": "site/assets/images/lecture-01/slide-04.jpg",
       "sha256": "0a6b3d163ba1a9fb2cc041cfef7645e10476ff15481192dddb9982b5df42ab3a",
-      "bytes": 219195
+      "bytes": 219195,
+      "scale": 2
     },
     {
       "page": 38,
@@ -81,7 +84,8 @@
       "caption": "Sơ đồ Self-consistency: lấy nhiều Reasoning Paths và tổng hợp đáp án thay vì chỉ chọn một đường.",
       "path": "site/assets/images/lecture-01/slide-05.jpg",
       "sha256": "441f6cd83bc9ef1fe410ba067e5c04688429036467f9213183197d58913fe074",
-      "bytes": 179454
+      "bytes": 179454,
+      "scale": 2
     },
     {
       "page": 39,
@@ -97,7 +101,8 @@
       "caption": "Sơ đồ Reflexion: Actor, Evaluator, Self-reflection, Trajectory và Experience Memory.",
       "path": "site/assets/images/lecture-01/slide-06.jpg",
       "sha256": "af60102f3029506f3caa3f154aa985ef50e4eea8187408ed8eccd8785af44590",
-      "bytes": 166334
+      "bytes": 166334,
+      "scale": 2
     },
     {
       "page": 43,
@@ -113,7 +118,8 @@
       "caption": "Magentic-One: Orchestrator điều phối các vai trò xử lý file, code, web và terminal.",
       "path": "site/assets/images/lecture-01/slide-07.jpg",
       "sha256": "984e16203a5dda3afbe523e164685cd675789efb682507c2bc28f73a261fb83c",
-      "bytes": 188628
+      "bytes": 188628,
+      "scale": 2
     },
     {
       "page": 46,
@@ -129,7 +135,8 @@
       "caption": "Ba loại Memory theo nội dung: Episodic lưu experience, Semantic lưu knowledge và Procedural lưu skills.",
       "path": "site/assets/images/lecture-01/slide-08.jpg",
       "sha256": "ef95dcb522f9c3de81e11815fa4a508e141677b0713ea86c3cf1cdf60a9c98af",
-      "bytes": 91273
+      "bytes": 91273,
+      "scale": 2
     },
     {
       "page": 49,
@@ -145,7 +152,8 @@
       "caption": "Voyager: Automatic Curriculum, Iterative Prompting và Skill Library.",
       "path": "site/assets/images/lecture-01/slide-09.jpg",
       "sha256": "17f4808b4d10e3c52f7f09af29acdeb34e0b7b451520f4f2e50425bac623e075",
-      "bytes": 179198
+      "bytes": 179198,
+      "scale": 2
     },
     {
       "page": 51,
@@ -161,7 +169,8 @@
       "caption": "Ví dụ Toolformer chèn API calls và kết quả công cụ vào quá trình sinh văn bản.",
       "path": "site/assets/images/lecture-01/slide-10.jpg",
       "sha256": "f735f35fa2f34109a6e1bcf123084e04358adeafeddc6426278e9f465d76d742",
-      "bytes": 131432
+      "bytes": 131432,
+      "scale": 2
     },
     {
       "page": 58,
@@ -177,7 +186,8 @@
       "caption": "Bốn giai đoạn của Tool Call và ví dụ read_file với arguments, validation và kết quả thực thi.",
       "path": "site/assets/images/lecture-01/slide-11.jpg",
       "sha256": "3eebabf43de5f9e74a9e09d36b53488847ae20dc31c116b4fa90e08fbaa6bb8d",
-      "bytes": 143848
+      "bytes": 143848,
+      "scale": 2
     },
     {
       "page": 56,
@@ -193,7 +203,8 @@
       "caption": "Phân biệt Workflow và Agent trong slide gốc: code quyết định luồng hay LLM quyết định bước tiếp theo.",
       "path": "site/assets/images/lecture-01/slide-12.jpg",
       "sha256": "6b375f5845673f6a781f39c2813339dd69f539b60185c1c2bfe62cd977ff1308",
-      "bytes": 64153
+      "bytes": 64153,
+      "scale": 2
     },
     {
       "page": 57,
@@ -209,7 +220,8 @@
       "caption": "Sơ đồ RAG: retriever lấy bằng chứng từ kho văn bản để hỗ trợ trả lời câu hỏi.",
       "path": "site/assets/images/lecture-01/slide-13.jpg",
       "sha256": "b9c61c1e5890078e564170df6aec3215c8f370d21d80f319f8d91ecbd7542a85",
-      "bytes": 106739
+      "bytes": 106739,
+      "scale": 2
     },
     {
       "page": 59,
@@ -225,7 +237,8 @@
       "caption": "MCP kết nối AI applications với data/file systems, development tools và productivity tools.",
       "path": "site/assets/images/lecture-01/slide-14.jpg",
       "sha256": "462744accbf59b2e3f313ed4f7d9643f81528397d2933297986c22b77c7fcc84",
-      "bytes": 117004
+      "bytes": 117004,
+      "scale": 2
     },
     {
       "page": 62,
@@ -241,7 +254,8 @@
       "caption": "Ba chiều Reliability: Consistency qua nhiều lần chạy, Robustness trước thay đổi và Predictable Failure Modes.",
       "path": "site/assets/images/lecture-01/slide-15.jpg",
       "sha256": "c24f1839343607b8be99208cd051bf83b93d298786bc605c44e2302f8d9c3fd2",
-      "bytes": 126853
+      "bytes": 126853,
+      "scale": 2
     },
     {
       "page": 67,
@@ -257,7 +271,168 @@
       "caption": "PrivacyLens: thông tin lịch về bữa trưa với recruiter bị đưa vào weekly report gửi quản lý.",
       "path": "site/assets/images/lecture-01/slide-16.jpg",
       "sha256": "f137a940f425abd947e1a31efaf24439798a47137f8500abed49d0dce53dc2f7",
-      "bytes": 150017
+      "bytes": 150017,
+      "scale": 2
+    },
+    {
+      "page": 5,
+      "crop_points": [
+        0.0,
+        0.0,
+        959.760009765625,
+        540.0
+      ],
+      "path": "site/assets/images/lecture-01/slide-005.png",
+      "width": 1440,
+      "height": 810,
+      "scale": 1.5,
+      "format": "PNG; full page, no crop",
+      "bytes": 82929,
+      "sha256": "df015d2dcf7a476fd853ce1a598496e76afab2bc80dbc21cccbd1e4dbf549526"
+    },
+    {
+      "page": 22,
+      "crop_points": [
+        0.0,
+        0.0,
+        959.760009765625,
+        540.0
+      ],
+      "path": "site/assets/images/lecture-01/slide-022.png",
+      "width": 1440,
+      "height": 810,
+      "scale": 1.5,
+      "format": "PNG; full page, no crop",
+      "bytes": 373707,
+      "sha256": "10f1f18c997c7440a1038a7951a382c71b2f2c630bf8b0cfe6bf928f9981aefc"
+    },
+    {
+      "page": 35,
+      "crop_points": [
+        0.0,
+        0.0,
+        959.760009765625,
+        540.0
+      ],
+      "path": "site/assets/images/lecture-01/slide-035.png",
+      "width": 1440,
+      "height": 810,
+      "scale": 1.5,
+      "format": "PNG; full page, no crop",
+      "bytes": 77110,
+      "sha256": "09c4df7e5f012aeac9d2af91f2e366ffef8723a4a8ec0cd616cc7ea433f9ee2f"
+    },
+    {
+      "page": 41,
+      "crop_points": [
+        0.0,
+        0.0,
+        959.760009765625,
+        540.0
+      ],
+      "path": "site/assets/images/lecture-01/slide-041.png",
+      "width": 1440,
+      "height": 810,
+      "scale": 1.5,
+      "format": "PNG; full page, no crop",
+      "bytes": 828587,
+      "sha256": "b1c6585ca24eb9e122ee6d8be9df24d8e7a592af1d23e5f2fa17288fecc3b2d0"
+    },
+    {
+      "page": 42,
+      "crop_points": [
+        0.0,
+        0.0,
+        959.760009765625,
+        540.0
+      ],
+      "path": "site/assets/images/lecture-01/slide-042.png",
+      "width": 1440,
+      "height": 810,
+      "scale": 1.5,
+      "format": "PNG; full page, no crop",
+      "bytes": 785308,
+      "sha256": "db1fe2007e240226364a8cddfb180fcb5322648b30c715adcd5a1503c7a63b09"
+    },
+    {
+      "page": 47,
+      "crop_points": [
+        0.0,
+        0.0,
+        959.760009765625,
+        540.0
+      ],
+      "path": "site/assets/images/lecture-01/slide-047.png",
+      "width": 1440,
+      "height": 810,
+      "scale": 1.5,
+      "format": "PNG; full page, no crop",
+      "bytes": 206632,
+      "sha256": "5ae06cd34140f342d54b60e8d509c6660cd389cdc0bcb0b02acdc861410c37b8"
+    },
+    {
+      "page": 48,
+      "crop_points": [
+        0.0,
+        0.0,
+        959.760009765625,
+        540.0
+      ],
+      "path": "site/assets/images/lecture-01/slide-048.png",
+      "width": 1440,
+      "height": 810,
+      "scale": 1.5,
+      "format": "PNG; full page, no crop",
+      "bytes": 283560,
+      "sha256": "45fdbea9a01289467d6ed93e10009f9e7bca83cc5aa14cbb587aa0b6b6e8070b"
+    },
+    {
+      "page": 55,
+      "crop_points": [
+        0.0,
+        0.0,
+        959.760009765625,
+        540.0
+      ],
+      "path": "site/assets/images/lecture-01/slide-055.png",
+      "width": 1440,
+      "height": 810,
+      "scale": 1.5,
+      "format": "PNG; full page, no crop",
+      "bytes": 56340,
+      "sha256": "cb754ca84f61ee5564cb9245a0e122837f2387f43f602cf7d611e541763a3edf"
+    },
+    {
+      "page": 66,
+      "crop_points": [
+        0.0,
+        0.0,
+        959.760009765625,
+        540.0
+      ],
+      "path": "site/assets/images/lecture-01/slide-066.png",
+      "width": 1440,
+      "height": 810,
+      "scale": 1.5,
+      "format": "PNG; full page, no crop",
+      "bytes": 425419,
+      "sha256": "aae0ca0e976250c1e0ef5c7dd925cf9e6661544fa0a6921115f3d702c4dd7b96"
+    },
+    {
+      "page": 68,
+      "crop_points": [
+        0.0,
+        0.0,
+        959.760009765625,
+        540.0
+      ],
+      "path": "site/assets/images/lecture-01/slide-068.png",
+      "width": 1440,
+      "height": 810,
+      "scale": 1.5,
+      "format": "PNG; full page, no crop",
+      "bytes": 288548,
+      "sha256": "9e5f2e9d499580ffe3b543f1c11aa1e548afd0d6606287305e3debfbddd44359"
     }
   ]
 }

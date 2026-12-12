@@ -12,16 +12,20 @@ Trang chủ có sơ đồ Observe → Decide → Act tương tác, danh mục t�
 
 | Bài | Nguồn gốc | Giáo trình | Trang đọc |
 | --- | --- | --- | --- |
-| 01 · Introduction — What Are Agentic Systems | [Slide, 71 trang](docs/lecture-01/slides.pdf) · [Transcript](docs/lecture-01/transcript.txt) | [lecture-01.md](content/lecture-01.md) | [Mở bài](site/lectures/lecture-01.html) |
-| 02 · LLMs for Builders — Context Engineering | [Slide, 176 trang](docs/lecture-02/slides.pdf) · [Transcript](docs/lecture-02/transcript.txt) | [lecture-02.md](content/lecture-02.md) | [Mở bài](site/lectures/lecture-02.html) |
+| 01 · Introduction — What Are Agentic Systems | [Slide, 71 trang](docs/lecture-01/slides.pdf) | [lecture-01.md](content/lecture-01.md) | [Mở bài](site/lectures/lecture-01.html) |
+| 02 · LLMs for Builders — Context Engineering | [Slide, 176 trang](docs/lecture-02/slides.pdf) | [lecture-02.md](content/lecture-02.md) | [Mở bài](site/lectures/lecture-02.html) |
 
-Bài 1 có 14 phần, 16 hình trích, source map, 587 đoạn transcript đã tách nhiễu và văn bản trích xuất của 71 trang. Transcript sạch còn lỗi ASR và đoạn không nghe rõ; chưa phải bản hiệu đính hoàn chỉnh.
+Bài 1 và bài 2 có nút mở video bài giảng gốc trên YouTube ở đầu bài và liên kết trong phần nguồn. Các trang bài học và mục lục không cung cấp liên kết mở transcript; file raw và bản xử lý vẫn được giữ để đối chiếu nội bộ.
+
+Bài 1 có 14 phần, 26 hình slide, source map, 587 đoạn transcript đã tách nhiễu và văn bản trích xuất của 71 trang. Transcript sạch còn lỗi ASR và đoạn không nghe rõ; chưa phải bản hiệu đính hoàn chỉnh.
 
 Bài 1 được bổ sung Engineering Extension ngày 11/12/2026: Harness và điều kiện dừng, memory lifecycle, authorization/retry, rubric Evals, calculator xác suất minh họa và [lab Harness offline](labs/lecture-01/README.md). Lab dùng Python 3.9+ và thư viện chuẩn, không cần API key; người đọc giáo trình không cần cài Python. Model/tool trong lab là giả lập, chưa phải LLM đọc tài liệu thật. Các phần này được gắn nhãn biên soạn thêm, không gán cho Stanford.
 
-Bài 2 được biên soạn ngày 11/12/2026: 15 phần, 20 hình slide, giải thích Sampling, Transformer/Attention, Training, Inference, Structured I/O và Context Engineering; có ví dụ xuyên suốt, Q&A, bài tập và đáp án. Đã tách 728 đoạn transcript tới 01:17:47, lưu số dòng raw; chưa hiệu đính audio. Đính chính Temperature và cơ số log của loss. Xem [source map](notes/lecture-02/source-map.md), [research](notes/lecture-02/research.md), [review](notes/lecture-02/review.md).
+Bài 2 được biên soạn ngày 11/12/2026: 15 phần, 37 hình slide, giải thích Sampling, Transformer/Attention, Training, Inference, Structured I/O và Context Engineering; có ví dụ xuyên suốt, Q&A, bài tập và đáp án. Đã tách 728 đoạn transcript tới 01:17:47, lưu số dòng raw; chưa hiệu đính audio. Đính chính Temperature và cơ số log của loss. Xem [source map](notes/lecture-02/source-map.md), [research](notes/lecture-02/research.md), [review](notes/lecture-02/review.md).
 
-Build hiện kiểm tra 3 trang HTML và SHA-256 của 40 file raw/ảnh. Bài 2 đã kiểm tra trên Edge ở desktop/mobile, phóng to đủ 20 ảnh, bàn phím, đáp án, nội dung khi tắt JavaScript và chế độ in; chưa rà từng trang PDF in hoặc tái lập benchmark model.
+Review sử dụng slide ngày 12/12/2026 bổ sung 10 hình ở bài 1 và 17 hình ở bài 2, kèm hướng dẫn đọc và câu hỏi tự kiểm tra. Xem [review hình bài 1](notes/lecture-01/slide-usage-review.md), [review hình bài 2](notes/lecture-02/slide-usage-review.md) và quy tắc trong [CLAUDE.md](CLAUDE.md).
+
+Build hiện kiểm tra 3 trang HTML và SHA-256 của 67 file raw/ảnh. Lượt review 12/12/2026 đã kiểm tra trên Edge: tải và phóng to/đóng đủ 63 ảnh của hai bài, bàn phím, không tràn ngang ở 360/390/768/1440px, ảnh/hướng dẫn khi tắt JavaScript và CSS print. Chưa rà từng trang PDF in, dùng screen reader hoặc tái lập benchmark model.
 
 ## Cấu trúc
 

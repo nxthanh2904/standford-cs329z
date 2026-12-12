@@ -36,3 +36,8 @@ Mốc thời gian căn cứ lời giảng, không chỉ chapter trong mô tả. 
 ## Phạm vi gộp hoặc không mở rộng
 
 Các trang chuyển phần, lịch sử N-gram/RNN/LSTM và animation dựng Attention được gộp để giữ mạch đọc; giảng viên cũng không đi sâu lịch sử. Hình benchmark chỉ minh họa điều kiện thí nghiệm tại bài giảng, không khuyến nghị mua/chọn sản phẩm theo thứ hạng. Các recipe model ở 90, 142–144 được tóm tắt ở mức ý tưởng hybrid/reward/budget/distillation; chưa kiểm tra độc lập paper/release tương ứng. Slide 105 là mẫu dữ liệu, không sao chép toàn bộ forum/article vào giáo trình. Không xác nhận nguyên nhân sự cố email bằng nguồn mạng xã hội. Tất cả ví dụ agent kiểm kê bản tin, bảng ablation và bài tập trong giáo trình là biên soạn thêm.
+
+
+## Bổ sung hình tại chỗ — 12/12/2026
+
+Đối chiếu vị trí và vai trò từng hình mới tại [slide-usage-review.md](slide-usage-review.md). Hình được xem trực tiếp từ PDF gốc; hướng dẫn đọc và câu hỏi cạnh hình là Diễn giải, không gán cho giảng viên. Giữ các đính chính và giới hạn nguồn hiện có. Metadata render và integrity ở slide-crops.json; có thể tái tạo các hình bổ sung bằng `notes/render_additional_slides.py`. Không mở rộng phạm vi xác minh paper hoặc audio trong lượt review này.

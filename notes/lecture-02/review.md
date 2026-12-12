@@ -39,3 +39,22 @@ Ngày: 11/12/2026. Bản biên soạn đầu tiên. Kết quả build và kiểm
 ## Giới hạn còn lại
 
 Chưa hiệu đính audio hoặc xác minh các câu hỏi `[INAUDIBLE]`; chưa xem riêng toàn bộ 176 khung hình. Chưa benchmark model/harness, chưa kiểm tra trình duyệt khác Edge hoặc dùng screen reader. Các giới hạn nguồn và điều kiện của kết quả nghiên cứu được giữ trong bài, không gán trạng thái “đã tái lập”.
+
+
+## Cập nhật liên kết — 12/12/2026
+
+- Bỏ liên kết transcript khỏi bài học và template/builder, giữ nguyên file nguồn. README bỏ liên kết transcript trong bảng bài học.
+- Thêm video YouTube do người dùng cung cấp vào nhóm nút đầu bài và phần nguồn. URL giữ nguyên video ID, bỏ tham số feature.
+- Build và --check PASS: 3 trang HTML, local links/anchors/assets hợp lệ, SHA-256 của 40 file raw/ảnh đúng. Build lặp ở lượt bỏ transcript cho kết quả giống hệt.
+- HTMLParser xác nhận hai liên kết video đúng ID ở mỗi bài và không còn liên kết transcript.
+- Chưa phát video hoặc kiểm tra giao diện bằng trình duyệt trong các lượt chỉnh liên kết này.
+
+
+## Review nội dung và tăng sử dụng slide — 12/12/2026
+
+- Rà mạch cơ chế, ví dụ, sự phân biệt nội dung nguồn/diễn giải và giới hạn; chi tiết lựa chọn hình và các điểm kỹ thuật cần giữ đúng ở [slide-usage-review.md](slide-usage-review.md). Đây là review theo học liệu trong repo, không xác minh lại toàn bộ nghiên cứu ngoài hoặc audio.
+- Bài hiện có 37 hình. Hình mới có hướng dẫn đọc và câu hỏi; mọi hình, cả cũ lẫn mới, có kích thước, alt, nút phóng to và link tới đúng trang PDF. Giữ bytes ảnh cũ và raw.
+- Build/--check PASS: 3 HTML, local links/anchors/assets, SHA-256 của 67 raw/ảnh. Kiểm tra metadata của từng figure, không còn transcript href; render/build lặp không đổi. Script render và script chuẩn bị nguồn parse được.
+- Edge headless: tải/giải mã và mở/đóng đủ 37 ảnh; đóng bằng nút hoặc Escape; Enter mở ảnh mới và focus quay về nút sau đóng. Không có JS page error. Không tràn ngang ở 360/390/768/1440px; đã xem screenshot mẫu desktop 1440px và mobile 390px (bài 1: Semantic Memory; bài 2: Attention).
+- Tắt JavaScript: hình mới và hướng dẫn vẫn hiển thị. CSS print: hình còn hiển thị, nút phóng to ẩn. Chưa xuất/rà từng trang PDF in; chưa thử screen reader hoặc trình duyệt khác Edge. Kết quả có cấu trúc ở [slide-browser-review.json](slide-browser-review.json).
+- Thêm quy tắc lựa chọn, vị trí, cách giải thích và kiểm tra slide trong CLAUDE.md; authoring.md dẫn tới quy tắc này.

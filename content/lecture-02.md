@@ -5,7 +5,7 @@
 <h1>Hiểu LLM để xây<br>Agent hiệu quả<span>LLMs for Builders · Context Engineering</span></h1>
 <p class="lead">Mỗi quyết định của Agent bắt đầu bằng một lần sinh token. Hiểu cách mô hình tính xác suất, đọc context, được huấn luyện và chạy inference giúp bạn thiết kế vòng lặp có căn cứ: chọn thông tin nào, chờ bao lâu, kiểm tra đầu ra ra sao và khi nào cần thêm computation.</p>
 <div class="meta"><span>Bài giảng: Michael Ryan</span><span>Slide: 176 trang</span><span>Transcript: khoảng 78 phút</span></div>
-<div class="actions"><a class="button primary" href="#dinh-huong">Bắt đầu bài học</a><a class="button" href="../docs/lecture-02/slides.pdf">Slide gốc</a><button class="button js-only" id="print-page" type="button">In / Lưu PDF</button></div>
+<div class="actions"><a class="button primary" href="#dinh-huong">Bắt đầu bài học</a><a class="button" href="../docs/lecture-02/slides.pdf">Slide gốc</a><a class="button" href="https://www.youtube.com/watch?v=Vr1NzH8bT44">Video gốc trên YouTube</a><button class="button js-only" id="print-page" type="button">In / Lưu PDF</button></div>
 <p class="subtle">Biên soạn độc lập bằng tiếng Việt. Metadata mô tả raw ghi thu hình 28/09/2026 và đăng 11/11/2026; chưa kiểm chứng độc lập hai ngày này. Transcript còn lỗi ASR và câu hỏi không nghe rõ. Các nhãn “Diễn giải”, “Nghiên cứu bổ sung” và “Bài tập tự học” chỉ phần biên soạn thêm.</p>
 </header>
 
@@ -18,6 +18,14 @@
 [Lecture 1](../site/lectures/lecture-01.html) phân rã Agent thành LLM Core, Reasoning, Memory, Tools và Environment. Bài này mở hộp LLM Core. Bạn không cần tự huấn luyện foundation model để xây Agent, nhưng cần hiểu những giới hạn mà kiến trúc và training đặt lên cách sử dụng nó.
 
 Michael Ryan dùng ba tầng để định hướng: **LLM Engineering** gồm data, architecture, pretraining, post-training và hạ tầng; **LLM Adaptation** gồm fine-tuning, distillation, in-context learning, LoRA; **Applications** gồm chatbots, RAG và agents. Đây là sơ đồ giảng viên đề xuất để phân chia công việc. CS329Z chủ yếu làm việc ở tầng Applications và dùng hiểu biết các tầng bên dưới để lựa chọn thiết kế.
+
+<figure class="slide-excerpt" id="slide-added-002">
+<img src="../site/assets/images/lecture-02/slide-002.png" width="1536" height="864" loading="lazy" decoding="async" alt="LLM Stack: Engineering, Adaptation và Applications; CS329Z tập trung vào tầng xây ứng dụng.">
+<figcaption><span class="tag">Slide gốc · trang 2</span> LLM Stack: Engineering, Adaptation và Applications; CS329Z tập trung vào tầng xây ứng dụng.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=2">Mở trang PDF 2</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-002" aria-label="Phóng to slide trang 2">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Đọc từ nền kiến trúc, dữ liệu và compute lên adaptation rồi agents ở đỉnh. Các đường màu là phạm vi môn học trong sơ đồ giảng viên, không là ranh giới cứng của kỹ thuật. Tự phân loại: đổi context và fine-tune weights nằm ở đâu?</p>
 
 Sau bài này, hãy tự kiểm tra xem bạn có thể:
 
@@ -53,6 +61,14 @@ log P(x₁, …, xₙ) = Σᵢ log P(xᵢ | x&lt;ᵢ)</code></pre>
 
 Mỗi bước trả một phân phối trên **vocabulary**. Hệ thống chọn token tiếp theo, nối nó vào prefix rồi tính tiếp. Ví dụ trong bài là “The class was about …”. Token đã chọn làm thay đổi điều kiện cho tất cả các bước sau; vì vậy một lựa chọn sớm có thể đưa câu trả lời sang hướng khác.
 
+<figure class="slide-excerpt" id="slide-added-008">
+<img src="../site/assets/images/lecture-02/slide-008.png" width="1536" height="864" loading="lazy" decoding="async" alt="Phân rã xác suất câu thành các xác suất token có điều kiện theo prefix.">
+<figcaption><span class="tag">Slide gốc · trang 8</span> Phân rã xác suất câu thành các xác suất token có điều kiện theo prefix.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=8">Mở trang PDF 8</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-008" aria-label="Phóng to slide trang 8">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Theo từng hàng: prefix dài thêm một token thì điều kiện bên phải dấu gạch cũng đổi. Dấu nhân ở cuối ghép các xác suất, không chấm độ đúng của câu. Đâu là lý do dùng tổng log probabilities khi chuỗi dài?</p>
+
 **Token không đồng nhất với từ.** Tokenizer có thể tách một từ thành nhiều mảnh, hoặc có token cho dấu câu/khoảng trắng. Độ dài context tính bằng token của tokenizer cụ thể; không thể lấy số từ tiếng Việt làm số token chính xác. Con số vocabulary 128k trong Q&A là ví dụ, không là thuộc tính của mọi LLM.
 
 Để tính xác suất chuỗi dài, cộng log probabilities thường ổn định hơn nhân trực tiếp nhiều số rất nhỏ. Điều đó không biến xác suất thành điểm đúng sai: một câu quen thuộc nhưng sai vẫn có thể có xác suất cao.
@@ -74,6 +90,14 @@ Trong Q&A, giảng viên nhấn mạnh ranh giới không nên hiểu cứng. T�
 <p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-02/slides.pdf#page=14">Slide 14–23</a> · Transcript 07:47–15:56</p>
 
 LM tính scores, còn decoding strategy quyết định chọn token nào. Cùng weights và prefix có thể tạo các chuỗi khác nhau nếu cách sample khác nhau.
+
+<figure class="slide-excerpt" id="slide-added-018">
+<img src="../site/assets/images/lecture-02/slide-018.png" width="1536" height="864" loading="lazy" decoding="async" alt="Các nhánh token sau prefix: Greedy và sampling có thể chọn những đường khác nhau.">
+<figcaption><span class="tag">Slide gốc · trang 18</span> Các nhánh token sau prefix: Greedy và sampling có thể chọn những đường khác nhau.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=18">Mở trang PDF 18</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-018" aria-label="Phóng to slide trang 18">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> So token be có xác suất lớn nhất với begin được khoanh màu. Đi theo nhánh khác thay đổi prefix cho bước sau. Hình chưa chỉ ra một ngưỡng Top-p hay k cụ thể; dùng bảng và ví dụ số bên dưới để tự tính tập ứng viên.</p>
 
 <div class="table-wrap" markdown="1">
 
@@ -100,7 +124,7 @@ T lớn hơn: phân phối thường phẳng hơn</code></pre>
 
 <div class="callout warning"><p><strong>Đính chính nguồn:</strong> slide 20 ghi “chia probabilities cho T rồi normalize”. Chia đồng đều như vậy sẽ triệt tiêu T và không đổi phân phối. Transcript 10:11–10:18 có nhắc logits; giáo trình dùng công thức trên. T=0 không thay trực tiếp vào phép chia; Greedy có thể được xem là giới hạn khi maximum là duy nhất. Nguồn đối chiếu: <a href="https://huggingface.co/blog/mlabonne/decoding-strategies">Decoding Strategies — Maxime Labonne</a>.</p></div>
 
-<figure class="slide-excerpt" id="slide-20"><img src="../site/assets/images/lecture-02/slide-020.png" loading="lazy" alt="Slide Temperature minh họa phân phối nhọn ở T thấp và phẳng hơn ở T cao; câu mô tả phép chia có lỗi được đính chính trong bài."><figcaption><span class="tag">Slide 20</span>Hình trực giác về Temperature; đọc cùng đính chính công thức ngay trên. Nguồn hình gốc ghi trong slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-20">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-20"><img src="../site/assets/images/lecture-02/slide-020.png" width="1536" height="864" loading="lazy" decoding="async" alt="Slide Temperature minh họa phân phối nhọn ở T thấp và phẳng hơn ở T cao; câu mô tả phép chia có lỗi được đính chính trong bài."><figcaption><span class="tag">Slide 20</span>Hình trực giác về Temperature; đọc cùng đính chính công thức ngay trên. Nguồn hình gốc ghi trong slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-20">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=20">Mở trang PDF 20</a>.</span></figcaption></figure>
 
 ### Những câu hỏi từ lớp
 
@@ -126,6 +150,14 @@ Sau lược sử N-gram, neural LM và RNN/LSTM, bài tập trung vào Transform
 
 Token ID được ánh xạ thành vector bởi embedding table. Vector được kết hợp với thông tin vị trí, rồi đi qua nhiều Transformer Blocks. Mỗi block cập nhật biểu diễn của token dựa vào những token nó được phép nhìn.
 
+<figure class="slide-excerpt" id="slide-added-030">
+<img src="../site/assets/images/lecture-02/slide-030.png" width="1536" height="864" loading="lazy" decoding="async" alt="Token embeddings được cộng với Positional Embedding trước các khối xử lý.">
+<figcaption><span class="tag">Slide gốc · trang 30</span> Token embeddings được cộng với Positional Embedding trước các khối xử lý.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=30">Mở trang PDF 30</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-030" aria-label="Phóng to slide trang 30">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Đọc từ token ID dưới cùng lên vector và dấu cộng với vector vị trí. Đừng nhầm dấu cộng này với causal mask. Nếu đổi thứ tự hai token, thông tin vị trí và các prefix mà chúng được nhìn sẽ thay đổi thế nào?</p>
+
 **Causal Mask** trả lời “vị trí này được truy cập vị trí nào?”, còn **Positional Information** giúp biểu diễn quan hệ thứ tự/khoảng cách. Chúng có vai trò khác nhau. Trong Q&A 24:18–26:18, lớp cũng lưu ý causal mask đã chứa một ít thông tin thứ tự qua cấu trúc truy cập; vì thế nói model hoàn toàn không thể biết thứ tự nếu không thêm position là quá tuyệt đối. Bài dùng position như cơ chế cung cấp tín hiệu trực tiếp, hữu ích cho học và tổng quát hóa.
 
 ### Theo dấu Q, K, V
@@ -145,19 +177,35 @@ Nếu `X` có n hàng và d chiều, Q/K có thể có n hàng và d_k chiều. 
 
 Causal Mask chặn nhìn về tương lai khi dự đoán token tiếp theo. Nhờ vậy có thể tính trên toàn chuỗi training đã biết mà vẫn buộc từng vị trí chỉ dùng prefix hợp lệ. Chia cho **√d_k** giúp kiểm soát độ lớn dot products trước softmax; không phải chia cho toàn bộ chiều dài context.
 
-<figure class="slide-excerpt" id="slide-37"><img src="../site/assets/images/lecture-02/slide-037.png" loading="lazy" alt="Các projection WQ, WK, WV từ vector token tạo QKV; ma trận score có causal mask tam giác."><figcaption><span class="tag">Slide 37</span>Theo dấu từ token lên Q/K/V rồi score. Vùng bị mask không được đóng góp vào Attention.<button class="button js-only enlarge-slide" type="button" data-slide="slide-37">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-37"><img src="../site/assets/images/lecture-02/slide-037.png" width="1536" height="864" loading="lazy" decoding="async" alt="Các projection WQ, WK, WV từ vector token tạo QKV; ma trận score có causal mask tam giác."><figcaption><span class="tag">Slide 37</span>Theo dấu từ token lên Q/K/V rồi score. Vùng bị mask không được đóng góp vào Attention.<button class="button js-only enlarge-slide" type="button" data-slide="slide-37">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=37">Mở trang PDF 37</a>.</span></figcaption></figure>
+
+<figure class="slide-excerpt" id="slide-added-040">
+<img src="../site/assets/images/lecture-02/slide-040.png" width="1536" height="864" loading="lazy" decoding="async" alt="Một Attention head: Q/K tạo scores, scaling và softmax tạo trọng số, rồi trộn V.">
+<figcaption><span class="tag">Slide gốc · trang 40</span> Một Attention head: Q/K tạo scores, scaling và softmax tạo trọng số, rồi trộn V.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=40">Mở trang PDF 40</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-040" aria-label="Phóng to slide trang 40">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Theo mũi tên từ Q và K lên phép nhân, qua scaling/softmax, rồi nhân với V. So với slide 37: QK chưa phải đầu ra Attention. Tự kiểm tra: tensor nào có trọng số theo các vị trí và tensor nào mang thông tin được trộn?</p>
 
 ### Từ một head đến cả model
 
 **Multi-Head Attention** dùng nhiều bộ projections để biểu diễn các quan hệ khác nhau. Các đầu ra được concatenate rồi project về kích thước model. Không nên gán cứng mỗi head một chức năng ngôn ngữ: hình chỉ mô tả cách tính, không chứng minh head nào luôn chuyên một nhiệm vụ.
 
-<figure class="slide-excerpt" id="slide-48"><img src="../site/assets/images/lecture-02/slide-048.png" loading="lazy" alt="Nhiều Attention heads được nối và chiếu qua WO với residual connection."><figcaption><span class="tag">Slide 48</span>Nhiều heads cùng xử lý biểu diễn rồi hợp nhất. Sơ đồ giữ kích thước phù hợp để cộng residual.<button class="button js-only enlarge-slide" type="button" data-slide="slide-48">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-48"><img src="../site/assets/images/lecture-02/slide-048.png" width="1536" height="864" loading="lazy" decoding="async" alt="Nhiều Attention heads được nối và chiếu qua WO với residual connection."><figcaption><span class="tag">Slide 48</span>Nhiều heads cùng xử lý biểu diễn rồi hợp nhất. Sơ đồ giữ kích thước phù hợp để cộng residual.<button class="button js-only enlarge-slide" type="button" data-slide="slide-48">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=48">Mở trang PDF 48</a>.</span></figcaption></figure>
 
 Sau Attention là **Feed-Forward Network (FFN)** áp dụng cho từng vị trí. FFN thường gồm nhiều linear transformations và nonlinear activation; gọi nó chỉ là “một phép nhân ma trận” sẽ bỏ mất phần quan trọng. **Residual Connections** cộng biểu diễn cũ với phần cập nhật. **LayerNorm** chuẩn hóa đặc trưng theo thống kê và các tham số học được; không đồng nhất với ép vector có norm bằng 1.
 
+<figure class="slide-excerpt" id="slide-added-054">
+<img src="../site/assets/images/lecture-02/slide-054.png" width="1536" height="864" loading="lazy" decoding="async" alt="Một Transformer block gồm Attention, FFN, normalization và hai đường residual.">
+<figcaption><span class="tag">Slide gốc · trang 54</span> Một Transformer block gồm Attention, FFN, normalization và hai đường residual.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=54">Mở trang PDF 54</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-054" aria-label="Phóng to slide trang 54">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Theo nhánh chính đi lên, rồi theo hai đường vòng tới dấu cộng. FFN nhận biểu diễn đã qua Attention; residual mang biểu diễn trước phép cập nhật tới đầu ra tương ứng. Phân biệt một block ở đây với N blocks trong slide 60.</p>
+
 Xếp nhiều blocks, thêm normalization và **LM Head** để chiếu từ hidden representation sang scores trên vocabulary. Softmax biến scores thành phân phối cho bước decoding. Ở cuối prefix, phân phối tương ứng được dùng để chọn next token; sau đó vòng lặp tiếp tục.
 
-<figure class="slide-excerpt" id="slide-60"><img src="../site/assets/images/lecture-02/slide-060.png" loading="lazy" alt="Embedding và positional information qua N Transformer blocks, LayerNorm, LM Head và softmax trên vocabulary."><figcaption><span class="tag">Slide 60</span>Toàn bộ đường đi từ token đến phân phối dự đoán. Các trang 28–59 dựng từng khối của hình này.<button class="button js-only enlarge-slide" type="button" data-slide="slide-60">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-60"><img src="../site/assets/images/lecture-02/slide-060.png" width="1536" height="864" loading="lazy" decoding="async" alt="Embedding và positional information qua N Transformer blocks, LayerNorm, LM Head và softmax trên vocabulary."><figcaption><span class="tag">Slide 60</span>Toàn bộ đường đi từ token đến phân phối dự đoán. Các trang 28–59 dựng từng khối của hình này.<button class="button js-only enlarge-slide" type="button" data-slide="slide-60">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=60">Mở trang PDF 60</a>.</span></figcaption></figure>
 
 <p><span class="tag">Nghiên cứu bổ sung</span>Đối chiếu công thức scaling, masking và FFN với <a href="https://arxiv.org/html/1706.03762v7">Attention Is All You Need, §3</a>. Paper gốc dùng một bố trí normalization; sơ đồ bài giảng minh họa một bố trí khác. Không giả định mọi Decoder-only LM là bản sao nguyên kiến trúc 2017.</p>
 
@@ -171,7 +219,7 @@ Xếp nhiều blocks, thêm normalization và **LM Head** để chiếu từ hid
 
 Trong training hoặc prefill, toàn bộ input đã có sẵn. Self-Attention có thể tính các vị trí song song trong một layer, khác RNN phụ thuộc hidden state nối tiếp. Bảng trên slide 61 gọi đây là O(1) sequential operations theo chiều dài chuỗi. **Điều này không có nghĩa xử lý cả chuỗi tốn O(1) thời gian hoặc compute.** Ma trận n×n vẫn khiến phần Full Attention có chi phí cỡ O(n²d), với d là chiều biểu diễn liên quan.
 
-<figure class="slide-excerpt" id="slide-61"><img src="../site/assets/images/lecture-02/slide-061.png" loading="lazy" alt="Bảng so sánh complexity per layer và số sequential operations của self-attention và recurrence."><figcaption><span class="tag">Slide 61</span>Hai cột khác nhau: tổng công việc và độ phụ thuộc tuần tự. Bảng từ Attention Is All You Need.<button class="button js-only enlarge-slide" type="button" data-slide="slide-61">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-61"><img src="../site/assets/images/lecture-02/slide-061.png" width="1536" height="864" loading="lazy" decoding="async" alt="Bảng so sánh complexity per layer và số sequential operations của self-attention và recurrence."><figcaption><span class="tag">Slide 61</span>Hai cột khác nhau: tổng công việc và độ phụ thuộc tuần tự. Bảng từ Attention Is All You Need.<button class="button js-only enlarge-slide" type="button" data-slide="slide-61">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=61">Mở trang PDF 61</a>.</span></figcaption></figure>
 
 ### Linear Attention: thay lịch sử token bằng state
 
@@ -183,7 +231,15 @@ yₜ = qₜᵀ Sₜ
 
 Không phải lưu K/V của mọi token để tính lại tương tác; model cập nhật một state có kích thước không tăng theo n khi các chiều cố định. Đổi lại, nhiều thông tin phải cùng tồn tại trong state nén: một chi tiết hiếm có thể khó khôi phục khi context lớn.
 
-<figure class="slide-excerpt" id="slide-78"><img src="../site/assets/images/lecture-02/slide-078.png" loading="lazy" alt="Key và value của token mới tạo phần cập nhật cộng vào state S1 thành S2; query dùng state để sinh output."><figcaption><span class="tag">Slide 78</span>Cập nhật state qua token mới. Hình giúp sửa đoạn lời nói 31:33–31:41 bị lẫn Q/K: state gắn với K/V, query đọc state.<button class="button js-only enlarge-slide" type="button" data-slide="slide-78">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-added-070">
+<img src="../site/assets/images/lecture-02/slide-070.png" width="1536" height="864" loading="lazy" decoding="async" alt="Linear Attention ở token đầu: K/V tạo state S₁, Query đọc state để tạo output.">
+<figcaption><span class="tag">Slide gốc · trang 70</span> Linear Attention ở token đầu: K/V tạo state S₁, Query đọc state để tạo output.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=70">Mở trang PDF 70</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-070" aria-label="Phóng to slide trang 70">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Theo K và V vào S₁, sau đó theo Q tới phép nhân với state. Hình dùng quy ước row vectors, còn công thức trong bài dùng column vectors nên vị trí transpose có thể khác. So tiếp với slide 78 để thấy S₁ được cập nhật thành S₂, thay vì lưu thêm toàn bộ lịch sử K/V.</p>
+
+<figure class="slide-excerpt" id="slide-78"><img src="../site/assets/images/lecture-02/slide-078.png" width="1536" height="864" loading="lazy" decoding="async" alt="Key và value của token mới tạo phần cập nhật cộng vào state S1 thành S2; query dùng state để sinh output."><figcaption><span class="tag">Slide 78</span>Cập nhật state qua token mới. Hình giúp sửa đoạn lời nói 31:33–31:41 bị lẫn Q/K: state gắn với K/V, query đọc state.<button class="button js-only enlarge-slide" type="button" data-slide="slide-78">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=78">Mở trang PDF 78</a>.</span></figcaption></figure>
 
 <p><span class="tag">Nghiên cứu bổ sung</span><a href="https://arxiv.org/html/2006.16236v3">Transformers are RNNs, §3.2–3.3</a> dùng feature maps và thêm state chuẩn hóa. “Bỏ softmax” là bước minh họa đại số, không đủ định nghĩa mọi Linear Attention; kernel, gating và quy tắc cập nhật có thể khác. Không thể tùy ý bỏ softmax của model đã train mà cho rằng vẫn giữ hành vi.</p>
 
@@ -203,11 +259,11 @@ Trong decode có KV Cache, **một token mới** của Full Attention so với p
 
 Slide 84 dùng RULER để minh họa một số model giảm khả năng lấy “needle” khi chuỗi dài hơn. Hình so Llama2-7b, RWKV và Mamba trong cấu hình nghiên cứu đó. Mamba là State-Space Model; không nên gọi tất cả các kiến trúc recurrent này là cùng một thuật toán kernel Linear Attention.
 
-<figure class="slide-excerpt" id="slide-84"><img src="../site/assets/images/lecture-02/slide-084.png" loading="lazy" alt="Các ví dụ needle retrieval và biểu đồ accuracy theo sequence length cho ba model trong slide RULER."><figcaption><span class="tag">Slide 84</span>So sánh tại cấu hình của hình trích, không là bảng xếp hạng model hiện hành hay bằng chứng mọi Linear Attention luôn kém hơn.<button class="button js-only enlarge-slide" type="button" data-slide="slide-84">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-84"><img src="../site/assets/images/lecture-02/slide-084.png" width="1536" height="864" loading="lazy" decoding="async" alt="Các ví dụ needle retrieval và biểu đồ accuracy theo sequence length cho ba model trong slide RULER."><figcaption><span class="tag">Slide 84</span>So sánh tại cấu hình của hình trích, không là bảng xếp hạng model hiện hành hay bằng chứng mọi Linear Attention luôn kém hơn.<button class="button js-only enlarge-slide" type="button" data-slide="slide-84">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=84">Mở trang PDF 84</a>.</span></figcaption></figure>
 
 **Hybrid Attention** xen kẽ lớp cập nhật state nhanh với lớp có tương tác token rộng hơn; slide 88–90 minh họa hướng thiết kế này. Ý tưởng là phân bổ nơi cần truy cập lịch sử chi tiết. Tăng số lớp global có thể giúp một số retrieval tasks nhưng làm thay đổi chi phí; cần đo với workload thật.
 
-<figure class="slide-excerpt" id="slide-88"><img src="../site/assets/images/lecture-02/slide-088.png" loading="lazy" alt="Hybrid stack trộn DeltaNet với sliding-window hoặc global attention layers."><figcaption><span class="tag">Slide 88</span>Hai cách phối hợp lớp state và Attention. Nguồn hình: DeltaNet Explained — Songlin Yang, được ghi công trên slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-88">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-88"><img src="../site/assets/images/lecture-02/slide-088.png" width="1536" height="864" loading="lazy" decoding="async" alt="Hybrid stack trộn DeltaNet với sliding-window hoặc global attention layers."><figcaption><span class="tag">Slide 88</span>Hai cách phối hợp lớp state và Attention. Nguồn hình: DeltaNet Explained — Songlin Yang, được ghi công trên slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-88">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=88">Mở trang PDF 88</a>.</span></figcaption></figure>
 
 Slide 85 nhấn mạnh quan hệ giữa context length, position và dữ liệu training. Trong triển khai, giới hạn còn có thể đến từ memory và runtime. **Độ dài nhận được** khác **độ dài dùng hiệu quả**. Với Agent kiểm kê, hãy thử cả thông tin đầu/cuối tài liệu và câu hỏi phải tổng hợp nhiều file; một bài “tìm một mã” không kiểm tra được khả năng đếm toàn tập.
 
@@ -226,7 +282,7 @@ Training cần một loss để điều chỉnh weights. Với token ground trut
 
 Học bằng dữ liệu có sẵn cho model biết token thật ở prefix, thường gọi là **Teacher Forcing**. Khi inference, prefix dần chứa token do model tự sinh. Một quyết định sai có thể đưa nó đến context khác dữ liệu mẫu, nên loss thấp không đủ chứng minh agent trajectory dài luôn ổn định.
 
-<figure class="slide-excerpt" id="slide-99"><img src="../site/assets/images/lecture-02/slide-099.png" loading="lazy" alt="Slide gán xác suất 0.0124 cho token how và ghi loss bằng 1.907 với log không ghi cơ số."><figcaption><span class="tag">Slide 99</span>Ví dụ loss của token “how”. Số 1.907 khớp log cơ số 10; nếu dùng ln thì khoảng 4.390.<button class="button js-only enlarge-slide" type="button" data-slide="slide-99">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-99"><img src="../site/assets/images/lecture-02/slide-099.png" width="1536" height="864" loading="lazy" decoding="async" alt="Slide gán xác suất 0.0124 cho token how và ghi loss bằng 1.907 với log không ghi cơ số."><figcaption><span class="tag">Slide 99</span>Ví dụ loss của token “how”. Số 1.907 khớp log cơ số 10; nếu dùng ln thì khoảng 4.390.<button class="button js-only enlarge-slide" type="button" data-slide="slide-99">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=99">Mở trang PDF 99</a>.</span></figcaption></figure>
 
 <span class="tag">Diễn giải</span>Slide không ghi cơ số log. `−log₁₀(0.0124) ≈ 1.907`, còn `−ln(0.0124) ≈ 4.390`. Cả hai cùng tăng/giảm theo xác suất, nhưng khác đơn vị và hệ số. Khi so loss giữa hai hệ thống, phải thống nhất cơ số, tokenizer, cách mask và cách trung bình; không kết luận từ hai con số đứng riêng.
 
@@ -234,11 +290,19 @@ Học bằng dữ liệu có sẵn cho model biết token thật ở prefix, th�
 
 Pipeline trong bài gồm lấy HTML, trích text, nhận diện ngôn ngữ, lọc bằng quy tắc, lọc chất lượng bằng model và deduplication. Các bước có thể được tổ chức khác nhau tùy corpus. Decontamination còn quan tâm loại dữ liệu gây trùng với eval để tránh kết quả bị thổi phồng.
 
-<figure class="slide-excerpt" id="slide-103"><img src="../site/assets/images/lecture-02/slide-103.png" loading="lazy" alt="Sankey của pipeline DCLM: cleaning, deduplication, model filtering và tập cuối."><figcaption><span class="tag">Slide 103</span>Ví dụ DataComp-LM. Tỷ lệ giữ lại 1.4% trên hình tính theo số document ban đầu trong pipeline này; không là tỷ lệ token hay quy luật chung cho mọi dataset.<button class="button js-only enlarge-slide" type="button" data-slide="slide-103">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-103"><img src="../site/assets/images/lecture-02/slide-103.png" width="1536" height="864" loading="lazy" decoding="async" alt="Sankey của pipeline DCLM: cleaning, deduplication, model filtering và tập cuối."><figcaption><span class="tag">Slide 103</span>Ví dụ DataComp-LM. Tỷ lệ giữ lại 1.4% trên hình tính theo số document ban đầu trong pipeline này; không là tỷ lệ token hay quy luật chung cho mọi dataset.<button class="button js-only enlarge-slide" type="button" data-slide="slide-103">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=103">Mở trang PDF 103</a>.</span></figcaption></figure>
 
 Các mẫu ở slide 105 cho thấy ngay cả dữ liệu qua lọc vẫn gồm forum, bài viết ẩm thực và tài liệu lập trình. Tập lớn có độ đa dạng cao nhưng không đồng nhất với tri thức sạch đã được chuyên gia xác nhận. Model học từ distribution đó, bao gồm cả thói quen trình bày và nhiễu còn lại.
 
 **Data Mixing** chọn tỷ lệ giữa các nguồn/domain. Tỷ lệ tài liệu trong kho khác tỷ lệ được sample khi train. **Midtraining** tiếp tục điều chỉnh mixture về domain hoặc năng lực đích, chẳng hạn math, code hay long-context processing, để tạo cầu nối sang post-training. Q&A 51:52–52:34 thừa nhận ranh giới tên gọi không cứng: thay data distribution và learning-rate schedule có thể được mô tả khác nhau giữa nhóm nghiên cứu.
+
+<figure class="slide-excerpt" id="slide-added-109">
+<img src="../site/assets/images/lecture-02/slide-109.png" width="1536" height="864" loading="lazy" decoding="async" alt="Thay đổi data mix giữa Pretraining và Cooldown theo domain và quality band.">
+<figcaption><span class="tag">Slide gốc · trang 109</span> Thay đổi data mix giữa Pretraining và Cooldown theo domain và quality band.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=109">Mở trang PDF 109</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-109" aria-label="Phóng to slide trang 109">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> So cùng một hàng domain giữa hai nửa hình, rồi đọc các cột quality band. Hình minh họa thay đổi mixture, không cung cấp một công thức tỷ lệ tối ưu cho mọi model. Đổi mixture lúc train khác chọn tài liệu đưa vào context lúc inference ở điểm nào?</p>
 
 <span class="tag">Diễn giải</span>Đối với người xây Agent, bài học thực hành là kiểm tra model trên loại tài liệu của mình. Một model đọc văn xuôi tốt chưa chắc xử lý đúng bảng có cột ngày, log bị cắt hoặc cấu trúc file lạ. Đưa ví dụ trong context giúp thích nghi ở inference, nhưng không cập nhật weights như fine-tuning.
 
@@ -254,11 +318,19 @@ Các mẫu ở slide 105 cho thấy ngay cả dữ liệu qua lọc vẫn gồm 
 
 Trong quy trình **RLHF** được minh họa bằng InstructGPT, người gán nhãn xếp hạng các câu trả lời. Một Reward Model học dự đoán preference; RL điều chỉnh policy để sinh đầu ra được reward tốt hơn, với các ràng buộc huấn luyện phù hợp. Preference là tín hiệu về điều người đánh giá thích, không đồng nhất ground truth của mọi nhiệm vụ.
 
-<figure class="slide-excerpt" id="slide-114"><img src="../site/assets/images/lecture-02/slide-114.png" loading="lazy" alt="Ba bước InstructGPT: demonstration và SFT, ranking và reward model, tối ưu policy bằng reinforcement learning."><figcaption><span class="tag">Slide 114</span>Chuỗi SFT → học preference → tối ưu policy trong ví dụ InstructGPT. Nguồn đối chiếu: <a href="https://arxiv.org/abs/2203.02155">Ouyang et al., 2022</a>.<button class="button js-only enlarge-slide" type="button" data-slide="slide-114">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-114"><img src="../site/assets/images/lecture-02/slide-114.png" width="1536" height="864" loading="lazy" decoding="async" alt="Ba bước InstructGPT: demonstration và SFT, ranking và reward model, tối ưu policy bằng reinforcement learning."><figcaption><span class="tag">Slide 114</span>Chuỗi SFT → học preference → tối ưu policy trong ví dụ InstructGPT. Nguồn đối chiếu: <a href="https://arxiv.org/abs/2203.02155">Ouyang et al., 2022</a>.<button class="button js-only enlarge-slide" type="button" data-slide="slide-114">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=114">Mở trang PDF 114</a>.</span></figcaption></figure>
 
 Giảng viên nêu ba nhóm vấn đề: preference thay đổi giữa người và theo thời điểm; incentives có thể khuyến khích sycophancy hoặc cách nói quá chắc; thu thập human feedback có vấn đề đạo đức và điều kiện lao động cần xem xét. Đây là các giới hạn của quy trình được thảo luận trong bài, không phải bằng chứng mọi annotator hay mọi pipeline đều như nhau.
 
 **Reinforcement Learning with Verifiable Rewards (RLVR)** dùng tín hiệu có thể kiểm tra: unit tests, proof checker, exact match hoặc trạng thái hệ thống. Math và code thuận lợi khi có checker tốt. Cái khó chuyển sang câu hỏi: “Verifier đang thưởng cho mục tiêu nào, và bỏ sót điều gì?”
+
+<figure class="slide-excerpt" id="slide-added-116">
+<img src="../site/assets/images/lecture-02/slide-116.png" width="1536" height="864" loading="lazy" decoding="async" alt="RLVR: dùng rewards kiểm được; sơ đồ dưới minh họa một quy trình GRPO.">
+<figcaption><span class="tag">Slide gốc · trang 116</span> RLVR: dùng rewards kiểm được; sơ đồ dưới minh họa một quy trình GRPO.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=116">Mở trang PDF 116</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-116" aria-label="Phóng to slide trang 116">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Đọc danh sách Unit Tests, Lean Proof, Exact Match và System State trước. Sơ đồ GRPO là một ví dụ tối ưu policy, không là định nghĩa duy nhất của RLVR. Với Agent kiểm kê, verifier chỉ xét tháng thắng có bỏ lọt lỗi đếm hoặc evidence không?</p>
 
 <div class="table-wrap" markdown="1">
 
@@ -284,7 +356,7 @@ Giảng viên nêu ba nhóm vấn đề: preference thay đổi giữa người 
 
 SWE-smith minh họa cách tạo data cho software engineering agents. Bắt đầu từ repository có tests, dựng environment chạy được, tạo bug bằng các phép sửa có kiểm soát hoặc LM, tạo mô tả nhiệm vụ rồi cho Agent tìm lời giải. Một task hữu ích phải có lỗi thực sự làm hỏng điều kiện kiểm tra và environment đủ ổn định để kết quả có ý nghĩa.
 
-<figure class="slide-excerpt" id="slide-117"><img src="../site/assets/images/lecture-02/slide-117.png" loading="lazy" alt="Pipeline SWE-smith từ repo và unit tests sang environment, task generation, generated issue, bugged patch và verified tests."><figcaption><span class="tag">Slide 117</span>Dữ liệu Agent gồm bài toán cùng môi trường thực thi, không chỉ một cặp câu hỏi–đáp án.<button class="button js-only enlarge-slide" type="button" data-slide="slide-117">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-117"><img src="../site/assets/images/lecture-02/slide-117.png" width="1536" height="864" loading="lazy" decoding="async" alt="Pipeline SWE-smith từ repo và unit tests sang environment, task generation, generated issue, bugged patch và verified tests."><figcaption><span class="tag">Slide 117</span>Dữ liệu Agent gồm bài toán cùng môi trường thực thi, không chỉ một cặp câu hỏi–đáp án.<button class="button js-only enlarge-slide" type="button" data-slide="slide-117">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=117">Mở trang PDF 117</a>.</span></figcaption></figure>
 
 <p><span class="tag">Nghiên cứu bổ sung</span>Abstract <a href="https://arxiv.org/abs/2504.21798v2">SWE-smith, Yang et al., 2025 v2</a> báo cáo SWE-agent-LM-32B đạt 40.2% Pass@1 resolve rate trên SWE-bench Verified. Đây là kết quả nghiên cứu với model, harness và benchmark cụ thể; chưa chạy lại trong repo này. Con số baseline “khoảng 9%” trong lời nói không được dùng vì chưa đối chiếu chắc chắn.</p>
 
@@ -308,7 +380,7 @@ Q&A sau đó bàn về synthetic data và sự đa dạng của Internet. Giáo 
 
 **Prefill** xử lý các token input đã biết để tạo activations/cache và phân phối phục vụ bước sinh tiếp. **Decode** sinh lần lượt token output; token sau cần biết token trước vừa được chọn. Khả năng song song lúc prefill không xóa phụ thuộc autoregressive lúc decode.
 
-<figure class="slide-excerpt" id="slide-123"><img src="../site/assets/images/lecture-02/slide-123.png" loading="lazy" alt="Prompt được prefill cùng lúc; sau đó output jumps và over được decode tuần tự với các KV vectors đã cache."><figcaption><span class="tag">Slide 123</span>Input đã có sẵn khác output chưa biết. Hình gốc ghi nguồn Hugging Face trên slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-123">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-123"><img src="../site/assets/images/lecture-02/slide-123.png" width="1536" height="864" loading="lazy" decoding="async" alt="Prompt được prefill cùng lúc; sau đó output jumps và over được decode tuần tự với các KV vectors đã cache."><figcaption><span class="tag">Slide 123</span>Input đã có sẵn khác output chưa biết. Hình gốc ghi nguồn Hugging Face trên slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-123">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=123">Mở trang PDF 123</a>.</span></figcaption></figure>
 
 ### KV Cache chứa gì?
 
@@ -316,17 +388,25 @@ Q&A sau đó bàn về synthetic data và sự đa dạng của Internet. Giáo 
 
 Cache gắn với **đầu vào, vị trí, weights và cấu hình tính toán tương ứng**. Nó không phải memory tri thức độc lập, không chứa các câu trả lời đã được xác nhận đúng, và không phải một bảng Q/K/V chung duy nhất cho cả model. Full Attention cần cache theo các lớp/head thích hợp; kích thước còn phụ thuộc số KV heads và precision.
 
-<figure class="slide-excerpt" id="slide-133"><img src="../site/assets/images/lecture-02/slide-133.png" loading="lazy" alt="Key và Value activations của bốn token được giữ trong KV Cache."><figcaption><span class="tag">Slide 133</span>Giữ kết quả tính K/V cho prefix để dùng ở bước mới. Trong Full Attention, cache tăng theo số token được giữ.<button class="button js-only enlarge-slide" type="button" data-slide="slide-133">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-133"><img src="../site/assets/images/lecture-02/slide-133.png" width="1536" height="864" loading="lazy" decoding="async" alt="Key và Value activations của bốn token được giữ trong KV Cache."><figcaption><span class="tag">Slide 133</span>Giữ kết quả tính K/V cho prefix để dùng ở bước mới. Trong Full Attention, cache tăng theo số token được giữ.<button class="button js-only enlarge-slide" type="button" data-slide="slide-133">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=133">Mở trang PDF 133</a>.</span></figcaption></figure>
 
 ### Roofline: compute mạnh chưa đủ
 
 Roofline model đặt hiệu năng tính toán đạt được dưới hai trần: peak FLOP/s và memory bandwidth nhân arithmetic intensity (FLOP trên byte). Nếu mỗi lần di chuyển dữ liệu chỉ làm được ít phép tính, tốc độ có thể bị chặn bởi bandwidth dù chip còn năng lực compute.
 
+<figure class="slide-excerpt" id="slide-added-122">
+<img src="../site/assets/images/lecture-02/slide-122.png" width="1536" height="864" loading="lazy" decoding="async" alt="Roofline: trần bandwidth và trần compute giới hạn hiệu năng đạt được.">
+<figcaption><span class="tag">Slide gốc · trang 122</span> Roofline: trần bandwidth và trần compute giới hạn hiệu năng đạt được.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=122">Mở trang PDF 122</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-122" aria-label="Phóng to slide trang 122">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Trục ngang là Arithmetic Intensity (FLOP/Byte), trục dọc là Attainable FLOP/s. Bên trái điểm giao, đường bandwidth là giới hạn; bên phải, trần peak compute là giới hạn. Đây là mô hình giới hạn hiệu năng, chưa phải số đo latency của một model cụ thể.</p>
+
 Prefill với nhiều token thường tận dụng matrix operations tốt hơn và có thể compute-bound. Decode từng token với batch nhỏ thường bị memory bandwidth giới hạn khi đọc weights/cache. Đây là xu hướng được giảng để hiểu cơ chế; bottleneck thật phụ thuộc batch, context length, hardware, architecture và runtime, nên phải đo.
 
 **Time To First Token (TTFT)** cho biết chờ bao lâu trước token đầu. Nó phản ánh prefill nhưng số đo end-to-end còn chứa queue, mạng và scheduling. **Time Per Output Token (TPOT)** mô tả nhịp sinh sau đó; average TPOT có thể che những khoảng dừng hoặc phân bố latency không đều.
 
-<figure class="slide-excerpt" id="slide-135"><img src="../site/assets/images/lecture-02/slide-135.png" loading="lazy" alt="Dòng thời gian phân biệt thời gian tới token đầu tiên và thời gian giữa các token output."><figcaption><span class="tag">Slide 135</span>Hai trải nghiệm khác nhau: chờ bắt đầu trả lời và chờ câu trả lời hoàn tất.<button class="button js-only enlarge-slide" type="button" data-slide="slide-135">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-135"><img src="../site/assets/images/lecture-02/slide-135.png" width="1536" height="864" loading="lazy" decoding="async" alt="Dòng thời gian phân biệt thời gian tới token đầu tiên và thời gian giữa các token output."><figcaption><span class="tag">Slide 135</span>Hai trải nghiệm khác nhau: chờ bắt đầu trả lời và chờ câu trả lời hoàn tất.<button class="button js-only enlarge-slide" type="button" data-slide="slide-135">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=135">Mở trang PDF 135</a>.</span></figcaption></figure>
 
 <span class="tag">Diễn giải</span>Ước lượng đơn giản: `latency ≈ TTFT + (m−1) × TPOT`, với m output tokens và các khoảng sau token đầu gần đều. Trong Agent nhiều lượt, cộng thêm tool time và orchestration. Đưa cả kho bản tin vào prompt ở từng lượt có thể làm phần đọc input lặp lại rất lớn; bắt model viết một đoạn giải thích dài cho mỗi nhãn lại tăng decode. Hãy đo cả hai trước khi kết luận cần model nhanh hơn.
 
@@ -342,7 +422,7 @@ Prefill với nhiều token thường tận dụng matrix operations tốt hơn 
 
 Một draft model nhỏ đề xuất một đoạn token; target model đánh giá các vị trí đó song song. Giữ phần prefix được chấp nhận, sửa tại vị trí bị từ chối rồi tiếp tục. Trong ví dụ Greedy của lớp, token draft phải khớp lựa chọn Greedy tương ứng của target để được giữ.
 
-<figure class="slide-excerpt" id="slide-136"><img src="../site/assets/images/lecture-02/slide-136.png" loading="lazy" alt="Draft model đề xuất bốn token, target kiểm tra song song và chấp nhận ba token đầu, từ chối token cuối."><figcaption><span class="tag">Slide 136</span>Draft tiết kiệm chi phí đề xuất; target vẫn quyết định những token được chấp nhận.<button class="button js-only enlarge-slide" type="button" data-slide="slide-136">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-136"><img src="../site/assets/images/lecture-02/slide-136.png" width="1536" height="864" loading="lazy" decoding="async" alt="Draft model đề xuất bốn token, target kiểm tra song song và chấp nhận ba token đầu, từ chối token cuối."><figcaption><span class="tag">Slide 136</span>Draft tiết kiệm chi phí đề xuất; target vẫn quyết định những token được chấp nhận.<button class="button js-only enlarge-slide" type="button" data-slide="slide-136">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=136">Mở trang PDF 136</a>.</span></figcaption></figure>
 
 <p><span class="tag">Nghiên cứu bổ sung</span>Với sampling ngẫu nhiên, “có vẻ hợp lý” không đủ giữ nguyên distribution. <a href="https://arxiv.org/html/2211.17192v2">Leviathan et al., §2</a> dùng acceptance theo tỷ lệ target/draft và phân phối hiệu chỉnh khi reject để giữ phân phối target. Mức tăng tốc phụ thuộc tỷ lệ chấp nhận và overhead; thêm draft model không bảo đảm mọi workload nhanh hơn.</p>
 
@@ -352,11 +432,27 @@ Chain-of-Thought prompting cho model tạo các bước trung gian; Reasoning Mo
 
 Slide 140 minh họa chiếc áo giá $80, tăng 25% rồi giảm 25% trên giá mới: `80 × 1.25 × 0.75 = 75`. Tăng và giảm cùng tỷ lệ không triệt tiêu vì cơ sở tính khác nhau. Đây là ví dụ giải thích tự sửa lỗi, không phải thử nghiệm kiểm soát chứng minh một loại model luôn thắng loại khác.
 
+<figure class="slide-excerpt" id="slide-added-140">
+<img src="../site/assets/images/lecture-02/slide-140.png" width="1536" height="864" loading="lazy" decoding="async" alt="Hai cách trình bày lời giải cho chiếc áo tăng 25% rồi giảm 25%; cả hai cột đều kết thúc ở $75.">
+<figcaption><span class="tag">Slide gốc · trang 140</span> Hai cách trình bày lời giải cho chiếc áo tăng 25% rồi giảm 25%; cả hai cột đều kết thúc ở $75.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=140">Mở trang PDF 140</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-140" aria-label="Phóng to slide trang 140">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Cột bên phải viết ra giả định triệt tiêu sai rồi tự sửa; cột trái tính thẳng 80 × 1.25 × 0.75. Hình minh họa cách diễn đạt quá trình giải, không chứng minh chỉ Reasoning LLM mới giải đúng. Tự tính mức giảm so với giá gốc.</p>
+
 Slide 144 đưa hai ý tưởng training để điều khiển effort: reward task trừ penalty theo lượng token, hoặc penalty khi vừa sai vừa vượt budget; đồng thời minh họa distillation từ nhiều teachers. Giáo trình dùng các ý tưởng này để giải thích cơ chế, chưa kiểm chứng các recipe của model release được nêu trên slide. Không suy ra chỉ cần viết một từ vào system prompt là mọi model sẽ hỗ trợ cùng mức effort.
 
 ### Sinh nhiều lần cần một cách chọn kết quả
 
 **Repeated Sampling** tạo nhiều ứng viên rồi dùng hard verifier, chẳng hạn tests, để chọn. **Self-Consistency** tổng hợp đáp án qua nhiều đường giải, thường chọn đáp án xuất hiện nhiều nhất khi có thể chuẩn hóa câu trả lời. Cả hai là cách chi thêm inference compute; chúng không tự cập nhật weights.
+
+<figure class="slide-excerpt" id="slide-added-147">
+<img src="../site/assets/images/lecture-02/slide-147.png" width="1536" height="864" loading="lazy" decoding="async" alt="Self-Consistency: sample nhiều đường, chuẩn hóa đáp án rồi tổng hợp thay vì giữ một lời giải Greedy.">
+<figcaption><span class="tag">Slide gốc · trang 147</span> Self-Consistency: sample nhiều đường, chuẩn hóa đáp án rồi tổng hợp thay vì giữ một lời giải Greedy.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=147">Mở trang PDF 147</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-147" aria-label="Phóng to slide trang 147">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Theo các nhánh xanh/đỏ tới đáp án rồi nhìn bước gộp ở bên phải. Một nhánh vẫn sai; việc tổng hợp không biến mọi lời giải thành đúng. Với phân loại bản tin, cần chuẩn hóa nhãn thế nào để việc bỏ phiếu không đếm cùng một ý thành nhiều đáp án?</p>
 
 <div class="table-wrap" markdown="1">
 
@@ -382,9 +478,17 @@ Trong Compound AI Systems, đầu ra của một model có thể trở thành đ
 
 **Constrained Decoding** hạn chế các token hợp lệ theo trạng thái của grammar/schema. Khi prefix đã được sinh, runtime loại các token không thể tiếp tục thành output hợp lệ. Với đoạn có cấu trúc xác định, có thể xử lý hiệu quả hơn việc model phải tự quyết từng ký tự. Hình SGLang minh họa finite-state machines và nén chuỗi trạng thái.
 
-<figure class="slide-excerpt" id="slide-153"><img src="../site/assets/images/lecture-02/slide-153.png" loading="lazy" alt="Finite-state machines thường và nén cho output có trường summary; nhánh cố định có thể xử lý gộp."><figcaption><span class="tag">Slide 153</span>Giới hạn không gian chuỗi hợp lệ. Cơ chế compressed FSM được nêu trong <a href="https://arxiv.org/abs/2312.07104v2">SGLang, Zheng et al.</a>; khả năng tăng tốc phụ thuộc runtime và format.<button class="button js-only enlarge-slide" type="button" data-slide="slide-153">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-153"><img src="../site/assets/images/lecture-02/slide-153.png" width="1536" height="864" loading="lazy" decoding="async" alt="Finite-state machines thường và nén cho output có trường summary; nhánh cố định có thể xử lý gộp."><figcaption><span class="tag">Slide 153</span>Giới hạn không gian chuỗi hợp lệ. Cơ chế compressed FSM được nêu trong <a href="https://arxiv.org/abs/2312.07104v2">SGLang, Zheng et al.</a>; khả năng tăng tốc phụ thuộc runtime và format.<button class="button js-only enlarge-slide" type="button" data-slide="slide-153">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=153">Mở trang PDF 153</a>.</span></figcaption></figure>
 
 **DSPy Signatures** trong bài mô tả các inputs và outputs có kiểu, chẳng hạn message → name, email, intent. Adapter có thể chuyển khai báo này thành prompt và phối hợp backend để xử lý format. Khai báo kiểu không tự đồng nghĩa mọi lần gọi đều được enforce bằng constrained decoding; phải biết runtime dùng cơ chế nào và xử lý lỗi parse ra sao.
+
+<figure class="slide-excerpt" id="slide-added-155">
+<img src="../site/assets/images/lecture-02/slide-155.png" width="1536" height="864" loading="lazy" decoding="async" alt="Ví dụ DSPy Signature: message là input; name, email và intent là các output có kiểu.">
+<figcaption><span class="tag">Slide gốc · trang 155</span> Ví dụ DSPy Signature: message là input; name, email và intent là các output có kiểu.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=155">Mở trang PDF 155</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-155" aria-label="Phóng to slide trang 155">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> So khai báo trường ở bên trái với Prediction bên phải. Optional cho phép email vắng mặt theo contract, nhưng một email đúng kiểu vẫn có thể không có trong message. Hình minh họa API trên slide, không là hướng dẫn bảo đảm cú pháp thư viện hiện hành.</p>
 
 ### Output hợp lệ còn cần đúng nghĩa
 
@@ -406,6 +510,14 @@ Giá trị `month` có thể đúng kiểu string và đúng enum nhưng vẫn s
 
 Slide 157–158 giới thiệu classifier head và việc chấm điểm các actions có sẵn bằng biểu diễn state/action. Nếu bài toán chỉ là chọn một trong vài nhãn, đầu ra scores có thể phù hợp hơn một đoạn văn dài. “System One Models” là cách gọi được bàn trong lớp; không được dùng nó để khẳng định cơ chế nội bộ của một sản phẩm chưa công bố.
 
+<figure class="slide-excerpt" id="slide-added-157">
+<img src="../site/assets/images/lecture-02/slide-157.png" width="1536" height="864" loading="lazy" decoding="async" alt="Một encoder tạo biểu diễn để classifier head chấm các nhãn; ví dụ DistilBERT trong slide.">
+<figcaption><span class="tag">Slide gốc · trang 157</span> Một encoder tạo biểu diễn để classifier head chấm các nhãn; ví dụ DistilBERT trong slide.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=157">Mở trang PDF 157</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-157" aria-label="Phóng to slide trang 157">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Theo chuỗi token qua DistilBERT lên logistic regression và các class scores. Đây là ví dụ classifier, không phải sơ đồ bắt buộc của mọi Decoder-only LM. Chọn nhãn bằng head khác sinh một đoạn văn rồi parse ở đâu?</p>
+
 Với tool calling, quyết định có hai phần: chọn tool và tạo arguments. Chọn đúng tên tool vẫn có thể truyền sai tham số; sinh arguments đúng schema vẫn có thể nhắm sai file. Harness phải kiểm tra cả cấu trúc, nghĩa, phạm vi quyền và kết quả thực thi trước khi cập nhật trạng thái hoàn thành.
 
 </section>
@@ -420,13 +532,29 @@ Với tool calling, quyết định có hai phần: chọn tool và tạo argume
 
 <p><span class="tag">Nghiên cứu bổ sung</span><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic Engineering</a> mô tả đây là bài toán chọn và duy trì tập thông tin hữu ích trong giới hạn context. Không có một cách định dạng tốt nhất cho mọi model và task; lựa chọn cần gắn với eval.</p>
 
+<figure class="slide-excerpt" id="slide-added-161">
+<img src="../site/assets/images/lecture-02/slide-161.png" width="1536" height="864" loading="lazy" decoding="async" alt="Prompt Engineering cho một query và Context Engineering cho vòng lặp Agent.">
+<figcaption><span class="tag">Slide gốc · trang 161</span> Prompt Engineering cho một query và Context Engineering cho vòng lặp Agent.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=161">Mở trang PDF 161</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-161" aria-label="Phóng to slide trang 161">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Theo vùng Possible context qua Curation vào context window, rồi theo Tool Call/Tool Result quay lại. Mỗi lượt cần chọn lại phần liên quan; có quyền truy cập tài liệu không có nghĩa phải đưa mọi tài liệu vào context.</p>
+
 ### Context vừa cửa sổ chưa chắc được dùng đúng
 
 Bài giảng dùng từ **Context Rot** cho hiện tượng chất lượng sử dụng thông tin có thể suy giảm khi context dài và nhiều nhiễu. Chi phí Attention là một lý do tránh nhồi dữ liệu; khả năng reasoning/aggregation suy giảm là lý do khác, ngay cả khi bạn có đủ tài nguyên.
 
 OOLONG minh họa nhiệm vụ cần phân loại nhiều mẩu text rồi tổng hợp, như so số bài kinh tế theo tháng. Tìm đúng một đoạn trong context chỉ là một phần việc. Một hệ thống retrieval chỉ lấy vài bài liên quan nhất có thể bỏ sót những bài khác vẫn phải tính vào tổng.
 
-<figure class="slide-excerpt" id="slide-164"><img src="../site/assets/images/lecture-02/slide-164.png" loading="lazy" alt="Đồ thị OOLONG-synth và OOLONG-real: score theo context length của các model trong hình; nhiều series giảm nhưng không giống nhau."><figcaption><span class="tag">Slide 164</span>Đọc riêng từng series và task. Hình minh họa giới hạn long-context aggregation; không suy ra một ngưỡng context tối ưu cho mọi nhiệm vụ.<button class="button js-only enlarge-slide" type="button" data-slide="slide-164">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-added-163">
+<img src="../site/assets/images/lecture-02/slide-163.png" width="1536" height="864" loading="lazy" decoding="async" alt="OOLONG: đọc nhiều mục, phân loại từng mục rồi tổng hợp để trả lời câu hỏi toàn tập.">
+<figcaption><span class="tag">Slide gốc · trang 163</span> OOLONG: đọc nhiều mục, phân loại từng mục rồi tổng hợp để trả lời câu hỏi toàn tập.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=163">Mở trang PDF 163</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-163" aria-label="Phóng to slide trang 163">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Đọc từ hàng tài liệu qua các nhãn trung gian tới kết quả tổng hợp. Với câu hỏi tháng nào có nhiều bài kinh tế hơn, tìm được một bài liên quan chưa đủ. Nếu bỏ sót một tài liệu, cả bước phân loại lẫn tổng đếm có thể sai dù câu trả lời vẫn trôi chảy.</p>
+
+<figure class="slide-excerpt" id="slide-164"><img src="../site/assets/images/lecture-02/slide-164.png" width="1536" height="864" loading="lazy" decoding="async" alt="Đồ thị OOLONG-synth và OOLONG-real: score theo context length của các model trong hình; nhiều series giảm nhưng không giống nhau."><figcaption><span class="tag">Slide 164</span>Đọc riêng từng series và task. Hình minh họa giới hạn long-context aggregation; không suy ra một ngưỡng context tối ưu cho mọi nhiệm vụ.<button class="button js-only enlarge-slide" type="button" data-slide="slide-164">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=164">Mở trang PDF 164</a>.</span></figcaption></figure>
 
 <p><span class="tag">Nghiên cứu bổ sung</span>Abstract <a href="https://arxiv.org/abs/2511.02817v2">OOLONG, Bertsch et al.</a> xác nhận thiết kế đánh giá classification và aggregation trên nhiều mẩu dữ liệu. Nghiên cứu này rộng hơn needle retrieval. Không tái lập benchmark trong repo; các số từ revision mới không được trộn vào chart của bài giảng.</p>
 
@@ -438,7 +566,7 @@ OOLONG minh họa nhiệm vụ cần phân loại nhiều mẩu text rồi tổn
 
 **3. Giữ prefix ổn định khi có thể.** Append thông tin mới giúp giữ cơ hội reuse cache của prefix đã có. Chèn nội dung lên đầu thay đổi input/vị trí và causal context phía sau; K/V sau điểm thay đổi thường phải tính lại. Không phải chỉ position mới quan trọng: sửa nội dung đầu prefix cũng có thể thay đổi activations các lớp phía sau.
 
-<figure class="slide-excerpt" id="slide-169"><img src="../site/assets/images/lecture-02/slide-169.png" loading="lazy" alt="Chèn Actually vào đầu chuỗi làm các token phía sau đổi vị trí và cache cũ bị invalidated."><figcaption><span class="tag">Slide 169</span>Ví dụ thay đổi đầu prefix. Reuse cache thực tế còn phụ thuộc backend, cách quản lý phiên và cấu hình model.<button class="button js-only enlarge-slide" type="button" data-slide="slide-169">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-169"><img src="../site/assets/images/lecture-02/slide-169.png" width="1536" height="864" loading="lazy" decoding="async" alt="Chèn Actually vào đầu chuỗi làm các token phía sau đổi vị trí và cache cũ bị invalidated."><figcaption><span class="tag">Slide 169</span>Ví dụ thay đổi đầu prefix. Reuse cache thực tế còn phụ thuộc backend, cách quản lý phiên và cấu hình model.<button class="button js-only enlarge-slide" type="button" data-slide="slide-169">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=169">Mở trang PDF 169</a>.</span></figcaption></figure>
 
 **4. Đánh giá bằng ablation.** Giữ model, dữ liệu và tiêu chí cố định; đổi một lựa chọn context để xem chất lượng và chi phí thay đổi thế nào. Chỉ nhìn một câu trả lời đẹp sau khi sửa prompt không đủ kết luận thiết kế tốt hơn.
 
@@ -471,6 +599,14 @@ Tách bảng ra ngoài context không có nghĩa bỏ luôn phần cần thiết
 
 Giảng viên nhắc lại câu chuyện Agent mất chỉ dẫn xác nhận trước khi xóa email sau compaction. Đây là giai thoại được dẫn trong lớp, chưa xác minh độc lập nguyên nhân từ raw log. Bài học thiết kế có thể kiểm chứng là: ràng buộc quan trọng cần có cơ chế bảo toàn và kiểm tra ở harness, không chỉ trông chờ một đoạn tóm tắt nhớ lại chính xác.
 
+<figure class="slide-excerpt" id="slide-added-171">
+<img src="../site/assets/images/lecture-02/slide-171.png" width="1536" height="864" loading="lazy" decoding="async" alt="Compaction: cân bằng dung lượng và critical context. Screenshot sự cố email là giai thoại được dẫn trên slide, chưa được xác minh độc lập.">
+<figcaption><span class="tag">Slide gốc · trang 171</span> Compaction: cân bằng dung lượng và critical context. Screenshot sự cố email là giai thoại được dẫn trên slide, chưa được xác minh độc lập.<span class="slide-credit">Trích từ CS329Z Lecture 02 · Michael Ryan. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=171">Mở trang PDF 171</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-171" aria-label="Phóng to slide trang 171">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Đọc bốn ý về giữ/bỏ thông tin trước khi xem screenshot. Với ví dụ bản tin, hãy chỉ ra mục tiêu, quyền, coverage và unresolved cases trong bản bàn giao dưới đây. Bỏ trường nào có thể làm công việc lặp lại hoặc vượt phạm vi?</p>
+
 <span class="tag">Diễn giải</span>Một bản bàn giao ngắn cho ví dụ bản tin nên giữ:
 
 ```text
@@ -488,7 +624,7 @@ Không chỉ lưu các số đếm: cần ID hoặc đường dẫn tới state 
 
 RLM coi prompt/tài liệu dài như dữ liệu ở môi trường bên ngoài, chẳng hạn một biến có thể inspect bằng code. Model xem các phần cần thiết, chia nhỏ công việc và gọi LM trên những phần đó, rồi tổng hợp kết quả. Một lần gọi không phải nhận toàn bộ tài liệu dài trong context nội bộ.
 
-<figure class="slide-excerpt" id="slide-172"><img src="../site/assets/images/lecture-02/slide-172.png" loading="lazy" alt="RLM root truy cập prompt trong environment, inspect bằng code và gọi các RLM con trên snippets để tổng hợp câu trả lời."><figcaption><span class="tag">Slide 172</span>Chuyển tài liệu lớn thành đối tượng có thể kiểm tra và chia nhỏ. Hình nguồn Recursive Language Models, ghi trên slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-172">Phóng to hình</button></figcaption></figure>
+<figure class="slide-excerpt" id="slide-172"><img src="../site/assets/images/lecture-02/slide-172.png" width="1536" height="864" loading="lazy" decoding="async" alt="RLM root truy cập prompt trong environment, inspect bằng code và gọi các RLM con trên snippets để tổng hợp câu trả lời."><figcaption><span class="tag">Slide 172</span>Chuyển tài liệu lớn thành đối tượng có thể kiểm tra và chia nhỏ. Hình nguồn Recursive Language Models, ghi trên slide.<button class="button js-only enlarge-slide" type="button" data-slide="slide-172">Phóng to hình</button><span class="slide-credit">Trích từ CS329Z Lecture 2 · Michael Ryan; giữ attribution trên slide. <a href="../docs/lecture-02/slides.pdf#page=172">Mở trang PDF 172</a>.</span></figcaption></figure>
 
 <p><span class="tag">Nghiên cứu bổ sung</span>Abstract <a href="https://arxiv.org/abs/2512.24601v3">Recursive Language Models — Zhang, Kraska, Khattab</a> mô tả inspect, decompose và gọi đệ quy trên snippets. Kết quả trên các task long-context là bằng chứng trong thiết lập nghiên cứu, không bảo đảm RLM tốt hơn cho mọi workload. Giáo trình chưa triển khai hoặc chạy lại benchmark này.</p>
 
@@ -578,7 +714,7 @@ Khi giải thích được vì sao một lỗi xảy ra ở dữ liệu, context
 
 ## 15. Nguồn, phạm vi đọc và cách đối chiếu
 
-Nguồn bài giảng: [PDF 176 trang](../docs/lecture-02/slides.pdf), [transcript raw](../docs/lecture-02/transcript.txt). Các mốc trong bài trỏ tới lời giảng tách được, không phải mọi câu hỏi đều nghe rõ. [Transcript sạch](../notes/lecture-02/transcript-clean.md) chỉ tách nhiễu, chưa hiệu đính audio; [slide text](../notes/lecture-02/slides-extracted.md) không thay thế hình.
+Nguồn bài giảng: [Video bài giảng gốc trên YouTube](https://www.youtube.com/watch?v=Vr1NzH8bT44) · [PDF 176 trang](../docs/lecture-02/slides.pdf). Các mốc trong bài trỏ tới lời giảng tách được, không phải mọi câu hỏi đều nghe rõ. Transcript sạch chỉ tách nhiễu, chưa hiệu đính audio; [slide text](../notes/lecture-02/slides-extracted.md) không thay thế hình.
 
 [Source map](../notes/lecture-02/source-map.md) ghi đối chiếu trang/timestamp, các đoạn được gộp và lỗi nguồn. [Research](../notes/lecture-02/research.md) ghi phiên bản, ngày truy cập 11/12/2026 và phạm vi đọc. [Review](../notes/lecture-02/review.md) ghi những kiểm tra thực sự đã chạy.
 

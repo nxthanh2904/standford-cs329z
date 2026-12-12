@@ -11,6 +11,7 @@
 
 ### Slide
 
+- Áp dụng quy tắc tối ưu sử dụng slide trong [CLAUDE.md](../CLAUDE.md): ưu tiên hình tại chỗ cho cơ chế quan trọng, hướng dẫn cách đọc và ghi rõ lý do gộp/bỏ hình trong review.
 - Đọc theo thứ tự; ghi số **trang PDF tính từ 1** để tham chiếu nhất quán.
 - Trích text để tìm kiếm và lập bản đồ, nhưng xem trực tiếp những trang có sơ đồ, bảng, biểu đồ hoặc ảnh mang nội dung quan trọng.
 - Các trang nhắc lại kiến trúc hoặc mục lục có thể gộp khi biên soạn, vẫn giữ vai trò liên kết giữa các phần.

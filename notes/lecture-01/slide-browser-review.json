@@ -1,0 +1,15 @@
+{
+  "lesson": "lecture-01",
+  "figures_loaded_and_opened": 26,
+  "close": "Escape and close button",
+  "keyboard": "Enter and focus restored",
+  "widths_no_overflow": [
+    360,
+    390,
+    768,
+    1440
+  ],
+  "print_css": "figures visible, zoom controls hidden",
+  "javascript_disabled": "new figures and guides visible",
+  "page_errors": []
+}

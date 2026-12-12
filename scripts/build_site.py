@@ -115,7 +115,7 @@ def build():
             label = re.sub(r"<[^>]+>", "", heading)
             nav.append(f'<a href="#{escape(section, quote=True)}">{label}</a>')
         substitutions = {"TITLE": escape(title), "DESCRIPTION": escape("Tài liệu tự học tiếng Việt CS329Z: " + title), "ARTICLE": article, "NAV": "\n".join(nav),
-                         "PDF": f"../../docs/{source.stem}/slides.pdf", "TRANSCRIPT": f"../../docs/{source.stem}/transcript.txt"}
+                         "PDF": f"../../docs/{source.stem}/slides.pdf"}
         page = template
         for key, value in substitutions.items():
             page = page.replace("@@" + key + "@@", value)
@@ -143,7 +143,7 @@ def build():
     for folder in pending_folders:
         number = escape(folder.name.removeprefix("lecture-"))
         raw_links = " ".join(f'<a href="../docs/{folder.name}/{filename}">{label}</a>'
-                             for filename, label in (("slides.pdf", "Slide gốc"), ("transcript.txt", "Transcript"))
+                             for filename, label in (("slides.pdf", "Slide gốc"),)
                              if (folder / filename).is_file())
         lessons.append(f'''<li class="lesson lesson-pending">
           <span class="lesson-number" aria-label="Bài {number}">{number}</span>

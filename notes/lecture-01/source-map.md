@@ -45,4 +45,9 @@ Bổ sung ngày 11/12/2026 từ gói Engineering Extension: Harness/điều ki�
 - Không tái bản các biểu đồ leaderboard; bài dùng chúng để giải thích capability/reliability/cost và không trình bày số liệu như hiện hành.
 - Ví dụ xuyên suốt, sơ đồ mới, pseudo-code, bài tập và gợi ý được gắn nhãn Diễn giải hoặc Bài tập tự học.
 - Cả bài học có thể đọc offline. PDF và transcript dùng liên kết tương đối; nguồn nghiên cứu cần mạng.
-- Theo yêu cầu người dùng, chèn 16 phần trích từ slide gốc tại chỗ trong HTML, tham chiếu JPEG assets. Giữ nguyên chữ, màu và cấu trúc hình trong vùng cắt; caption tiếng Việt nằm ngoài hình. Các trang trích: 25, 30, 34, 36, 38, 39, 43, 46, 49, 51, 56, 57, 58, 59, 62, 67. Tọa độ tính bằng PDF points, lưu trong `slide-crops.json`. Các link PDF vẫn được giữ để đối chiếu toàn trang khi cần.
+- Ở bản biên soạn ban đầu, theo yêu cầu người dùng, chèn 16 phần trích từ slide gốc tại chỗ trong HTML, tham chiếu JPEG assets. Giữ nguyên chữ, màu và cấu trúc hình trong vùng cắt; caption tiếng Việt nằm ngoài hình. Các trang trích: 25, 30, 34, 36, 38, 39, 43, 46, 49, 51, 56, 57, 58, 59, 62, 67. Tọa độ tính bằng PDF points, lưu trong `slide-crops.json`. Các link PDF vẫn được giữ để đối chiếu toàn trang khi cần.
+
+
+## Bổ sung hình tại chỗ — 12/12/2026
+
+Đối chiếu vị trí và vai trò từng hình mới tại [slide-usage-review.md](slide-usage-review.md). Hình được xem trực tiếp từ PDF gốc; hướng dẫn đọc và câu hỏi cạnh hình là Diễn giải, không gán cho giảng viên. Giữ các đính chính và giới hạn nguồn hiện có. Metadata render và integrity ở slide-crops.json; có thể tái tạo các hình bổ sung bằng `notes/render_additional_slides.py`. Không mở rộng phạm vi xác minh paper hoặc audio trong lượt review này.

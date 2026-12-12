@@ -282,6 +282,278 @@
       "height": 864,
       "bytes": 298659,
       "sha256": "62348e8554f0289179d628c7ef0c77071e321ab360f1a32c09f624b5afb45af5"
+    },
+    {
+      "page": 2,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-002.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 177520,
+      "sha256": "6ebdf55d9a748576ada4c962038e7dd046816c877338f30533de79649c0c4615"
+    },
+    {
+      "page": 8,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-008.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 75626,
+      "sha256": "c6ae8e61bfe4295bba71f92f6437742e5cf8d4811764b4537f7e07da97b65ce7"
+    },
+    {
+      "page": 18,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-018.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 107953,
+      "sha256": "66e819b990e7a53c3d436bd15edfca877ec183c997f63dcf6573fca12b625618"
+    },
+    {
+      "page": 30,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-030.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 62071,
+      "sha256": "f4334b49ca7417b348d7525e0cc48f6ae698a6425d9deeefb8b9bb869dd4f355"
+    },
+    {
+      "page": 40,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-040.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 140596,
+      "sha256": "c3440086d45c0f04658758bf0d536198c06c6f2f0c69aa3db95a0f41374050d1"
+    },
+    {
+      "page": 54,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-054.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 109564,
+      "sha256": "d384c11b59ccc80ecc1f6e356d0ca94172ae7c7ce261848fb57534ce00878e07"
+    },
+    {
+      "page": 70,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-070.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 75340,
+      "sha256": "8f5dd9850e7e534643d65b4c18221b96c39f6149f1edbbbfca07bd1ae7750453"
+    },
+    {
+      "page": 109,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-109.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 117052,
+      "sha256": "478d2ab544d39eea5b176062c66cb48f190e6d6decc0511bd1f19700197a9cca"
+    },
+    {
+      "page": 116,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-116.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 158146,
+      "sha256": "584e2a40a8dce6289c860c849d4b835b3a0b3a19361a853d47ff4f24fd3490ae"
+    },
+    {
+      "page": 122,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-122.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 191216,
+      "sha256": "d20d4126bcfed827bb5556908547853a763ed25ca817dd0e6e0e8464a6ac276c"
+    },
+    {
+      "page": 140,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-140.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 143371,
+      "sha256": "f113cac6eead6e22cfd5b899e4857ead3369c0d2f11b5af67bb925673434559f"
+    },
+    {
+      "page": 147,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-147.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 301970,
+      "sha256": "684515b7e521aa7dee88b485c735fdd19531756159e55e1c80d5aa1522604e97"
+    },
+    {
+      "page": 155,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-155.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 122717,
+      "sha256": "db298d579ef7afa64ebc816085e6a4bdd18ae1d9f26beedd04b4367980a3b1f9"
+    },
+    {
+      "page": 157,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-157.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 110747,
+      "sha256": "5690fe0324ff485dd31af6e4258ff1104ba93c8aff6bc8e46fcbdfe1aa1731fa"
+    },
+    {
+      "page": 161,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-161.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 205194,
+      "sha256": "a5154cba10639a54c53e37a80bc82ca9d21137e588e33a6e535df78b18093280"
+    },
+    {
+      "page": 163,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-163.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 276687,
+      "sha256": "8715f6b40d2fe1217725ff138320fa45793e2b1eb15455398f78d7c554003856"
+    },
+    {
+      "page": 171,
+      "crop_points": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "path": "site/assets/images/lecture-02/slide-171.png",
+      "width": 1536,
+      "height": 864,
+      "scale": 0.8,
+      "format": "PNG; full page, no crop",
+      "bytes": 173986,
+      "sha256": "a55511fd3eb14f7548c94fc3149e454437ea55346ff947658f98ee1e973f825a"
     }
   ]
 }

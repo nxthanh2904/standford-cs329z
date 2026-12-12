@@ -38,7 +38,7 @@ OUT.joinpath('transcript-clean.md').write_text(
     'Các sửa nghĩa dựa trên slide được ghi riêng tại source-map.md.\n\n' +
     '\n\n'.join(f"### {r['timestamp']} · raw L{r['raw_line']}\n\n{r['text']}" for r in rows) + '\n', encoding='utf-8')
 
-pages = [20, 37, 48, 60, 61, 78, 84, 88, 99, 103, 114, 117, 123, 133, 135, 136, 153, 164, 169, 172]
+pages = [2, 8, 18, 20, 30, 37, 40, 48, 54, 60, 61, 70, 78, 84, 88, 99, 103, 109, 114, 116, 117, 122, 123, 133, 135, 136, 140, 147, 153, 155, 157, 161, 163, 164, 169, 171, 172]
 assets = ROOT / 'site/assets/images/lecture-02'
 assets.mkdir(parents=True, exist_ok=True)
 crops = []

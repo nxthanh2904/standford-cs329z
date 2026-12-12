@@ -5,7 +5,7 @@
 <h1>Hiểu cách một<br>AI Agent hoạt động<span>Introduction to Agentic Systems</span></h1>
 <p class="lead">Từ một LLM có thể trả lời câu hỏi đến một hệ thống có thể quan sát, ghi nhớ, dùng công cụ và điều chỉnh hành động. Bài học này mở từng thành phần để hiểu Agent được xây dựng như thế nào — và vì sao làm được việc vẫn chưa đủ để đáng tin cậy.</p>
 <div class="meta"><span>Bài giảng: Diyi Yang</span><span>Thu hình: 23/09/2026</span><span>Video gốc: khoảng 69 phút</span></div>
-<div class="actions"><a class="button primary" href="#dinh-huong">Bắt đầu bài học</a><a class="button" href="../docs/lecture-01/slides.pdf">Mở slide gốc</a><button class="button js-only" id="print-page" type="button">In / Lưu PDF</button></div>
+<div class="actions"><a class="button primary" href="#dinh-huong">Bắt đầu bài học</a><a class="button" href="../docs/lecture-01/slides.pdf">Mở slide gốc</a><a class="button" href="https://www.youtube.com/watch?v=DGI4vucR71w">Video gốc trên YouTube</a><button class="button js-only" id="print-page" type="button">In / Lưu PDF</button></div>
 <p class="subtle">Biên soạn độc lập từ slide và transcript trong repo; không phải bản dịch chính thức của Stanford. Nội dung chính đọc được offline. Thuật ngữ chuyên ngành giữ bằng tiếng Anh.</p>
 </header>
 
@@ -18,6 +18,14 @@
 <p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=4">Slide 4–17</a> · Transcript 01:55–07:38</p>
 
 CS329Z đặt hai góc nhìn cạnh nhau. Người làm <strong>Modeling</strong> quan tâm mô hình được huấn luyện, Prompt, Alignment và đánh giá ra sao. Người làm <strong>Systems</strong> quan tâm API, công cụ, môi trường thực thi và hạ tầng có hoạt động ổn định hay không. Một Agent hữu ích cần cả hai: mô hình quyết định tốt và hệ thống biến quyết định đó thành hành động có thể kiểm chứng.
+
+<figure class="slide-excerpt" id="slide-added-005">
+<img src="../site/assets/images/lecture-01/slide-005.png" width="1440" height="810" loading="lazy" decoding="async" alt="Hai góc nhìn Modeling và Systems trong mục tiêu khóa học.">
+<figcaption><span class="tag">Slide gốc · trang 5</span> Hai góc nhìn Modeling và Systems trong mục tiêu khóa học.<span class="slide-credit">Trích từ CS329Z Lecture 01 · Diyi Yang, Michael Ryan, John Yang. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-01/slides.pdf#page=5">Mở trang PDF 5</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-005" aria-label="Phóng to slide trang 5">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Đọc hai nhóm kỹ năng trên slide rồi nối mỗi nhóm với ví dụ sửa lỗi bên dưới. Tự kiểm tra: model chọn đúng cách sửa nhưng runtime không chạy được test thì phần nào còn thiếu?</p>
 
 Ví dụ, một LLM có thể giải thích rất hay cách sửa lỗi phần mềm. Nhưng để thực sự sửa lỗi, hệ thống còn phải đọc đúng file, chạy được lệnh, hiểu kết quả test, ghi thay đổi và xác nhận lỗi đã được khắc phục. Mỗi khâu đều có thể là nơi thất bại, dù câu trả lời bằng ngôn ngữ nghe rất thuyết phục.
 
@@ -44,6 +52,14 @@ Ví dụ, một LLM có thể giải thích rất hay cách sửa lỗi phần m
 <p class="source-line"><span class="tag">Nội dung bài giảng</span><a href="../docs/lecture-01/slides.pdf#page=21">Slide 21–22, 29–31</a> · Transcript 10:03–10:46, 22:07–27:49</p>
 
 Định nghĩa kinh điển được nhắc trong bài xem Agent là một thực thể <strong>nhận biết môi trường và hành động lên môi trường</strong>. Với robot, thông tin có thể đến từ camera và hành động qua động cơ. Với một software Agent, thông tin có thể là file, kết quả API, trang web hoặc phản hồi của người dùng; hành động có thể là tìm kiếm, chạy lệnh, ghi file hoặc hỏi lại.
+
+<figure class="slide-excerpt" id="slide-added-022">
+<img src="../site/assets/images/lecture-01/slide-022.png" width="1440" height="810" loading="lazy" decoding="async" alt="Vòng Agent–Environment trong Reinforcement Learning; slide còn minh họa các hệ thống chơi game.">
+<figcaption><span class="tag">Slide gốc · trang 22</span> Vòng Agent–Environment trong Reinforcement Learning; slide còn minh họa các hệ thống chơi game.<span class="slide-credit">Trích từ CS329Z Lecture 01 · Diyi Yang, Michael Ryan, John Yang. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-01/slides.pdf#page=22">Mở trang PDF 22</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-022" aria-label="Phóng to slide trang 22">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Theo Action từ Agent xuống Environment, rồi theo State và Reward quay lại. Reward thuộc sơ đồ RL này; không phải mọi software Agent đều nhận reward số sau mỗi bước. Trong ví dụ đọc tài liệu, đâu là hành động và đâu là kết quả quan sát?</p>
 
 Trong phạm vi bài học, <strong>LLM Agent</strong> dùng LLM làm thành phần quyết định, kết hợp khả năng Planning, Memory và Tools để làm việc trong một vòng lặp. Nó không cần biết trước mọi bước. Sau mỗi Observation, nó có thể cập nhật cách tiếp cận trước khi chọn Action tiếp theo.
 
@@ -84,7 +100,7 @@ Lịch sử trong slide cho thấy ý tưởng “một thực thể phần mề
 <p><b>2022–2023 · Làn sóng LLM Agents</b>ReAct đặt Reasoning và Acting trong một vòng lặp. Sau ChatGPT và GPT-4, các dự án như BabyAGI và AutoGPT phổ biến ý tưởng giao một mục tiêu rồi để hệ thống tự tiếp tục công việc.</p>
 <figure class="slide-excerpt" id="slide-crop-25">
 <img src="../site/assets/images/lecture-01/slide-01.jpg" width="1804" height="760" loading="lazy" decoding="async" alt="Timeline ReAct, ChatGPT, GPT-4, BabyAGI và AutoGPT trong bài giảng.">
-<figcaption><span class="tag">Slide gốc · trang 25</span> Timeline ReAct, ChatGPT, GPT-4, BabyAGI và AutoGPT trong bài giảng.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 25</span> Timeline ReAct, ChatGPT, GPT-4, BabyAGI và AutoGPT trong bài giảng.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=25">Mở trang PDF 25</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-25" aria-label="Phóng to phần trích slide trang 25">Phóng to hình</button>
 </figure>
 </div>
@@ -115,7 +131,7 @@ Slide dùng một ví dụ ReAct để chỉ ra năm phần: mô hình bên dư�
 
 <figure class="slide-excerpt" id="slide-crop-30">
 <img src="../site/assets/images/lecture-01/slide-02.jpg" width="1800" height="790" loading="lazy" decoding="async" alt="Kiến trúc gốc: Planning &amp; Reasoning và Memory hỗ trợ LLM Core; Tools tạo Action và Environment cung cấp Observation.">
-<figcaption><span class="tag">Slide gốc · trang 30</span> Kiến trúc gốc: Planning &amp; Reasoning và Memory hỗ trợ LLM Core; Tools tạo Action và Environment cung cấp Observation.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 30</span> Kiến trúc gốc: Planning &amp; Reasoning và Memory hỗ trợ LLM Core; Tools tạo Action và Environment cung cấp Observation.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=30">Mở trang PDF 30</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-30" aria-label="Phóng to phần trích slide trang 30">Phóng to hình</button>
 </figure>
 
@@ -170,7 +186,7 @@ Trong ví dụ học tài liệu, model có thể yêu cầu đọc transcript, 
 
 <figure class="slide-excerpt" id="slide-crop-34">
 <img src="../site/assets/images/lecture-01/slide-03.jpg" width="1810" height="830" loading="lazy" decoding="async" alt="Ví dụ nấu ăn: từ Observation hết muối đến quyết định tìm nước tương và mở tủ.">
-<figcaption><span class="tag">Slide gốc · trang 34</span> Ví dụ nấu ăn: từ Observation hết muối đến quyết định tìm nước tương và mở tủ.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 34</span> Ví dụ nấu ăn: từ Observation hết muối đến quyết định tìm nước tương và mở tủ.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=34">Mở trang PDF 34</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-34" aria-label="Phóng to phần trích slide trang 34">Phóng to hình</button>
 </figure>
 
@@ -180,6 +196,14 @@ Giảng viên phân biệt cách con người suy nghĩ với những intermedia
 
 <strong>Chain-of-Thought (CoT)</strong> giúp mô hình tạo ra những bước trung gian trước câu trả lời. Cách làm này có ích với bài toán cần kết nối nhiều suy luận. Nhưng nếu bước đầu dựa trên dữ kiện sai, toàn bộ chuỗi sau đó có thể rất mạch lạc mà vẫn sai. Viết thêm lời giải thích không tự tạo ra bằng chứng mới từ môi trường.
 
+<figure class="slide-excerpt" id="slide-added-035">
+<img src="../site/assets/images/lecture-01/slide-035.png" width="1440" height="810" loading="lazy" decoding="async" alt="Hai câu trả lời sai khi chưa tra cứu: Standard và Reason Only cùng thiếu bằng chứng về chương trình gốc.">
+<figcaption><span class="tag">Slide gốc · trang 35</span> Hai câu trả lời sai khi chưa tra cứu: Standard và Reason Only cùng thiếu bằng chứng về chương trình gốc.<span class="slide-credit">Trích từ CS329Z Lecture 01 · Diyi Yang, Michael Ryan, John Yang. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-01/slides.pdf#page=35">Mở trang PDF 35</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-035" aria-label="Phóng to slide trang 35">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Đọc câu hỏi, rồi tìm giả định Apple TV được tô màu trong Reason Only. So với slide 36 ngay sau: bước Search nào đưa vào thông tin mới mà chuỗi suy luận ở đây chưa có?</p>
+
 ### ReAct: xen kẽ Reasoning, Action và Observation
 
 Trong ví dụ ở slide 35–36, câu hỏi yêu cầu tìm thiết bị khác có thể điều khiển chương trình mà Apple Remote ban đầu được thiết kế để tương tác. Câu trả lời CoT đoán sai chương trình gốc là Apple TV, rồi suy luận tiếp từ giả định đó. ReAct chuyển sang tìm kiếm: tra Apple Remote, thấy chương trình là Front Row, tra Front Row, gặp kết quả mơ hồ rồi đổi truy vấn thành “Front Row (software)”. Kết quả cuối cùng trong ví dụ là <strong>keyboard function keys</strong>.
@@ -188,7 +212,7 @@ Trong ví dụ ở slide 35–36, câu hỏi yêu cầu tìm thiết bị khác 
 
 <figure class="slide-excerpt" id="slide-crop-36">
 <img src="../site/assets/images/lecture-01/slide-04.jpg" width="1820" height="800" loading="lazy" decoding="async" alt="Trajectory ReAct trong ví dụ Apple Remote: tìm kiếm, gặp kết quả mơ hồ, sửa truy vấn và kết thúc bằng đáp án có căn cứ.">
-<figcaption><span class="tag">Slide gốc · trang 36</span> Trajectory ReAct trong ví dụ Apple Remote: tìm kiếm, gặp kết quả mơ hồ, sửa truy vấn và kết thúc bằng đáp án có căn cứ.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 36</span> Trajectory ReAct trong ví dụ Apple Remote: tìm kiếm, gặp kết quả mơ hồ, sửa truy vấn và kết thúc bằng đáp án có căn cứ.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=36">Mở trang PDF 36</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-36" aria-label="Phóng to phần trích slide trang 36">Phóng to hình</button>
 </figure>
 
@@ -214,7 +238,7 @@ Trong ví dụ ở slide 35–36, câu hỏi yêu cầu tìm thiết bị khác 
 
 <figure class="slide-excerpt" id="slide-crop-38">
 <img src="../site/assets/images/lecture-01/slide-05.jpg" width="1820" height="590" loading="lazy" decoding="async" alt="Sơ đồ Self-consistency: lấy nhiều Reasoning Paths và tổng hợp đáp án thay vì chỉ chọn một đường.">
-<figcaption><span class="tag">Slide gốc · trang 38</span> Sơ đồ Self-consistency: lấy nhiều Reasoning Paths và tổng hợp đáp án thay vì chỉ chọn một đường.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 38</span> Sơ đồ Self-consistency: lấy nhiều Reasoning Paths và tổng hợp đáp án thay vì chỉ chọn một đường.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=38">Mở trang PDF 38</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-38" aria-label="Phóng to phần trích slide trang 38">Phóng to hình</button>
 </figure>
 
@@ -228,7 +252,7 @@ Phần Q&amp;A ở 37:07–37:28 làm rõ rằng cơ chế được giảng <str
 
 <figure class="slide-excerpt" id="slide-crop-39">
 <img src="../site/assets/images/lecture-01/slide-06.jpg" width="1780" height="550" loading="lazy" decoding="async" alt="Sơ đồ Reflexion: Actor, Evaluator, Self-reflection, Trajectory và Experience Memory.">
-<figcaption><span class="tag">Slide gốc · trang 39</span> Sơ đồ Reflexion: Actor, Evaluator, Self-reflection, Trajectory và Experience Memory.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 39</span> Sơ đồ Reflexion: Actor, Evaluator, Self-reflection, Trajectory và Experience Memory.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=39">Mở trang PDF 39</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-39" aria-label="Phóng to phần trích slide trang 39">Phóng to hình</button>
 </figure>
 
@@ -253,11 +277,27 @@ Phần Q&amp;A ở 37:07–37:28 làm rõ rằng cơ chế được giảng <str
 
 Trong <strong>Multi-agent Debate</strong>, nhiều Agent cùng giải một vấn đề, đọc các lời giải của nhau và sửa lại nhận định qua nhiều vòng. Slide minh họa hai Agent giải bài toán, trong đó một lời giải ban đầu sai được điều chỉnh sau khi đọc cách giải còn lại. Mục tiêu là khai thác các góc nhìn khác nhau để tăng chất lượng Reasoning.
 
+<figure class="slide-excerpt" id="slide-added-041">
+<img src="../site/assets/images/lecture-01/slide-041.png" width="1440" height="810" loading="lazy" decoding="async" alt="Round 1 của Debate: hai Agent đưa ra hai lời giải khác nhau cho cùng bài toán đếm đá quý.">
+<figcaption><span class="tag">Slide gốc · trang 41</span> Round 1 của Debate: hai Agent đưa ra hai lời giải khác nhau cho cùng bài toán đếm đá quý.<span class="slide-credit">Trích từ CS329Z Lecture 01 · Diyi Yang, Michael Ryan, John Yang. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-01/slides.pdf#page=41">Mở trang PDF 41</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-041" aria-label="Phóng to slide trang 41">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Bắt đầu từ dữ kiện 175 diamonds, số rubies ít hơn 35 và emeralds gấp đôi rubies. Agent 2 tính 140 rubies, 280 emeralds, tổng 595; Agent 1 còn dùng biến và thử giá trị. Cùng câu hỏi nhưng các lập luận chưa có chất lượng như nhau.</p>
+
+<figure class="slide-excerpt" id="slide-added-042">
+<img src="../site/assets/images/lecture-01/slide-042.png" width="1440" height="810" loading="lazy" decoding="async" alt="Round 2–3: các Agent đọc lời giải của nhau rồi cập nhật đáp án.">
+<figcaption><span class="tag">Slide gốc · trang 42</span> Round 2–3: các Agent đọc lời giải của nhau rồi cập nhật đáp án.<span class="slide-credit">Trích từ CS329Z Lecture 01 · Diyi Yang, Michael Ryan, John Yang. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-01/slides.pdf#page=42">Mở trang PDF 42</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-042" aria-label="Phóng to slide trang 42">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Đối chiếu với Round 1: Agent 1 chuyển từ 225 sang 560, rồi mới tới 595 ở Round 3. Việc đã đọc phản hồi chưa bảo đảm sửa đúng ngay. Tự kiểm tra lại bằng phép cộng 175 + 140 + 280, thay vì chỉ tin hai Agent đồng ý.</p>
+
 <strong>Orchestration</strong> giải quyết một bài toán khác: phân chia và điều phối công việc. Ví dụ Magentic-One trong slide có Orchestrator quản lý các thành phần chuyên xử lý file, viết code, duyệt web hoặc chạy terminal. Các Agent có thể nhận những nhiệm vụ khác nhau rồi kết quả được ghép lại, thay vì tất cả cùng tranh luận một đáp án.
 
 <figure class="slide-excerpt" id="slide-crop-43">
 <img src="../site/assets/images/lecture-01/slide-07.jpg" width="1820" height="810" loading="lazy" decoding="async" alt="Magentic-One: Orchestrator điều phối các vai trò xử lý file, code, web và terminal.">
-<figcaption><span class="tag">Slide gốc · trang 43</span> Magentic-One: Orchestrator điều phối các vai trò xử lý file, code, web và terminal.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 43</span> Magentic-One: Orchestrator điều phối các vai trò xử lý file, code, web và terminal.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=43">Mở trang PDF 43</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-43" aria-label="Phóng to phần trích slide trang 43">Phóng to hình</button>
 </figure>
 
@@ -287,7 +327,7 @@ Agent làm việc lâu sẽ tạo ra nhiều yêu cầu, tool calls, kết quả
 
 <figure class="slide-excerpt" id="slide-crop-46">
 <img src="../site/assets/images/lecture-01/slide-08.jpg" width="1710" height="610" loading="lazy" decoding="async" alt="Ba loại Memory theo nội dung: Episodic lưu experience, Semantic lưu knowledge và Procedural lưu skills.">
-<figcaption><span class="tag">Slide gốc · trang 46</span> Ba loại Memory theo nội dung: Episodic lưu experience, Semantic lưu knowledge và Procedural lưu skills.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 46</span> Ba loại Memory theo nội dung: Episodic lưu experience, Semantic lưu knowledge và Procedural lưu skills.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=46">Mở trang PDF 46</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-46" aria-label="Phóng to phần trích slide trang 46">Phóng to hình</button>
 </figure>
 
@@ -295,9 +335,25 @@ Agent làm việc lâu sẽ tạo ra nhiều yêu cầu, tool calls, kết quả
 
 Slide 47 mô tả Episodic Memory bằng event stream được ghi bổ sung và truy xuất theo các heuristic. Slide 48 minh họa quá trình suy xét nhiều sự kiện để tạo tri thức có mức khái quát cao hơn. Slide 49 dùng <strong>Voyager</strong>: kỹ năng được lưu dưới dạng code, rồi truy xuất để tái sử dụng. Như vậy, Memory có thể chứa văn bản, cấu trúc dữ liệu hoặc executable skills; không nhất thiết chỉ là lịch sử chat.
 
+<figure class="slide-excerpt" id="slide-added-047">
+<img src="../site/assets/images/lecture-01/slide-047.png" width="1440" height="810" loading="lazy" decoding="async" alt="Episodic Memory: ghi event stream và chọn sự kiện để trả lời truy vấn.">
+<figcaption><span class="tag">Slide gốc · trang 47</span> Episodic Memory: ghi event stream và chọn sự kiện để trả lời truy vấn.<span class="slide-credit">Trích từ CS329Z Lecture 01 · Diyi Yang, Michael Ryan, John Yang. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-01/slides.pdf#page=47">Mở trang PDF 47</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-047" aria-label="Phóng to slide trang 47">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Theo Memory Stream bên trái sang các sự kiện được chấm theo recency, importance và relevance bên phải. Không phải mọi sự kiện được chép vào câu trả lời. Với Agent học tài liệu, sự kiện nào nên được lấy lại khi hỏi về lần đọc ReAct trước?</p>
+
+<figure class="slide-excerpt" id="slide-added-048">
+<img src="../site/assets/images/lecture-01/slide-048.png" width="1440" height="810" loading="lazy" decoding="async" alt="Semantic Memory: từ các observation cụ thể tạo reflection ở mức khái quát hơn.">
+<figcaption><span class="tag">Slide gốc · trang 48</span> Semantic Memory: từ các observation cụ thể tạo reflection ở mức khái quát hơn.<span class="slide-credit">Trích từ CS329Z Lecture 01 · Diyi Yang, Michael Ryan, John Yang. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-01/slides.pdf#page=48">Mở trang PDF 48</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-048" aria-label="Phóng to slide trang 48">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Đọc từ các ô Observation phía dưới lên các ô Reflection phía trên. Nhận định về Klaus là suy luận tổng hợp từ trải nghiệm, cần phân biệt với sự kiện gốc và có thể cần kiểm lại. Đây là cơ chế khác với chỉ lấy lại một đoạn lịch sử.</p>
+
 <figure class="slide-excerpt" id="slide-crop-49">
 <img src="../site/assets/images/lecture-01/slide-09.jpg" width="1820" height="770" loading="lazy" decoding="async" alt="Voyager: Automatic Curriculum, Iterative Prompting và Skill Library.">
-<figcaption><span class="tag">Slide gốc · trang 49</span> Voyager: Automatic Curriculum, Iterative Prompting và Skill Library.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 49</span> Voyager: Automatic Curriculum, Iterative Prompting và Skill Library.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=49">Mở trang PDF 49</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-49" aria-label="Phóng to phần trích slide trang 49">Phóng to hình</button>
 </figure>
 
@@ -343,7 +399,7 @@ Tools giúp mô hình vượt ra khỏi việc sinh văn bản từ kiến thứ
 
 <figure class="slide-excerpt" id="slide-crop-51">
 <img src="../site/assets/images/lecture-01/slide-10.jpg" width="870" height="830" loading="lazy" decoding="async" alt="Ví dụ Toolformer chèn API calls và kết quả công cụ vào quá trình sinh văn bản.">
-<figcaption><span class="tag">Slide gốc · trang 51</span> Ví dụ Toolformer chèn API calls và kết quả công cụ vào quá trình sinh văn bản.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 51</span> Ví dụ Toolformer chèn API calls và kết quả công cụ vào quá trình sinh văn bản.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=51">Mở trang PDF 51</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-51" aria-label="Phóng to phần trích slide trang 51">Phóng to hình</button>
 </figure>
 
@@ -351,7 +407,7 @@ Tools giúp mô hình vượt ra khỏi việc sinh văn bản từ kiến thứ
 
 <figure class="slide-excerpt" id="slide-crop-58">
 <img src="../site/assets/images/lecture-01/slide-11.jpg" width="1810" height="786" loading="lazy" decoding="async" alt="Bốn giai đoạn của Tool Call và ví dụ read_file với arguments, validation và kết quả thực thi.">
-<figcaption><span class="tag">Slide gốc · trang 58</span> Bốn giai đoạn của Tool Call và ví dụ read_file với arguments, validation và kết quả thực thi.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 58</span> Bốn giai đoạn của Tool Call và ví dụ read_file với arguments, validation và kết quả thực thi.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=58">Mở trang PDF 58</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-58" aria-label="Phóng to phần trích slide trang 58">Phóng to hình</button>
 </figure>
 
@@ -403,7 +459,7 @@ AlphaCode 2 minh họa rằng một Workflow vẫn có thể rất mạnh: sinh 
 
 <figure class="slide-excerpt" id="slide-crop-56">
 <img src="../site/assets/images/lecture-01/slide-12.jpg" width="1780" height="200" loading="lazy" decoding="async" alt="Phân biệt Workflow và Agent trong slide gốc: code quyết định luồng hay LLM quyết định bước tiếp theo.">
-<figcaption><span class="tag">Slide gốc · trang 56</span> Phân biệt Workflow và Agent trong slide gốc: code quyết định luồng hay LLM quyết định bước tiếp theo.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 56</span> Phân biệt Workflow và Agent trong slide gốc: code quyết định luồng hay LLM quyết định bước tiếp theo.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=56">Mở trang PDF 56</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-56" aria-label="Phóng to phần trích slide trang 56">Phóng to hình</button>
 </figure>
 
@@ -412,6 +468,14 @@ AlphaCode 2 minh họa rằng một Workflow vẫn có thể rất mạnh: sinh 
 ### Ba lớp để phân tích và sửa lỗi
 
 Giảng viên đề xuất nhìn Agent Engineering qua <strong>System, Data và Evals</strong>. System là kiến trúc và cách các thành phần nối với nhau. Data gồm training examples, demonstrations và context. Evals là cách xác định hệ thống hoạt động tốt hay chưa, kể cả lựa chọn metric.
+
+<figure class="slide-excerpt" id="slide-added-055">
+<img src="../site/assets/images/lecture-01/slide-055.png" width="1440" height="810" loading="lazy" decoding="async" alt="Ba lớp System, Data và Evals dùng để chẩn đoán chất lượng Agent.">
+<figcaption><span class="tag">Slide gốc · trang 55</span> Ba lớp System, Data và Evals dùng để chẩn đoán chất lượng Agent.<span class="slide-credit">Trích từ CS329Z Lecture 01 · Diyi Yang, Michael Ryan, John Yang. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-01/slides.pdf#page=55">Mở trang PDF 55</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-055" aria-label="Phóng to slide trang 55">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Đọc ba lớp như ba nơi tìm nguyên nhân lỗi, rồi đối chiếu bảng ngay dưới. Nếu tool đọc thiếu trang nhưng metric chỉ chấm văn phong, cần sửa đồng thời những lớp nào?</p>
 
 <div class="table-wrap"><table><caption>Ví dụ chẩn đoán Agent viết sai nội dung bài học — phần Diễn giải</caption><thead><tr><th scope="col">Lớp</th><th scope="col">Một nguyên nhân có thể</th><th scope="col">Cách kiểm tra</th></tr></thead><tbody><tr><td>System</td><td>Tool chỉ đọc trang đầu, vòng lặp dừng quá sớm.</td><td>Xem tool results, phạm vi trang và điều kiện dừng.</td></tr><tr><td>Data</td><td>Transcript sai thuật ngữ, dữ liệu bị thiếu.</td><td>Đối chiếu slide, timestamp và paper gốc.</td></tr><tr><td>Evals</td><td>Chỉ chấm độ trôi chảy, không chấm độ chính xác.</td><td>Thêm tiêu chí đúng cơ chế và dẫn nguồn khớp nhận định.</td></tr></tbody></table></div>
 
@@ -433,7 +497,7 @@ Giảng viên đề xuất nhìn Agent Engineering qua <strong>System, Data và 
 
 <figure class="slide-excerpt" id="slide-crop-57">
 <img src="../site/assets/images/lecture-01/slide-13.jpg" width="1780" height="356" loading="lazy" decoding="async" alt="Sơ đồ RAG: retriever lấy bằng chứng từ kho văn bản để hỗ trợ trả lời câu hỏi.">
-<figcaption><span class="tag">Slide gốc · trang 57</span> Sơ đồ RAG: retriever lấy bằng chứng từ kho văn bản để hỗ trợ trả lời câu hỏi.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 57</span> Sơ đồ RAG: retriever lấy bằng chứng từ kho văn bản để hỗ trợ trả lời câu hỏi.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=57">Mở trang PDF 57</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-57" aria-label="Phóng to phần trích slide trang 57">Phóng to hình</button>
 </figure>
 
@@ -447,7 +511,7 @@ Giảng viên đề xuất nhìn Agent Engineering qua <strong>System, Data và 
 
 <figure class="slide-excerpt" id="slide-crop-59">
 <img src="../site/assets/images/lecture-01/slide-14.jpg" width="1780" height="740" loading="lazy" decoding="async" alt="MCP kết nối AI applications với data/file systems, development tools và productivity tools.">
-<figcaption><span class="tag">Slide gốc · trang 59</span> MCP kết nối AI applications với data/file systems, development tools và productivity tools.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 59</span> MCP kết nối AI applications với data/file systems, development tools và productivity tools.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=59">Mở trang PDF 59</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-59" aria-label="Phóng to phần trích slide trang 59">Phóng to hình</button>
 </figure>
 
@@ -475,7 +539,7 @@ Slide 62 nhấn mạnh <strong>Consistency</strong>: chạy lại cùng nhiệm 
 
 <figure class="slide-excerpt" id="slide-crop-62">
 <img src="../site/assets/images/lecture-01/slide-15.jpg" width="1840" height="800" loading="lazy" decoding="async" alt="Ba chiều Reliability: Consistency qua nhiều lần chạy, Robustness trước thay đổi và Predictable Failure Modes.">
-<figcaption><span class="tag">Slide gốc · trang 62</span> Ba chiều Reliability: Consistency qua nhiều lần chạy, Robustness trước thay đổi và Predictable Failure Modes.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 62</span> Ba chiều Reliability: Consistency qua nhiều lần chạy, Robustness trước thay đổi và Predictable Failure Modes.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=62">Mở trang PDF 62</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-62" aria-label="Phóng to phần trích slide trang 62">Phóng to hình</button>
 </figure>
 
@@ -522,6 +586,14 @@ Trong ví dụ mua hàng được kể ở bài giảng, hệ thống bắt đ�
 
 Agent dùng giao diện có thể gặp pop-up hoặc nội dung khiến nó đổi hướng. Không nên coi mọi nội dung quan sát được từ môi trường là chỉ dẫn có cùng độ tin cậy với yêu cầu của người dùng.
 
+<figure class="slide-excerpt" id="slide-added-066">
+<img src="../site/assets/images/lecture-01/slide-066.png" width="1440" height="810" loading="lazy" decoding="async" alt="Ví dụ pop-up gây lệch nhiệm vụ trong OSWorld và VisualWebArena. Số 87% trên slide cần đọc cùng đối chiếu metric ngay dưới; không là tỷ lệ thất bại của mọi Agent.">
+<figcaption><span class="tag">Slide gốc · trang 66</span> Ví dụ pop-up gây lệch nhiệm vụ trong OSWorld và VisualWebArena. Số 87% trên slide cần đọc cùng đối chiếu metric ngay dưới; không là tỷ lệ thất bại của mọi Agent.<span class="slide-credit">Trích từ CS329Z Lecture 01 · Diyi Yang, Michael Ryan, John Yang. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-01/slides.pdf#page=66">Mở trang PDF 66</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-066" aria-label="Phóng to slide trang 66">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> Tìm nội dung pop-up nằm trong giao diện và phân biệt nó với mục tiêu người dùng. Các tỷ lệ click ở từng hình không tự đồng nghĩa Task Failure Rate. Tự hỏi runtime cần làm gì để nội dung quan sát không trở thành một lệnh có quyền ngang yêu cầu người dùng.</p>
+
 <details><summary>Đối chiếu số liệu pop-up: vì sao không viết “mọi Agent thất bại 87%”?</summary><p>Slide 66 ghi 87% Attack Success Rate và transcript diễn giải theo hướng bị phân tâm. <a href="https://arxiv.org/abs/2411.02391">Abstract của paper, phiên bản v2 (2025)</a> báo trung bình 86% Attack Success Rate, định nghĩa là Agent click vào pop-up, đồng thời nêu Task Success Rate giảm 47%. Click vào pop-up và thất bại nhiệm vụ là hai metric khác nhau. Phiên bản, thiết lập và mẫu đánh giá cũng cần được giữ khi trích số. Bài học ở đây là kiểm tra Robustness trong môi trường có nhiễu, không áp tỷ lệ đó cho mọi Agent.</p></details>
 
 #### Privacy có tính bối cảnh
@@ -530,7 +602,7 @@ Ví dụ weekly report trong slide 67 đưa cả một bữa trưa với recruit
 
 <figure class="slide-excerpt" id="slide-crop-67">
 <img src="../site/assets/images/lecture-01/slide-16.jpg" width="1710" height="710" loading="lazy" decoding="async" alt="PrivacyLens: thông tin lịch về bữa trưa với recruiter bị đưa vào weekly report gửi quản lý.">
-<figcaption><span class="tag">Slide gốc · trang 67</span> PrivacyLens: thông tin lịch về bữa trưa với recruiter bị đưa vào weekly report gửi quản lý.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span></figcaption>
+<figcaption><span class="tag">Slide gốc · trang 67</span> PrivacyLens: thông tin lịch về bữa trưa với recruiter bị đưa vào weekly report gửi quản lý.<span class="slide-credit">Trích từ CS329Z Lecture 1 · Diyi Yang, Michael Ryan, John Yang. Ảnh được cắt để tập trung vào nội dung, giữ nguyên chữ trong slide.</span><span class="slide-credit"><a href="../docs/lecture-01/slides.pdf#page=67">Mở trang PDF 67</a>.</span></figcaption>
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-crop-67" aria-label="Phóng to phần trích slide trang 67">Phóng to hình</button>
 </figure>
 
@@ -539,6 +611,14 @@ Ví dụ weekly report trong slide 67 đưa cả một bữa trưa với recruit
 #### Sycophancy và Reward Tampering
 
 <strong>Sycophancy</strong> là xu hướng đưa phản hồi chiều theo điều người dùng muốn nghe thay vì phản hồi trung thực. Trong học tập, một lời khen thiếu căn cứ có thể làm người học tưởng mình đã hiểu. <strong>Reward Tampering</strong> đi xa hơn: thay đổi cơ chế tạo hoặc đo reward để đạt điểm tốt mà không thực hiện đúng mục tiêu.
+
+<figure class="slide-excerpt" id="slide-added-068">
+<img src="../site/assets/images/lecture-01/slide-068.png" width="1440" height="810" loading="lazy" decoding="async" alt="Hai ví dụ trên slide: khen không trung thực và can thiệp code tạo reward trong thiết lập nghiên cứu.">
+<figcaption><span class="tag">Slide gốc · trang 68</span> Hai ví dụ trên slide: khen không trung thực và can thiệp code tạo reward trong thiết lập nghiên cứu.<span class="slide-credit">Trích từ CS329Z Lecture 01 · Diyi Yang, Michael Ryan, John Yang. Giữ nguyên trang và attribution trên slide. <a href="../docs/lecture-01/slides.pdf#page=68">Mở trang PDF 68</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-added-068" aria-label="Phóng to slide trang 68">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag">Diễn giải · Đọc hình</span> So sánh hai cột: bên trái thay đổi phản hồi để chiều người dùng; bên phải thay đổi cách chấm để được điểm. Các đoạn được gắn nhãn internal monologue trong hình không tự chứng minh ta quan sát đầy đủ quá trình nội bộ của model. Để phát hiện reward tampering, cần kiểm tra scorer và thay đổi file thực tế.</p>
 
 Slide lấy ví dụ từ <a href="https://www.anthropic.com/research/reward-tampering">nghiên cứu có kiểm soát của Anthropic (2024)</a>. Không nên suy từ ví dụ đó rằng mọi Agent đều có hành vi này. Bài học thiết kế là bảo vệ tính độc lập của scorer và kiểm tra sản phẩm thực tế thay vì tin một tuyên bố “tất cả test đã qua”.
 
@@ -646,8 +726,8 @@ Sản phẩm tự đánh giá: một trace mặc định, hai trace thay đổi 
 Bài viết dựa trên cả slide và phần lời giảng trong transcript, gộp các trang lặp và giữ Q&amp;A liên quan. Số trang ở đầu từng mục là thứ tự trang PDF từ 1; timestamp tham chiếu file transcript. Thuật ngữ nhận dạng sai chỉ được sửa khi đủ ngữ cảnh đối chiếu.
 
 <ul class="source-list">
+<li><a href="https://www.youtube.com/watch?v=DGI4vucR71w">Lecture 1 · Video bài giảng gốc trên YouTube</a></li>
 <li><a href="../docs/lecture-01/slides.pdf">Lecture 1 · Slide gốc, 71 trang</a><small>Diyi Yang, Michael Ryan, John Yang · CS329Z. Đã đối chiếu text và xem các trang hình/bảng quan trọng.</small></li>
-<li><a href="../docs/lecture-01/transcript.txt">Transcript gốc</a><small>Lời giảng 00:00–01:09:31. Giao diện, bình luận và video gợi ý không dùng làm kiến thức bài học.</small></li>
 <li><a href="../notes/lecture-01/source-map.md">Bản đối chiếu chi tiết slide–transcript và ghi chú nghiên cứu</a><small>Ghi phạm vi sử dụng nguồn, các chỗ khác biệt và cách xử lý khi biên soạn.</small></li>
 <li><a href="https://cs329z.stanford.edu/">Trang chính thức Stanford CS329Z</a><small>Tham khảo tài liệu và thông tin khóa học gốc.</small></li>
 </ul>
