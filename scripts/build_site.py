@@ -18,6 +18,63 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 TEMPLATE = ROOT / "scripts/templates/lecture.html"
+KNOWLEDGE = {"glossary": "Glossary", "concept-map": "Concept map", "references": "Nguồn tham khảo"}
+
+
+def published_target(source):
+    if source.parent == ROOT / "knowledge" and source.stem in KNOWLEDGE and source.suffix == ".md":
+        return SITE / "knowledge" / (source.stem + ".html")
+    if source.parent == ROOT / "content" and source.suffix == ".md" and source.stem.startswith("lecture-"):
+        return SITE / "lectures" / (source.stem + ".html")
+    return source
+
+
+def render_concept_maps(text):
+    """Render the source's simple directed graphs as offline HTML relations."""
+    def render(match):
+        labels, groups = {}, {}
+        lines = match[1].strip().splitlines()
+        if lines.pop(0).strip() != "flowchart TD":
+            raise ValueError("Unsupported concept map direction")
+        for line in lines:
+            edge = re.fullmatch(r"\s*(\w+)(?:\[([^\]]+)\])?\s*-->\s*(\w+)(?:\[([^\]]+)\])?\s*", line)
+            if not edge:
+                raise ValueError(f"Unsupported concept map relation: {line}")
+            start, start_label, end, end_label = edge.groups()
+            if start_label:
+                labels[start] = start_label
+            if end_label:
+                labels[end] = end_label
+            groups.setdefault(start, []).append(end)
+        rows = []
+        for start, targets in groups.items():
+            nodes = "".join(f'<li>{escape(labels.get(target, target))}</li>' for target in targets)
+            rows.append(f'<div class="concept-relation"><dt>{escape(labels.get(start, start))}</dt>'
+                        f'<dd><span class="concept-arrow" aria-hidden="true">→</span><ul>{nodes}</ul></dd></div>')
+        return ('<figure class="concept-map"><figcaption>Đọc theo chiều mũi tên: '
+                'khái niệm gốc → các khái niệm được nối tới trong bản đồ.</figcaption><dl>'
+                + "".join(rows) + '</dl></figure>')
+    return re.sub(r"```mermaid\s*\n(.*?)```", render, text, flags=re.S)
+
+
+def build_knowledge():
+    template = (ROOT / "scripts/templates/knowledge.html").read_text(encoding="utf-8")
+    for key, label in KNOWLEDGE.items():
+        source = ROOT / "knowledge" / (key + ".md")
+        output = published_target(source)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        renderer = markdown.Markdown(extensions=["extra", "sane_lists", "toc"])
+        article = renderer.convert(render_concept_maps(source.read_text(encoding="utf-8")))
+        article = rebase_links(article, source, output)
+        article = re.sub(r"(<table>.*?</table>)", r'<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ">\1</div>', article, flags=re.S)
+        links = "\n".join(f'<a href="{name}.html"' + (' aria-current="page"' if name == key else '')
+                          + f'>{escape(title)}</a>' for name, title in KNOWLEDGE.items())
+        page = template
+        for field, value in {"TITLE": escape(label), "ARTICLE": article, "NAV": links, "TOC": renderer.toc}.items():
+            page = page.replace("@@" + field + "@@", value)
+        if re.search(r"@@[A-Z_]+@@", page):
+            raise ValueError("Unresolved knowledge template field")
+        output.write_text(page, encoding="utf-8")
 
 
 def rebase_links(text, source, output):
@@ -32,6 +89,7 @@ def rebase_links(text, source, output):
             raise ValueError(f"Link outside repository: {value}")
         if not target.exists():
             raise ValueError(f"Missing linked file: {source.name}: {value}")
+        target = published_target(target)
         path = quote(Path(os.path.relpath(target, output.parent)).as_posix(), safe="/.-_")
         suffix = ("?" + url.query if url.query else "") + ("#" + url.fragment if url.fragment else "")
         return match.group(1) + match.group(2) + path + suffix + match.group(2)
@@ -99,6 +157,7 @@ def check_site():
 
 
 def build():
+    build_knowledge()
     template = TEMPLATE.read_text(encoding="utf-8")
     catalog = []
     for source in sorted((ROOT / "content").glob("lecture-*.md")):
@@ -114,8 +173,14 @@ def build():
         for section, heading in re.findall(r'<section\b[^>]*\bid="([^"]+)"[^>]*>.*?<h2[^>]*>(.*?)</h2>', article, re.S):
             label = re.sub(r"<[^>]+>", "", heading)
             nav.append(f'<a href="#{escape(section, quote=True)}">{label}</a>')
+        pdfs = sorted((ROOT / "docs" / source.stem).glob("*.pdf"))
+        pdf = ROOT / "docs" / source.stem / "slides.pdf"
+        if not pdf.is_file():
+            if len(pdfs) != 1:
+                raise ValueError(f"Expected one source PDF for {source.stem}")
+            pdf = pdfs[0]
         substitutions = {"TITLE": escape(title), "DESCRIPTION": escape("Tài liệu tự học tiếng Việt CS329Z: " + title), "ARTICLE": article, "NAV": "\n".join(nav),
-                         "PDF": f"../../docs/{source.stem}/slides.pdf",
+                         "PDF": quote(Path(os.path.relpath(pdf, output.parent)).as_posix()),
                          "DEMOS": '\n<script src="../assets/js/lecture-02-demos.js" defer></script>'
                          if 'id="decoding-playground"' in article or 'id="kv-calculator"' in article else ""}
         page = template
@@ -161,7 +226,7 @@ def build():
     if re.search(r"@@[A-Z_]+@@", home):
         raise ValueError("Unresolved home template field")
     (SITE / "index.html").write_text(home, encoding="utf-8")
-    print(f"Built {len(catalog)} lessons and course index")
+    print(f"Built {len(catalog)} lessons, {len(KNOWLEDGE)} knowledge pages and course index")
     check_site()
 
 

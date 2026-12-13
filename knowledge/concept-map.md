@@ -1,67 +1,121 @@
 # Quan hệ kiến thức toàn khóa
 
-Hiện bản đồ phản ánh Lecture 1 và Lecture 2; chỉ thêm liên hệ sau khi đọc nguồn tương ứng.
+Bản đồ giúp bạn trả lời ba câu hỏi: **ứng dụng điều phối mô hình thế nào; mô hình tạo câu trả lời ra sao; tài liệu được tìm và kiểm tra bằng cách nào?** Nội dung hiện bao quát Lecture 1–3.
+
+Bạn có thể đọc phần tóm tắt của từng bài trước rồi mới xem các nhánh. Thuật ngữ có giải thích ở [Glossary](glossary.md); cơ chế chi tiết và bài tập nằm trong từng bài học.
+
+**Cách đọc mũi tên:** ở bài 1 và bài 2, mũi tên nối một chủ đề với thành phần hoặc vấn đề liên quan, không có nghĩa mọi hệ thống đều phải chạy lần lượt qua tất cả các ô. Ở bài 3, phần lớn mũi tên mô tả luồng xử lý dữ liệu; có cả nhánh lựa chọn và vòng quay lại tìm kiếm.
+
+## Lecture 1 — từ mô hình trả lời đến hệ thống làm việc
+
+Ý chính: một ứng dụng Agent cần cả mô hình lẫn code điều phối, công cụ và bước kiểm tra. Điểm phân biệt với Workflow là **ai quyết định bước tiếp theo**: code định trước, hay mô hình được chọn trong phạm vi cho phép?
+
+**Diễn giải bằng ví dụ cho dev:** với yêu cầu “tìm nguyên nhân lỗi đăng nhập”, Agent có thể chọn đọc log, tìm tài liệu API rồi kiểm tra giả thuyết. Kết quả đọc log là Observation; yêu cầu gọi công cụ là Action. Harness là phần code quản lý vòng lặp đó, bao gồm kiểm quyền và giới hạn số lượt.
 
 ```mermaid
 flowchart TD
-    Compound[Compound AI Systems] --> Workflow[Workflow: code chọn luồng]
-    Compound --> Agent[Agent: LLM chọn bước tiếp theo]
-    Agent --> Loop[Agent Loop]
-    Loop --> Reasoning[Planning & Reasoning]
-    Loop --> Memory[Memory]
-    Loop --> Tools[Tools]
-    Tools --> Environment[Environment]
-    Environment --> Observation[Observation]
+    Compound[Compound AI Systems: kết hợp mô hình với các thành phần khác] --> Workflow[Workflow: code định trước luồng bước đi]
+    Compound --> Agent[Agent: mô hình chọn bước tiếp theo]
+    Agent --> Loop[Agent Loop: nhận thông tin, hành động, đọc kết quả]
+    Loop --> Reasoning[Planning & Reasoning: lập kế hoạch và suy luận]
+    Loop --> Memory[Memory: thông tin giữ để dùng lại]
+    Loop --> Tools[Tools: công cụ ứng dụng cho phép gọi]
+    Tools --> Environment[Environment: file, API và hệ thống bên ngoài]
+    Environment --> Observation[Observation: dữ liệu hoặc lỗi nhận về]
     Observation --> Loop
-    Reasoning --> ReAct[ReAct: reasoning và acting xen kẽ]
-    Reasoning --> SC[Self-consistency: tổng hợp nhiều paths]
-    Reasoning --> Reflexion[Reflexion: feedback cho lần thử tiếp]
+    Reasoning --> ReAct[ReAct: xen kẽ suy luận và hành động]
+    Reasoning --> SC[Self-consistency: tổng hợp nhiều đường giải]
+    Reasoning --> Reflexion[Reflexion: dùng phản hồi cho lần thử sau]
     Reflexion --> Memory
-    Memory --> Episodic[Episodic: experiences]
-    Memory --> Semantic[Semantic: knowledge]
-    Memory --> Procedural[Procedural: skills]
-    Tools --> RAG[RAG: truy xuất tri thức để sinh câu trả lời]
-    Tools --> MCP[MCP: chuẩn kết nối]
-    Agent --> Evals[Evals]
-    Evals --> Capability[Capability]
-    Evals --> Reliability[Reliability]
-    Evals --> Safety[Safety]
+    Memory --> Episodic[Episodic: sự việc đã xảy ra]
+    Memory --> Semantic[Semantic: kiến thức]
+    Memory --> Procedural[Procedural: cách làm]
+    Tools --> RAG[RAG: tìm tài liệu để hỗ trợ trả lời]
+    Tools --> MCP[MCP: giao thức kết nối tools và dữ liệu]
+    Agent --> Evals[Evals: đánh giá bằng nhiệm vụ và tiêu chí cụ thể]
+    Evals --> Capability[Capability: làm được việc gì]
+    Evals --> Reliability[Reliability: làm đúng ổn định đến đâu]
+    Evals --> Safety[Safety: có tuân thủ giới hạn để tránh gây hại]
 ```
 
-RAG không bắt buộc là một Agent; có thể tổ chức thành Workflow. MCP chuẩn hóa kết nối, không thay thế Reasoning hoặc Evals. Capability, Reliability và Safety là các chiều đánh giá cần phân biệt.
+Khi đọc các nhánh, hãy giữ ba phân biệt: RAG có thể là một Workflow với các bước cố định; MCP chuẩn hóa kết nối nhưng không tự kiểm tra câu trả lời; và một lần hoàn thành nhiệm vụ chưa chứng minh hệ thống hoạt động ổn định hoặc an toàn.
 
-Nguồn nội bộ: [giáo trình Lecture 1](../content/lecture-01.md), [bản đối chiếu](../notes/lecture-01/source-map.md).
+**Tự kiểm tra:** nếu code luôn chạy “tìm tài liệu → gọi mô hình → trả lời”, thành phần nào được quyền đổi thứ tự hoặc thêm bước? Câu trả lời giúp bạn nhận diện quyền quyết định luồng của hệ thống.
 
-Lecture 2 mở rộng LLM Core và nối nó với thiết kế Harness:
+Đọc tiếp: [Lecture 1](../content/lecture-01.md), [bản đối chiếu nguồn](../notes/lecture-01/source-map.md).
+
+## Lecture 2 — mô hình sinh câu trả lời và ứng dụng chuẩn bị context
+
+Ý chính: mô hình tạo câu trả lời từng token; ứng dụng quyết định thông tin nào được đưa vào mỗi lần xử lý. Bạn có thể học **cách chọn và giữ thông tin cần thiết (Context Engineering)** trước, rồi quay lại cơ chế Attention hoặc Training khi cần hiểu sâu hơn.
+
+**Diễn giải bằng ví dụ cho dev:** khi Agent sửa lỗi qua nhiều lượt, context nên giữ yêu cầu gốc, đoạn code liên quan và kết quả tests mới nhất. Nếu chỉ nối thêm mọi log, đầu vào dài hơn nhưng có thể khó dùng hơn. Compaction là rút gọn lịch sử mà vẫn giữ trạng thái cần để tiếp tục.
 
 ```mermaid
 flowchart TD
-    LM[Autoregressive LM] --> Logits[Logits và phân phối token]
-    Logits --> Decoding[Temperature, Top-k, Top-p, Greedy]
-    LM --> Architecture[Transformer và Attention]
-    Architecture --> Full[Full Attention và KV Cache]
-    Architecture --> Linear[Linear Attention và recurrent state]
-    Full --> Hybrid[Hybrid Attention]
+    LM[Autoregressive LM: dự đoán lần lượt từng token] --> Logits[Logits: điểm số cho token tiếp theo]
+    Logits --> Decoding[Decoding: cách chọn token từ điểm số]
+    LM --> Architecture[Transformer và Attention: cơ chế xử lý chuỗi]
+    Architecture --> Full[Full Attention và KV Cache: kết hợp thông tin, giữ kết quả tính]
+    Architecture --> Linear[Linear Attention: thiết kế dùng chi phí tuyến tính trong điều kiện nhất định]
+    Full --> Hybrid[Hybrid Attention: phối hợp nhiều kiểu lớp]
     Linear --> Hybrid
-    LM --> Training[Pretraining, Midtraining, Post-training]
-    Training --> SFT[SFT: demonstrations]
-    Training --> RL[RLHF hoặc RLVR: reward]
-    RL --> Verifier[Chất lượng verifier]
-    Full --> Inference[Prefill và Decode]
-    Inference --> Latency[TTFT và TPOT]
-    Decoding --> Contract[Structured I/O]
-    Contract --> Validation[Kiểm schema, nghĩa và quyền]
-    Hybrid --> Context[Context Engineering]
-    Context --> Retrieval[Retrieval và coverage]
-    Context --> Prefix[Prefix ổn định và cache reuse]
-    Context --> Compact[Compaction giữ critical state]
-    Context --> RLM[RLM: dữ liệu ở environment]
-    Verifier --> Evals[Evals về correctness, coverage, chi phí]
+    LM --> Training[Training: điều chỉnh tham số từ dữ liệu]
+    Training --> SFT[SFT: học từ ví dụ hành vi mong muốn]
+    Training --> RL[RLHF hoặc RLVR: học từ tín hiệu chấm kết quả]
+    RL --> Verifier[Verifier: bộ kiểm tra có chấm đúng điều cần học]
+    Full --> Inference[Prefill và Decode: xử lý đầu vào, sinh tiếp]
+    Inference --> Latency[TTFT và TPOT: thời gian chờ và tốc độ sinh]
+    Decoding --> Contract[Structured I/O: giao tiếp theo cấu trúc]
+    Contract --> Validation[Validation: kiểm định dạng, ý nghĩa và quyền]
+    LM --> Context[Context Engineering: chọn và duy trì thông tin đầu vào]
+    Context --> Retrieval[Retrieval: lấy đủ thông tin cần cho nhiệm vụ]
+    Context --> Prefix[Prefix: phần đầu dùng chung có thể tận dụng cache]
+    Context --> Compact[Compaction: rút gọn nhưng giữ trạng thái cần thiết]
+    Context --> RLM[RLM: chia và xử lý tài liệu lưu ngoài context hiện tại]
+    Verifier --> Evals[Evals: đo độ đúng, mức bao phủ và chi phí]
     Validation --> Evals
     Latency --> Evals
     RLM --> Evals
 ```
 
-Long context không đồng nhất long horizon. Structured I/O giúp thành phần giao tiếp, nhưng semantic validation và authorization vẫn cần riêng. Retrieval cho aggregation phải bảo toàn coverage; lấy đúng vài đoạn không chứng minh đã xét đủ cả tập.
+Hai ví dụ giúp đọc nhánh kiểm tra: JSON đúng schema vẫn có thể yêu cầu xóa nhầm file; và tìm đúng vài đoạn chưa đủ cho yêu cầu “đếm tất cả lỗi trong toàn bộ log”. Trường hợp đầu cần kiểm ý nghĩa và quyền, trường hợp sau cần bảo đảm đã xét đủ dữ liệu.
 
-Nguồn: [Lecture 2](../content/lecture-02.md), [source map](../notes/lecture-02/source-map.md), [research](../notes/lecture-02/research.md).
+Long context là khả năng nhận nhiều thông tin trong một lần xử lý. Long horizon là khả năng làm nhiệm vụ qua nhiều quyết định và tương tác. Hai khả năng này cần đánh giá riêng.
+
+**Tự kiểm tra:** khi rút gọn lịch sử sửa lỗi, bạn phải giữ gì để lượt tiếp theo không lặp lại cách đã thất bại hoặc quên ràng buộc ban đầu?
+
+Đọc tiếp: [Lecture 2](../content/lecture-02.md), [bản đối chiếu nguồn](../notes/lecture-02/source-map.md), [ghi chú nghiên cứu](../notes/lecture-02/research.md).
+
+## Lecture 3 — từ nguồn đến evidence trong vòng lặp
+
+Ở đây, **evidence** là đoạn thông tin làm căn cứ cho câu trả lời. Ý chính: cần chia và tổ chức tài liệu để tìm được đoạn phù hợp, rồi kiểm tra câu trả lời có thực sự dựa vào đoạn đó.
+
+**Diễn giải bằng ví dụ cho dev:** với câu hỏi “API đăng nhập giới hạn bao nhiêu request mỗi phút?”, hệ thống cần tìm đúng tài liệu và phiên bản, lấy đoạn quy định giới hạn, rồi trả lời kèm vị trí nguồn. Nếu đoạn tìm được chỉ mô tả mã lỗi, hệ thống có thể cần tìm tiếp hoặc báo chưa đủ bằng chứng.
+
+**Các nhánh là lựa chọn thiết kế.** Contextual Retrieval và Late Chunking không phải hai tên của cùng phương pháp; RAPTOR và GraphRAG cũng không phải bước bắt buộc của mọi RAG. Hàng BM25/DPR biểu thị các cách tìm, còn Cross-encoder/ColBERT là các cách chấm mức liên quan được so sánh trong bài.
+
+```mermaid
+flowchart TD
+    Source[Document và metadata: tài liệu, phiên bản, nguồn] --> Chunk[Chunking: chia tài liệu thành các đoạn]
+    Chunk --> Context[Contextual Retrieval hoặc Late Chunking: giữ ngữ cảnh cho đoạn]
+    Chunk --> Structure[RAPTOR hoặc GraphRAG: tổ chức thông tin ở nhiều mức]
+    Context --> Index[Index: cấu trúc phục vụ tìm kiếm từ khóa hoặc vector]
+    Index --> Retrieve[BM25 hoặc DPR: lấy các đoạn có khả năng liên quan]
+    Retrieve --> Fusion[Hybrid và RRF: kết hợp kết quả từ nhiều cách tìm]
+    Fusion --> Rank[Cross-encoder hoặc ColBERT: chấm lại mức liên quan]
+    Rank --> Evidence[Fetch text và provenance: lấy nội dung cùng vị trí nguồn]
+    Structure --> Evidence
+    Evidence --> Reader[Generate: tạo câu trả lời từ thông tin tìm được]
+    Reader --> Check[Kiểm tra: nguồn có hỗ trợ nhận định và trích dẫn có đúng]
+    Check --> Loop[Quyết định: trả lời, tìm tiếp hoặc báo thiếu nguồn]
+    Loop --> Retrieve
+    Check --> Evals[Evals: đo bước tìm kiếm và câu trả lời cuối]
+```
+
+Có hai loại kiểm tra cần tách ra. **Retrieval metrics** đo kết quả tìm kiếm; **đánh giá toàn hệ thống** còn xét câu trả lời có đúng, có căn cứ và có đáp ứng yêu cầu hay không. Ví dụ, tìm thấy một trong bốn đoạn cần thiết đã đủ để Hit ghi nhận “có tìm thấy”, nhưng chưa đủ để Recall đạt mức bao phủ toàn bộ.
+
+HNSW hỗ trợ tìm các vector gần nhau; GraphRAG tổ chức quan hệ giữa thực thể và các nhóm thông tin. Cùng dùng từ “graph” nhưng chúng phục vụ công việc khác nhau.
+
+**Tự kiểm tra:** nếu câu trả lời sai, lỗi nằm ở việc không tìm được đoạn cần thiết, xếp hạng bỏ mất đoạn đó, hay đọc đoạn đúng rồi suy diễn sai?
+
+Đọc tiếp: [Lecture 3](../content/lecture-03.md), [bản đối chiếu nguồn](../notes/lecture-03/source-map.md), [ghi chú nghiên cứu](../notes/lecture-03/research.md).

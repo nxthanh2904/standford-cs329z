@@ -1,59 +1,117 @@
 # Glossary toàn khóa
 
-Các mục hiện có từ [Lecture 1](../content/lecture-01.md) và [Lecture 2](../content/lecture-02.md). Định nghĩa dùng chung; phạm vi nguồn từng bài ghi trong source map.
+Trang này giúp bạn tra thuật ngữ khi đọc ba bài đầu. Bạn chỉ cần quen với hàm, API và dữ liệu đầu vào/đầu ra; chưa cần biết cách huấn luyện mô hình AI. Mỗi mục giải thích ý nghĩa trước, rồi mới nêu cơ chế hoặc giới hạn cần nhớ.
+
+Nếu mới bắt đầu, hãy đọc nhóm **Nền tảng** rồi **Hệ thống Agent**. Các nhóm còn lại dùng để tra khi gặp trong bài, không cần học thuộc. Ví dụ trong trang là **diễn giải của người biên soạn**, không phải trích lời giảng.
+
+## Nền tảng: mô hình nhận gì và trả gì?
 
 | Thuật ngữ | Giải thích |
 | --- | --- |
-| Agent Loop | Chu trình nhận thông tin, chọn hành động, thực thi và cập nhật từ kết quả. |
-| Observation | Thông tin nhận từ môi trường, như nội dung file, kết quả API hoặc lỗi. |
+| LLM | Large Language Model — mô hình ngôn ngữ lớn. Trong cơ chế sinh văn bản được học ở bài 2, mô hình nhận chuỗi đầu vào rồi dự đoán lần lượt từng token tiếp theo. |
+| Token / Vocabulary | Token là đơn vị mô hình dùng để biểu diễn văn bản, có thể là một từ, một phần từ hoặc dấu câu. Tokenizer chuyển văn bản thành các đơn vị này; Vocabulary là tập token mà nó sử dụng. Đếm token khác đếm từ. |
+| Prompt / Context | Prompt là yêu cầu hoặc chỉ dẫn gửi cho mô hình. Context là toàn bộ thông tin được đưa vào một lần xử lý, có thể gồm chỉ dẫn, lịch sử hội thoại, tài liệu và kết quả gọi tool. |
+| Weights / Training / Inference | Weights là các tham số số học của mô hình. Training điều chỉnh các tham số này từ dữ liệu; Inference dùng mô hình để xử lý đầu vào. Gửi thêm tài liệu trong một request không đồng nghĩa huấn luyện lại mô hình. |
+| Embedding / Vector | Embedding biểu diễn một đối tượng, như đoạn văn, bằng một dãy số gọi là vector. Hệ thống so sánh các vector để tìm đoạn có liên quan; kết quả còn phụ thuộc mô hình và cách so sánh. |
+| Retrieval | Tìm và lấy thông tin liên quan từ một kho dữ liệu. Ví dụ: lấy các đoạn hướng dẫn đăng nhập từ tài liệu nội bộ trước khi soạn câu trả lời. |
+| RAG | Retrieval-Augmented Generation — truy xuất tài liệu rồi đưa thông tin tìm được cho mô hình để tạo câu trả lời. Vẫn cần kiểm tra tài liệu có hỗ trợ nhận định hay không. |
+| Tool | Chức năng mà hệ thống cho phép mô hình yêu cầu sử dụng, như tìm file hoặc gọi API. Code của ứng dụng kiểm tra và thực thi yêu cầu; đề xuất gọi hàm chưa đồng nghĩa thao tác đã thành công. |
+
+Đọc cơ chế và ví dụ ở [Lecture 1](../content/lecture-01.md), [Lecture 2](../content/lecture-02.md) và [Lecture 3](../content/lecture-03.md). Phạm vi đối chiếu nguồn được ghi trong bản đối chiếu nguồn (source map) của từng bài.
+
+## Hệ thống Agent: ai quyết định bước tiếp theo?
+
+| Thuật ngữ | Giải thích |
+| --- | --- |
+| Compound AI System | Hệ thống kết hợp mô hình với các thành phần khác, như tìm kiếm, công cụ và bước kiểm tra. Chất lượng phụ thuộc cách các thành phần phối hợp, không chỉ riêng mô hình. |
+| Workflow / Agent | Với Workflow, code định trước cách chuyển giữa các bước. Với Agent, mô hình được quyền chọn bước tiếp theo trong phạm vi ứng dụng cho phép. Ví dụ: chọn đọc thêm file hay trả lời ngay. |
+| Agent Loop | Vòng lặp nhận thông tin → chọn hành động → thực thi → đọc kết quả để quyết định tiếp. Hệ thống cần điều kiện dừng và giới hạn tài nguyên. |
+| Observation | Thông tin nhận từ môi trường, như nội dung file, kết quả API hoặc thông báo lỗi. |
 | Action | Một bước hệ thống thực hiện, như gọi tool, hỏi người dùng hoặc kết thúc bằng câu trả lời. |
-| Trajectory / Trace | Bản ghi các bước trong một lần thực hiện nhiệm vụ. |
-| Harness / Scaffold | Phần tổ chức context, tools, vòng lặp và thực thi quanh mô hình. |
-| Authorization | Kiểm tra một chủ thể có được thực hiện thao tác cụ thể trên dữ liệu/tài nguyên trong phạm vi đã cấp hay không; khác kiểm tra schema. |
-| Idempotency | Tính chất giúp thực hiện lại cùng thao tác không tạo thêm tác dụng phụ ngoài kết quả của một lần; cần hợp đồng và cơ chế ở lớp thực thi phù hợp. |
-| Budget | Giới hạn tài nguyên như số lượt, thời gian hoặc chi phí; hết budget không đồng nghĩa nhiệm vụ thành công. |
-| Memory lifecycle | Các quyết định chọn, lưu, truy xuất, dùng, cập nhật và loại bỏ thông tin; checklist thực hành ở Lecture 1 là diễn giải của repo. |
-| In-context Learning | Định hướng cách làm bằng mô tả hoặc ví dụ trong context mà không cập nhật weights ở lần dùng đó. |
-| Hallucination | Nội dung được tạo ra nhưng không có căn cứ phù hợp; không đồng nghĩa mọi loại Reasoning Error. |
-| Retrieval | Tìm và lấy thông tin liên quan từ một kho dữ liệu. |
-| Grounding | Gắn nhận định với bằng chứng hoặc trạng thái thực tế có thể kiểm tra. |
-| Rollout | Một quá trình cho hệ thống thực hiện chuỗi bước trong môi trường. |
-| Sparse Reward | Tín hiệu reward ít xuất hiện, chẳng hạn chỉ có ở cuối nhiệm vụ dài. |
-| Context Drift | Thông tin hoặc hướng xử lý dần lệch khỏi mục tiêu và ràng buộc cần giữ. |
-| Benchmark / Evals | Bộ nhiệm vụ và quá trình đo những khả năng, hành vi hoặc kết quả được định nghĩa. |
+| Trajectory / Trace | Trajectory là chuỗi bước của một lần làm nhiệm vụ; Trace là bản ghi để xem lại các bước đó. Ví dụ: tìm file → đọc file → gọi API → nhận lỗi → thử lại. |
+| Harness / Scaffold | Phần code điều phối quanh mô hình: chuẩn bị context, cung cấp tools, chạy vòng lặp, kiểm tra quyền và quản lý việc dừng. Có thể hình dung đây là phần ứng dụng vận hành mô hình. |
+| Authorization | Kiểm tra ai được phép làm gì trên tài nguyên nào. Một yêu cầu API đúng định dạng vẫn có thể bị từ chối vì thiếu quyền xóa dữ liệu. |
+| Idempotency | Cho phép lặp lại cùng thao tác mà không tạo thêm tác dụng phụ so với thực hiện một lần. Ví dụ diễn giải: API tạo đơn hàng dùng mã request để nhận ra lần retry của cùng yêu cầu. Cần cơ chế hỗ trợ ở nơi thực thi. |
+| Budget | Giới hạn số lượt, thời gian hoặc chi phí cho nhiệm vụ. Hết budget là lý do dừng, không phải bằng chứng đã làm xong. |
+| Memory / Memory lifecycle | Memory là thông tin hệ thống giữ để dùng lại. Memory lifecycle là các quyết định chọn, lưu, tìm lại, cập nhật và loại bỏ thông tin đó. Lưu toàn bộ lịch sử chưa chắc giúp tìm đúng điều cần dùng. |
+| Episodic / Semantic / Procedural memory | Ba cách phân loại theo nội dung lưu: sự việc đã xảy ra; kiến thức; và cách làm. Ví dụ diễn giải: log lần xử lý lỗi, mô tả API, và quy trình khôi phục dịch vụ. |
+| Planning & Reasoning | Lập kế hoạch và suy luận để chọn cách giải quyết nhiệm vụ. Một kế hoạch nghe hợp lý vẫn cần được kiểm tra bằng kết quả thực thi. |
+| ReAct | Xen kẽ suy luận, hành động và đọc kết quả. Ví dụ: nhận ra thiếu thông tin → tìm tài liệu → đọc kết quả → quyết định tiếp. |
+| Self-consistency | Tạo nhiều đường giải rồi tổng hợp câu trả lời, thường dựa vào đáp án xuất hiện nhiều nhất. Nhiều lần đồng ý vẫn có thể cùng sai. |
+| Reflexion | Giữ phản hồi và ghi chú về lần thử trước để hỗ trợ lần thử sau. Cơ chế được học không cần cập nhật weights; thay đổi diễn ra ở thông tin đưa lại cho mô hình. |
+| MCP | Model Context Protocol — giao thức chuẩn hóa cách ứng dụng kết nối với tools và dữ liệu. Kết nối thành công vẫn cần kiểm tra quyền và kết quả thao tác. |
+| In-context Learning | Hướng dẫn mô hình bằng mô tả hoặc ví dụ ngay trong context, không cập nhật weights ở lần dùng đó. |
+| Hallucination | Nội dung mô hình tạo ra nhưng thiếu căn cứ phù hợp, như dẫn một API không tồn tại. Không phải mọi lỗi suy luận đều là Hallucination. |
+| Grounding | Gắn nhận định với bằng chứng hoặc trạng thái có thể kiểm tra. Ví dụ: dẫn đúng đoạn tài liệu mô tả tham số API. |
+| Rollout | Cho hệ thống chạy một chuỗi bước trong môi trường để quan sát kết quả. Trace giúp xem lại một lần chạy như vậy. |
+| Reward / Sparse Reward | Reward là tín hiệu chấm kết quả dùng trong học tăng cường. Sparse Reward nghĩa là tín hiệu chỉ xuất hiện ở ít thời điểm, chẳng hạn chỉ chấm đạt/trượt khi kết thúc nhiệm vụ dài. |
+| Context Drift | Thông tin hoặc hướng xử lý dần lệch khỏi mục tiêu. Ví dụ: sau nhiều lần sửa lỗi, Agent quên yêu cầu ban đầu là không thay đổi API công khai. |
+| Benchmark / Evals | Benchmark là bộ nhiệm vụ dùng để đo và so sánh. Evals là quá trình đánh giá theo tiêu chí cụ thể, như tỷ lệ hoàn thành, chi phí hoặc hành động vượt quyền. |
+| Capability / Reliability / Safety | Ba câu hỏi: hệ thống làm được việc gì; có làm đúng ổn định qua nhiều lần và tình huống; có tuân thủ giới hạn để tránh gây hại hay không. Một lần chạy thành công chưa trả lời đủ cả ba. |
+
+Đọc thêm: [Lecture 1](../content/lecture-01.md), [đối chiếu nguồn bài 1](../notes/lecture-01/source-map.md). Checklist Memory lifecycle trong bài là diễn giải thực hành của repo.
 
 ## LLM Core và Context Engineering — Lecture 2
 
-Nguồn đối chiếu: [source map](../notes/lecture-02/source-map.md), [research](../notes/lecture-02/research.md).
+Nhóm này giải thích quá trình mô hình sinh câu trả lời và cách ứng dụng chuẩn bị thông tin cho nó. Công thức, ví dụ số và điều kiện áp dụng nằm trong [Lecture 2](../content/lecture-02.md).
 
 | Thuật ngữ | Giải thích |
 | --- | --- |
-| Autoregressive LM | Mô hình phân rã xác suất chuỗi thành tích xác suất mỗi token theo prefix trước đó. |
-| Token / Vocabulary | Đơn vị tokenizer dùng để biểu diễn văn bản / tập token có thể dự đoán; token không nhất thiết là từ. |
-| Logits | Scores trước softmax trên các lựa chọn token. |
-| Temperature | Hệ số T>0 chia logits trước softmax; tác động độ nhọn của phân phối, không bảo đảm correctness. |
-| Top-p / Nucleus | Sample trong tập token nhỏ nhất có tổng probability mass đạt ngưỡng p sau khi sắp giảm dần. |
-| Top-k | Sample trong k token có score/xác suất cao nhất, sau chuẩn hóa. |
-| Q / K / V | Query, Key, Value activations từ projections học được; khác weights của các projections. |
-| Causal Mask | Chặn Attention truy cập token tương lai khi dự đoán autoregressive. |
-| RoPE | Rotary Position Embedding: phép quay Q/K theo vị trí để dot product mang thông tin vị trí tương đối; khác cộng positional embedding ở input. |
-| Linear Attention | Họ thiết kế có chi phí tuyến tính theo chiều dài chuỗi trong điều kiện xác định, thường dùng state recurrent; không đồng nhất mọi variant với bỏ softmax. |
-| Hybrid Attention | Phối hợp các kiểu Attention/state layers; còn global layers có thể còn thành phần chi phí bậc hai. |
-| Cross-Entropy Loss | Negative log probability của nhãn/token đúng, tổng hoặc trung bình theo các vị trí được tính; phải rõ cơ số và cách mask. |
-| Midtraining | Tên gọi giai đoạn tiếp tục training với distribution/domain đích hơn; ranh giới khác nhau theo pipeline. |
-| SFT | Supervised Fine-Tuning: học từ demonstrations của hành vi mong muốn. |
-| RLHF | Reinforcement Learning from Human Feedback; ví dụ dùng preference rankings để học Reward Model rồi tối ưu policy. |
-| RLVR | Reinforcement Learning with Verifiable Rewards: dùng reward tính bởi checker; độ đúng phụ thuộc thiết kế verifier. |
-| Prefill / Decode | Xử lý input đã biết / sinh các token tiếp theo trong inference autoregressive. |
-| KV Cache | K/V activations của prefix theo lớp được giữ để tránh tính lại; không phải semantic memory hay weights. |
-| TTFT / TPOT | Time To First Token / Time Per Output Token; đo phần chờ bắt đầu và nhịp sinh output. |
-| Speculative Decoding | Draft đề xuất nhiều token, target kiểm tra song song; sampling exact cần acceptance/correction thích hợp. |
-| Test-time Scaling | Phân bổ thêm inference compute, như reasoning dài hoặc nhiều samples với cơ chế chọn; không tự cập nhật weights. |
-| Repeated Sampling / Best-of-N | Sinh nhiều ứng viên / chọn ứng viên có điểm tốt nhất theo hàm chấm điểm; bước sinh chưa quy định bước chọn. |
-| Pass@k | Metric khả năng có ít nhất một lời giải vượt tiêu chí kiểm tra trong k ứng viên, tổng hợp trên tập task; không phải cơ chế chọn output. |
-| Constrained Decoding | Hạn chế token tiếp theo để đầu ra thuộc grammar/schema; không bảo đảm đúng nghĩa hay authorization. |
-| Context Engineering | Chọn, tổ chức và duy trì thông tin đi vào mỗi lần inference trong vòng đời Agent. |
-| Context Rot | Cách gọi hiện tượng chất lượng dùng thông tin có thể giảm khi context dài/nhiễu; cần đo theo task. |
-| Compaction | Rút gọn context để tiếp tục làm việc; cần giữ mục tiêu, ràng buộc, tiến độ, evidence pointers và các điểm chưa giải quyết. |
-| Recursive Language Models (RLMs) | Xử lý prompt/tài liệu dài trong external environment; inspect, chia nhỏ và gọi LM đệ quy trên snippets. |
-| Long context / Long horizon | Lượng thông tin trong context / chiều dài chuỗi quyết định và tương tác; hai chiều khác nhau. |
+| Autoregressive LM | Mô hình sinh từng token dựa trên chuỗi token đứng trước. Token vừa sinh được thêm vào chuỗi để dự đoán token kế tiếp. |
+| Logits / Softmax | Logits là các điểm số cho những token có thể xuất hiện tiếp theo. Softmax chuyển các điểm số thành một phân phối xác suất, với tổng xác suất bằng 1. |
+| Temperature | Hệ số điều chỉnh phân phối trước khi chọn token: với T > 0, chia logits cho T rồi tính Softmax. T thấp làm xác suất tập trung hơn vào token có điểm cao; T cao làm phân phối dàn đều hơn. Không có mức T nào bảo đảm câu trả lời đúng. |
+| Top-p / Nucleus | Sắp token theo xác suất giảm dần, giữ tập nhỏ nhất có tổng xác suất đạt ít nhất p, rồi chọn ngẫu nhiên trong tập đó sau khi chuẩn hóa lại xác suất. Số token được giữ có thể thay đổi ở mỗi bước. |
+| Top-k | Giữ k token có điểm cao nhất, rồi chọn ngẫu nhiên theo xác suất đã chuẩn hóa lại. Khác Top-p, số lựa chọn được giới hạn trực tiếp bằng k. |
+| Transformer / Attention | Transformer là kiến trúc mô hình dùng trong bài. Attention kết hợp thông tin từ các vị trí trong chuỗi theo mức độ liên quan đã tính. Cơ chế này không bảo đảm mô hình hiểu đúng nội dung. |
+| Full Attention | Attention tính quan hệ với mọi vị trí được phép trong chuỗi. Khi có Causal Mask, một vị trí không dùng thông tin ở phía tương lai. Số cặp vị trí cần xét có thể tăng theo bình phương chiều dài chuỗi. |
+| Q / K / V | Query, Key, Value là ba biểu diễn số tính từ đầu vào. Attention so Q với K để tính mức kết hợp các V. Chúng được tính trong lần xử lý, khác weights của các phép biến đổi tạo ra chúng. |
+| Causal Mask | Giới hạn để một vị trí chỉ dùng các token ở vị trí được phép, không nhìn token tương lai khi học hoặc sinh theo kiểu Autoregressive. |
+| RoPE | Rotary Position Embedding — đưa thông tin vị trí vào Q/K bằng phép quay vector. Nhờ đó, tích vô hướng giữa Q và K mang thông tin vị trí tương đối; khác cách cộng vector vị trí vào đầu vào. |
+| Linear Attention | Nhóm thiết kế Attention có chi phí tăng tuyến tính theo chiều dài chuỗi trong các điều kiện nhất định. Nhiều thiết kế cập nhật một trạng thái qua từng bước; không phải mọi thiết kế đều chỉ đơn giản bỏ Softmax. |
+| Hybrid Attention | Kết hợp nhiều kiểu Attention hoặc lớp duy trì trạng thái trong một mô hình. Nếu vẫn có lớp Full Attention, hệ thống có thể vẫn còn phần chi phí tăng theo bình phương chiều dài chuỗi. |
+| Cross-Entropy Loss | Điểm phạt khi mô hình gán xác suất thấp cho token đúng: lấy âm log của xác suất đó. Khi so số liệu phải biết cơ số log, vị trí nào được chấm và cách cộng hoặc lấy trung bình. |
+| Pretraining / Midtraining / Post-training | Các tên gọi giai đoạn học: học nền tảng từ dữ liệu; tiếp tục học với dữ liệu nhắm tới nhu cầu cụ thể hơn; và điều chỉnh hành vi sau giai đoạn nền tảng. Ranh giới, tên gọi có thể khác giữa các quy trình. |
+| SFT | Supervised Fine-Tuning — huấn luyện thêm từ các ví dụ về hành vi mong muốn, như cặp yêu cầu và câu trả lời mẫu. |
+| RLHF | Reinforcement Learning from Human Feedback — dùng phản hồi con người để hỗ trợ học tăng cường. Một cách triển khai là học mô hình chấm điểm từ xếp hạng câu trả lời, rồi tối ưu mô hình sinh theo điểm đó. |
+| RLVR | Reinforcement Learning with Verifiable Rewards — học tăng cường với tín hiệu chấm từ bộ kiểm tra, như tests cho code. Bộ kiểm tra thiếu trường hợp vẫn có thể cho điểm cao một lời giải sai. |
+| Prefill / Decode | Prefill xử lý đầu vào đã có; Decode sinh lần lượt token tiếp theo. Đây là hai phần của quá trình Inference, có đặc điểm tính toán khác nhau. |
+| KV Cache | Giữ các giá trị K/V đã tính cho phần chuỗi trước để tránh tính lại khi sinh tiếp. Đây là bộ nhớ đệm tính toán, khác kho tri thức hoặc weights của mô hình. |
+| TTFT / TPOT | Time To First Token là thời gian chờ tới token đầu tiên. Time Per Output Token là thời gian tính trên mỗi token đầu ra theo cách đo đã chọn. Hai số giúp phân biệt chờ bắt đầu lâu với sinh câu trả lời chậm. |
+| Speculative Decoding | Một mô hình đề xuất trước nhiều token; mô hình đích kiểm tra chúng cùng lúc để tăng tốc sinh. Muốn giữ đúng phân phối của mô hình đích cần quy tắc chấp nhận và hiệu chỉnh phù hợp. |
+| Test-time Scaling | Dùng thêm tài nguyên khi giải một yêu cầu, như thử nhiều lời giải rồi chấm chọn. Không tự cập nhật weights; cần đo xem chất lượng có tăng tương xứng chi phí hay không. |
+| Repeated Sampling / Best-of-N | Repeated Sampling tạo nhiều ứng viên. Best-of-N thêm bước chấm và chọn ứng viên tốt nhất theo tiêu chí đã định. Có nhiều ứng viên chưa cho biết cách chọn câu trả lời cuối. |
+| Pass@k | Chỉ số đánh giá việc có ít nhất một lời giải đạt tiêu chí kiểm tra trong k ứng viên, tổng hợp trên tập nhiệm vụ. Không có nghĩa ứng dụng biết ứng viên nào đúng để trả cho người dùng. |
+| Structured I/O / Constrained Decoding | Structured I/O là đầu vào/đầu ra theo cấu trúc, như JSON theo schema. Constrained Decoding giới hạn token được phép sinh để tuân theo cấu trúc đó. JSON hợp lệ vẫn cần kiểm tra ý nghĩa và quyền thực thi. |
+| Context Engineering | Chọn, sắp xếp và duy trì thông tin mô hình cần cho từng lần xử lý. Ví dụ: giữ yêu cầu gốc và kết quả API mới nhất, bỏ log lặp không còn hữu ích. |
+| Context Rot | Cách gọi hiện tượng khả năng dùng thông tin có thể giảm khi context dài hoặc nhiều nhiễu. Cần đo trên nhiệm vụ cụ thể, không suy ra chỉ từ độ dài đầu vào. |
+| Compaction | Rút gọn context để tiếp tục làm việc. Bản rút gọn cần giữ mục tiêu, ràng buộc, tiến độ, chỗ tìm lại bằng chứng và vấn đề chưa giải quyết. |
+| Recursive Language Models (RLMs) | Thiết kế để mô hình xử lý tài liệu dài được lưu ngoài context hiện tại: xem từng phần, chia nhỏ công việc và gọi mô hình tiếp trên các phần đó. |
+| Long context / Long horizon | Long context nói về lượng thông tin trong một lần xử lý. Long horizon nói về chuỗi quyết định và tương tác kéo dài qua nhiều bước. Đọc được tài liệu dài chưa chứng minh làm tốt nhiệm vụ nhiều bước. |
+
+Nguồn đối chiếu: [bản đối chiếu nguồn bài 2](../notes/lecture-02/source-map.md), [ghi chú nghiên cứu bài 2](../notes/lecture-02/research.md).
+
+## RAG và tìm kiếm tài liệu — Lecture 3
+
+Trong nhóm này, **query** là câu truy vấn; **passage** là đoạn tài liệu; **candidate** là kết quả tạm lấy ra để chấm tiếp; **corpus** là tập tài liệu đang xét. **Gold passage** là đoạn được gán nhãn liên quan trong bộ đánh giá. **Top-k** là k kết quả đầu danh sách, với k do người đánh giá chọn.
+
+| Thuật ngữ | Giải thích |
+| --- | --- |
+| Chunk / Chunking | Chunk là phần tài liệu dùng để lập chỉ mục và tìm kiếm; Chunking là cách chia thành các phần đó. Cần giữ tiêu đề, phiên bản và vị trí gốc để hiểu và kiểm tra đoạn tìm được. |
+| Index / Sparse / Dense retrieval | Index là cấu trúc dữ liệu phục vụ tìm kiếm. Sparse retrieval thường dựa trên tín hiệu từ/cụm từ xuất hiện trong tài liệu; Dense retrieval dùng vector do mô hình tạo ra để so mức liên quan. |
+| Contextual Retrieval | Trong thiết kế được học, thêm mô tả ngữ cảnh riêng cho từng chunk trước khi tạo embedding và chỉ mục từ khóa. Mục đích là giúp đoạn đứng riêng vẫn cho biết nó thuộc tài liệu hoặc chủ đề nào. |
+| Late Chunking | Xử lý văn bản dài trước để biểu diễn mỗi token có thông tin xung quanh, rồi tổng hợp các biểu diễn trong từng chunk thành vector của chunk. Khác Late interaction, vốn nói về cách chấm query với tài liệu. |
+| RAPTOR | Tạo các lớp tóm tắt bằng cách biểu diễn đoạn văn thành vector, gom nhóm, tóm tắt rồi lặp lại. Hệ thống có thể tìm cả chi tiết lẫn bản tóm tắt ở mức khái quát hơn. |
+| GraphRAG | Nhóm thiết kế dùng đồ thị hỗ trợ truy xuất. Thiết kế Edge và cộng sự được học nối các thực thể và tạo tóm tắt cho các nhóm trong đồ thị, phục vụ câu hỏi cần nhìn toàn tập tài liệu. |
+| ANN / HNSW | Approximate Nearest Neighbor là tìm các vector gần nhau theo cách xấp xỉ để giảm chi phí. HNSW là một cấu trúc đồ thị nhiều tầng hỗ trợ việc đó; cạnh thể hiện sự gần nhau giữa vector, khác quan hệ thực thể trong GraphRAG. |
+| BM25 | Xếp hạng theo từ khóa: xét từ xuất hiện bao nhiêu lần, hiếm đến mức nào trong tập tài liệu và độ dài tài liệu. Lặp một từ nhiều lần không làm điểm tăng mãi theo cùng tỷ lệ. Công thức có các biến thể. |
+| DPR / Bi-encoder | Dense Passage Retrieval dùng hai bộ mã hóa để tạo vector cho query và passage độc lập. Có thể tính trước vector tài liệu; thiết kế gốc chấm mức liên quan bằng tích vô hướng giữa hai vector. |
+| Cross-encoder / Reranking | Cross-encoder xử lý query và passage cùng nhau để chấm mức liên quan. Reranking là xếp hạng lại danh sách ứng viên, có thể dùng Cross-encoder. Bước này không tìm lại được bằng chứng đã bị bỏ sót khỏi danh sách. |
+| Hybrid retrieval / RRF | Hybrid retrieval kết hợp các cách tìm, như từ khóa và vector. Reciprocal Rank Fusion (RRF) gộp danh sách theo vị trí xếp hạng: mỗi kết quả nhận điểm dạng 1/(c + hạng), rồi cộng qua các danh sách, với c là hằng số đã chọn. |
+| ColBERT / MaxSim | ColBERT giữ vector từng token thay vì nén toàn đoạn vào một vector. MaxSim tìm điểm khớp tốt nhất với các token tài liệu cho từng token query, rồi cộng lại. Đây là Late interaction: mã hóa riêng rồi mới so ở mức token. |
+| Hit@k / Failed@k | Hit@k là tỷ lệ query có ít nhất một gold passage trong k kết quả đầu. Theo slide 45 bài 3, Failed@k = 1 − Hit@k. Nguồn khác có thể định nghĩa failure khác, nên cần đọc cách tính trước khi so số. |
+| Recall@k | Phần gold passages tìm thấy trong k kết quả đầu so với tổng gold passages của query. Ví dụ: có 4 đoạn liên quan, tìm được 2 đoạn thì Recall là 2/4, dù Hit đã tính là tìm thấy. |
+| MRR@k | Mean Reciprocal Rank: lấy nghịch đảo vị trí gold passage đầu tiên rồi trung bình qua các query. Nếu đoạn đúng đầu tiên ở hạng 2 thì query đó được 1/2; không có trong top-k thì được 0. |
+| nDCG@k | Chỉ số xét mức liên quan và vị trí: tài liệu liên quan nằm càng xa đầu danh sách thì đóng góp càng ít. Điểm được chuẩn hóa bằng cách so với thứ tự tốt nhất theo nhãn đã có. Phải nêu cách chấm mức liên quan và xử lý query không có tài liệu liên quan. |
+| Self-RAG / CRAG / Search-R1 | Ba thiết kế riêng: Self-RAG huấn luyện mô hình dùng token đặc biệt để quyết định truy xuất và tự đánh giá; CRAG dùng bộ đánh giá kết quả tìm kiếm để chọn cách xử lý tiếp; Search-R1 dùng học tăng cường để học tìm kiếm qua nhiều lượt. Không thể thay thế chúng chỉ bằng đổi tên prompt. |
+
+Đọc ví dụ tính tay và giới hạn ở [Lecture 3](../content/lecture-03.md), [ghi chú nghiên cứu bài 3](../notes/lecture-03/research.md). Điểm tìm kiếm cao chưa bảo đảm câu trả lời cuối đúng: còn phải kiểm tra cách mô hình sử dụng tài liệu.

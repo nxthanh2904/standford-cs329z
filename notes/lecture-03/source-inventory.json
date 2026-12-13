@@ -1,0 +1,22 @@
+{
+  "pages": 63,
+  "segments": 653,
+  "empty_timestamps": [
+    {
+      "timestamp": "01:16:26",
+      "raw_line": 670
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/lecture-03/lecture03.pdf",
+      "bytes": 3742107,
+      "sha256": "7122e4166f03337c4ff9763646506fd25b30979c076b7649fa7fb07117bf5fab"
+    },
+    {
+      "path": "docs/lecture-03/transcript.txt",
+      "bytes": 77377,
+      "sha256": "9e38edd84ec9bfc096e77b17eb0aef9fb0e9e355160a2c59ed142bded8e40531"
+    }
+  ]
+}

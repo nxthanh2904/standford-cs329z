@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Glossary — Tài liệu đồng hành CS329Z tiếng Việt.">
+  <title>Glossary · CS329Z</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+  <link rel="stylesheet" href="../assets/css/knowledge.css">
+</head>
+<body>
+<a class="skip" href="#noi-dung">Đến nội dung chính</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Tài liệu đồng hành">
+    <a class="brand" href="../index.html">CS329Z</a>
+    <p class="course-name">Engineering AI Agents<br>Tài liệu tự học tiếng Việt</p>
+    <nav aria-label="Tài liệu đồng hành"><a href="glossary.html" aria-current="page">Glossary</a>
+<a href="concept-map.html">Concept map</a>
+<a href="references.html">Nguồn tham khảo</a></nav>
+    <details open>
+      <summary>Trong trang này</summary>
+      <nav class="knowledge-toc" aria-label="Mục lục trang"><div class="toc">
+<ul>
+<li><a href="#glossary-toan-khoa">Glossary toàn khóa</a><ul>
+<li><a href="#nen-tang-mo-hinh-nhan-gi-va-tra-gi">Nền tảng: mô hình nhận gì và trả gì?</a></li>
+<li><a href="#he-thong-agent-ai-quyet-inh-buoc-tiep-theo">Hệ thống Agent: ai quyết định bước tiếp theo?</a></li>
+<li><a href="#llm-core-va-context-engineering-lecture-2">LLM Core và Context Engineering — Lecture 2</a></li>
+<li><a href="#rag-va-tim-kiem-tai-lieu-lecture-3">RAG và tìm kiếm tài liệu — Lecture 3</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</nav>
+    </details>
+    <div class="side-footer"><a href="../index.html">Mục lục khóa học</a></div>
+  </aside>
+  <main id="noi-dung">
+    <nav class="lesson-back" aria-label="Quay về khóa học"><a class="button" href="../index.html">← Về mục lục khóa học</a></nav>
+    <article class="reading"><h1 id="glossary-toan-khoa">Glossary toàn khóa</h1>
+<p>Trang này giúp bạn tra thuật ngữ khi đọc ba bài đầu. Bạn chỉ cần quen với hàm, API và dữ liệu đầu vào/đầu ra; chưa cần biết cách huấn luyện mô hình AI. Mỗi mục giải thích ý nghĩa trước, rồi mới nêu cơ chế hoặc giới hạn cần nhớ.</p>
+<p>Nếu mới bắt đầu, hãy đọc nhóm <strong>Nền tảng</strong> rồi <strong>Hệ thống Agent</strong>. Các nhóm còn lại dùng để tra khi gặp trong bài, không cần học thuộc. Ví dụ trong trang là <strong>diễn giải của người biên soạn</strong>, không phải trích lời giảng.</p>
+<h2 id="nen-tang-mo-hinh-nhan-gi-va-tra-gi">Nền tảng: mô hình nhận gì và trả gì?</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Thuật ngữ</th>
+<th>Giải thích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLM</td>
+<td>Large Language Model — mô hình ngôn ngữ lớn. Trong cơ chế sinh văn bản được học ở bài 2, mô hình nhận chuỗi đầu vào rồi dự đoán lần lượt từng token tiếp theo.</td>
+</tr>
+<tr>
+<td>Token / Vocabulary</td>
+<td>Token là đơn vị mô hình dùng để biểu diễn văn bản, có thể là một từ, một phần từ hoặc dấu câu. Tokenizer chuyển văn bản thành các đơn vị này; Vocabulary là tập token mà nó sử dụng. Đếm token khác đếm từ.</td>
+</tr>
+<tr>
+<td>Prompt / Context</td>
+<td>Prompt là yêu cầu hoặc chỉ dẫn gửi cho mô hình. Context là toàn bộ thông tin được đưa vào một lần xử lý, có thể gồm chỉ dẫn, lịch sử hội thoại, tài liệu và kết quả gọi tool.</td>
+</tr>
+<tr>
+<td>Weights / Training / Inference</td>
+<td>Weights là các tham số số học của mô hình. Training điều chỉnh các tham số này từ dữ liệu; Inference dùng mô hình để xử lý đầu vào. Gửi thêm tài liệu trong một request không đồng nghĩa huấn luyện lại mô hình.</td>
+</tr>
+<tr>
+<td>Embedding / Vector</td>
+<td>Embedding biểu diễn một đối tượng, như đoạn văn, bằng một dãy số gọi là vector. Hệ thống so sánh các vector để tìm đoạn có liên quan; kết quả còn phụ thuộc mô hình và cách so sánh.</td>
+</tr>
+<tr>
+<td>Retrieval</td>
+<td>Tìm và lấy thông tin liên quan từ một kho dữ liệu. Ví dụ: lấy các đoạn hướng dẫn đăng nhập từ tài liệu nội bộ trước khi soạn câu trả lời.</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>Retrieval-Augmented Generation — truy xuất tài liệu rồi đưa thông tin tìm được cho mô hình để tạo câu trả lời. Vẫn cần kiểm tra tài liệu có hỗ trợ nhận định hay không.</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>Chức năng mà hệ thống cho phép mô hình yêu cầu sử dụng, như tìm file hoặc gọi API. Code của ứng dụng kiểm tra và thực thi yêu cầu; đề xuất gọi hàm chưa đồng nghĩa thao tác đã thành công.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Đọc cơ chế và ví dụ ở <a href="../lectures/lecture-01.html">Lecture 1</a>, <a href="../lectures/lecture-02.html">Lecture 2</a> và <a href="../lectures/lecture-03.html">Lecture 3</a>. Phạm vi đối chiếu nguồn được ghi trong bản đối chiếu nguồn (source map) của từng bài.</p>
+<h2 id="he-thong-agent-ai-quyet-inh-buoc-tiep-theo">Hệ thống Agent: ai quyết định bước tiếp theo?</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Thuật ngữ</th>
+<th>Giải thích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compound AI System</td>
+<td>Hệ thống kết hợp mô hình với các thành phần khác, như tìm kiếm, công cụ và bước kiểm tra. Chất lượng phụ thuộc cách các thành phần phối hợp, không chỉ riêng mô hình.</td>
+</tr>
+<tr>
+<td>Workflow / Agent</td>
+<td>Với Workflow, code định trước cách chuyển giữa các bước. Với Agent, mô hình được quyền chọn bước tiếp theo trong phạm vi ứng dụng cho phép. Ví dụ: chọn đọc thêm file hay trả lời ngay.</td>
+</tr>
+<tr>
+<td>Agent Loop</td>
+<td>Vòng lặp nhận thông tin → chọn hành động → thực thi → đọc kết quả để quyết định tiếp. Hệ thống cần điều kiện dừng và giới hạn tài nguyên.</td>
+</tr>
+<tr>
+<td>Observation</td>
+<td>Thông tin nhận từ môi trường, như nội dung file, kết quả API hoặc thông báo lỗi.</td>
+</tr>
+<tr>
+<td>Action</td>
+<td>Một bước hệ thống thực hiện, như gọi tool, hỏi người dùng hoặc kết thúc bằng câu trả lời.</td>
+</tr>
+<tr>
+<td>Trajectory / Trace</td>
+<td>Trajectory là chuỗi bước của một lần làm nhiệm vụ; Trace là bản ghi để xem lại các bước đó. Ví dụ: tìm file → đọc file → gọi API → nhận lỗi → thử lại.</td>
+</tr>
+<tr>
+<td>Harness / Scaffold</td>
+<td>Phần code điều phối quanh mô hình: chuẩn bị context, cung cấp tools, chạy vòng lặp, kiểm tra quyền và quản lý việc dừng. Có thể hình dung đây là phần ứng dụng vận hành mô hình.</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>Kiểm tra ai được phép làm gì trên tài nguyên nào. Một yêu cầu API đúng định dạng vẫn có thể bị từ chối vì thiếu quyền xóa dữ liệu.</td>
+</tr>
+<tr>
+<td>Idempotency</td>
+<td>Cho phép lặp lại cùng thao tác mà không tạo thêm tác dụng phụ so với thực hiện một lần. Ví dụ diễn giải: API tạo đơn hàng dùng mã request để nhận ra lần retry của cùng yêu cầu. Cần cơ chế hỗ trợ ở nơi thực thi.</td>
+</tr>
+<tr>
+<td>Budget</td>
+<td>Giới hạn số lượt, thời gian hoặc chi phí cho nhiệm vụ. Hết budget là lý do dừng, không phải bằng chứng đã làm xong.</td>
+</tr>
+<tr>
+<td>Memory / Memory lifecycle</td>
+<td>Memory là thông tin hệ thống giữ để dùng lại. Memory lifecycle là các quyết định chọn, lưu, tìm lại, cập nhật và loại bỏ thông tin đó. Lưu toàn bộ lịch sử chưa chắc giúp tìm đúng điều cần dùng.</td>
+</tr>
+<tr>
+<td>Episodic / Semantic / Procedural memory</td>
+<td>Ba cách phân loại theo nội dung lưu: sự việc đã xảy ra; kiến thức; và cách làm. Ví dụ diễn giải: log lần xử lý lỗi, mô tả API, và quy trình khôi phục dịch vụ.</td>
+</tr>
+<tr>
+<td>Planning &amp; Reasoning</td>
+<td>Lập kế hoạch và suy luận để chọn cách giải quyết nhiệm vụ. Một kế hoạch nghe hợp lý vẫn cần được kiểm tra bằng kết quả thực thi.</td>
+</tr>
+<tr>
+<td>ReAct</td>
+<td>Xen kẽ suy luận, hành động và đọc kết quả. Ví dụ: nhận ra thiếu thông tin → tìm tài liệu → đọc kết quả → quyết định tiếp.</td>
+</tr>
+<tr>
+<td>Self-consistency</td>
+<td>Tạo nhiều đường giải rồi tổng hợp câu trả lời, thường dựa vào đáp án xuất hiện nhiều nhất. Nhiều lần đồng ý vẫn có thể cùng sai.</td>
+</tr>
+<tr>
+<td>Reflexion</td>
+<td>Giữ phản hồi và ghi chú về lần thử trước để hỗ trợ lần thử sau. Cơ chế được học không cần cập nhật weights; thay đổi diễn ra ở thông tin đưa lại cho mô hình.</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>Model Context Protocol — giao thức chuẩn hóa cách ứng dụng kết nối với tools và dữ liệu. Kết nối thành công vẫn cần kiểm tra quyền và kết quả thao tác.</td>
+</tr>
+<tr>
+<td>In-context Learning</td>
+<td>Hướng dẫn mô hình bằng mô tả hoặc ví dụ ngay trong context, không cập nhật weights ở lần dùng đó.</td>
+</tr>
+<tr>
+<td>Hallucination</td>
+<td>Nội dung mô hình tạo ra nhưng thiếu căn cứ phù hợp, như dẫn một API không tồn tại. Không phải mọi lỗi suy luận đều là Hallucination.</td>
+</tr>
+<tr>
+<td>Grounding</td>
+<td>Gắn nhận định với bằng chứng hoặc trạng thái có thể kiểm tra. Ví dụ: dẫn đúng đoạn tài liệu mô tả tham số API.</td>
+</tr>
+<tr>
+<td>Rollout</td>
+<td>Cho hệ thống chạy một chuỗi bước trong môi trường để quan sát kết quả. Trace giúp xem lại một lần chạy như vậy.</td>
+</tr>
+<tr>
+<td>Reward / Sparse Reward</td>
+<td>Reward là tín hiệu chấm kết quả dùng trong học tăng cường. Sparse Reward nghĩa là tín hiệu chỉ xuất hiện ở ít thời điểm, chẳng hạn chỉ chấm đạt/trượt khi kết thúc nhiệm vụ dài.</td>
+</tr>
+<tr>
+<td>Context Drift</td>
+<td>Thông tin hoặc hướng xử lý dần lệch khỏi mục tiêu. Ví dụ: sau nhiều lần sửa lỗi, Agent quên yêu cầu ban đầu là không thay đổi API công khai.</td>
+</tr>
+<tr>
+<td>Benchmark / Evals</td>
+<td>Benchmark là bộ nhiệm vụ dùng để đo và so sánh. Evals là quá trình đánh giá theo tiêu chí cụ thể, như tỷ lệ hoàn thành, chi phí hoặc hành động vượt quyền.</td>
+</tr>
+<tr>
+<td>Capability / Reliability / Safety</td>
+<td>Ba câu hỏi: hệ thống làm được việc gì; có làm đúng ổn định qua nhiều lần và tình huống; có tuân thủ giới hạn để tránh gây hại hay không. Một lần chạy thành công chưa trả lời đủ cả ba.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Đọc thêm: <a href="../lectures/lecture-01.html">Lecture 1</a>, <a href="../../notes/lecture-01/source-map.md">đối chiếu nguồn bài 1</a>. Checklist Memory lifecycle trong bài là diễn giải thực hành của repo.</p>
+<h2 id="llm-core-va-context-engineering-lecture-2">LLM Core và Context Engineering — Lecture 2</h2>
+<p>Nhóm này giải thích quá trình mô hình sinh câu trả lời và cách ứng dụng chuẩn bị thông tin cho nó. Công thức, ví dụ số và điều kiện áp dụng nằm trong <a href="../lectures/lecture-02.html">Lecture 2</a>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Thuật ngữ</th>
+<th>Giải thích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Autoregressive LM</td>
+<td>Mô hình sinh từng token dựa trên chuỗi token đứng trước. Token vừa sinh được thêm vào chuỗi để dự đoán token kế tiếp.</td>
+</tr>
+<tr>
+<td>Logits / Softmax</td>
+<td>Logits là các điểm số cho những token có thể xuất hiện tiếp theo. Softmax chuyển các điểm số thành một phân phối xác suất, với tổng xác suất bằng 1.</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>Hệ số điều chỉnh phân phối trước khi chọn token: với T &gt; 0, chia logits cho T rồi tính Softmax. T thấp làm xác suất tập trung hơn vào token có điểm cao; T cao làm phân phối dàn đều hơn. Không có mức T nào bảo đảm câu trả lời đúng.</td>
+</tr>
+<tr>
+<td>Top-p / Nucleus</td>
+<td>Sắp token theo xác suất giảm dần, giữ tập nhỏ nhất có tổng xác suất đạt ít nhất p, rồi chọn ngẫu nhiên trong tập đó sau khi chuẩn hóa lại xác suất. Số token được giữ có thể thay đổi ở mỗi bước.</td>
+</tr>
+<tr>
+<td>Top-k</td>
+<td>Giữ k token có điểm cao nhất, rồi chọn ngẫu nhiên theo xác suất đã chuẩn hóa lại. Khác Top-p, số lựa chọn được giới hạn trực tiếp bằng k.</td>
+</tr>
+<tr>
+<td>Transformer / Attention</td>
+<td>Transformer là kiến trúc mô hình dùng trong bài. Attention kết hợp thông tin từ các vị trí trong chuỗi theo mức độ liên quan đã tính. Cơ chế này không bảo đảm mô hình hiểu đúng nội dung.</td>
+</tr>
+<tr>
+<td>Full Attention</td>
+<td>Attention tính quan hệ với mọi vị trí được phép trong chuỗi. Khi có Causal Mask, một vị trí không dùng thông tin ở phía tương lai. Số cặp vị trí cần xét có thể tăng theo bình phương chiều dài chuỗi.</td>
+</tr>
+<tr>
+<td>Q / K / V</td>
+<td>Query, Key, Value là ba biểu diễn số tính từ đầu vào. Attention so Q với K để tính mức kết hợp các V. Chúng được tính trong lần xử lý, khác weights của các phép biến đổi tạo ra chúng.</td>
+</tr>
+<tr>
+<td>Causal Mask</td>
+<td>Giới hạn để một vị trí chỉ dùng các token ở vị trí được phép, không nhìn token tương lai khi học hoặc sinh theo kiểu Autoregressive.</td>
+</tr>
+<tr>
+<td>RoPE</td>
+<td>Rotary Position Embedding — đưa thông tin vị trí vào Q/K bằng phép quay vector. Nhờ đó, tích vô hướng giữa Q và K mang thông tin vị trí tương đối; khác cách cộng vector vị trí vào đầu vào.</td>
+</tr>
+<tr>
+<td>Linear Attention</td>
+<td>Nhóm thiết kế Attention có chi phí tăng tuyến tính theo chiều dài chuỗi trong các điều kiện nhất định. Nhiều thiết kế cập nhật một trạng thái qua từng bước; không phải mọi thiết kế đều chỉ đơn giản bỏ Softmax.</td>
+</tr>
+<tr>
+<td>Hybrid Attention</td>
+<td>Kết hợp nhiều kiểu Attention hoặc lớp duy trì trạng thái trong một mô hình. Nếu vẫn có lớp Full Attention, hệ thống có thể vẫn còn phần chi phí tăng theo bình phương chiều dài chuỗi.</td>
+</tr>
+<tr>
+<td>Cross-Entropy Loss</td>
+<td>Điểm phạt khi mô hình gán xác suất thấp cho token đúng: lấy âm log của xác suất đó. Khi so số liệu phải biết cơ số log, vị trí nào được chấm và cách cộng hoặc lấy trung bình.</td>
+</tr>
+<tr>
+<td>Pretraining / Midtraining / Post-training</td>
+<td>Các tên gọi giai đoạn học: học nền tảng từ dữ liệu; tiếp tục học với dữ liệu nhắm tới nhu cầu cụ thể hơn; và điều chỉnh hành vi sau giai đoạn nền tảng. Ranh giới, tên gọi có thể khác giữa các quy trình.</td>
+</tr>
+<tr>
+<td>SFT</td>
+<td>Supervised Fine-Tuning — huấn luyện thêm từ các ví dụ về hành vi mong muốn, như cặp yêu cầu và câu trả lời mẫu.</td>
+</tr>
+<tr>
+<td>RLHF</td>
+<td>Reinforcement Learning from Human Feedback — dùng phản hồi con người để hỗ trợ học tăng cường. Một cách triển khai là học mô hình chấm điểm từ xếp hạng câu trả lời, rồi tối ưu mô hình sinh theo điểm đó.</td>
+</tr>
+<tr>
+<td>RLVR</td>
+<td>Reinforcement Learning with Verifiable Rewards — học tăng cường với tín hiệu chấm từ bộ kiểm tra, như tests cho code. Bộ kiểm tra thiếu trường hợp vẫn có thể cho điểm cao một lời giải sai.</td>
+</tr>
+<tr>
+<td>Prefill / Decode</td>
+<td>Prefill xử lý đầu vào đã có; Decode sinh lần lượt token tiếp theo. Đây là hai phần của quá trình Inference, có đặc điểm tính toán khác nhau.</td>
+</tr>
+<tr>
+<td>KV Cache</td>
+<td>Giữ các giá trị K/V đã tính cho phần chuỗi trước để tránh tính lại khi sinh tiếp. Đây là bộ nhớ đệm tính toán, khác kho tri thức hoặc weights của mô hình.</td>
+</tr>
+<tr>
+<td>TTFT / TPOT</td>
+<td>Time To First Token là thời gian chờ tới token đầu tiên. Time Per Output Token là thời gian tính trên mỗi token đầu ra theo cách đo đã chọn. Hai số giúp phân biệt chờ bắt đầu lâu với sinh câu trả lời chậm.</td>
+</tr>
+<tr>
+<td>Speculative Decoding</td>
+<td>Một mô hình đề xuất trước nhiều token; mô hình đích kiểm tra chúng cùng lúc để tăng tốc sinh. Muốn giữ đúng phân phối của mô hình đích cần quy tắc chấp nhận và hiệu chỉnh phù hợp.</td>
+</tr>
+<tr>
+<td>Test-time Scaling</td>
+<td>Dùng thêm tài nguyên khi giải một yêu cầu, như thử nhiều lời giải rồi chấm chọn. Không tự cập nhật weights; cần đo xem chất lượng có tăng tương xứng chi phí hay không.</td>
+</tr>
+<tr>
+<td>Repeated Sampling / Best-of-N</td>
+<td>Repeated Sampling tạo nhiều ứng viên. Best-of-N thêm bước chấm và chọn ứng viên tốt nhất theo tiêu chí đã định. Có nhiều ứng viên chưa cho biết cách chọn câu trả lời cuối.</td>
+</tr>
+<tr>
+<td>Pass@k</td>
+<td>Chỉ số đánh giá việc có ít nhất một lời giải đạt tiêu chí kiểm tra trong k ứng viên, tổng hợp trên tập nhiệm vụ. Không có nghĩa ứng dụng biết ứng viên nào đúng để trả cho người dùng.</td>
+</tr>
+<tr>
+<td>Structured I/O / Constrained Decoding</td>
+<td>Structured I/O là đầu vào/đầu ra theo cấu trúc, như JSON theo schema. Constrained Decoding giới hạn token được phép sinh để tuân theo cấu trúc đó. JSON hợp lệ vẫn cần kiểm tra ý nghĩa và quyền thực thi.</td>
+</tr>
+<tr>
+<td>Context Engineering</td>
+<td>Chọn, sắp xếp và duy trì thông tin mô hình cần cho từng lần xử lý. Ví dụ: giữ yêu cầu gốc và kết quả API mới nhất, bỏ log lặp không còn hữu ích.</td>
+</tr>
+<tr>
+<td>Context Rot</td>
+<td>Cách gọi hiện tượng khả năng dùng thông tin có thể giảm khi context dài hoặc nhiều nhiễu. Cần đo trên nhiệm vụ cụ thể, không suy ra chỉ từ độ dài đầu vào.</td>
+</tr>
+<tr>
+<td>Compaction</td>
+<td>Rút gọn context để tiếp tục làm việc. Bản rút gọn cần giữ mục tiêu, ràng buộc, tiến độ, chỗ tìm lại bằng chứng và vấn đề chưa giải quyết.</td>
+</tr>
+<tr>
+<td>Recursive Language Models (RLMs)</td>
+<td>Thiết kế để mô hình xử lý tài liệu dài được lưu ngoài context hiện tại: xem từng phần, chia nhỏ công việc và gọi mô hình tiếp trên các phần đó.</td>
+</tr>
+<tr>
+<td>Long context / Long horizon</td>
+<td>Long context nói về lượng thông tin trong một lần xử lý. Long horizon nói về chuỗi quyết định và tương tác kéo dài qua nhiều bước. Đọc được tài liệu dài chưa chứng minh làm tốt nhiệm vụ nhiều bước.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nguồn đối chiếu: <a href="../../notes/lecture-02/source-map.md">bản đối chiếu nguồn bài 2</a>, <a href="../../notes/lecture-02/research.md">ghi chú nghiên cứu bài 2</a>.</p>
+<h2 id="rag-va-tim-kiem-tai-lieu-lecture-3">RAG và tìm kiếm tài liệu — Lecture 3</h2>
+<p>Trong nhóm này, <strong>query</strong> là câu truy vấn; <strong>passage</strong> là đoạn tài liệu; <strong>candidate</strong> là kết quả tạm lấy ra để chấm tiếp; <strong>corpus</strong> là tập tài liệu đang xét. <strong>Gold passage</strong> là đoạn được gán nhãn liên quan trong bộ đánh giá. <strong>Top-k</strong> là k kết quả đầu danh sách, với k do người đánh giá chọn.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Thuật ngữ</th>
+<th>Giải thích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chunk / Chunking</td>
+<td>Chunk là phần tài liệu dùng để lập chỉ mục và tìm kiếm; Chunking là cách chia thành các phần đó. Cần giữ tiêu đề, phiên bản và vị trí gốc để hiểu và kiểm tra đoạn tìm được.</td>
+</tr>
+<tr>
+<td>Index / Sparse / Dense retrieval</td>
+<td>Index là cấu trúc dữ liệu phục vụ tìm kiếm. Sparse retrieval thường dựa trên tín hiệu từ/cụm từ xuất hiện trong tài liệu; Dense retrieval dùng vector do mô hình tạo ra để so mức liên quan.</td>
+</tr>
+<tr>
+<td>Contextual Retrieval</td>
+<td>Trong thiết kế được học, thêm mô tả ngữ cảnh riêng cho từng chunk trước khi tạo embedding và chỉ mục từ khóa. Mục đích là giúp đoạn đứng riêng vẫn cho biết nó thuộc tài liệu hoặc chủ đề nào.</td>
+</tr>
+<tr>
+<td>Late Chunking</td>
+<td>Xử lý văn bản dài trước để biểu diễn mỗi token có thông tin xung quanh, rồi tổng hợp các biểu diễn trong từng chunk thành vector của chunk. Khác Late interaction, vốn nói về cách chấm query với tài liệu.</td>
+</tr>
+<tr>
+<td>RAPTOR</td>
+<td>Tạo các lớp tóm tắt bằng cách biểu diễn đoạn văn thành vector, gom nhóm, tóm tắt rồi lặp lại. Hệ thống có thể tìm cả chi tiết lẫn bản tóm tắt ở mức khái quát hơn.</td>
+</tr>
+<tr>
+<td>GraphRAG</td>
+<td>Nhóm thiết kế dùng đồ thị hỗ trợ truy xuất. Thiết kế Edge và cộng sự được học nối các thực thể và tạo tóm tắt cho các nhóm trong đồ thị, phục vụ câu hỏi cần nhìn toàn tập tài liệu.</td>
+</tr>
+<tr>
+<td>ANN / HNSW</td>
+<td>Approximate Nearest Neighbor là tìm các vector gần nhau theo cách xấp xỉ để giảm chi phí. HNSW là một cấu trúc đồ thị nhiều tầng hỗ trợ việc đó; cạnh thể hiện sự gần nhau giữa vector, khác quan hệ thực thể trong GraphRAG.</td>
+</tr>
+<tr>
+<td>BM25</td>
+<td>Xếp hạng theo từ khóa: xét từ xuất hiện bao nhiêu lần, hiếm đến mức nào trong tập tài liệu và độ dài tài liệu. Lặp một từ nhiều lần không làm điểm tăng mãi theo cùng tỷ lệ. Công thức có các biến thể.</td>
+</tr>
+<tr>
+<td>DPR / Bi-encoder</td>
+<td>Dense Passage Retrieval dùng hai bộ mã hóa để tạo vector cho query và passage độc lập. Có thể tính trước vector tài liệu; thiết kế gốc chấm mức liên quan bằng tích vô hướng giữa hai vector.</td>
+</tr>
+<tr>
+<td>Cross-encoder / Reranking</td>
+<td>Cross-encoder xử lý query và passage cùng nhau để chấm mức liên quan. Reranking là xếp hạng lại danh sách ứng viên, có thể dùng Cross-encoder. Bước này không tìm lại được bằng chứng đã bị bỏ sót khỏi danh sách.</td>
+</tr>
+<tr>
+<td>Hybrid retrieval / RRF</td>
+<td>Hybrid retrieval kết hợp các cách tìm, như từ khóa và vector. Reciprocal Rank Fusion (RRF) gộp danh sách theo vị trí xếp hạng: mỗi kết quả nhận điểm dạng 1/(c + hạng), rồi cộng qua các danh sách, với c là hằng số đã chọn.</td>
+</tr>
+<tr>
+<td>ColBERT / MaxSim</td>
+<td>ColBERT giữ vector từng token thay vì nén toàn đoạn vào một vector. MaxSim tìm điểm khớp tốt nhất với các token tài liệu cho từng token query, rồi cộng lại. Đây là Late interaction: mã hóa riêng rồi mới so ở mức token.</td>
+</tr>
+<tr>
+<td>Hit@k / Failed@k</td>
+<td>Hit@k là tỷ lệ query có ít nhất một gold passage trong k kết quả đầu. Theo slide 45 bài 3, Failed@k = 1 − Hit@k. Nguồn khác có thể định nghĩa failure khác, nên cần đọc cách tính trước khi so số.</td>
+</tr>
+<tr>
+<td>Recall@k</td>
+<td>Phần gold passages tìm thấy trong k kết quả đầu so với tổng gold passages của query. Ví dụ: có 4 đoạn liên quan, tìm được 2 đoạn thì Recall là 2/4, dù Hit đã tính là tìm thấy.</td>
+</tr>
+<tr>
+<td>MRR@k</td>
+<td>Mean Reciprocal Rank: lấy nghịch đảo vị trí gold passage đầu tiên rồi trung bình qua các query. Nếu đoạn đúng đầu tiên ở hạng 2 thì query đó được 1/2; không có trong top-k thì được 0.</td>
+</tr>
+<tr>
+<td>nDCG@k</td>
+<td>Chỉ số xét mức liên quan và vị trí: tài liệu liên quan nằm càng xa đầu danh sách thì đóng góp càng ít. Điểm được chuẩn hóa bằng cách so với thứ tự tốt nhất theo nhãn đã có. Phải nêu cách chấm mức liên quan và xử lý query không có tài liệu liên quan.</td>
+</tr>
+<tr>
+<td>Self-RAG / CRAG / Search-R1</td>
+<td>Ba thiết kế riêng: Self-RAG huấn luyện mô hình dùng token đặc biệt để quyết định truy xuất và tự đánh giá; CRAG dùng bộ đánh giá kết quả tìm kiếm để chọn cách xử lý tiếp; Search-R1 dùng học tăng cường để học tìm kiếm qua nhiều lượt. Không thể thay thế chúng chỉ bằng đổi tên prompt.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Đọc ví dụ tính tay và giới hạn ở <a href="../lectures/lecture-03.html">Lecture 3</a>, <a href="../../notes/lecture-03/research.md">ghi chú nghiên cứu bài 3</a>. Điểm tìm kiếm cao chưa bảo đảm câu trả lời cuối đúng: còn phải kiểm tra cách mô hình sử dụng tài liệu.</p></article>
+  </main>
+</div>
+</body>
+</html>

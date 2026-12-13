@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-13",
+  "scope": "Language review of all three lecture sources; not a new source or benchmark review",
+  "static": {
+    "lecture-01.md": {
+      "sections": 14,
+      "images": 26,
+      "ids_preserved": true,
+      "image_paths_dimensions_preserved": true,
+      "code_and_formula_blocks_preserved": true,
+      "old_inline_code_and_source_links_preserved": true
+    },
+    "lecture-02.md": {
+      "sections": 15,
+      "images": 37,
+      "ids_preserved": true,
+      "image_paths_dimensions_preserved": true,
+      "code_and_formula_blocks_preserved": true,
+      "old_inline_code_and_source_links_preserved": true
+    },
+    "lecture-03.md": {
+      "sections": 18,
+      "images": 41,
+      "ids_preserved": true,
+      "image_paths_dimensions_preserved": true,
+      "code_and_formula_blocks_preserved": true,
+      "old_inline_code_and_source_links_preserved": true
+    },
+    "raw_bytes_unchanged_this_turn": 6,
+    "manifest_entries": 110,
+    "manifest_mismatches": [
+      "docs/lecture-03/lecture03.pdf"
+    ]
+  },
+  "browser": {
+    "01": {
+      "sections": 14,
+      "images": 26,
+      "widths_without_page_overflow": [
+        360,
+        390,
+        768,
+        1440
+      ],
+      "all_sidebar_anchors_by_keyboard": true,
+      "one_viewer_enter_escape_focus_return": true,
+      "answer_details_keyboard": true
+    },
+    "02": {
+      "sections": 15,
+      "images": 37,
+      "widths_without_page_overflow": [
+        360,
+        390,
+        768,
+        1440
+      ],
+      "all_sidebar_anchors_by_keyboard": true,
+      "one_viewer_enter_escape_focus_return": true,
+      "answer_details_keyboard": true
+    },
+    "03": {
+      "sections": 18,
+      "images": 41,
+      "widths_without_page_overflow": [
+        360,
+        390,
+        768,
+        1440
+      ],
+      "all_sidebar_anchors_by_keyboard": true,
+      "one_viewer_enter_escape_focus_return": true,
+      "answer_details_keyboard": true
+    },
+    "demos": {
+      "lecture01_loop_next_reset": true,
+      "lecture02_topk_topp_sample_reset": true,
+      "kv_default_double_reset": true
+    },
+    "no_js_and_print_visibility_all_three": true,
+    "js_page_errors": [],
+    "repeat_build_identical": true
+  }
+}

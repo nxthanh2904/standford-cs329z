@@ -72,3 +72,25 @@ Chưa hiệu đính audio hoặc xác minh các câu hỏi `[INAUDIBLE]`; chưa 
 - Tắt JavaScript: đủ 15 sections, mốc kết quả tĩnh hiện, controls ẩn và không tràn ngang ở 390px. CSS print: controls ẩn, giải thích/mốc tĩnh còn; đã xem screenshot KV ở print media, chưa xuất/rà PDF từng trang. Chưa thử screen reader hoặc trình duyệt khác Edge.
 - Kết quả browser có cấu trúc ở [demos-browser-review.json](demos-browser-review.json). Script kiểm và screenshot tạm ở `%TEMP%/cs329z-lecture02-demos*`. Đây là kiểm tra giao diện và phép tính, không benchmark chất lượng/latency model. Chưa hiệu đính audio hoặc đọc lại toàn bộ 176 trang.
 - README phản ánh phần bổ sung. Không commit/push hoặc công khai tài liệu trong lượt này; `.vscode/` có sẵn không sửa.
+
+## Review ngôn ngữ cho dev chưa chuyên AI — 13/12/2026
+
+- Đọc phần thuyết minh, bảng, chú thích hình, câu hỏi và đáp án trong cả 15 phần. Vấn đề chính là nhiều đoạn trộn cơ chế, ký hiệu và giới hạn trong cùng câu, với các từ chưa được giải nghĩa như logits, activations, projections, coverage và verifier.
+- Viết lại phần mở đầu theo công việc xây ứng dụng. Thêm hướng dẫn đọc cho dev: Training/Inference, weights, vector/ma trận, đi theo năm bản tin; có thể đọc riêng lượt kiến trúc và huấn luyện.
+- Giải thích cách đọc tích/tổng xác suất, Softmax, Q/K/V, chuyển vị, d_k, outer product, vòng lặp optimizer và các biến của công thức bộ nhớ trước khi yêu cầu tính. Giữ công thức và ví dụ số.
+- Làm rõ bằng tiếng Việt các đoạn Roofline, Speculative Decoding, SFT/RLHF/RLVR, Structured I/O, quản trị context và batch/RLM. Đổi nhãn hiển thị ở KV calculator sang tiếng Việt, giữ ID và logic JavaScript.
+- Ví dụ trước/sau: “negative log probability model gán cho y” → âm log của xác suất mô hình gán cho token đúng; “coverage, duplicate” → mức bao phủ, bản ghi trùng; “ablation” → thử thay một yếu tố để đo ảnh hưởng.
+- Giữ rõ: xác suất token khác độ đúng; Q/K/V khác weights; mask khác position; chi phí cả chuỗi khác một token Decode; schema/grounding/semantic validation kiểm các điều khác nhau.
+
+### Kiểm tra sau biên tập
+
+- Build sinh 7 HTML và bước kiểm tags/IDs/local links/anchors/assets đạt. Cả build và `--check` vẫn thoát lỗi ở SHA-256 của `docs/lecture-03/lecture03.pdf` so với manifest đã có; không cập nhật hash để bỏ qua sai khác.
+- Đối chiếu với bản chụp nguồn trước lượt này: IDs, đường dẫn/kích thước ảnh, toàn bộ code fences, khối pre/công thức và nội dung code inline cũ được giữ; một số alt/caption được sửa ngôn ngữ. Tất cả liên kết nguồn HTML cũ vẫn còn. Cả 6 raw giữ nguyên bytes; kiểm độc lập 110 mục trong manifest có 109 khớp, chỉ PDF nêu trên sai khác.
+- Edge headless qua `file://`: đủ sections/hình (bài 1: 14/26, bài 2: 15/37, bài 3: 18/41); không tràn ngang toàn trang ở 360/390/768/1440px. Enter trên mọi link mục lục tới đúng ID. Mỗi bài thử một viewer bằng Enter/Escape và kiểm focus quay về nút; thử mở/đóng một khối đáp án bằng bàn phím. Lượt này không thử lại toàn bộ 104 viewer.
+- Kiểm demo vòng lặp bài 1 (bước tiếp/reset), bài 2 (Top-k, Top-p, lấy mẫu/reset; KV mặc định 4 GiB, gấp đôi N ra 8 GiB rồi reset). Không có JS page error.
+- Tắt JavaScript: nội dung các phần còn và không tràn ở 390px; nút viewer ẩn. CSS print ẩn sidebar và giữ article. Build lặp giữ nguyên toàn bộ HTML; `git diff --check` không có lỗi whitespace.
+- Đã xem screenshot hướng dẫn đọc trên mobile của cả ba bài, lưu tạm trong `%TEMP%/cs329z-language-review/`. Kết quả máy đọc được ở [language-review-2026-12-13.json](../language-review-2026-12-13.json).
+
+### Phạm vi và giới hạn
+
+Đây là lượt biên tập ngôn ngữ toàn bài, không phải đọc lại toàn bộ PDF/audio hoặc kiểm chứng lại mọi nguồn ngoài. Các giải thích thêm được gắn nhãn Diễn giải; không bổ sung benchmark hoặc coi ví dụ là kết quả chạy model thật. Chưa thử nghiệm đọc hiểu với dev thực tế, chưa kiểm screen reader/trình duyệt khác Edge hay rà từng trang PDF in.

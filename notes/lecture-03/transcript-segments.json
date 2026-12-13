@@ -1,0 +1,3267 @@
+[
+  {
+    "timestamp": "00:00",
+    "raw_line": 4,
+    "text": "OK. Welcome to lecture 3."
+  },
+  {
+    "timestamp": "00:08",
+    "raw_line": 5,
+    "text": "Today, we are going to cover RAG and agents."
+  },
+  {
+    "timestamp": "00:12",
+    "raw_line": 6,
+    "text": "So I will start this lecture by giving you a quick overview of the projects, since we already got a lot of questions."
+  },
+  {
+    "timestamp": "00:21",
+    "raw_line": 7,
+    "text": "Overall, I think the general rule of thumb for projects is that we really hope that you can pick a topic that you are very, very excited yourself."
+  },
+  {
+    "timestamp": "00:31",
+    "raw_line": 8,
+    "text": "So think about questions, such as what task does your agent do? What research questions drive it?"
+  },
+  {
+    "timestamp": "00:39",
+    "raw_line": 9,
+    "text": "What kind of data or API we have to support it? And which agent frameworks you are going to use?"
+  },
+  {
+    "timestamp": "00:47",
+    "raw_line": 10,
+    "text": "And more importantly, how would you evaluate that? So those are some kind of guiding principles."
+  },
+  {
+    "timestamp": "00:54",
+    "raw_line": 11,
+    "text": "And then related to this, just to go a little bit deeper here, the goal of this course, or the goal of the course project,"
+  },
+  {
+    "timestamp": "01:03",
+    "raw_line": 12,
+    "text": "is to help you to enable you to design, build, and evaluate agent systems of your own."
+  },
+  {
+    "timestamp": "01:10",
+    "raw_line": 13,
+    "text": "And the focus here, we encourage you to think about building agents, you're retrieval, tool use, memory, multi-agent systems,"
+  },
+  {
+    "timestamp": "01:19",
+    "raw_line": 14,
+    "text": "different optimization harness, the data agents use or the evaluation and how to make agents safe."
+  },
+  {
+    "timestamp": "01:27",
+    "raw_line": 15,
+    "text": "So a lot of topics around that would be really good candidates for project."
+  },
+  {
+    "timestamp": "01:32",
+    "raw_line": 16,
+    "text": "One thing I do want to highlight here is about the rigorous evaluation."
+  },
+  {
+    "timestamp": "01:37",
+    "raw_line": 17,
+    "text": "So in the end, we are going to see the demo presentation from you all."
+  },
+  {
+    "timestamp": "01:42",
+    "raw_line": 18,
+    "text": "A demo that works once, just like it only happened to work during the final presentation will not score highly."
+  },
+  {
+    "timestamp": "01:49",
+    "raw_line": 19,
+    "text": "We really want you to think about the rigor behind your system. Think about the task, where does your data come from?"
+  },
+  {
+    "timestamp": "01:57",
+    "raw_line": 20,
+    "text": "What counts as success here? Think about how to really grade or evaluate your agents."
+  },
+  {
+    "timestamp": "02:05",
+    "raw_line": 21,
+    "text": "You can think about LLM-as-judge, different rubrics, human ratings, feasibility check, or just like a mixture of many of them."
+  },
+  {
+    "timestamp": "02:14",
+    "raw_line": 22,
+    "text": "In terms of how to report the results, think about different type of tasks."
+  },
+  {
+    "timestamp": "02:19",
+    "raw_line": 23,
+    "text": "It shouldn't just work on one single user or one single data point."
+  },
+  {
+    "timestamp": "02:23",
+    "raw_line": 24,
+    "text": "Baselines you can incorporate, and more importantly, where your agents fail. So those are some dimensions to think about."
+  },
+  {
+    "timestamp": "02:33",
+    "raw_line": 25,
+    "text": "To give you some kind of sample or example topics."
+  },
+  {
+    "timestamp": "02:37",
+    "raw_line": 26,
+    "text": "So if you read this long list, there are a lot of exciting topics you can look at, such as evaluating agents, cost, latency, safety, beyond the task success."
+  },
+  {
+    "timestamp": "02:49",
+    "raw_line": 27,
+    "text": "You can think about how to adapt agents to new environments, new tools, new APIs, new UIs."
+  },
+  {
+    "timestamp": "02:57",
+    "raw_line": 28,
+    "text": "Robustness of agents to prompt injection adversary attack. Why agents misuse tools."
+  },
+  {
+    "timestamp": "03:05",
+    "raw_line": 29,
+    "text": "Learning tool use. Learning a lot of capabilities for agents from limited data. Interpreting agent behaviors."
+  },
+  {
+    "timestamp": "03:13",
+    "raw_line": 30,
+    "text": "Long tail, long horizon edge cases related to agents. Human-agent or agent-agent teaming."
+  },
+  {
+    "timestamp": "03:21",
+    "raw_line": 31,
+    "text": "How can we get a group of agents to work well with each other and get agents and human workers to work together?"
+  },
+  {
+    "timestamp": "03:28",
+    "raw_line": 32,
+    "text": "Multi-agent systems around memory, planning, oversight, reward hacking."
+  },
+  {
+    "timestamp": "03:33",
+    "raw_line": 33,
+    "text": "We'll have some lectures about safety later this quarter."
+  },
+  {
+    "timestamp": "03:39",
+    "raw_line": 34,
+    "text": "If you read the website, we do offer some kind of example ideas."
+  },
+  {
+    "timestamp": "03:44",
+    "raw_line": 35,
+    "text": "In the very beginning of designing this course, we really hope that students could build agents to make your life at Stanford much easier."
+  },
+  {
+    "timestamp": "03:53",
+    "raw_line": 36,
+    "text": "So you can think about building agents that could read the syllabus and then put the deadlines to your calendar automatically."
+  },
+  {
+    "timestamp": "04:00",
+    "raw_line": 37,
+    "text": "You can think about course schedule optimizer for next quarter."
+  },
+  {
+    "timestamp": "04:04",
+    "raw_line": 38,
+    "text": "You can think about research paper discovery and summarization agent. Campus event aggregator and recommendation system."
+  },
+  {
+    "timestamp": "04:12",
+    "raw_line": 39,
+    "text": "Coding agent specialized for one specific code base, framework or language, as well as rigorous evaluations around the failures and the artifacts."
+  },
+  {
+    "timestamp": "04:26",
+    "raw_line": 40,
+    "text": "So a lot of topics you can choose from."
+  },
+  {
+    "timestamp": "04:29",
+    "raw_line": 41,
+    "text": "One manual recommendation here that actually turn out to be very important is you should always consider the availability of data,"
+  },
+  {
+    "timestamp": "04:39",
+    "raw_line": 42,
+    "text": "agenetic frameworks, computation, compute, and evaluation."
+  },
+  {
+    "timestamp": "04:44",
+    "raw_line": 43,
+    "text": "Missing any of them may lead your project to be not successful. Some final recommendations here."
+  },
+  {
+    "timestamp": "04:52",
+    "raw_line": 44,
+    "text": "So start earlier and work on it every week rather than just rushing in the final week."
+  },
+  {
+    "timestamp": "05:00",
+    "raw_line": 45,
+    "text": "Get your data first."
+  },
+  {
+    "timestamp": "05:01",
+    "raw_line": 46,
+    "text": "Make sure what kind of application you want to focus on, where you should get the data."
+  },
+  {
+    "timestamp": "05:07",
+    "raw_line": 47,
+    "text": "We recommend that you have a very clear, well-defined research question. Novel creative questions are highly recommended."
+  },
+  {
+    "timestamp": "05:17",
+    "raw_line": 48,
+    "text": "You probably see that there is one sentence that I bold it here is results should teach us something."
+  },
+  {
+    "timestamp": "05:25",
+    "raw_line": 49,
+    "text": "So I think you should use this as a guiding principle."
+  },
+  {
+    "timestamp": "05:28",
+    "raw_line": 50,
+    "text": "When you build something, when TAs or myself read it, what are we learning from your project?"
+  },
+  {
+    "timestamp": "05:35",
+    "raw_line": 51,
+    "text": "Present and visualize your results very well, and more importantly, come talk to us during office hours, and we will be very happy to help."
+  },
+  {
+    "timestamp": "05:46",
+    "raw_line": 52,
+    "text": "Any quick questions about projects?"
+  },
+  {
+    "timestamp": "05:48",
+    "raw_line": 53,
+    "text": "Since the content is very clear now, I'm going to move to the content Today."
+  },
+  {
+    "timestamp": "05:59",
+    "raw_line": 55,
+    "text": "We are going to focus on RAG."
+  },
+  {
+    "timestamp": "06:01",
+    "raw_line": 56,
+    "text": "I will first start with a motivation for RAG, and then we will go deep into the RAG pipeline."
+  },
+  {
+    "timestamp": "06:08",
+    "raw_line": 57,
+    "text": "We will talk about some very detailed building components, such as how you do indexing, how to do retrieval, and agenetic RAG, as well as some failure mode here."
+  },
+  {
+    "timestamp": "06:20",
+    "raw_line": 58,
+    "text": "Let's get started."
+  },
+  {
+    "timestamp": "06:22",
+    "raw_line": 59,
+    "text": "The learning objective, as I wrote here, is by the end of this class, you should"
+  },
+  {
+    "timestamp": "06:28",
+    "raw_line": 60,
+    "text": "know how the pipeline is built, where it breaks, what to index, and how to index, and how to search it."
+  },
+  {
+    "timestamp": "06:36",
+    "raw_line": 61,
+    "text": "This lecture is related to your homework 1."
+  },
+  {
+    "timestamp": "06:40",
+    "raw_line": 62,
+    "text": "Let's start with one example here that many of you probably recognize."
+  },
+  {
+    "timestamp": "06:46",
+    "raw_line": 63,
+    "text": "If you ask an LLM when office hours are least crowded, and I think you will get something"
+  },
+  {
+    "timestamp": "06:54",
+    "raw_line": 64,
+    "text": "like this, where it tells you that, try the Wednesday afternoon sessions. Midweek office hours are usually quietest."
+  },
+  {
+    "timestamp": "07:04",
+    "raw_line": 65,
+    "text": "And it looks fine. It's a guess from the prior knowledge. There's nothing behind it."
+  },
+  {
+    "timestamp": "07:10",
+    "raw_line": 66,
+    "text": "Now, if you give the same model with the queue log that we have recorded in terms of how many people show up to office hours,"
+  },
+  {
+    "timestamp": "07:19",
+    "raw_line": 67,
+    "text": "it actually read that Tuesday at 4:00 PM had a 14 people waiting and the Thursday at 9:00 only had a three."
+  },
+  {
+    "timestamp": "07:27",
+    "raw_line": 68,
+    "text": "So it tells you that you should go to Thursday morning office hours with those numbers. The differences here is not about the fluency."
+  },
+  {
+    "timestamp": "07:35",
+    "raw_line": 69,
+    "text": "I think both answers are fluent here. The difference is actually about the evidence."
+  },
+  {
+    "timestamp": "07:40",
+    "raw_line": 70,
+    "text": "The second response here, it actually tells you the actual data together with the modal response."
+  },
+  {
+    "timestamp": "07:47",
+    "raw_line": 71,
+    "text": "So the answer is something that you can actually check."
+  },
+  {
+    "timestamp": "07:52",
+    "raw_line": 72,
+    "text": "So the idea behind the RAG or the design principle behind the RAG is that we do not want the models to memorize everything."
+  },
+  {
+    "timestamp": "08:00",
+    "raw_line": 73,
+    "text": "Instead, we want them to think about finding the relevant information just in time at the moment where the model need it."
+  },
+  {
+    "timestamp": "08:10",
+    "raw_line": 74,
+    "text": "And retrieval is actually a mechanism that achieves such goal here. Two things I want you to remember."
+  },
+  {
+    "timestamp": "08:18",
+    "raw_line": 75,
+    "text": "First is that this is a dynamic process, which means that when the facts change, you update the index, not the weights."
+  },
+  {
+    "timestamp": "08:27",
+    "raw_line": 76,
+    "text": "And then it's also very interpretable because the model can point out where the document they fetch the information."
+  },
+  {
+    "timestamp": "08:36",
+    "raw_line": 77,
+    "text": "And this gave you citations, and it means that human, if we want, we can actually go there and verify the answer."
+  },
+  {
+    "timestamp": "08:46",
+    "raw_line": 78,
+    "text": "So I want to start with a very classic setup."
+  },
+  {
+    "timestamp": "08:52",
+    "raw_line": 79,
+    "text": "Earlier days, people are working on open-domain question answering."
+  },
+  {
+    "timestamp": "08:56",
+    "raw_line": 81,
+    "text": "And there are two stage that's very similar to the RAG we are talking about today. If you have a question, come in here."
+  },
+  {
+    "timestamp": "09:04",
+    "raw_line": 82,
+    "text": "There is going to be a document retriever that runs over all possible Wikipedia pages and then fetch a handful of articles."
+  },
+  {
+    "timestamp": "09:14",
+    "raw_line": 83,
+    "text": "And then the document reader takes those articles and extract the answer. So here, you can see the particular number here."
+  },
+  {
+    "timestamp": "09:23",
+    "raw_line": 84,
+    "text": "The division of labor is actually the whole point here."
+  },
+  {
+    "timestamp": "09:27",
+    "raw_line": 85,
+    "text": "The retriever basically narrowed down millions of articles into a few."
+  },
+  {
+    "timestamp": "09:32",
+    "raw_line": 86,
+    "text": "And then the reader does the very fine grained processing on those few candidates."
+  },
+  {
+    "timestamp": "09:38",
+    "raw_line": 87,
+    "text": "You need to have both in order to get the task down here."
+  },
+  {
+    "timestamp": "09:44",
+    "raw_line": 88,
+    "text": "So if you go a little bit deep into the retriever reader framework, so let's just try to formulate them a little bit."
+  },
+  {
+    "timestamp": "09:52",
+    "raw_line": 89,
+    "text": "You have a large collection of documents, D here. This could be D1, D2, DN here. N is, in general, very big."
+  },
+  {
+    "timestamp": "10:00",
+    "raw_line": 90,
+    "text": "It could be millions of documents. And you do have a question. We want the model to output an answer here, A."
+  },
+  {
+    "timestamp": "10:09",
+    "raw_line": 91,
+    "text": "So if you use this formulation, what the retriever does is that it actually tries to retrieve key top ranked passages here."
+  },
+  {
+    "timestamp": "10:18",
+    "raw_line": 92,
+    "text": "Key [INAUDIBLE] very small, like 100, 50, or 10."
+  },
+  {
+    "timestamp": "10:23",
+    "raw_line": 93,
+    "text": "And then your reader is going to read those top passages here and then return you a specific answer."
+  },
+  {
+    "timestamp": "10:31",
+    "raw_line": 94,
+    "text": "Very earlier days, the way how we implement retriever is actually a very standard TF-IDF processing."
+  },
+  {
+    "timestamp": "10:40",
+    "raw_line": 95,
+    "text": "This is through a fixed module."
+  },
+  {
+    "timestamp": "10:42",
+    "raw_line": 96,
+    "text": "And then the reader is actually where a lot of the earlier neural network efforts were about."
+  },
+  {
+    "timestamp": "10:48",
+    "raw_line": 97,
+    "text": "So you can have your reader as a neural reading comprehension model."
+  },
+  {
+    "timestamp": "10:52",
+    "raw_line": 98,
+    "text": "This could be trained on SQuAD, which refers to Stanford Question Answering dataset or other type of question answering data sets."
+  },
+  {
+    "timestamp": "11:02",
+    "raw_line": 99,
+    "text": "Today, you can also use a zero-shot LLMs, ChatGPT to do this kind of reader function."
+  },
+  {
+    "timestamp": "11:09",
+    "raw_line": 100,
+    "text": "So this is the very classic retriever reader framework."
+  },
+  {
+    "timestamp": "11:14",
+    "raw_line": 101,
+    "text": "And now this comes to our main focus today called the Retrieval Augmented Generation, RAG, here."
+  },
+  {
+    "timestamp": "11:22",
+    "raw_line": 102,
+    "text": "Let's just walk through this figure from left to right before I unpack many of the components here."
+  },
+  {
+    "timestamp": "11:29",
+    "raw_line": 103,
+    "text": "So let's say we have a specific query x."
+  },
+  {
+    "timestamp": "11:32",
+    "raw_line": 104,
+    "text": "The query x actually goes into what we call a query encoder q(x) here."
+  },
+  {
+    "timestamp": "11:39",
+    "raw_line": 105,
+    "text": "The vector actually runs against the document index with algorithms such as Maximum Inner Product Search, MIPS."
+  },
+  {
+    "timestamp": "11:48",
+    "raw_line": 106,
+    "text": "This is the nonparametric process. And then you got those top K documents."
+  },
+  {
+    "timestamp": "11:54",
+    "raw_line": 107,
+    "text": "The top K documents will then go through this kind of generator p theta here, which is what we call a parametric part."
+  },
+  {
+    "timestamp": "12:02",
+    "raw_line": 108,
+    "text": "And then we can marginalize over the documents to get the output."
+  },
+  {
+    "timestamp": "12:07",
+    "raw_line": 109,
+    "text": "So the important detail here is that this is actually an end-to-end training pipeline."
+  },
+  {
+    "timestamp": "12:13",
+    "raw_line": 110,
+    "text": "The gradient is going to flow back through the generator and to the query encoder."
+  },
+  {
+    "timestamp": "12:20",
+    "raw_line": 111,
+    "text": "The frozen part of this process is actually the document index because it's huge. We are not going to learn them all the time."
+  },
+  {
+    "timestamp": "12:29",
+    "raw_line": 112,
+    "text": "This is also the same model behind the many different tasks."
+  },
+  {
+    "timestamp": "12:33",
+    "raw_line": 113,
+    "text": "So if you are curious about the question answering, fact verification, even generating jeopardy-ish questions, I think this is a framework to use."
+  },
+  {
+    "timestamp": "12:43",
+    "raw_line": 114,
+    "text": "A lot of follow-up work was also built on top of ideas of RAG."
+  },
+  {
+    "timestamp": "12:49",
+    "raw_line": 115,
+    "text": "So this is a very quick intro to RAG."
+  },
+  {
+    "timestamp": "12:55",
+    "raw_line": 116,
+    "text": "Having known that why we need a RAG, I'm now going to go through the detailed process."
+  },
+  {
+    "timestamp": "13:00",
+    "raw_line": 117,
+    "text": "What the retriever does, what the generator does, and then how are we going to train those two components together."
+  },
+  {
+    "timestamp": "13:08",
+    "raw_line": 118,
+    "text": "So RAG, you can think about them as two components. As I mentioned there is this retriever."
+  },
+  {
+    "timestamp": "13:15",
+    "raw_line": 119,
+    "text": "So basically, you have your context x, and then you want to return the top-K documents for a specific query x."
+  },
+  {
+    "timestamp": "13:25",
+    "raw_line": 120,
+    "text": "The generator is going to write the answer one token at a time giving the query x, and then what you have retrieved so far that's relevant to the current query."
+  },
+  {
+    "timestamp": "13:36",
+    "raw_line": 121,
+    "text": "So the high-level idea here can be really decomposed as for my query x, what is the answer y here?"
+  },
+  {
+    "timestamp": "13:45",
+    "raw_line": 122,
+    "text": "And then you can actually decompose them into two components. First, how can we get a z pz give you x."
+  },
+  {
+    "timestamp": "13:52",
+    "raw_line": 123,
+    "text": "Second component is once you have x and z, how should we generate y here?"
+  },
+  {
+    "timestamp": "13:58",
+    "raw_line": 124,
+    "text": "So this is a very high-level process."
+  },
+  {
+    "timestamp": "14:02",
+    "raw_line": 125,
+    "text": "One manual thing here that I do want to mention is the actual process of RAG actually had two variants here."
+  },
+  {
+    "timestamp": "14:11",
+    "raw_line": 126,
+    "text": "One is called a RAG sequence."
+  },
+  {
+    "timestamp": "14:13",
+    "raw_line": 127,
+    "text": "That is, you pick one passage and then you generate the whole answer with it."
+  },
+  {
+    "timestamp": "14:19",
+    "raw_line": 128,
+    "text": "RAG token means that every time we are going to reweight the passage at every token"
+  },
+  {
+    "timestamp": "14:24",
+    "raw_line": 129,
+    "text": "of the answer, so you do not fix a passage for the entire answer generation."
+  },
+  {
+    "timestamp": "14:32",
+    "raw_line": 130,
+    "text": "Let's go a little bit deeper here."
+  },
+  {
+    "timestamp": "14:34",
+    "raw_line": 131,
+    "text": "So once you have this kind of retriever and generator, we need to train this architecture."
+  },
+  {
+    "timestamp": "14:40",
+    "raw_line": 132,
+    "text": "This is actually done in a joint training fashion, where we jointly train the retriever and generator to really just minimize the negative log-likelihood here."
+  },
+  {
+    "timestamp": "14:51",
+    "raw_line": 133,
+    "text": "This should be very familiar to many of you."
+  },
+  {
+    "timestamp": "14:55",
+    "raw_line": 134,
+    "text": "Basically, you have a ground truth answer, and then you have a generated answer. We are going to see whether they match. That's the key idea here."
+  },
+  {
+    "timestamp": "15:02",
+    "raw_line": 135,
+    "text": "Now let's go a little bit deeper into how retriever is learned and how to even represent a retriever and generator."
+  },
+  {
+    "timestamp": "15:13",
+    "raw_line": 136,
+    "text": "So in the classic RAG fashion, the retriever is a dense passage retriever here, DPR."
+  },
+  {
+    "timestamp": "15:23",
+    "raw_line": 137,
+    "text": "We basically, are going to use two BERT encoders here. BERT was used frequently earlier days."
+  },
+  {
+    "timestamp": "15:31",
+    "raw_line": 138,
+    "text": "So basically, what it does is that we are going to pass the passage and question to different BERT encoder here so we get a query encoder."
+  },
+  {
+    "timestamp": "15:43",
+    "raw_line": 139,
+    "text": "We also get a document encoder. And then we look at the inner product of those two vectors."
+  },
+  {
+    "timestamp": "15:51",
+    "raw_line": 140,
+    "text": "This is basically the score we are going to use to rank documents."
+  },
+  {
+    "timestamp": "15:57",
+    "raw_line": 141,
+    "text": "Those passage vectors, they can be computed at once and then stored in index. So this often is an offline."
+  },
+  {
+    "timestamp": "16:05",
+    "raw_line": 142,
+    "text": "So at query time, we only encode the question and then run this MIPS search to get the top-K."
+  },
+  {
+    "timestamp": "16:14",
+    "raw_line": 143,
+    "text": "So basically, the document part is what we can actually process offline."
+  },
+  {
+    "timestamp": "16:20",
+    "raw_line": 144,
+    "text": "Then this exponential basically just turns the score into a distribution over different retrieved passages here."
+  },
+  {
+    "timestamp": "16:28",
+    "raw_line": 145,
+    "text": "And then that's what some on the right slice is about. The generator part."
+  },
+  {
+    "timestamp": "16:35",
+    "raw_line": 146,
+    "text": "Again, this is a design choice. You can actually try different type of setups."
+  },
+  {
+    "timestamp": "16:40",
+    "raw_line": 147,
+    "text": "I'm going to use BERT which is an earlier encoder-decoder architecture as an illustration here."
+  },
+  {
+    "timestamp": "16:46",
+    "raw_line": 148,
+    "text": "But you can use any kind of sequence to sequence model here. The input is very simple."
+  },
+  {
+    "timestamp": "16:53",
+    "raw_line": 149,
+    "text": "We basically concatenate the question and then retrieve the pathogen, and then we feed them into the encoder."
+  },
+  {
+    "timestamp": "16:59",
+    "raw_line": 150,
+    "text": "And then we let the decoder write the answer one token at each time. There is no special architecture for retrieval."
+  },
+  {
+    "timestamp": "17:08",
+    "raw_line": 151,
+    "text": "And then the retrieve the passage is just an extra text in the context."
+  },
+  {
+    "timestamp": "17:14",
+    "raw_line": 152,
+    "text": "And this is also why RAG can easily transfer it to modern LLMs, where we do the same thing just with a prompt."
+  },
+  {
+    "timestamp": "17:24",
+    "raw_line": 153,
+    "text": "So let's look at some of the RAG performance. Again, this is a little bit more earlier days."
+  },
+  {
+    "timestamp": "17:30",
+    "raw_line": 154,
+    "text": "Today, I think model performance on those data sets are much higher."
+  },
+  {
+    "timestamp": "17:36",
+    "raw_line": 155,
+    "text": "There were like two or four data sets that we use frequently."
+  },
+  {
+    "timestamp": "17:41",
+    "raw_line": 156,
+    "text": "Natural questions is from Google, TriviaQA, WebQuestions, and Curated Trec here."
+  },
+  {
+    "timestamp": "17:48",
+    "raw_line": 157,
+    "text": "You can see that compared to just simple DPR or the earlier algorithm, RAG-based fashion actually lead to a lot of boost here."
+  },
+  {
+    "timestamp": "18:00",
+    "raw_line": 158,
+    "text": "When you also give the output to humans to let humans read for the answers from RAG"
+  },
+  {
+    "timestamp": "18:06",
+    "raw_line": 159,
+    "text": "versus from earlier BERT or other systems, which one is better?"
+  },
+  {
+    "timestamp": "18:11",
+    "raw_line": 160,
+    "text": "And you can see that from a factuality or specificity perspective, RAG is really the better most of the time."
+  },
+  {
+    "timestamp": "18:20",
+    "raw_line": 161,
+    "text": "So I think it basically points out the key contribution of RAG."
+  },
+  {
+    "timestamp": "18:25",
+    "raw_line": 162,
+    "text": "That is, it literally does better grounding compared to a lot of the systems we have because the retrieved content is really doing the work for us."
+  },
+  {
+    "timestamp": "18:37",
+    "raw_line": 163,
+    "text": "So what I just went through is a very classic first RAG paper."
+  },
+  {
+    "timestamp": "18:42",
+    "raw_line": 164,
+    "text": "And RAG actually has evolved significantly in the last few years."
+  },
+  {
+    "timestamp": "18:49",
+    "raw_line": 165,
+    "text": "The very left side is the naive RAG fashion, where you can see user query, documents."
+  },
+  {
+    "timestamp": "18:55",
+    "raw_line": 166,
+    "text": "We do index, we do retrieval, and then we can query the model to answer it."
+  },
+  {
+    "timestamp": "19:01",
+    "raw_line": 167,
+    "text": "You can also add some kind of components there to make RAG more sophisticated and more powerful."
+  },
+  {
+    "timestamp": "19:08",
+    "raw_line": 168,
+    "text": "In the middle column, you can see that pre retrieval, you can actually do something like query routing or query rerouting-- query expansion."
+  },
+  {
+    "timestamp": "19:19",
+    "raw_line": 169,
+    "text": "You can actually provide a lot of rich context for your query to make it easily processable."
+  },
+  {
+    "timestamp": "19:26",
+    "raw_line": 170,
+    "text": "And then post the retrieval, you can also do-- maybe you tried a different approach to do the retrieval. So maybe you want to combine them. You want to rerank them."
+  },
+  {
+    "timestamp": "19:34",
+    "raw_line": 171,
+    "text": "You want to summarize them. You want to fuse them together."
+  },
+  {
+    "timestamp": "19:37",
+    "raw_line": 172,
+    "text": "So there are a lot of techniques you can actually introduce to make RAG better."
+  },
+  {
+    "timestamp": "19:44",
+    "raw_line": 173,
+    "text": "I think more recently, this more modular RAG on the right part actually goes one step further."
+  },
+  {
+    "timestamp": "19:53",
+    "raw_line": 174,
+    "text": "It breaks everything into modules, search, routing, rewrite, rerank, memory, and fusion."
+  },
+  {
+    "timestamp": "20:00",
+    "raw_line": 175,
+    "text": "And then you can compose them into patterns such as retrieve and then read or iterative retrieve and then read."
+  },
+  {
+    "timestamp": "20:09",
+    "raw_line": 176,
+    "text": "So this is just what we have today."
+  },
+  {
+    "timestamp": "20:12",
+    "raw_line": 177,
+    "text": "I think you can do a lot of design choices on top of those different components."
+  },
+  {
+    "timestamp": "20:18",
+    "raw_line": 178,
+    "text": "Before we move to the specific index, any quick question here?"
+  },
+  {
+    "timestamp": "20:23",
+    "raw_line": 180,
+    "text": "For this library showing that RAG performing better than the other models, when something like that is proposed for the first time, they also think of how much faster or slower it is to get that result?"
+  },
+  {
+    "timestamp": "20:33",
+    "raw_line": 181,
+    "text": "Yeah, great question."
+  },
+  {
+    "timestamp": "20:35",
+    "raw_line": 182,
+    "text": "The question is, in addition to performance comparison, do we have any benchmarking of speed and memory and even cost?"
+  },
+  {
+    "timestamp": "20:44",
+    "raw_line": 183,
+    "text": "So in later in this lecture, I will mention some of the different components in terms of latency and others when we compare those methods."
+  },
+  {
+    "timestamp": "20:53",
+    "raw_line": 184,
+    "text": "I do think this is a very key difference."
+  },
+  {
+    "timestamp": "20:56",
+    "raw_line": 185,
+    "text": "This is why when I was talking about, like, for the document index, this is something we can actually process offline."
+  },
+  {
+    "timestamp": "21:03",
+    "raw_line": 186,
+    "text": "When we have more of encoders that I'm going to talk about, you will see that some of them you can actually pre-compute them."
+  },
+  {
+    "timestamp": "21:10",
+    "raw_line": 187,
+    "text": "Some of the other like BERT encoders, you really cannot pre-compute them because you need to put the context and document in the same matrix and then do attention mechanism."
+  },
+  {
+    "timestamp": "21:21",
+    "raw_line": 188,
+    "text": "So this is going to be a big consideration as we move along."
+  },
+  {
+    "timestamp": "21:27",
+    "raw_line": 189,
+    "text": "We're using API models like say ChatGPT or more frontier models."
+  },
+  {
+    "timestamp": "21:35",
+    "raw_line": 190,
+    "text": "Is that already implemented within them?"
+  },
+  {
+    "timestamp": "21:38",
+    "raw_line": 191,
+    "text": "Or do we need to add on more extra [INAUDIBLE] instructions within the engine?"
+  },
+  {
+    "timestamp": "21:46",
+    "raw_line": 192,
+    "text": "Yeah."
+  },
+  {
+    "timestamp": "21:47",
+    "raw_line": 193,
+    "text": "The question is, for modern models, are we going to still do RAG explicitly? Or is it already built in with them?"
+  },
+  {
+    "timestamp": "21:56",
+    "raw_line": 194,
+    "text": "So the answer is RAG as a principle, it can always work even for frontier models."
+  },
+  {
+    "timestamp": "22:04",
+    "raw_line": 195,
+    "text": "Let me give you one example."
+  },
+  {
+    "timestamp": "22:05",
+    "raw_line": 196,
+    "text": "Let's say you [INAUDIBLE] a company, and the company is for specific financial services."
+  },
+  {
+    "timestamp": "22:10",
+    "raw_line": 197,
+    "text": "All the data, all the specific database are just not public online."
+  },
+  {
+    "timestamp": "22:14",
+    "raw_line": 198,
+    "text": "So in that situation, it's really hard for the model to know everything."
+  },
+  {
+    "timestamp": "22:18",
+    "raw_line": 199,
+    "text": "Then when you use the model there, you can give them access to certain local database."
+  },
+  {
+    "timestamp": "22:24",
+    "raw_line": 200,
+    "text": "In this way, RAG still applies there, and you can use any kind of frontier models here in this perspective."
+  },
+  {
+    "timestamp": "22:32",
+    "raw_line": 201,
+    "text": "I think if it's really just about the general internet search, I think since GPT-4, many of the models already support that."
+  },
+  {
+    "timestamp": "22:40",
+    "raw_line": 202,
+    "text": "So if you're asking a question of what's the weather today in [INAUDIBLE], it actually can go fetch some of the existing database and answer you the question."
+  },
+  {
+    "timestamp": "22:53",
+    "raw_line": 203,
+    "text": "OK, maybe last question."
+  },
+  {
+    "timestamp": "22:55",
+    "raw_line": 204,
+    "text": "I'm wondering the retriever inside RAG, do we still use BERT behind the scenes as a model approach, or we're having better options?"
+  },
+  {
+    "timestamp": "23:06",
+    "raw_line": 205,
+    "text": "Yeah."
+  },
+  {
+    "timestamp": "23:07",
+    "raw_line": 206,
+    "text": "So I will go detailed in terms of different approach of how we encode it."
+  },
+  {
+    "timestamp": "23:13",
+    "raw_line": 207,
+    "text": "So I use BERT as one example here, but we all know that the field has changed dramatically. BERT now is viewed as very historical."
+  },
+  {
+    "timestamp": "23:22",
+    "raw_line": 208,
+    "text": "So we are going to move to more modern methods just in a few slides. OK, I'm going to continue."
+  },
+  {
+    "timestamp": "23:31",
+    "raw_line": 210,
+    "text": "I always love the questions. Now, I want to go one layer deeper. This is actually a technique called indexing."
+  },
+  {
+    "timestamp": "23:39",
+    "raw_line": 211,
+    "text": "Basically, when you want to do retrieval, you need to have the unit where you can provide embeddings for the unit."
+  },
+  {
+    "timestamp": "23:46",
+    "raw_line": 212,
+    "text": "And then how do we make sure that each trunk here carries enough context to be found?"
+  },
+  {
+    "timestamp": "23:54",
+    "raw_line": 213,
+    "text": "So going back to what makes a good retrieval. So still embedding is very popular."
+  },
+  {
+    "timestamp": "24:01",
+    "raw_line": 214,
+    "text": "If you think about static word examples such as Word2Vec or GloVe, which we covered at CS224N, here you are going to get embedding for each word, for each token."
+  },
+  {
+    "timestamp": "24:15",
+    "raw_line": 215,
+    "text": "You can also get a contextual embedding, such as [INAUDIBLE] BERT. You can also use different architecture here."
+  },
+  {
+    "timestamp": "24:21",
+    "raw_line": 216,
+    "text": "Basically, this token representation is going to take care of the context."
+  },
+  {
+    "timestamp": "24:26",
+    "raw_line": 217,
+    "text": "So if you have a word, like a bank, in this contextual fashion, you are going to encode the financial connotation versus-- bank on its own may have different meanings."
+  },
+  {
+    "timestamp": "24:41",
+    "raw_line": 218,
+    "text": "You can also use the passage as a unit here. You can do sentence BERT. You can do DPR that I mentioned earlier."
+  },
+  {
+    "timestamp": "24:48",
+    "raw_line": 219,
+    "text": "You can also try different architecture here. Then the unit here is not a word. It's not a token."
+  },
+  {
+    "timestamp": "24:54",
+    "raw_line": 220,
+    "text": "It's actually a segment of text. You can also have multi-modal information here."
+  },
+  {
+    "timestamp": "25:02",
+    "raw_line": 221,
+    "text": "For example, CLIP."
+  },
+  {
+    "timestamp": "25:03",
+    "raw_line": 222,
+    "text": "This actually provides both encodings for text and image tokens."
+  },
+  {
+    "timestamp": "25:09",
+    "raw_line": 223,
+    "text": "Here you put a text and image into the shared space."
+  },
+  {
+    "timestamp": "25:14",
+    "raw_line": 224,
+    "text": "You can also go towards multi-modal, where you have both audio, image, and text."
+  },
+  {
+    "timestamp": "25:21",
+    "raw_line": 225,
+    "text": "So this is just one specific example. We can also go a bit deeper, graph."
+  },
+  {
+    "timestamp": "25:28",
+    "raw_line": 226,
+    "text": "You can have node to vector, like node2vec."
+  },
+  {
+    "timestamp": "25:31",
+    "raw_line": 227,
+    "text": "You can have different graphic neural network-- graph neural network encoder here, GNN."
+  },
+  {
+    "timestamp": "25:37",
+    "raw_line": 228,
+    "text": "And then your embedding is going to capture the node information or the relation between different node."
+  },
+  {
+    "timestamp": "25:45",
+    "raw_line": 229,
+    "text": "This page is just to show you that the reason why RAG or a lot of the design principles behind the RAG"
+  },
+  {
+    "timestamp": "25:51",
+    "raw_line": 230,
+    "text": "are still powerful is because they do apply to a lot of tasks, as we will see in the next 10 minutes."
+  },
+  {
+    "timestamp": "26:01",
+    "raw_line": 231,
+    "text": "One thing that I do want to mention here is that in order to make the retrieval good, in addition to have a good embedding representation per chunk, you also need a similarity metric."
+  },
+  {
+    "timestamp": "26:14",
+    "raw_line": 232,
+    "text": "In general, people just use cosine or inner product here, and the simple approach actually work very well."
+  },
+  {
+    "timestamp": "26:23",
+    "raw_line": 233,
+    "text": "So now let's think about the chunking process here. This is a basic unit in retrieval."
+  },
+  {
+    "timestamp": "26:29",
+    "raw_line": 234,
+    "text": "And you can imagine, if I have a really, really long document, how can I segment them into different pieces?"
+  },
+  {
+    "timestamp": "26:37",
+    "raw_line": 235,
+    "text": "The first approach is very simple, let's just do a fixed size segmentation. You can just segment it based on size."
+  },
+  {
+    "timestamp": "26:44",
+    "raw_line": 236,
+    "text": "I'm going to have 100 to 500 tokens per segment."
+  },
+  {
+    "timestamp": "26:48",
+    "raw_line": 237,
+    "text": "If the segment is very small, then the vector does not have enough context."
+  },
+  {
+    "timestamp": "26:53",
+    "raw_line": 238,
+    "text": "If the segment is very large, then a vector may carry or average many, many topics. That's also not good."
+  },
+  {
+    "timestamp": "27:02",
+    "raw_line": 239,
+    "text": "So we want something in the middle and that in the middle needs to be well configured."
+  },
+  {
+    "timestamp": "27:08",
+    "raw_line": 240,
+    "text": "You may also want to think about that, OK, if I have this segment and that segment, how should I preserve information shared between them?"
+  },
+  {
+    "timestamp": "27:17",
+    "raw_line": 241,
+    "text": "This is a technique called overlap."
+  },
+  {
+    "timestamp": "27:19",
+    "raw_line": 242,
+    "text": "In general, we are going to have 10% to 20% of the tokens overlap, so those two intervals will have some overlap with each other."
+  },
+  {
+    "timestamp": "27:29",
+    "raw_line": 243,
+    "text": "In this way, we can actually preserve some of the context or sentence boundary information."
+  },
+  {
+    "timestamp": "27:36",
+    "raw_line": 244,
+    "text": "Beyond that, you can also do some kind of semantic segmentation, where you can just be like, I'm going to just use this one sentence as one unit or this one paragraph as one unit."
+  },
+  {
+    "timestamp": "27:47",
+    "raw_line": 245,
+    "text": "Those are different design choices."
+  },
+  {
+    "timestamp": "27:50",
+    "raw_line": 246,
+    "text": "Beyond that, you can also do something even more sophisticated."
+  },
+  {
+    "timestamp": "27:54",
+    "raw_line": 247,
+    "text": "For example, people do this context-enriched chunking, where each segment actually carry additional metadata"
+  },
+  {
+    "timestamp": "28:02",
+    "raw_line": 248,
+    "text": "or summaries from this particular segment. Today, you can also get our LLMs to help."
+  },
+  {
+    "timestamp": "28:10",
+    "raw_line": 249,
+    "text": "This is what we call AI-driven dynamic trunking. You can use LLMs to detect natural break points."
+  },
+  {
+    "timestamp": "28:18",
+    "raw_line": 250,
+    "text": "So in this way, you get something that's very, very semantically meaningful."
+  },
+  {
+    "timestamp": "28:24",
+    "raw_line": 251,
+    "text": "Let me show you one example here just to see how it really works. Let's say you are curious about the grading and the deadline."
+  },
+  {
+    "timestamp": "28:33",
+    "raw_line": 252,
+    "text": "And then on my screen, this is the example. Grading the project milestone is due week 6. This is actually raw information."
+  },
+  {
+    "timestamp": "28:40",
+    "raw_line": 253,
+    "text": "Check out our website for correct information."
+  },
+  {
+    "timestamp": "28:43",
+    "raw_line": 254,
+    "text": "So if you are going to only do fixed-size trunking, this is actually what you have."
+  },
+  {
+    "timestamp": "28:47",
+    "raw_line": 255,
+    "text": "You will just have these different segments of the original document."
+  },
+  {
+    "timestamp": "28:53",
+    "raw_line": 256,
+    "text": "If you do fixed-size with overlap, you will see that some of those information are actually overlap with each other."
+  },
+  {
+    "timestamp": "29:01",
+    "raw_line": 257,
+    "text": "This is a low-level representation behind the scene."
+  },
+  {
+    "timestamp": "29:04",
+    "raw_line": 258,
+    "text": "And then if you want to do semantic segmentation just based on headings of our website, then you get the entire block here."
+  },
+  {
+    "timestamp": "29:13",
+    "raw_line": 259,
+    "text": "So this example is just to illustrate that different segmentation technique actually matters when it comes to this very low-level representation for your retrieval unit."
+  },
+  {
+    "timestamp": "29:24",
+    "raw_line": 260,
+    "text": "If you are paying attention to the field, actually one of the widely used technique today is called contextual retrieval."
+  },
+  {
+    "timestamp": "29:35",
+    "raw_line": 262,
+    "text": "So if you read this query, what was the revenue growth for ACME Corp in Q2 2023?"
+  },
+  {
+    "timestamp": "29:43",
+    "raw_line": 263,
+    "text": "And this is actually the perfect segment we are going to find from the corpus."
+  },
+  {
+    "timestamp": "29:47",
+    "raw_line": 264,
+    "text": "But if you read this result, this is actually not a very intuitive because which company-- is this the company here?"
+  },
+  {
+    "timestamp": "29:57",
+    "raw_line": 265,
+    "text": "Which quarter are we talking about? This segment does not really carry much information."
+  },
+  {
+    "timestamp": "30:04",
+    "raw_line": 266,
+    "text": "Our query actually asks for this specific company, specific culture, specific year, and all of those information are just not there in my retrieve the content here."
+  },
+  {
+    "timestamp": "30:15",
+    "raw_line": 267,
+    "text": "So how about we can actually have a mechanism to put those words back."
+  },
+  {
+    "timestamp": "30:20",
+    "raw_line": 268,
+    "text": "So on the right, what if the retrieve the segment for me is actually those words highlighted in yellow here and then followed by the original segment content?"
+  },
+  {
+    "timestamp": "30:31",
+    "raw_line": 269,
+    "text": "If we can have this, now we have both the company and the timing information in the text."
+  },
+  {
+    "timestamp": "30:38",
+    "raw_line": 270,
+    "text": "And then my vector index or my keyword index can now just match with each other. So if we could have this, that's amazing."
+  },
+  {
+    "timestamp": "30:47",
+    "raw_line": 271,
+    "text": "How can we achieve that? This is a technique proposed by Anthropic."
+  },
+  {
+    "timestamp": "30:54",
+    "raw_line": 272,
+    "text": "So basically, for each segment, we are going to run a prompt over the whole document"
+  },
+  {
+    "timestamp": "31:01",
+    "raw_line": 273,
+    "text": "and get back around 50 to 100 tokens of the context and then prepend it to the segment themselves."
+  },
+  {
+    "timestamp": "31:11",
+    "raw_line": 274,
+    "text": "And then we can index this contextualized segment twice."
+  },
+  {
+    "timestamp": "31:15",
+    "raw_line": 275,
+    "text": "First time we'll just run them through an embedding model, where we can get their vector representation."
+  },
+  {
+    "timestamp": "31:22",
+    "raw_line": 276,
+    "text": "The other is that we are going to put it into a BM25 here to get their sparse index."
+  },
+  {
+    "timestamp": "31:30",
+    "raw_line": 277,
+    "text": "Probably, you noticed that we actually did it twice. Why do we need both of them?"
+  },
+  {
+    "timestamp": "31:35",
+    "raw_line": 278,
+    "text": "In practice, we actually want to use both because embeddings, in general, give us semantic meaning match."
+  },
+  {
+    "timestamp": "31:42",
+    "raw_line": 279,
+    "text": "However, TF-IDF/BM25, despite being a very classic traditional metric, they are actually very, very powerful."
+  },
+  {
+    "timestamp": "31:52",
+    "raw_line": 280,
+    "text": "They can help us with exact numbers."
+  },
+  {
+    "timestamp": "31:55",
+    "raw_line": 281,
+    "text": "And then you can just take the best of both worlds and then merge them."
+  },
+  {
+    "timestamp": "32:00",
+    "raw_line": 282,
+    "text": "One thing I do want to mention, as you can imagine, that is, if you are going to give a prompt"
+  },
+  {
+    "timestamp": "32:09",
+    "raw_line": 283,
+    "text": "and then to add this additional context, then you basically need to pay a cost per search per segment."
+  },
+  {
+    "timestamp": "32:17",
+    "raw_line": 284,
+    "text": "And then this is actually something quite expensive just to think about. Now comes to the exciting moment."
+  },
+  {
+    "timestamp": "32:27",
+    "raw_line": 285,
+    "text": "How do you really achieve this kind of context? Well, you write a prompt. And this is actually what it will look like."
+  },
+  {
+    "timestamp": "32:35",
+    "raw_line": 286,
+    "text": "You basically tell the model that here is the trunk we want to situate within the whole document."
+  },
+  {
+    "timestamp": "32:42",
+    "raw_line": 287,
+    "text": "Please give a short sufficient context to situate this trunk with the overall document. So you basically write a prompt."
+  },
+  {
+    "timestamp": "32:50",
+    "raw_line": 288,
+    "text": "And then the LLM actually scan the entire documents, give you a summary of the context. Nothing sophisticated is here."
+  },
+  {
+    "timestamp": "32:59",
+    "raw_line": 289,
+    "text": "And I think now you really leverage the overall context. And then you also have the specific segment. You combine both of them."
+  },
+  {
+    "timestamp": "33:07",
+    "raw_line": 290,
+    "text": "Now, we are good."
+  },
+  {
+    "timestamp": "33:11",
+    "raw_line": 291,
+    "text": "Compared to a lot of the classic approach, researchers show that contextual embeddings actually reduce retrieve failure rate."
+  },
+  {
+    "timestamp": "33:22",
+    "raw_line": 292,
+    "text": "So this metric, I'm going to mention it in a few slides later, but they quantify this failed retrieval at 20."
+  },
+  {
+    "timestamp": "33:31",
+    "raw_line": 293,
+    "text": "That is, if you look at the top 20 results, how many of them fail?"
+  },
+  {
+    "timestamp": "33:37",
+    "raw_line": 294,
+    "text": "And then you can see that compared to embedding, contextual embedding, actually drop the error rate from 5.7 to 3.7."
+  },
+  {
+    "timestamp": "33:47",
+    "raw_line": 295,
+    "text": "And then this is a combination, the hybrid approach. It also drops from 5 to 2.9."
+  },
+  {
+    "timestamp": "33:54",
+    "raw_line": 296,
+    "text": "So it's actually pretty useful."
+  },
+  {
+    "timestamp": "33:59",
+    "raw_line": 297,
+    "text": "And also, I think you already noticed that having both embedding, like, [INAUDIBLE] embeddings"
+  },
+  {
+    "timestamp": "34:07",
+    "raw_line": 298,
+    "text": "and also BM25, the combination of them actually give us much better performance."
+  },
+  {
+    "timestamp": "34:13",
+    "raw_line": 299,
+    "text": "So this is about a more of modern approach of doing retrieval."
+  },
+  {
+    "timestamp": "34:19",
+    "raw_line": 300,
+    "text": "The last thing that I, or maybe not the last, one of the last thing I'm going to mention here is this technique called the late chunking here."
+  },
+  {
+    "timestamp": "34:29",
+    "raw_line": 301,
+    "text": "So let's just look at the picture."
+  },
+  {
+    "timestamp": "34:31",
+    "raw_line": 302,
+    "text": "The naive segmentation I talked so far is that you have a long document. And then we segment them into different components."
+  },
+  {
+    "timestamp": "34:39",
+    "raw_line": 303,
+    "text": "And then for each component, we are going to get their embeddings. And that's going to be the unit we use for retrieval."
+  },
+  {
+    "timestamp": "34:46",
+    "raw_line": 304,
+    "text": "So late chunking was asking, well, if you do this segmentation, you really lose the idea of the entire document?"
+  },
+  {
+    "timestamp": "34:55",
+    "raw_line": 305,
+    "text": "Because if you take each of them separately, you only get to see the information there."
+  },
+  {
+    "timestamp": "35:00",
+    "raw_line": 306,
+    "text": "How can we actually get to know some kind of document level semantics?"
+  },
+  {
+    "timestamp": "35:05",
+    "raw_line": 307,
+    "text": "So then you can do this late chunking, where later literally means that we do the segmentation later in the process."
+  },
+  {
+    "timestamp": "35:13",
+    "raw_line": 308,
+    "text": "We got the LLM document. And we are going to pass it to any embedding model. And then you already get a rich embedding information."
+  },
+  {
+    "timestamp": "35:23",
+    "raw_line": 309,
+    "text": "And then on top of that, we are going to do segmentation."
+  },
+  {
+    "timestamp": "35:26",
+    "raw_line": 310,
+    "text": "In this way, the segments actually carry some document level information."
+  },
+  {
+    "timestamp": "35:32",
+    "raw_line": 311,
+    "text": "So this is why you get a richer information from this kind of segmentation."
+  },
+  {
+    "timestamp": "35:38",
+    "raw_line": 312,
+    "text": "Just to quickly show you, I think if you look at the naive versus late chunking here,"
+  },
+  {
+    "timestamp": "35:45",
+    "raw_line": 313,
+    "text": "you definitely see much better performance from this kind of document-level enrichment."
+  },
+  {
+    "timestamp": "35:52",
+    "raw_line": 314,
+    "text": "One thing that I'm going to point out is if you notice this trend here,"
+  },
+  {
+    "timestamp": "35:59",
+    "raw_line": 315,
+    "text": "so the improvement from late trunking is actually the largest when your chunk size is small."
+  },
+  {
+    "timestamp": "36:07",
+    "raw_line": 316,
+    "text": "This makes sense because if the size, the segment size is already very big, then this late trunking is not going to add a lot of information."
+  },
+  {
+    "timestamp": "36:17",
+    "raw_line": 317,
+    "text": "If the size is very small, then this embedding from the document is going to bring in a lot of value."
+  },
+  {
+    "timestamp": "36:24",
+    "raw_line": 318,
+    "text": "So this is something to think about from a practical perspective. Now let's go a step further."
+  },
+  {
+    "timestamp": "36:32",
+    "raw_line": 320,
+    "text": "This is actually a very interesting topic, even just for a very specific component called indexing."
+  },
+  {
+    "timestamp": "36:40",
+    "raw_line": 321,
+    "text": "Well, we all learned data structures or algorithms. So far it's very sequential. We just cut them into smaller pieces."
+  },
+  {
+    "timestamp": "36:48",
+    "raw_line": 322,
+    "text": "What if we can actually make them more hierarchical, tree-based? We can leverage very nice properties of structures."
+  },
+  {
+    "timestamp": "36:58",
+    "raw_line": 323,
+    "text": "So this is actually a research from Stanford called the RAPTOR here."
+  },
+  {
+    "timestamp": "37:03",
+    "raw_line": 324,
+    "text": "Basically, what we are going to do is that for questions whose answer is spread across the document, a single segment may not be very helpful."
+  },
+  {
+    "timestamp": "37:14",
+    "raw_line": 325,
+    "text": "So how about we actually take a hierarchical approach here? We can build a tree, bottom-up. First, we will embed each segment."
+  },
+  {
+    "timestamp": "37:23",
+    "raw_line": 326,
+    "text": "And then we can cluster them. We summarize them."
+  },
+  {
+    "timestamp": "37:26",
+    "raw_line": 327,
+    "text": "And we can then just embed the summaries and repeat until we have a root, like a tree here."
+  },
+  {
+    "timestamp": "37:35",
+    "raw_line": 328,
+    "text": "And then at the query time, we just retrieve across all levels. And a detailed question may match the leaf node."
+  },
+  {
+    "timestamp": "37:43",
+    "raw_line": 329,
+    "text": "And then a higher level thematic semantical question will match summary node that's one layer up."
+  },
+  {
+    "timestamp": "37:54",
+    "raw_line": 330,
+    "text": "If you read a specific example here. Let's see for Cinderella. We have two questions. What is the central theme of the story?"
+  },
+  {
+    "timestamp": "38:02",
+    "raw_line": 331,
+    "text": "And how did she find a happy ending?"
+  },
+  {
+    "timestamp": "38:05",
+    "raw_line": 332,
+    "text": "So if you read these arrows here, DPR, you can see that it only retrieves those specific leaf node here."
+  },
+  {
+    "timestamp": "38:13",
+    "raw_line": 333,
+    "text": "But then in the RPATOR example, it actually-- the boxes we highlighted actually"
+  },
+  {
+    "timestamp": "38:19",
+    "raw_line": 334,
+    "text": "find those higher level box to represent the information, especially for the second question, how did she find the happy ending?"
+  },
+  {
+    "timestamp": "38:27",
+    "raw_line": 335,
+    "text": "I think you need to figure out who is she, what is the happy ending, et cetera. So that requires multiple layers of semantic processing."
+  },
+  {
+    "timestamp": "38:38",
+    "raw_line": 336,
+    "text": "If you follow this kind of data structure, we now talk about sequence. We talk about tree."
+  },
+  {
+    "timestamp": "38:45",
+    "raw_line": 337,
+    "text": "Let's go a step further into graph."
+  },
+  {
+    "timestamp": "38:48",
+    "raw_line": 338,
+    "text": "So you can also think about how to really make sure that we really leverage this high-level information,"
+  },
+  {
+    "timestamp": "38:56",
+    "raw_line": 339,
+    "text": "since some questions are not about one specific paragraph or even not one document."
+  },
+  {
+    "timestamp": "39:04",
+    "raw_line": 340,
+    "text": "They need to be synthesized across many documents. No specific trunk or segment will give you that answer."
+  },
+  {
+    "timestamp": "39:12",
+    "raw_line": 341,
+    "text": "So then what if we can actually build a knowledge graph first?"
+  },
+  {
+    "timestamp": "39:17",
+    "raw_line": 342,
+    "text": "At indexing time, we just segment the documents, ask LLMs to get all the entities and then the relationship between them."
+  },
+  {
+    "timestamp": "39:25",
+    "raw_line": 343,
+    "text": "We can then connect them into a graph."
+  },
+  {
+    "timestamp": "39:27",
+    "raw_line": 344,
+    "text": "So now you can actually do graph clustering, different community detection algorithm here."
+  },
+  {
+    "timestamp": "39:33",
+    "raw_line": 345,
+    "text": "At query time, we do not search segments."
+  },
+  {
+    "timestamp": "39:38",
+    "raw_line": 346,
+    "text": "We are going to ask each community, each cluster summary to answer the question and then merge those partial answers into a global answer."
+  },
+  {
+    "timestamp": "39:47",
+    "raw_line": 347,
+    "text": "So this is actually how you could do graph rank. To summarize, this is the last page here."
+  },
+  {
+    "timestamp": "39:56",
+    "raw_line": 348,
+    "text": "In terms of graph rank, I think, the reason why this is powerful is because you can really index across rich modalities."
+  },
+  {
+    "timestamp": "40:05",
+    "raw_line": 349,
+    "text": "Not only text, image, you can even apply that to biology structures,"
+  },
+  {
+    "timestamp": "40:12",
+    "raw_line": 350,
+    "text": "molecules, social network, citation network, knowledge graph."
+  },
+  {
+    "timestamp": "40:17",
+    "raw_line": 351,
+    "text": "So this is why the design principle behind the RAG can be really, really generalizable."
+  },
+  {
+    "timestamp": "40:24",
+    "raw_line": 352,
+    "text": "OK, I think there was a question. Yeah."
+  },
+  {
+    "timestamp": "40:27",
+    "raw_line": 354,
+    "text": "So with these more complex structures, where we're not actually comparing against every chunk,"
+  },
+  {
+    "timestamp": "40:34",
+    "raw_line": 355,
+    "text": "does it get harder to answer some questions that are really specific because it's not actually looking at the level that actually is encoding the information?"
+  },
+  {
+    "timestamp": "40:42",
+    "raw_line": 356,
+    "text": "Does that makes sense? Yeah."
+  },
+  {
+    "timestamp": "40:43",
+    "raw_line": 357,
+    "text": "So the question is about why we need this very sophisticated segmentation approach."
+  },
+  {
+    "timestamp": "40:50",
+    "raw_line": 358,
+    "text": "The reason is that if you think about the very earlier chunky segmentation, they are very localized."
+  },
+  {
+    "timestamp": "40:58",
+    "raw_line": 359,
+    "text": "They do not take care of the broader document information. This is why we want a contextual retrieval."
+  },
+  {
+    "timestamp": "41:04",
+    "raw_line": 360,
+    "text": "And then sometimes, you may also need to know multiple segments in order to derive the answer."
+  },
+  {
+    "timestamp": "41:12",
+    "raw_line": 361,
+    "text": "This is why we need to put them into a tree structure so that we can get some higher level."
+  },
+  {
+    "timestamp": "41:18",
+    "raw_line": 362,
+    "text": "Graph means that maybe it's not even within the same document."
+  },
+  {
+    "timestamp": "41:22",
+    "raw_line": 363,
+    "text": "You probably need like 10 documents to figure out how the public perceive a specific topic."
+  },
+  {
+    "timestamp": "41:28",
+    "raw_line": 364,
+    "text": "For question like that, you want to really look over many different documents. It's more from a community perspective."
+  },
+  {
+    "timestamp": "41:35",
+    "raw_line": 365,
+    "text": "This is why you want to actually maybe segments them based on some kind of themes, topics, and then do this kind of question-answering with that."
+  },
+  {
+    "timestamp": "41:45",
+    "raw_line": 366,
+    "text": "So as we go more and more sophisticated, it's actually designed to answer more higher level questions rather than exact answer match."
+  },
+  {
+    "timestamp": "41:56",
+    "raw_line": 367,
+    "text": "However, you can imagine, going back to some of the earlier questions, different chunking algorithm also carry with cost."
+  },
+  {
+    "timestamp": "42:03",
+    "raw_line": 368,
+    "text": "This is why today, if you think about the commercial or a lot of the large scale QA systems,"
+  },
+  {
+    "timestamp": "42:11",
+    "raw_line": 369,
+    "text": "they still prefer some of the earlier techniques that I mentioned, since it's very fast. It covers majority of the questions we have."
+  },
+  {
+    "timestamp": "42:20",
+    "raw_line": 370,
+    "text": "Yes?"
+  },
+  {
+    "timestamp": "42:21",
+    "raw_line": 371,
+    "text": "During the query time, how do you choose which [INAUDIBLE] need to take into the question, or are all of the [INAUDIBLE]?"
+  },
+  {
+    "timestamp": "42:29",
+    "raw_line": 372,
+    "text": "Yeah."
+  },
+  {
+    "timestamp": "42:29",
+    "raw_line": 373,
+    "text": "So this is, again, think about it from-- the question is, how do we choose which community to focus?"
+  },
+  {
+    "timestamp": "42:36",
+    "raw_line": 374,
+    "text": "Again, this is going to be a design choice. You can define a relevant score here."
+  },
+  {
+    "timestamp": "42:42",
+    "raw_line": 375,
+    "text": "If my question is which sport should I look at this weekend, or which game should I look at?"
+  },
+  {
+    "timestamp": "42:48",
+    "raw_line": 376,
+    "text": "And then you may want to fetch those clusters that talk about the sports, talk about games, et cetera."
+  },
+  {
+    "timestamp": "42:55",
+    "raw_line": 377,
+    "text": "So you can define some kind of relevancy estimation and use that."
+  },
+  {
+    "timestamp": "42:59",
+    "raw_line": 378,
+    "text": "And then instead of only looking at the one cluster output, you can actually aggregate partial answers from multiple clusters to answer your question."
+  },
+  {
+    "timestamp": "43:09",
+    "raw_line": 379,
+    "text": "[INAUDIBLE] retrieval, you need to use L1 to append the context. So here, how important is the quality of the LLM?"
+  },
+  {
+    "timestamp": "43:18",
+    "raw_line": 380,
+    "text": "So if you're using a very cheap LLM, does that affect the quality a lot? Yeah."
+  },
+  {
+    "timestamp": "43:24",
+    "raw_line": 381,
+    "text": "The question is, is a choice of LLM sensitive to the setup here? And how should we think about that?"
+  },
+  {
+    "timestamp": "43:32",
+    "raw_line": 382,
+    "text": "So the LLM definitely needs to be somewhat capable, but it does not need to be state of art."
+  },
+  {
+    "timestamp": "43:38",
+    "raw_line": 383,
+    "text": "You are going to do a parental analysis in terms of the accuracy of the retrieval, the quality of the retrieval, and then the cost of LLMs or the speed of LLMs."
+  },
+  {
+    "timestamp": "43:48",
+    "raw_line": 384,
+    "text": "And then you make a design choice based on that."
+  },
+  {
+    "timestamp": "43:51",
+    "raw_line": 385,
+    "text": "In general, the LLM people use here are quite, I would say small, capable, rather than a very large commercial API based models."
+  },
+  {
+    "timestamp": "44:01",
+    "raw_line": 386,
+    "text": "Yes?"
+  },
+  {
+    "timestamp": "44:02",
+    "raw_line": 387,
+    "text": "So I'm wondering, is there an office where it goes back to the original source ground truth?"
+  },
+  {
+    "timestamp": "44:11",
+    "raw_line": 388,
+    "text": "Because I imagine, like during the whole processing, there might be errors, and errors would be magnified throughout the whole process."
+  },
+  {
+    "timestamp": "44:21",
+    "raw_line": 389,
+    "text": "Is there a way to tell [INAUDIBLE] actually is the right thing? Yeah, great question."
+  },
+  {
+    "timestamp": "44:26",
+    "raw_line": 390,
+    "text": "So the question is that if you think about a RAG, the design pattern may suffer from compound errors, where the error may cascade along the pipeline."
+  },
+  {
+    "timestamp": "44:36",
+    "raw_line": 391,
+    "text": "And then if we made a wrong, let's say, retrieval in the first place, there's no way you are going to get a good answer in the end."
+  },
+  {
+    "timestamp": "44:43",
+    "raw_line": 392,
+    "text": "So this is actually one of the limitations of the RAG approach."
+  },
+  {
+    "timestamp": "44:47",
+    "raw_line": 393,
+    "text": "As we move more towards agenetic RAG, we will add some additional components, such as self-reflection or critique,"
+  },
+  {
+    "timestamp": "44:56",
+    "raw_line": 394,
+    "text": "et cetera So we'll add some additional components to make sure we do not suffer from that. But in practice, this is still a concern."
+  },
+  {
+    "timestamp": "45:04",
+    "raw_line": 395,
+    "text": "OK, I will continue. So we now finish chunking, which is a very exciting topic actually."
+  },
+  {
+    "timestamp": "45:13",
+    "raw_line": 396,
+    "text": "Now, we are going to a little bit higher level to the vector search here."
+  },
+  {
+    "timestamp": "45:18",
+    "raw_line": 398,
+    "text": "So if you think about the top-K selection for RAG, you are provided with a query vector, and you want to get the top-K segments."
+  },
+  {
+    "timestamp": "45:28",
+    "raw_line": 399,
+    "text": "You can definitely do an exact search."
+  },
+  {
+    "timestamp": "45:30",
+    "raw_line": 400,
+    "text": "This is going to be a very brute force process, where if you have N documents and then d dimension, your complexity is all O Nd here."
+  },
+  {
+    "timestamp": "45:41",
+    "raw_line": 401,
+    "text": "N is, in general, I don't know, millions of records."
+  },
+  {
+    "timestamp": "45:45",
+    "raw_line": 402,
+    "text": "So it's going to be very, very expensive if you do exact search. Again, you can actually use approximate algorithm here."
+  },
+  {
+    "timestamp": "45:55",
+    "raw_line": 403,
+    "text": "People use Approximate Nearest Neighbor like ANN here. You treat a little bit record with a lot of speed."
+  },
+  {
+    "timestamp": "46:02",
+    "raw_line": 404,
+    "text": "So we do not need to search everything. We only need to search for a small region."
+  },
+  {
+    "timestamp": "46:09",
+    "raw_line": 405,
+    "text": "Different techniques have been proposed, such as IVF here."
+  },
+  {
+    "timestamp": "46:13",
+    "raw_line": 406,
+    "text": "You basically cluster the index, and you only do search probe in a nearest neighbor region."
+  },
+  {
+    "timestamp": "46:21",
+    "raw_line": 407,
+    "text": "You can also do quantization here. You can compress each vector into a quantized version."
+  },
+  {
+    "timestamp": "46:28",
+    "raw_line": 408,
+    "text": "So it's going to be a much shorter code. You reduce the dimension of d here."
+  },
+  {
+    "timestamp": "46:33",
+    "raw_line": 409,
+    "text": "One approach I'm going to show you here is called HNSW, Hierarchical Navigable Small World."
+  },
+  {
+    "timestamp": "46:42",
+    "raw_line": 410,
+    "text": "This is actually one of the widely used approach."
+  },
+  {
+    "timestamp": "46:45",
+    "raw_line": 411,
+    "text": "I will share the high-level idea here, but I'm happy to talk about the details."
+  },
+  {
+    "timestamp": "46:50",
+    "raw_line": 412,
+    "text": "So what this does is that since it's really hard to do exact search, what if we arrange the information at different layers?"
+  },
+  {
+    "timestamp": "47:01",
+    "raw_line": 413,
+    "text": "So different layers."
+  },
+  {
+    "timestamp": "47:03",
+    "raw_line": 414,
+    "text": "First, all vectors we have will be in layer 0, so they are all at the bottom."
+  },
+  {
+    "timestamp": "47:08",
+    "raw_line": 415,
+    "text": "As you move a little bit higher level, you have fewer and fewer samples."
+  },
+  {
+    "timestamp": "47:14",
+    "raw_line": 416,
+    "text": "So when we do search, we actually search from the top here. And then you can greet the hope towards the query."
+  },
+  {
+    "timestamp": "47:22",
+    "raw_line": 417,
+    "text": "If you cannot find the answer, let's see, at layer 2, you go to layer 1. If you cannot find the answer here, you go to layer 0."
+  },
+  {
+    "timestamp": "47:29",
+    "raw_line": 418,
+    "text": "And at each layer, you are just doing a nearest neighbor search."
+  },
+  {
+    "timestamp": "47:33",
+    "raw_line": 419,
+    "text": "So this hierarchical representation enable us to do very fast."
+  },
+  {
+    "timestamp": "47:38",
+    "raw_line": 420,
+    "text": "I think here like all N hops here log N, sorry. This is the HNSW."
+  },
+  {
+    "timestamp": "47:46",
+    "raw_line": 421,
+    "text": "If you are curious, OK, how is this actually constructed? I recommend that you read the algorithm yourself."
+  },
+  {
+    "timestamp": "47:54",
+    "raw_line": 422,
+    "text": "It's actually a very interesting random algorithm here."
+  },
+  {
+    "timestamp": "47:58",
+    "raw_line": 423,
+    "text": "You basically insert a vector at each time, and then you pick its top layer at random."
+  },
+  {
+    "timestamp": "48:04",
+    "raw_line": 424,
+    "text": "Most node will stay at layer 0, and then few node will reach the top."
+  },
+  {
+    "timestamp": "48:09",
+    "raw_line": 425,
+    "text": "And then you basically link it at each layer, the nearest neighbors and then the heuristic link across to another cluster"
+  },
+  {
+    "timestamp": "48:18",
+    "raw_line": 426,
+    "text": "so that the gradient walk across those different layers can happen."
+  },
+  {
+    "timestamp": "48:22",
+    "raw_line": 427,
+    "text": "And then you do not trap a specific node in a specific layer. So you can basically construct a layered representation."
+  },
+  {
+    "timestamp": "48:29",
+    "raw_line": 428,
+    "text": "And then when you do the search, you go from the top layer to middle layer to the bottom layer."
+  },
+  {
+    "timestamp": "48:36",
+    "raw_line": 429,
+    "text": "So this actually concludes our indexing. This is, again, a very specific component behind the RAG."
+  },
+  {
+    "timestamp": "48:45",
+    "raw_line": 431,
+    "text": "And then I'm now going to go towards retrieval."
+  },
+  {
+    "timestamp": "48:49",
+    "raw_line": 432,
+    "text": "This is actually a component that answers a lot of the questions about why we need a DPR."
+  },
+  {
+    "timestamp": "48:56",
+    "raw_line": 433,
+    "text": "Do we still need a BERT? What are some kind of other choices here? So first, let's talk about different type of retrievers."
+  },
+  {
+    "timestamp": "49:05",
+    "raw_line": 434,
+    "text": "I already mentioned those terms. You already see DPR. You can do sentence vectors."
+  },
+  {
+    "timestamp": "49:11",
+    "raw_line": 435,
+    "text": "You can also do word-overlap, BM25. You can use neural systems. You can use LLMs."
+  },
+  {
+    "timestamp": "49:18",
+    "raw_line": 436,
+    "text": "Those are just like a different type of retrievers we can have. So let's look at the BM25."
+  },
+  {
+    "timestamp": "49:26",
+    "raw_line": 437,
+    "text": "This is, again, the most widely used approach. Very, very classic."
+  },
+  {
+    "timestamp": "49:31",
+    "raw_line": 438,
+    "text": "It's from 1990s, and it's still the baseline that every retriever paper reports today."
+  },
+  {
+    "timestamp": "49:38",
+    "raw_line": 439,
+    "text": "I'm going to show you the results. This is literally a TF-IDF-ish setup. So nothing is very sophisticated here."
+  },
+  {
+    "timestamp": "49:48",
+    "raw_line": 440,
+    "text": "We are just going to go through this one-by-one."
+  },
+  {
+    "timestamp": "49:51",
+    "raw_line": 441,
+    "text": "So if you read this kind of score, BM25 score here, it's literally two components."
+  },
+  {
+    "timestamp": "49:58",
+    "raw_line": 442,
+    "text": "You have IDF, you have the TF here."
+  },
+  {
+    "timestamp": "50:03",
+    "raw_line": 443,
+    "text": "So f qi D refers to how often a specific word in the query qi occurs in the document."
+  },
+  {
+    "timestamp": "50:11",
+    "raw_line": 444,
+    "text": "And then you do some kind of normalization here."
+  },
+  {
+    "timestamp": "50:14",
+    "raw_line": 445,
+    "text": "And then IDF is going to look at how nqi here refers to the docs that contain qi."
+  },
+  {
+    "timestamp": "50:22",
+    "raw_line": 446,
+    "text": "So basically, the second piece is just like a term frequency with some kind of length normalization here."
+  },
+  {
+    "timestamp": "50:30",
+    "raw_line": 447,
+    "text": "And then with those two terms, we just get to the BM25."
+  },
+  {
+    "timestamp": "50:37",
+    "raw_line": 448,
+    "text": "I'm not going to go deep into those different parameter choices here. There are different variants of this."
+  },
+  {
+    "timestamp": "50:44",
+    "raw_line": 449,
+    "text": "The good thing about BM25 is that there is no training, no vector, and it's very hard to beat on exact term representation."
+  },
+  {
+    "timestamp": "50:55",
+    "raw_line": 450,
+    "text": "So I want to provide you some kind of intuitions because if you look at this, it definitely feels like, OK, this is so complicated."
+  },
+  {
+    "timestamp": "51:04",
+    "raw_line": 451,
+    "text": "How did they come up with qi here? What exactly is doing with this kind of IDF?"
+  },
+  {
+    "timestamp": "51:10",
+    "raw_line": 452,
+    "text": "So instead walk you through with the terms, let's look at some intuitions behind this. So IDF, let's just take them as a whole."
+  },
+  {
+    "timestamp": "51:19",
+    "raw_line": 453,
+    "text": "If you read the left side, so the x-axis is a document frequency. That is how often a term occurs in document."
+  },
+  {
+    "timestamp": "51:28",
+    "raw_line": 454,
+    "text": "And then the y-axis, we plot the IDF score. So as you can see, BM25 here, this line."
+  },
+  {
+    "timestamp": "51:38",
+    "raw_line": 455,
+    "text": "It definitely has two shapes."
+  },
+  {
+    "timestamp": "51:43",
+    "raw_line": 456,
+    "text": "So when it is less than 50% of the document, the term has a positive value."
+  },
+  {
+    "timestamp": "51:50",
+    "raw_line": 457,
+    "text": "When a term occurs, more than half of the documents it actually receive a negative value. So this is actually what we want."
+  },
+  {
+    "timestamp": "51:57",
+    "raw_line": 458,
+    "text": "We want to find the things that's very unique to the query. So this is the intuition behind IDF score here."
+  },
+  {
+    "timestamp": "52:05",
+    "raw_line": 459,
+    "text": "The term frequency."
+  },
+  {
+    "timestamp": "52:06",
+    "raw_line": 460,
+    "text": "In the earlier thing, you see this big box here refers to term frequency. It has some kind of normalization with k1 here."
+  },
+  {
+    "timestamp": "52:16",
+    "raw_line": 461,
+    "text": "So let's just look at what k1 is doing."
+  },
+  {
+    "timestamp": "52:18",
+    "raw_line": 462,
+    "text": "If k1 is very small, like 0.5 here, so that's the bottom line, versus k1 is 5,"
+  },
+  {
+    "timestamp": "52:25",
+    "raw_line": 463,
+    "text": "which is the top line, this literally tells us about the term frequency saturation."
+  },
+  {
+    "timestamp": "52:32",
+    "raw_line": 464,
+    "text": "You can see that each term actually starts at 1 here for a single mission."
+  },
+  {
+    "timestamp": "52:38",
+    "raw_line": 465,
+    "text": "And then a higher k1 one will give more credits for repeats before it flattens."
+  },
+  {
+    "timestamp": "52:45",
+    "raw_line": 466,
+    "text": "Small k1 here is nearly binary, so the word is there or it is not. So if you look at this, it converge very earlier."
+  },
+  {
+    "timestamp": "52:54",
+    "raw_line": 467,
+    "text": "It basically quantify is the word there or it did not. So IDF decides which words matters."
+  },
+  {
+    "timestamp": "53:01",
+    "raw_line": 468,
+    "text": "And then the saturation actually stops any word from being dominating in the output."
+  },
+  {
+    "timestamp": "53:08",
+    "raw_line": 469,
+    "text": "So this is just a very classic, as I mentioned, a very fast approach to process information."
+  },
+  {
+    "timestamp": "53:17",
+    "raw_line": 470,
+    "text": "Now, if we go to this DPR stage, Dense Passage Retrieval here."
+  },
+  {
+    "timestamp": "53:22",
+    "raw_line": 471,
+    "text": "In the offline, what we do is that for different passages, we pass them through an encoder."
+  },
+  {
+    "timestamp": "53:28",
+    "raw_line": 472,
+    "text": "This could be BERT or Roberta or other type of architecture here. You get different vectors."
+  },
+  {
+    "timestamp": "53:35",
+    "raw_line": 473,
+    "text": "You store them into your vector index."
+  },
+  {
+    "timestamp": "53:39",
+    "raw_line": 474,
+    "text": "During the online fashion, whenever we get a query, we pass it to a query encoder. And then we can do the dot product."
+  },
+  {
+    "timestamp": "53:47",
+    "raw_line": 475,
+    "text": "And then you do the top K here. So this is a neural approach."
+  },
+  {
+    "timestamp": "53:52",
+    "raw_line": 476,
+    "text": "One thing I do want to mention is that the passage encoder and the query encoder, they are two separate BERT's here."
+  },
+  {
+    "timestamp": "54:00",
+    "raw_line": 477,
+    "text": "A quiz you need to answer yourself is which side is expensive? Is it this one or is this one?"
+  },
+  {
+    "timestamp": "54:07",
+    "raw_line": 478,
+    "text": "When it's done offline, when it's done online."
+  },
+  {
+    "timestamp": "54:11",
+    "raw_line": 479,
+    "text": "One minor thing that I do want to mention is that if you want to go deep, you can also see how we train DPR here."
+  },
+  {
+    "timestamp": "54:20",
+    "raw_line": 480,
+    "text": "So what we do is that once you get the representation from the question encoder, the passage encoder, we do an inner product similarity here."
+  },
+  {
+    "timestamp": "54:30",
+    "raw_line": 481,
+    "text": "And then you can just pass them into a normalization here. So the loss function here is what we call a contrastive loss."
+  },
+  {
+    "timestamp": "54:39",
+    "raw_line": 482,
+    "text": "That is, the negative log softmax of the positive retrievals against the negatives."
+  },
+  {
+    "timestamp": "54:45",
+    "raw_line": 483,
+    "text": "So that's referred as the p plus here versus p minus. So think about the idea."
+  },
+  {
+    "timestamp": "54:52",
+    "raw_line": 484,
+    "text": "The idea is that we want to promote those correct search to be closer."
+  },
+  {
+    "timestamp": "54:59",
+    "raw_line": 485,
+    "text": "And then we want to penalize those incorrect or less relevant search."
+  },
+  {
+    "timestamp": "55:05",
+    "raw_line": 486,
+    "text": "So one of the key design question here is, where do the negatives come from?"
+  },
+  {
+    "timestamp": "55:11",
+    "raw_line": 487,
+    "text": "I think you can use the other passages in the same batch since you do batch processing, which-- this"
+  },
+  {
+    "timestamp": "55:18",
+    "raw_line": 488,
+    "text": "is what we call in-batch negative, or you can use BM25 hard negatives."
+  },
+  {
+    "timestamp": "55:24",
+    "raw_line": 489,
+    "text": "That is, the passage that matches the questions words but do not contain the answer. So you give it a really hard negative here."
+  },
+  {
+    "timestamp": "55:33",
+    "raw_line": 490,
+    "text": "And those hard negatives are what teach the model to go beyond just word overlap."
+  },
+  {
+    "timestamp": "55:39",
+    "raw_line": 491,
+    "text": "So you can see that the right line here, this shows how the gradient updates both encoders."
+  },
+  {
+    "timestamp": "55:46",
+    "raw_line": 493,
+    "text": "So this is the architecture behind the DPR. I'm going to show you more equations."
+  },
+  {
+    "timestamp": "55:52",
+    "raw_line": 494,
+    "text": "But they literally means how we do the evaluation, since some people may get confused as we have so many, many different metrics whenever it comes to RAG."
+  },
+  {
+    "timestamp": "56:04",
+    "raw_line": 495,
+    "text": "Let's start with a very simple one, hit@k."
+  },
+  {
+    "timestamp": "56:08",
+    "raw_line": 496,
+    "text": "Again, as the name mentions, it basically means that if I look at the top key positions, is that content relevant or not?"
+  },
+  {
+    "timestamp": "56:17",
+    "raw_line": 497,
+    "text": "So you basically use this index function and then look at whether the passage is relevant or not."
+  },
+  {
+    "timestamp": "56:26",
+    "raw_line": 498,
+    "text": "And then you do a normalization. So this is very straightforward, hit@k."
+  },
+  {
+    "timestamp": "56:30",
+    "raw_line": 499,
+    "text": "Failed@k. Again, same. You just look at, is this relevant?"
+  },
+  {
+    "timestamp": "56:38",
+    "raw_line": 500,
+    "text": "Or is this not? This is the metric we mentioned earlier for context retrieval. And it basically complements hit@k here."
+  },
+  {
+    "timestamp": "56:46",
+    "raw_line": 501,
+    "text": "A much more common metric, but look a little bit scary, but let's unpack them."
+  },
+  {
+    "timestamp": "56:57",
+    "raw_line": 502,
+    "text": "So this is called the NDCG@k."
+  },
+  {
+    "timestamp": "57:00",
+    "raw_line": 503,
+    "text": "And then in order to understand this, let's look at the DCG here."
+  },
+  {
+    "timestamp": "57:06",
+    "raw_line": 504,
+    "text": "It basically means that for the current list, if I look at the top K passages, this is relevance."
+  },
+  {
+    "timestamp": "57:14",
+    "raw_line": 505,
+    "text": "And then you basically discount them by their rank position."
+  },
+  {
+    "timestamp": "57:18",
+    "raw_line": 506,
+    "text": "So you basically get how relevant they are with regard to their ranking."
+  },
+  {
+    "timestamp": "57:23",
+    "raw_line": 507,
+    "text": "So this gives you a more accurate description of the relevance."
+  },
+  {
+    "timestamp": "57:28",
+    "raw_line": 508,
+    "text": "And then since you have ground truth, the IDCG here refers to, if you look at your ground truth"
+  },
+  {
+    "timestamp": "57:34",
+    "raw_line": 509,
+    "text": "retrieval and then give them the relevant score and ranking, what is the ideal situation? And then you do a normalization here to refer to the outcome."
+  },
+  {
+    "timestamp": "57:44",
+    "raw_line": 510,
+    "text": "So again, NASA is really new. We are just trying to walk through the metrics here."
+  },
+  {
+    "timestamp": "57:52",
+    "raw_line": 511,
+    "text": "I have two more metrics before we finish. So the next one is called a MRR here."
+  },
+  {
+    "timestamp": "57:59",
+    "raw_line": 512,
+    "text": "This is also a widely used metric."
+  },
+  {
+    "timestamp": "58:02",
+    "raw_line": 513,
+    "text": "So you literally just going to look at the rank of the specific first relevant query, and then where is the rank."
+  },
+  {
+    "timestamp": "58:10",
+    "raw_line": 514,
+    "text": "And then you do the average across all queries. Recalk@k is also intuitive."
+  },
+  {
+    "timestamp": "58:17",
+    "raw_line": 515,
+    "text": "If you look at the top retrieved content, did we find those in the top K. And then across all the relevant passage we have for that query."
+  },
+  {
+    "timestamp": "58:29",
+    "raw_line": 516,
+    "text": "So this is a lot of the metrics. You may encounter some of those in your implementation."
+  },
+  {
+    "timestamp": "58:36",
+    "raw_line": 517,
+    "text": "With those contexts, now let's look at the results. So DPR is also a very powerful technique."
+  },
+  {
+    "timestamp": "58:45",
+    "raw_line": 518,
+    "text": "When researchers compared with BM25, you can see that it actually outperforms 4 out of 5 data sets."
+  },
+  {
+    "timestamp": "58:54",
+    "raw_line": 519,
+    "text": "This is the met-- I think-- yes, so here the contrastive loss is actually trained with two parts."
+  },
+  {
+    "timestamp": "59:03",
+    "raw_line": 520,
+    "text": "The in impact negative, as I mentioned, as well as BM25 hard negatives. So this is a trained DPR."
+  },
+  {
+    "timestamp": "59:10",
+    "raw_line": 521,
+    "text": "And you can see the results compared to BM25 and then the combination of both of them."
+  },
+  {
+    "timestamp": "59:18",
+    "raw_line": 522,
+    "text": "So single here refers to training the DPR only using individual data set."
+  },
+  {
+    "timestamp": "59:24",
+    "raw_line": 523,
+    "text": "And then multi means that you are going to combine different data sets to train the DPR. Two more interesting things that I want to highlight."
+  },
+  {
+    "timestamp": "59:33",
+    "raw_line": 524,
+    "text": "So on this figure, you can see that the top K accuracy, how it evolve over different training sites here."
+  },
+  {
+    "timestamp": "59:43",
+    "raw_line": 525,
+    "text": "It turns out that only 1,000 annotated pairs. You can actually train a DPR much better than BM25 here."
+  },
+  {
+    "timestamp": "59:53",
+    "raw_line": 526,
+    "text": "And then, again, more training examples help. So you see this higher line here."
+  },
+  {
+    "timestamp": "59:59",
+    "raw_line": 527,
+    "text": "With no extra pre-training, DPR with 1,000 or 2000 ORQA pairs"
+  },
+  {
+    "timestamp": "01:00:08",
+    "raw_line": 528,
+    "text": "actually beats like a REALM, which is a earlier system from Google that trains the entire pipeline end-to-end."
+  },
+  {
+    "timestamp": "01:00:15",
+    "raw_line": 529,
+    "text": "So this is indeed a very, very powerful technique."
+  },
+  {
+    "timestamp": "01:00:18",
+    "raw_line": 530,
+    "text": "So last thing that I want to mention here related to this kind of retrieval."
+  },
+  {
+    "timestamp": "01:00:26",
+    "raw_line": 531,
+    "text": "The two approach that I mentioned to you so far, BM25."
+  },
+  {
+    "timestamp": "01:00:32",
+    "raw_line": 532,
+    "text": "They cannot handle semantic paraphrase-ish scenarios."
+  },
+  {
+    "timestamp": "01:00:37",
+    "raw_line": 533,
+    "text": "And then DPR, they will miss very exact match, such as specific code numbers, product IDs, et cetera."
+  },
+  {
+    "timestamp": "01:00:47",
+    "raw_line": 534,
+    "text": "The reality is that we want to take the best of both worlds. So what if we can do a hybrid search."
+  },
+  {
+    "timestamp": "01:00:54",
+    "raw_line": 535,
+    "text": "We can run both retrievers and then fuse them through their rank list."
+  },
+  {
+    "timestamp": "01:01:01",
+    "raw_line": 536,
+    "text": "And then one technique that you will come across is called the reciprocal rank function."
+  },
+  {
+    "timestamp": "01:01:08",
+    "raw_line": 537,
+    "text": "It gives you an approach to merge positions instead of raw scores because the score of ranking actually cannot be combined easily."
+  },
+  {
+    "timestamp": "01:01:17",
+    "raw_line": 538,
+    "text": "So we are going to think about how to merge positions here."
+  },
+  {
+    "timestamp": "01:01:22",
+    "raw_line": 539,
+    "text": "So again, this approach, know per corpus tuning and works with any number of retrievers."
+  },
+  {
+    "timestamp": "01:01:30",
+    "raw_line": 540,
+    "text": "I'll stop here in case there are any questions."
+  },
+  {
+    "timestamp": "01:01:34",
+    "raw_line": 541,
+    "text": "In this slide that you showed where you're doing a dot product between the query vector and the position vectors to retrieve the top K passages, what is the result?"
+  },
+  {
+    "timestamp": "01:01:44",
+    "raw_line": 542,
+    "text": "Is it the index of those passages? Yeah."
+  },
+  {
+    "timestamp": "01:01:47",
+    "raw_line": 543,
+    "text": "So usually, you look at the index of those passages, but use the index to get their actual embeddings."
+  },
+  {
+    "timestamp": "01:01:55",
+    "raw_line": 544,
+    "text": "A lot of the embeddings for each segments, passage are already processed offline."
+  },
+  {
+    "timestamp": "01:02:00",
+    "raw_line": 545,
+    "text": "So you use the index to get their embeddings and then do the inner product there."
+  },
+  {
+    "timestamp": "01:02:04",
+    "raw_line": 546,
+    "text": "Any other questions here?"
+  },
+  {
+    "timestamp": "01:02:10",
+    "raw_line": 547,
+    "text": "I think those are a lot of the metrics, but they literally are more from an illustrative perspective."
+  },
+  {
+    "timestamp": "01:02:15",
+    "raw_line": 548,
+    "text": "So you can use them to understand tables and results."
+  },
+  {
+    "timestamp": "01:02:20",
+    "raw_line": 549,
+    "text": "If there is no more question, I'm going to go a little bit deeper here in terms of encoder."
+  },
+  {
+    "timestamp": "01:02:28",
+    "raw_line": 550,
+    "text": "So this lecture literally contains everything you need to know about the retrieval. So it really contains many, many different components."
+  },
+  {
+    "timestamp": "01:02:38",
+    "raw_line": 552,
+    "text": "So I would really divide a lot of the representation process into two parts."
+  },
+  {
+    "timestamp": "01:02:45",
+    "raw_line": 553,
+    "text": "First, you can have what we call a bi-encorder. You query and passage. They are encoded separately."
+  },
+  {
+    "timestamp": "01:02:53",
+    "raw_line": 554,
+    "text": "You can also think about what if we could have a cross-encoder?"
+  },
+  {
+    "timestamp": "01:02:57",
+    "raw_line": 555,
+    "text": "That is, instead of these two separate encoders for my query, for my passage, I'm going to do this cross-encoder."
+  },
+  {
+    "timestamp": "01:03:05",
+    "raw_line": 556,
+    "text": "The query and passage go through the model together and we do full attention across both, and then we use the results to do some further processing."
+  },
+  {
+    "timestamp": "01:03:16",
+    "raw_line": 557,
+    "text": "Similarly to late trunking, we also have late interaction here. And this page is actually very important."
+  },
+  {
+    "timestamp": "01:03:23",
+    "raw_line": 558,
+    "text": "So I want to decompose it a little bit."
+  },
+  {
+    "timestamp": "01:03:26",
+    "raw_line": 559,
+    "text": "So the very left side, this is you have a query, you have a document. You do information processing of them separately."
+  },
+  {
+    "timestamp": "01:03:34",
+    "raw_line": 560,
+    "text": "And then you look at their inner product. Now, think about what may go wrong in the process."
+  },
+  {
+    "timestamp": "01:03:41",
+    "raw_line": 561,
+    "text": "Second is that I'm going to maintain a big matrix here, query and document. And then I process everything together."
+  },
+  {
+    "timestamp": "01:03:50",
+    "raw_line": 562,
+    "text": "Third is that what if I just concatenate the query and document together, pass it through a transformer or any network, and do it together?"
+  },
+  {
+    "timestamp": "01:04:00",
+    "raw_line": 563,
+    "text": "The last one is I pass the query through a network-- I pass the document through a network,"
+  },
+  {
+    "timestamp": "01:04:07",
+    "raw_line": 564,
+    "text": "and then I do some inner product there in an interesting way, and then I got an output."
+  },
+  {
+    "timestamp": "01:04:15",
+    "raw_line": 565,
+    "text": "So now think about what are the pros and cons of each setup? Anyone want to give it a try?"
+  },
+  {
+    "timestamp": "01:04:23",
+    "raw_line": 566,
+    "text": "Yes. [INAUDIBLE] small cluster lost."
+  },
+  {
+    "timestamp": "01:04:30",
+    "raw_line": 567,
+    "text": "Also, you lost your source for the-- but it doesn't care about the [INAUDIBLE] the sequence."
+  },
+  {
+    "timestamp": "01:04:37",
+    "raw_line": 568,
+    "text": "[INAUDIBLE]"
+  },
+  {
+    "timestamp": "01:04:38",
+    "raw_line": 569,
+    "text": "is more complex."
+  },
+  {
+    "timestamp": "01:04:43",
+    "raw_line": 570,
+    "text": "It take more time for each query [INAUDIBLE], especially for [INAUDIBLE]."
+  },
+  {
+    "timestamp": "01:04:50",
+    "raw_line": 571,
+    "text": "Yeah. That's a beautiful answer."
+  },
+  {
+    "timestamp": "01:04:58",
+    "raw_line": 572,
+    "text": "So just to repeat. So the left side is actually very fast."
+  },
+  {
+    "timestamp": "01:05:02",
+    "raw_line": 573,
+    "text": "Actually, the most complicated one is probability of B and C here, especially for C, since you need to put the document and the query together in the same matrix."
+  },
+  {
+    "timestamp": "01:05:12",
+    "raw_line": 574,
+    "text": "And then D is actually somewhere in the middle."
+  },
+  {
+    "timestamp": "01:05:15",
+    "raw_line": 575,
+    "text": "One thing you do need to remember is that documents, we have a lot of documents."
+  },
+  {
+    "timestamp": "01:05:20",
+    "raw_line": 576,
+    "text": "So documents and representations in general, if we can process them offline, we prefer that. So you also need to think about decoupling of them."
+  },
+  {
+    "timestamp": "01:05:28",
+    "raw_line": 577,
+    "text": "So the fashion we have in C, you really cannot pre-compute many of them in advance, versus D and A, you can actually easily just get this blue part pre-processed."
+  },
+  {
+    "timestamp": "01:05:42",
+    "raw_line": 578,
+    "text": "And then later you just do a query at inference time and then their product calculation there."
+  },
+  {
+    "timestamp": "01:05:49",
+    "raw_line": 579,
+    "text": "So this is actually the key difference here."
+  },
+  {
+    "timestamp": "01:05:52",
+    "raw_line": 580,
+    "text": "The later interaction I'm going to mention for this cobalt here refers to that we are going to keep one vector per token, and we will encode the query and the passage still independently."
+  },
+  {
+    "timestamp": "01:06:05",
+    "raw_line": 581,
+    "text": "But then we do an interaction only at the scoring time. And then this is actually what we call a maxim here."
+  },
+  {
+    "timestamp": "01:06:13",
+    "raw_line": 582,
+    "text": "For each token in the query, we are going to find the token in the document that match this token the most."
+  },
+  {
+    "timestamp": "01:06:22",
+    "raw_line": 583,
+    "text": "And then we take that score and we add it across all the query terms. So this is actually the score we used here."
+  },
+  {
+    "timestamp": "01:06:31",
+    "raw_line": 584,
+    "text": "Just to zoom in a little bit, so you have both the query encoder, document encoder."
+  },
+  {
+    "timestamp": "01:06:38",
+    "raw_line": 585,
+    "text": "The document encoder is something we can process offline."
+  },
+  {
+    "timestamp": "01:06:41",
+    "raw_line": 586,
+    "text": "And then each time, we are going to take each specific token, find which token match them best from the document encoder"
+  },
+  {
+    "timestamp": "01:06:50",
+    "raw_line": 587,
+    "text": "and then do this for every single token there in the query."
+  },
+  {
+    "timestamp": "01:06:56",
+    "raw_line": 588,
+    "text": "So again, this is a lot of content to remember."
+  },
+  {
+    "timestamp": "01:07:01",
+    "raw_line": 589,
+    "text": "But the high-level idea is that ColBERT actually works pretty well."
+  },
+  {
+    "timestamp": "01:07:07",
+    "raw_line": 590,
+    "text": "If you can see that compared to a lot of the approach we mentioned earlier, it's definitely give you much higher number compared to BM25 and a lot of the baselines."
+  },
+  {
+    "timestamp": "01:07:19",
+    "raw_line": 591,
+    "text": "On this page, you can also see latency get mentioned here and the different type of recall."
+  },
+  {
+    "timestamp": "01:07:26",
+    "raw_line": 592,
+    "text": "To summarize this part. So there are different choices when you build a RAG, especially if your application domain is very diverse."
+  },
+  {
+    "timestamp": "01:07:37",
+    "raw_line": 593,
+    "text": "You work with graph data. You work with image data. You work with different documents."
+  },
+  {
+    "timestamp": "01:07:43",
+    "raw_line": 594,
+    "text": "A document on social media is going to be very different than a financial document that contains a lot of specific entities."
+  },
+  {
+    "timestamp": "01:07:51",
+    "raw_line": 595,
+    "text": "So if you look at this, we need to think about their precompute whether we can do them offline. The query latency."
+  },
+  {
+    "timestamp": "01:08:00",
+    "raw_line": 596,
+    "text": "What situations is best for which specific retriever? And then where do they fail or break?"
+  },
+  {
+    "timestamp": "01:08:06",
+    "raw_line": 597,
+    "text": "And then this table actually give you some summarization based on the empirical results in the two papers we just mentioned."
+  },
+  {
+    "timestamp": "01:08:16",
+    "raw_line": 598,
+    "text": "Any quick questions here?"
+  },
+  {
+    "timestamp": "01:08:18",
+    "raw_line": 600,
+    "text": "If not, we are going to finish up with the agentic RAG."
+  },
+  {
+    "timestamp": "01:08:28",
+    "raw_line": 601,
+    "text": "So far, if you look at the RAG that I mentioned, it's a lot probability, models, encoding, index, et cetera."
+  },
+  {
+    "timestamp": "01:08:38",
+    "raw_line": 602,
+    "text": "But we have AI and agents right now."
+  },
+  {
+    "timestamp": "01:08:41",
+    "raw_line": 603,
+    "text": "So everything so far feels like they are not really have the initiative to do something because the system cannot decide"
+  },
+  {
+    "timestamp": "01:08:51",
+    "raw_line": 604,
+    "text": "whether to retrieve, what to ask, and when to stop."
+  },
+  {
+    "timestamp": "01:08:57",
+    "raw_line": 605,
+    "text": "What if we could actually make retrieval an action that the agent takes. So there will be three decisions they need to make."
+  },
+  {
+    "timestamp": "01:09:04",
+    "raw_line": 606,
+    "text": "Retrieval answer directly. Do I need extra information or not? What query to issue if I need to search additional information?"
+  },
+  {
+    "timestamp": "01:09:13",
+    "raw_line": 607,
+    "text": "Whether the result is good enough that I should stop. So this is more from agenetic perspective to leverage RAG."
+  },
+  {
+    "timestamp": "01:09:21",
+    "raw_line": 608,
+    "text": "And I'll share some of the widely used agenetic RAG system here. The first one is called self RAG."
+  },
+  {
+    "timestamp": "01:09:29",
+    "raw_line": 609,
+    "text": "So how about we teach one model to retrieve, critique, and then generate here?"
+  },
+  {
+    "timestamp": "01:09:35",
+    "raw_line": 610,
+    "text": "You can just give them some spatial reflection tokens along with the text."
+  },
+  {
+    "timestamp": "01:09:40",
+    "raw_line": 611,
+    "text": "So if you look at this specific example, how did the US states get their names?"
+  },
+  {
+    "timestamp": "01:09:47",
+    "raw_line": 612,
+    "text": "Step one, we are going to retrieve on demand."
+  },
+  {
+    "timestamp": "01:09:49",
+    "raw_line": 613,
+    "text": "The model starts writing and emits a retrieval token here when it decides that it needs evidence to answer your question."
+  },
+  {
+    "timestamp": "01:10:01",
+    "raw_line": 614,
+    "text": "Step two here, it actually generates a segment for each retrieved passage in parallel."
+  },
+  {
+    "timestamp": "01:10:08",
+    "raw_line": 615,
+    "text": "In step 3, it actually critique each response or each segment. And is the passage relevant?"
+  },
+  {
+    "timestamp": "01:10:16",
+    "raw_line": 616,
+    "text": "Is a segment supported? You ask a lot of questions here. It then ranks the segments and keeps the best."
+  },
+  {
+    "timestamp": "01:10:23",
+    "raw_line": 617,
+    "text": "So decisions 1 and 3 are actually trained here into a generator itself."
+  },
+  {
+    "timestamp": "01:10:30",
+    "raw_line": 618,
+    "text": "The cost is the training pipeline with the critique labeled data. So these are the parts we need to have it writing."
+  },
+  {
+    "timestamp": "01:10:38",
+    "raw_line": 619,
+    "text": "So through this process, you basically combine this RAG design principle with a lot of the self-critique, self-reflect natures of agentic systems."
+  },
+  {
+    "timestamp": "01:10:49",
+    "raw_line": 620,
+    "text": "CRAG actually push it further or take a very different approach."
+  },
+  {
+    "timestamp": "01:10:56",
+    "raw_line": 621,
+    "text": "How about we do not touch the generator and we put an evaluator between the retriever and the generator?"
+  },
+  {
+    "timestamp": "01:11:04",
+    "raw_line": 622,
+    "text": "This evaluator is going to grade and retrieve the documents and give us a score, a confidence score which map to an action."
+  },
+  {
+    "timestamp": "01:11:13",
+    "raw_line": 623,
+    "text": "If the score says this is correct, then we'll keep them. We can still refine them, split them into different parts."
+  },
+  {
+    "timestamp": "01:11:22",
+    "raw_line": 624,
+    "text": "If it tells us that this is incorrect, then we need to throw them away, rewrite the query, and search the web again."
+  },
+  {
+    "timestamp": "01:11:29",
+    "raw_line": 625,
+    "text": "So there is more like a judge there. If the query is very ambiguous here, then you need to do both."
+  },
+  {
+    "timestamp": "01:11:37",
+    "raw_line": 626,
+    "text": "So this design is really like a plug play on any kind of RAG stack we can implement."
+  },
+  {
+    "timestamp": "01:11:45",
+    "raw_line": 627,
+    "text": "It answers a decision 3 with a separate very lightweight model."
+  },
+  {
+    "timestamp": "01:11:51",
+    "raw_line": 628,
+    "text": "And it does not need to touch the generator at all."
+  },
+  {
+    "timestamp": "01:11:56",
+    "raw_line": 629,
+    "text": "So with more and more reasoning capabilities, people are also looking at, can we use R1-ish thinking to improve the search process?"
+  },
+  {
+    "timestamp": "01:12:08",
+    "raw_line": 630,
+    "text": "So this is a recent work called search-R1."
+  },
+  {
+    "timestamp": "01:12:11",
+    "raw_line": 631,
+    "text": "Instead of hand-designing the loop, how about we learned with RL."
+  },
+  {
+    "timestamp": "01:12:17",
+    "raw_line": 632,
+    "text": "So this is actually a real trajectory from a search process. The question is, who is older here?"
+  },
+  {
+    "timestamp": "01:12:25",
+    "raw_line": 633,
+    "text": "And the model thinks, search, read what comes back, and then think again, search again, and eventually answer your question."
+  },
+  {
+    "timestamp": "01:12:34",
+    "raw_line": 634,
+    "text": "It actually searched three times and refine the query each time."
+  },
+  {
+    "timestamp": "01:12:39",
+    "raw_line": 635,
+    "text": "And then no one needs to write this plan on how the agents should work."
+  },
+  {
+    "timestamp": "01:12:44",
+    "raw_line": 636,
+    "text": "So remember the difference between workflow and agents here."
+  },
+  {
+    "timestamp": "01:12:48",
+    "raw_line": 637,
+    "text": "So one thing to point out here is that a lot of the passage we are going to retrieve may get chunked here."
+  },
+  {
+    "timestamp": "01:12:57",
+    "raw_line": 638,
+    "text": "So the trees that you see here does not actually reflect the detailed process."
+  },
+  {
+    "timestamp": "01:13:05",
+    "raw_line": 639,
+    "text": "So how do we train it? We're not going to go deep into PPO and GRPO here."
+  },
+  {
+    "timestamp": "01:13:11",
+    "raw_line": 640,
+    "text": "We will have some lectures later this course, but I only want you to look at the architecture and pay attention to the search module."
+  },
+  {
+    "timestamp": "01:13:20",
+    "raw_line": 641,
+    "text": "So the entire process here is very similar to a classic PPO or GRPO instance."
+  },
+  {
+    "timestamp": "01:13:27",
+    "raw_line": 642,
+    "text": "We only add those two additional components here."
+  },
+  {
+    "timestamp": "01:13:30",
+    "raw_line": 643,
+    "text": "So whenever you are going to get a policy, we will do search first. So that's the only component we add there."
+  },
+  {
+    "timestamp": "01:13:39",
+    "raw_line": 644,
+    "text": "Nothing else here. So basically, during a rollout, the policy generates text."
+  },
+  {
+    "timestamp": "01:13:44",
+    "raw_line": 645,
+    "text": "And every time it will emit a search query, and that hit the search engine."
+  },
+  {
+    "timestamp": "01:13:49",
+    "raw_line": 646,
+    "text": "And then the results come back into the context as some information tokens. The reward is going to be very classic as other type of reward."
+  },
+  {
+    "timestamp": "01:13:58",
+    "raw_line": 647,
+    "text": "It's only the outcome. Is the final answer correct or not?"
+  },
+  {
+    "timestamp": "01:14:03",
+    "raw_line": 648,
+    "text": "So this is how you could potentially do it with search R1. The process actually works pretty well."
+  },
+  {
+    "timestamp": "01:14:12",
+    "raw_line": 649,
+    "text": "Researchers show that compared to R1, SFT, RAG, search-R1, search-R1 actually have much better performance in the process."
+  },
+  {
+    "timestamp": "01:14:24",
+    "raw_line": 650,
+    "text": "So this is actually what we have for the agentic RAG."
+  },
+  {
+    "timestamp": "01:14:28",
+    "raw_line": 651,
+    "text": "So RAG as a design principle, you can actually use it in many, many settings."
+  },
+  {
+    "timestamp": "01:14:33",
+    "raw_line": 653,
+    "text": "This is why when agenetic systems come out, we can still use similar principle here."
+  },
+  {
+    "timestamp": "01:14:40",
+    "raw_line": 654,
+    "text": "The last two minutes, I'm going to show you some kind of failure mode here. This actually goes back to some of the question asked earlier."
+  },
+  {
+    "timestamp": "01:14:49",
+    "raw_line": 655,
+    "text": "RAG is powerful. Some people would say that a RAG is out of date today."
+  },
+  {
+    "timestamp": "01:14:54",
+    "raw_line": 656,
+    "text": "Others would say that it's really hard to anticipate what may go wrong with RAG. So here we break them into three parts."
+  },
+  {
+    "timestamp": "01:15:03",
+    "raw_line": 657,
+    "text": "The retrieval part, how rag would fail?"
+  },
+  {
+    "timestamp": "01:15:06",
+    "raw_line": 658,
+    "text": "You can imagine maybe it didn't catch the right evidence, maybe the embedding, the offline documents we have are just so out of date."
+  },
+  {
+    "timestamp": "01:15:15",
+    "raw_line": 659,
+    "text": "Maybe the search actually look at some content which we should not look at."
+  },
+  {
+    "timestamp": "01:15:22",
+    "raw_line": 660,
+    "text": "So all of those questions may happen at the retrieval side. From a reader side, there may be lost in the middle."
+  },
+  {
+    "timestamp": "01:15:31",
+    "raw_line": 661,
+    "text": "Models may get distracted. Evidence we may conflict with each other."
+  },
+  {
+    "timestamp": "01:15:36",
+    "raw_line": 662,
+    "text": "That is, when RAG go outside to fetch evidence, they actually get two evidence. They do not agree with each other."
+  },
+  {
+    "timestamp": "01:15:44",
+    "raw_line": 663,
+    "text": "So how should we think about that?"
+  },
+  {
+    "timestamp": "01:15:46",
+    "raw_line": 664,
+    "text": "From a loop, like retriever generator-perspective, there may be compound errors."
+  },
+  {
+    "timestamp": "01:15:53",
+    "raw_line": 665,
+    "text": "That is some mistake happened earlier may affect later decisions."
+  },
+  {
+    "timestamp": "01:16:00",
+    "raw_line": 666,
+    "text": "There may even be prompt injections in the search process."
+  },
+  {
+    "timestamp": "01:16:05",
+    "raw_line": 667,
+    "text": "What if bad actors actually added something to your search documents and then really attack your entire pipeline?"
+  },
+  {
+    "timestamp": "01:16:13",
+    "raw_line": 668,
+    "text": "So those are all the issues we can or we are going to mention about RAG later."
+  },
+  {
+    "timestamp": "01:16:19",
+    "raw_line": 669,
+    "text": "With that, this is all what we are going to cover for today's class. Thank you all and happy to take more questions."
+  }
+]

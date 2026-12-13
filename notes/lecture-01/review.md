@@ -73,3 +73,24 @@ Bổ sung sau phản hồi điều hướng: template bài học có nút “V�
 - Edge headless: tải/giải mã và mở/đóng đủ 26 ảnh; đóng bằng nút hoặc Escape; Enter mở ảnh mới và focus quay về nút sau đóng. Không có JS page error. Không tràn ngang ở 360/390/768/1440px; đã xem screenshot mẫu desktop 1440px và mobile 390px (bài 1: Semantic Memory; bài 2: Attention).
 - Tắt JavaScript: hình mới và hướng dẫn vẫn hiển thị. CSS print: hình còn hiển thị, nút phóng to ẩn. Chưa xuất/rà từng trang PDF in; chưa thử screen reader hoặc trình duyệt khác Edge. Kết quả có cấu trúc ở [slide-browser-review.json](slide-browser-review.json).
 - Thêm quy tắc lựa chọn, vị trí, cách giải thích và kiểm tra slide trong CLAUDE.md; authoring.md dẫn tới quy tắc này.
+
+## Review ngôn ngữ cho dev chưa chuyên AI — 13/12/2026
+
+- Đọc phần thuyết minh, bảng, chú thích hình, câu hỏi và đáp án trong cả 14 phần, theo đối tượng dev biết API/file/tests nhưng chưa học AI chuyên sâu. Bản cũ nhìn chung có mạch ví dụ rõ, nhưng dùng Modeling, Observation, Reward, Harness và nhiều từ khác trước khi giải thích.
+- Thêm điểm bắt đầu cho người mới: LLM, Prompt, Context, Tool và phân biệt mô hình đề xuất với code thực thi. Hướng dẫn theo ví dụ Agent học tài liệu; phần lịch sử và nghiên cứu có thể đọc lại sau.
+- Viết lại các đoạn về Memory lifecycle, Self-consistency, Reflexion, Tool Call, rubric Evals và lab bằng thao tác cụ thể. Giải thích các từ như heuristic, allowlist, timeout, budget, trace, fixture; thêm nghĩa tiếng Việt cho các tiêu đề rủi ro.
+- Ví dụ trước/sau: “linguistic feedback và memory … RL cập nhật weights” → phản hồi bằng ngôn ngữ và thông tin lưu lại, phân biệt thay context với cập nhật tham số. “Claim có nguồn thực sự hỗ trợ / tổng claim…” → số nhận định được nguồn hỗ trợ / tổng nhận định cần bằng chứng.
+- Giữ rõ: Workflow/Agent khác quyền quyết định luồng; yêu cầu gọi tool chưa phải thao tác thành công; model kết thúc khác nhiệm vụ đạt rubric; phản hồi của Reflexion không mặc nhiên là huấn luyện weights.
+
+### Kiểm tra sau biên tập
+
+- Build sinh 7 HTML và bước kiểm tags/IDs/local links/anchors/assets đạt. Cả build và `--check` vẫn thoát lỗi ở SHA-256 của `docs/lecture-03/lecture03.pdf` so với manifest đã có; không cập nhật hash để bỏ qua sai khác.
+- Đối chiếu với bản chụp nguồn trước lượt này: IDs, đường dẫn/kích thước ảnh, toàn bộ code fences, khối pre/công thức và nội dung code inline cũ được giữ; một số alt/caption được sửa ngôn ngữ. Tất cả liên kết nguồn HTML cũ vẫn còn. Cả 6 raw giữ nguyên bytes; kiểm độc lập 110 mục trong manifest có 109 khớp, chỉ PDF nêu trên sai khác.
+- Edge headless qua `file://`: đủ sections/hình (bài 1: 14/26, bài 2: 15/37, bài 3: 18/41); không tràn ngang toàn trang ở 360/390/768/1440px. Enter trên mọi link mục lục tới đúng ID. Mỗi bài thử một viewer bằng Enter/Escape và kiểm focus quay về nút; thử mở/đóng một khối đáp án bằng bàn phím. Lượt này không thử lại toàn bộ 104 viewer.
+- Kiểm demo vòng lặp bài 1 (bước tiếp/reset), bài 2 (Top-k, Top-p, lấy mẫu/reset; KV mặc định 4 GiB, gấp đôi N ra 8 GiB rồi reset). Không có JS page error.
+- Tắt JavaScript: nội dung các phần còn và không tràn ở 390px; nút viewer ẩn. CSS print ẩn sidebar và giữ article. Build lặp giữ nguyên toàn bộ HTML; `git diff --check` không có lỗi whitespace.
+- Đã xem screenshot hướng dẫn đọc trên mobile của cả ba bài, lưu tạm trong `%TEMP%/cs329z-language-review/`. Kết quả máy đọc được ở [language-review-2026-12-13.json](../language-review-2026-12-13.json).
+
+### Phạm vi và giới hạn
+
+Đây là lượt biên tập ngôn ngữ toàn bài, không phải đọc lại toàn bộ PDF/audio hoặc kiểm chứng lại mọi nguồn ngoài. Các giải thích thêm được gắn nhãn Diễn giải; không bổ sung benchmark hoặc coi ví dụ là kết quả chạy model thật. Chưa thử nghiệm đọc hiểu với dev thực tế, chưa kiểm screen reader/trình duyệt khác Edge hay rà từng trang PDF in.

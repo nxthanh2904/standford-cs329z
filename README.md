@@ -4,18 +4,25 @@ Giáo trình tự học tiếng Việt từ slide, transcript Stanford CS329Z v�
 
 ## Mở tài liệu
 
-Mở [site/index.html](site/index.html) bằng trình duyệt để xem mục lục hoặc đọc [Lecture 1](site/lectures/lecture-01.html), [Lecture 2](site/lectures/lecture-02.html). Không cần cài thư viện hay chạy server để đọc. Giữ nguyên cấu trúc repo để truy cập offline cả raw, notes và hình; nguồn nghiên cứu bên ngoài cần mạng.
+Mở [site/index.html](site/index.html) bằng trình duyệt để xem mục lục hoặc đọc [Lecture 1](site/lectures/lecture-01.html), [Lecture 2](site/lectures/lecture-02.html), [Lecture 3](site/lectures/lecture-03.html). Không cần cài thư viện hay chạy server để đọc. Giữ nguyên cấu trúc repo để truy cập offline cả raw, notes và hình; nguồn nghiên cứu bên ngoài cần mạng.
 
 Trang chủ có sơ đồ Observe → Decide → Act tương tác, danh mục tự cập nhật theo nguồn bài và liên kết tài liệu đồng hành. Animation dùng CSS và Web Animations API, không tải thư viện ngoài; hỗ trợ `prefers-reduced-motion`. Nguồn giao diện ở `scripts/templates/index.html`, `site/assets/css/home.css` và `site/assets/js/home.js`; chạy build để sinh lại `site/index.html`.
 
 ## Trạng thái
 
+Ba tài liệu đồng hành có trang HTML riêng: [Glossary](site/knowledge/glossary.html), [Concept map](site/knowledge/concept-map.html), [Nguồn tham khảo](site/knowledge/references.html). Ngày 13/12/2026 đã rà lại ngôn ngữ ba trang này cho dev chưa có nền tảng AI: thêm thuật ngữ nền tảng, giải thích bằng tiếng Việt, ví dụ phần mềm và hướng dẫn chọn nguồn. Sửa nguồn ở `knowledge/*.md`, chạy build để cập nhật trang đọc; kết quả và giới hạn ở [review knowledge](notes/knowledge-review.md).
+
+Cả ba lecture cũng đã được rà ngôn ngữ toàn bài ngày 13/12/2026: thêm hướng dẫn đọc cho dev mới học AI, giải nghĩa thuật ngữ trước cơ chế, làm rõ ký hiệu công thức và viết lại các đoạn/bảng pha nhiều tiếng Anh, kể cả chú thích hình và đáp án. Giữ các ví dụ xuyên suốt, công thức, code, nguồn và 104 ảnh; không đọc lại toàn bộ PDF/audio hoặc kiểm chứng lại mọi paper trong lượt biên tập này. Kiểm tra trình duyệt, cấu trúc/liên kết và build lặp đạt; bước integrity vẫn báo sai khác PDF Lecture 3 như ghi bên dưới. Chưa có thử nghiệm đọc hiểu với người học thực tế. Chi tiết ở [review bài 1](notes/lecture-01/review.md), [bài 2](notes/lecture-02/review.md), [bài 3](notes/lecture-03/review.md) và [kết quả kiểm tra](notes/language-review-2026-12-13.json).
+
 | Bài | Nguồn gốc | Giáo trình | Trang đọc |
 | --- | --- | --- | --- |
 | 01 · Introduction — What Are Agentic Systems | [Slide, 71 trang](docs/lecture-01/slides.pdf) | [lecture-01.md](content/lecture-01.md) | [Mở bài](site/lectures/lecture-01.html) |
 | 02 · LLMs for Builders — Context Engineering | [Slide, 176 trang](docs/lecture-02/slides.pdf) | [lecture-02.md](content/lecture-02.md) | [Mở bài](site/lectures/lecture-02.html) |
+| 03 · RAG + Agents — Diyi Yang | [Slide, 63 trang](docs/lecture-03/lecture03.pdf) | [lecture-03.md](content/lecture-03.md) | [Mở bài](site/lectures/lecture-03.html) |
 
-Bài 1 và bài 2 có nút mở video bài giảng gốc trên YouTube ở đầu bài và liên kết trong phần nguồn. Các trang bài học và mục lục không cung cấp liên kết mở transcript; file raw và bản xử lý vẫn được giữ để đối chiếu nội bộ.
+Bài 1–3 có nút mở video bài giảng gốc trên YouTube ở đầu bài và liên kết trong phần nguồn. Các trang bài học và mục lục không cung cấp liên kết mở transcript; file raw và bản xử lý vẫn được giữ để đối chiếu nội bộ.
+
+Bài 3 được biên soạn ngày 13/12/2026 từ PDF và transcript mới: 18 phần, 41 hình slide toàn trang, 653 đoạn lời tới 01:16:19 (mốc 01:16:26 trống). Nội dung đi từ RAG gốc, chunking, Contextual Retrieval, Late Chunking, RAPTOR/GraphRAG, ANN/HNSW tới BM25/DPR, metrics, hybrid/rerank, ColBERT và Agentic RAG. Có ví dụ A–E xuyên suốt, tính tay metrics/RRF/MaxSim, trace có budget, Q&A và sáu bài tập có đáp án. Đã đọc text toàn PDF/transcript và xem 41 trang hình được nhúng; chưa nghe/hiệu đính audio hoặc tái lập benchmark. Xem [source map](notes/lecture-03/source-map.md), [research](notes/lecture-03/research.md), [review](notes/lecture-03/review.md). Giữ nguyên tên raw `lecture03.pdf` người dùng cung cấp.
 
 Bài 1 có 14 phần, 26 hình slide, source map, 587 đoạn transcript đã tách nhiễu và văn bản trích xuất của 71 trang. Transcript sạch còn lỗi ASR và đoạn không nghe rõ; chưa phải bản hiệu đính hoàn chỉnh.
 
@@ -27,7 +34,7 @@ Lecture 2 cập nhật ngày 13/12/2026 từ review người dùng: sửa câu m
 
 Review sử dụng slide ngày 12/12/2026 bổ sung 10 hình ở bài 1 và 17 hình ở bài 2, kèm hướng dẫn đọc và câu hỏi tự kiểm tra. Xem [review hình bài 1](notes/lecture-01/slide-usage-review.md), [review hình bài 2](notes/lecture-02/slide-usage-review.md) và quy tắc trong [CLAUDE.md](CLAUDE.md).
 
-Build hiện kiểm tra 3 trang HTML và SHA-256 của 67 file raw/ảnh. Lượt review 12/12/2026 đã kiểm tra trên Edge: tải và phóng to/đóng đủ 63 ảnh của hai bài, bàn phím, không tràn ngang ở 360/390/768/1440px, ảnh/hướng dẫn khi tắt JavaScript và CSS print. Chưa rà từng trang PDF in, dùng screen reader hoặc tái lập benchmark model.
+Build hiện sinh 3 bài, 3 trang knowledge và mục lục (7 trang HTML). Lượt kiểm knowledge đạt kiểm cấu trúc/liên kết của 7 trang nhưng bước SHA-256 báo `docs/lecture-03/lecture03.pdf` khác manifest; chưa xác định nguyên nhân và giữ nguyên raw/manifest. Review Lecture 3 trước đó ghi nhận kiểm SHA-256 của 110 raw/ảnh và kiểm trên Edge: tải và mở/đóng đủ 41 hình, bàn phím, anchor mobile, không tràn trang tại 360/390/768/1440px, nội dung khi tắt JavaScript và CSS print; build lặp không đổi. Chi tiết và giới hạn ở [review bài 3](notes/lecture-03/review.md). Lượt review 12/12/2026 đã kiểm tương tự đủ 63 ảnh của hai bài đầu. Chưa rà từng trang PDF in, dùng screen reader hoặc tái lập benchmark model.
 
 ## Cấu trúc
 
@@ -39,8 +46,11 @@ Build hiện kiểm tra 3 trang HTML và SHA-256 của 67 file raw/ảnh. Lượ
 │   ├── lecture-01/
 │   │   ├── slides.pdf
 │   │   └── transcript.txt
-│   └── lecture-02/
-│       ├── slides.pdf
+│   ├── lecture-02/
+│   │   ├── slides.pdf
+│   │   └── transcript.txt
+│   └── lecture-03/
+│       ├── lecture03.pdf
 │       └── transcript.txt
 ├── guidelines/
 │   ├── authoring.md
@@ -49,6 +59,7 @@ Build hiện kiểm tra 3 trang HTML và SHA-256 của 67 file raw/ảnh. Lượ
 │   └── quality-review.md
 ├── notes/
 │   ├── raw-source-manifest.json
+│   ├── lecture-03/  # extraction, source map, research, review, figures và checks
 │   ├── lecture-02/  # extraction, transcript, source map, research, review, figures manifest
 │   └── lecture-01/
 │       ├── transcript-clean.md
@@ -59,7 +70,8 @@ Build hiện kiểm tra 3 trang HTML và SHA-256 của 67 file raw/ảnh. Lượ
 │       └── slide-crops.json
 ├── content/
 │   ├── lecture-01.md
-│   └── lecture-02.md
+│   ├── lecture-02.md
+│   └── lecture-03.md
 ├── labs/
 │   └── lecture-01/
 │       ├── README.md
@@ -72,10 +84,11 @@ Build hiện kiểm tra 3 trang HTML và SHA-256 của 67 file raw/ảnh. Lượ
 │   ├── index.html
 │   ├── lectures/lecture-01.html
 │   ├── lectures/lecture-02.html
+│   ├── lectures/lecture-03.html
 │   └── assets/
 │       ├── css/course.css
 │       ├── js/lecture.js
-│       └── images/lecture-01/
+│       └── images/lecture-01/, lecture-02/, lecture-03/
 └── scripts/
     ├── build_site.py
     ├── requirements.txt
@@ -90,7 +103,7 @@ Cấu trúc phù hợp với khóa học nhiều bài: docs bảo tồn chứng 
 
 Điểm cần kiểm soát là nội dung Markdown và HTML bị sửa riêng rồi lệch nhau. Repo chọn **sửa giáo trình ở content, sinh HTML bằng build**. Notes lưu chứng cứ, không phải giáo trình thứ hai; knowledge chỉ tổng hợp nội dung thực sự đã dùng.
 
-Tên thống nhất dùng `lecture-NN` và `slides.pdf`. Tên file là `quality-review.md`, `review.md`, không có ký tự escape. Không đổi tên thư mục workspace đang dùng chỉ để sửa lỗi chính tả tên repo.
+Thư mục dùng `lecture-NN`; hai bài đầu có PDF `slides.pdf`, bài 3 giữ `lecture03.pdf`. Builder ưu tiên `slides.pdf`, nếu không có thì dùng PDF duy nhất trong thư mục bài để không buộc đổi raw. Tên file là `quality-review.md`, `review.md`, không có ký tự escape. Không đổi tên thư mục workspace đang dùng chỉ để sửa lỗi chính tả tên repo.
 
 Ảnh slide vẫn hiện cạnh giải thích, có caption, số trang và nút phóng to. Theo cấu trúc mới, ảnh chuyển từ Base64 sang assets để HTML gọn và dễ quản lý. Khi gửi bài học cần giữ assets đi kèm. Nội dung bốn file raw và bytes của 16 JPEG giữ nguyên khi chuyển chỗ; ánh xạ và SHA-256 lưu trong notes.
 
@@ -117,7 +130,7 @@ Builder tạo trang từ content/lecture-*.md, cập nhật mục lục và nh�
 
 ## Thêm bài mới
 
-1. Đặt raw vào docs/lecture-NN/slides.pdf và transcript.txt.
+1. Đặt raw vào docs/lecture-NN/; ưu tiên slides.pdf và transcript.txt cho tài liệu mới. Không đổi tên raw đã được cung cấp chỉ để đáp ứng builder.
 2. Đọc [AGENTS.md](AGENTS.md) và guideline liên quan.
 3. Tạo notes/lecture-NN khi bắt đầu xử lý; lưu bản sạch, text trích xuất, source map, research có phạm vi rõ.
 4. Viết content/lecture-NN.md; bổ sung ảnh vào assets và cập nhật knowledge nếu cần.
@@ -130,6 +143,7 @@ Mỗi bài mới phải đối chiếu nguồn thật trước khi tạo giáo t
 - [Trang chính thức CS329Z](https://cs329z.stanford.edu/).
 - [Source map bài 1](notes/lecture-01/source-map.md), [research](notes/lecture-01/research.md), [review](notes/lecture-01/review.md).
 - [Source map bài 2](notes/lecture-02/source-map.md), [research](notes/lecture-02/research.md), [review](notes/lecture-02/review.md).
+- [Source map bài 3](notes/lecture-03/source-map.md), [research](notes/lecture-03/research.md), [review](notes/lecture-03/review.md).
 - [Glossary](knowledge/glossary.md), [concept map](knowledge/concept-map.md), [references](knowledge/references.md).
 
 Giữ xuất xứ và thông tin tác giả của nguồn. Có tài liệu trong repo không mặc nhiên cho phép phát hành lại toàn bộ. Hình trích dùng theo yêu cầu người dùng và ghi trang nguồn.

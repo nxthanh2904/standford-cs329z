@@ -1,0 +1,673 @@
+
+
+Phân cảnh 1: Introduction & course project guidelines
+0:000 giâyOK. Welcome to lecture 3.
+0:088 giâyToday, we are going to cover RAG and agents.
+0:1212 giâySo I will start this lecture by giving you a quick overview of the projects, since we already got a lot of questions.
+0:2121 giâyOverall, I think the general rule of thumb for projects is that we really hope that you can pick a topic that you are very, very excited yourself.
+0:3131 giâySo think about questions, such as what task does your agent do? What research questions drive it?
+0:3939 giâyWhat kind of data or API we have to support it? And which agent frameworks you are going to use?
+0:4747 giâyAnd more importantly, how would you evaluate that? So those are some kind of guiding principles.
+0:5454 giâyAnd then related to this, just to go a little bit deeper here, the goal of this course, or the goal of the course project,
+1:031 phút, 3 giâyis to help you to enable you to design, build, and evaluate agent systems of your own.
+1:101 phút, 10 giâyAnd the focus here, we encourage you to think about building agents, you're retrieval, tool use, memory, multi-agent systems,
+1:191 phút, 19 giâydifferent optimization harness, the data agents use or the evaluation and how to make agents safe.
+1:271 phút, 27 giâySo a lot of topics around that would be really good candidates for project.
+1:321 phút, 32 giâyOne thing I do want to highlight here is about the rigorous evaluation.
+1:371 phút, 37 giâySo in the end, we are going to see the demo presentation from you all.
+1:421 phút, 42 giâyA demo that works once, just like it only happened to work during the final presentation will not score highly.
+1:491 phút, 49 giâyWe really want you to think about the rigor behind your system. Think about the task, where does your data come from?
+1:571 phút, 57 giâyWhat counts as success here? Think about how to really grade or evaluate your agents.
+2:052 phút, 5 giâyYou can think about LLM-as-judge, different rubrics, human ratings, feasibility check, or just like a mixture of many of them.
+2:142 phút, 14 giâyIn terms of how to report the results, think about different type of tasks.
+2:192 phút, 19 giâyIt shouldn't just work on one single user or one single data point.
+2:232 phút, 23 giâyBaselines you can incorporate, and more importantly, where your agents fail. So those are some dimensions to think about.
+2:332 phút, 33 giâyTo give you some kind of sample or example topics.
+2:372 phút, 37 giâySo if you read this long list, there are a lot of exciting topics you can look at, such as evaluating agents, cost, latency, safety, beyond the task success.
+2:492 phút, 49 giâyYou can think about how to adapt agents to new environments, new tools, new APIs, new UIs.
+2:572 phút, 57 giâyRobustness of agents to prompt injection adversary attack. Why agents misuse tools.
+3:053 phút, 5 giâyLearning tool use. Learning a lot of capabilities for agents from limited data. Interpreting agent behaviors.
+3:133 phút, 13 giâyLong tail, long horizon edge cases related to agents. Human-agent or agent-agent teaming.
+3:213 phút, 21 giâyHow can we get a group of agents to work well with each other and get agents and human workers to work together?
+3:283 phút, 28 giâyMulti-agent systems around memory, planning, oversight, reward hacking.
+3:333 phút, 33 giâyWe'll have some lectures about safety later this quarter.
+3:393 phút, 39 giâyIf you read the website, we do offer some kind of example ideas.
+3:443 phút, 44 giâyIn the very beginning of designing this course, we really hope that students could build agents to make your life at Stanford much easier.
+3:533 phút, 53 giâySo you can think about building agents that could read the syllabus and then put the deadlines to your calendar automatically.
+4:004 phútYou can think about course schedule optimizer for next quarter.
+4:044 phút, 4 giâyYou can think about research paper discovery and summarization agent. Campus event aggregator and recommendation system.
+4:124 phút, 12 giâyCoding agent specialized for one specific code base, framework or language, as well as rigorous evaluations around the failures and the artifacts.
+4:264 phút, 26 giâySo a lot of topics you can choose from.
+4:294 phút, 29 giâyOne manual recommendation here that actually turn out to be very important is you should always consider the availability of data,
+4:394 phút, 39 giâyagenetic frameworks, computation, compute, and evaluation.
+4:444 phút, 44 giâyMissing any of them may lead your project to be not successful. Some final recommendations here.
+4:524 phút, 52 giâySo start earlier and work on it every week rather than just rushing in the final week.
+5:005 phútGet your data first.
+5:015 phút, 1 giâyMake sure what kind of application you want to focus on, where you should get the data.
+5:075 phút, 7 giâyWe recommend that you have a very clear, well-defined research question. Novel creative questions are highly recommended.
+5:175 phút, 17 giâyYou probably see that there is one sentence that I bold it here is results should teach us something.
+5:255 phút, 25 giâySo I think you should use this as a guiding principle.
+5:285 phút, 28 giâyWhen you build something, when TAs or myself read it, what are we learning from your project?
+5:355 phút, 35 giâyPresent and visualize your results very well, and more importantly, come talk to us during office hours, and we will be very happy to help.
+5:465 phút, 46 giâyAny quick questions about projects?
+5:485 phút, 48 giâySince the content is very clear now, I'm going to move to the content Today.
+Phân cảnh 2: Why RAG? Grounding answers in evidence
+5:595 phút, 59 giâyWe are going to focus on RAG.
+6:016 phút, 1 giâyI will first start with a motivation for RAG, and then we will go deep into the RAG pipeline.
+6:086 phút, 8 giâyWe will talk about some very detailed building components, such as how you do indexing, how to do retrieval, and agenetic RAG, as well as some failure mode here.
+6:206 phút, 20 giâyLet's get started.
+6:226 phút, 22 giâyThe learning objective, as I wrote here, is by the end of this class, you should
+6:286 phút, 28 giâyknow how the pipeline is built, where it breaks, what to index, and how to index, and how to search it.
+6:366 phút, 36 giâyThis lecture is related to your homework 1.
+6:406 phút, 40 giâyLet's start with one example here that many of you probably recognize.
+6:466 phút, 46 giâyIf you ask an LLM when office hours are least crowded, and I think you will get something
+6:546 phút, 54 giâylike this, where it tells you that, try the Wednesday afternoon sessions. Midweek office hours are usually quietest.
+7:047 phút, 4 giâyAnd it looks fine. It's a guess from the prior knowledge. There's nothing behind it.
+7:107 phút, 10 giâyNow, if you give the same model with the queue log that we have recorded in terms of how many people show up to office hours,
+7:197 phút, 19 giâyit actually read that Tuesday at 4:00 PM had a 14 people waiting and the Thursday at 9:00 only had a three.
+7:277 phút, 27 giâySo it tells you that you should go to Thursday morning office hours with those numbers. The differences here is not about the fluency.
+7:357 phút, 35 giâyI think both answers are fluent here. The difference is actually about the evidence.
+7:407 phút, 40 giâyThe second response here, it actually tells you the actual data together with the modal response.
+7:477 phút, 47 giâySo the answer is something that you can actually check.
+7:527 phút, 52 giâySo the idea behind the RAG or the design principle behind the RAG is that we do not want the models to memorize everything.
+8:008 phútInstead, we want them to think about finding the relevant information just in time at the moment where the model need it.
+8:108 phút, 10 giâyAnd retrieval is actually a mechanism that achieves such goal here. Two things I want you to remember.
+8:188 phút, 18 giâyFirst is that this is a dynamic process, which means that when the facts change, you update the index, not the weights.
+8:278 phút, 27 giâyAnd then it's also very interpretable because the model can point out where the document they fetch the information.
+8:368 phút, 36 giâyAnd this gave you citations, and it means that human, if we want, we can actually go there and verify the answer.
+8:468 phút, 46 giâySo I want to start with a very classic setup.
+8:528 phút, 52 giâyEarlier days, people are working on open-domain question answering.
+Phân cảnh 3: From retriever-reader QA to RAG
+8:568 phút, 56 giâyAnd there are two stage that's very similar to the RAG we are talking about today. If you have a question, come in here.
+9:049 phút, 4 giâyThere is going to be a document retriever that runs over all possible Wikipedia pages and then fetch a handful of articles.
+9:149 phút, 14 giâyAnd then the document reader takes those articles and extract the answer. So here, you can see the particular number here.
+9:239 phút, 23 giâyThe division of labor is actually the whole point here.
+9:279 phút, 27 giâyThe retriever basically narrowed down millions of articles into a few.
+9:329 phút, 32 giâyAnd then the reader does the very fine grained processing on those few candidates.
+9:389 phút, 38 giâyYou need to have both in order to get the task down here.
+9:449 phút, 44 giâySo if you go a little bit deep into the retriever reader framework, so let's just try to formulate them a little bit.
+9:529 phút, 52 giâyYou have a large collection of documents, D here. This could be D1, D2, DN here. N is, in general, very big.
+10:0010 phútIt could be millions of documents. And you do have a question. We want the model to output an answer here, A.
+10:0910 phút, 9 giâySo if you use this formulation, what the retriever does is that it actually tries to retrieve key top ranked passages here.
+10:1810 phút, 18 giâyKey [INAUDIBLE] very small, like 100, 50, or 10.
+10:2310 phút, 23 giâyAnd then your reader is going to read those top passages here and then return you a specific answer.
+10:3110 phút, 31 giâyVery earlier days, the way how we implement retriever is actually a very standard TF-IDF processing.
+10:4010 phút, 40 giâyThis is through a fixed module.
+10:4210 phút, 42 giâyAnd then the reader is actually where a lot of the earlier neural network efforts were about.
+10:4810 phút, 48 giâySo you can have your reader as a neural reading comprehension model.
+10:5210 phút, 52 giâyThis could be trained on SQuAD, which refers to Stanford Question Answering dataset or other type of question answering data sets.
+11:0211 phút, 2 giâyToday, you can also use a zero-shot LLMs, ChatGPT to do this kind of reader function.
+11:0911 phút, 9 giâySo this is the very classic retriever reader framework.
+11:1411 phút, 14 giâyAnd now this comes to our main focus today called the Retrieval Augmented Generation, RAG, here.
+11:2211 phút, 22 giâyLet's just walk through this figure from left to right before I unpack many of the components here.
+11:2911 phút, 29 giâySo let's say we have a specific query x.
+11:3211 phút, 32 giâyThe query x actually goes into what we call a query encoder q(x) here.
+11:3911 phút, 39 giâyThe vector actually runs against the document index with algorithms such as Maximum Inner Product Search, MIPS.
+11:4811 phút, 48 giâyThis is the nonparametric process. And then you got those top K documents.
+11:5411 phút, 54 giâyThe top K documents will then go through this kind of generator p theta here, which is what we call a parametric part.
+12:0212 phút, 2 giâyAnd then we can marginalize over the documents to get the output.
+12:0712 phút, 7 giâySo the important detail here is that this is actually an end-to-end training pipeline.
+12:1312 phút, 13 giâyThe gradient is going to flow back through the generator and to the query encoder.
+12:2012 phút, 20 giâyThe frozen part of this process is actually the document index because it's huge. We are not going to learn them all the time.
+12:2912 phút, 29 giâyThis is also the same model behind the many different tasks.
+12:3312 phút, 33 giâySo if you are curious about the question answering, fact verification, even generating jeopardy-ish questions, I think this is a framework to use.
+12:4312 phút, 43 giâyA lot of follow-up work was also built on top of ideas of RAG.
+12:4912 phút, 49 giâySo this is a very quick intro to RAG.
+12:5512 phút, 55 giâyHaving known that why we need a RAG, I'm now going to go through the detailed process.
+13:0013 phútWhat the retriever does, what the generator does, and then how are we going to train those two components together.
+13:0813 phút, 8 giâySo RAG, you can think about them as two components. As I mentioned there is this retriever.
+13:1513 phút, 15 giâySo basically, you have your context x, and then you want to return the top-K documents for a specific query x.
+13:2513 phút, 25 giâyThe generator is going to write the answer one token at a time giving the query x, and then what you have retrieved so far that's relevant to the current query.
+13:3613 phút, 36 giâySo the high-level idea here can be really decomposed as for my query x, what is the answer y here?
+13:4513 phút, 45 giâyAnd then you can actually decompose them into two components. First, how can we get a z pz give you x.
+13:5213 phút, 52 giâySecond component is once you have x and z, how should we generate y here?
+13:5813 phút, 58 giâySo this is a very high-level process.
+14:0214 phút, 2 giâyOne manual thing here that I do want to mention is the actual process of RAG actually had two variants here.
+14:1114 phút, 11 giâyOne is called a RAG sequence.
+14:1314 phút, 13 giâyThat is, you pick one passage and then you generate the whole answer with it.
+14:1914 phút, 19 giâyRAG token means that every time we are going to reweight the passage at every token
+14:2414 phút, 24 giâyof the answer, so you do not fix a passage for the entire answer generation.
+14:3214 phút, 32 giâyLet's go a little bit deeper here.
+14:3414 phút, 34 giâySo once you have this kind of retriever and generator, we need to train this architecture.
+14:4014 phút, 40 giâyThis is actually done in a joint training fashion, where we jointly train the retriever and generator to really just minimize the negative log-likelihood here.
+14:5114 phút, 51 giâyThis should be very familiar to many of you.
+14:5514 phút, 55 giâyBasically, you have a ground truth answer, and then you have a generated answer. We are going to see whether they match. That's the key idea here.
+15:0215 phút, 2 giâyNow let's go a little bit deeper into how retriever is learned and how to even represent a retriever and generator.
+15:1315 phút, 13 giâySo in the classic RAG fashion, the retriever is a dense passage retriever here, DPR.
+15:2315 phút, 23 giâyWe basically, are going to use two BERT encoders here. BERT was used frequently earlier days.
+15:3115 phút, 31 giâySo basically, what it does is that we are going to pass the passage and question to different BERT encoder here so we get a query encoder.
+15:4315 phút, 43 giâyWe also get a document encoder. And then we look at the inner product of those two vectors.
+15:5115 phút, 51 giâyThis is basically the score we are going to use to rank documents.
+15:5715 phút, 57 giâyThose passage vectors, they can be computed at once and then stored in index. So this often is an offline.
+16:0516 phút, 5 giâySo at query time, we only encode the question and then run this MIPS search to get the top-K.
+16:1416 phút, 14 giâySo basically, the document part is what we can actually process offline.
+16:2016 phút, 20 giâyThen this exponential basically just turns the score into a distribution over different retrieved passages here.
+16:2816 phút, 28 giâyAnd then that's what some on the right slice is about. The generator part.
+16:3516 phút, 35 giâyAgain, this is a design choice. You can actually try different type of setups.
+16:4016 phút, 40 giâyI'm going to use BERT which is an earlier encoder-decoder architecture as an illustration here.
+16:4616 phút, 46 giâyBut you can use any kind of sequence to sequence model here. The input is very simple.
+16:5316 phút, 53 giâyWe basically concatenate the question and then retrieve the pathogen, and then we feed them into the encoder.
+16:5916 phút, 59 giâyAnd then we let the decoder write the answer one token at each time. There is no special architecture for retrieval.
+17:0817 phút, 8 giâyAnd then the retrieve the passage is just an extra text in the context.
+17:1417 phút, 14 giâyAnd this is also why RAG can easily transfer it to modern LLMs, where we do the same thing just with a prompt.
+17:2417 phút, 24 giâySo let's look at some of the RAG performance. Again, this is a little bit more earlier days.
+17:3017 phút, 30 giâyToday, I think model performance on those data sets are much higher.
+17:3617 phút, 36 giâyThere were like two or four data sets that we use frequently.
+17:4117 phút, 41 giâyNatural questions is from Google, TriviaQA, WebQuestions, and Curated Trec here.
+17:4817 phút, 48 giâyYou can see that compared to just simple DPR or the earlier algorithm, RAG-based fashion actually lead to a lot of boost here.
+18:0018 phútWhen you also give the output to humans to let humans read for the answers from RAG
+18:0618 phút, 6 giâyversus from earlier BERT or other systems, which one is better?
+18:1118 phút, 11 giâyAnd you can see that from a factuality or specificity perspective, RAG is really the better most of the time.
+18:2018 phút, 20 giâySo I think it basically points out the key contribution of RAG.
+18:2518 phút, 25 giâyThat is, it literally does better grounding compared to a lot of the systems we have because the retrieved content is really doing the work for us.
+18:3718 phút, 37 giâySo what I just went through is a very classic first RAG paper.
+18:4218 phút, 42 giâyAnd RAG actually has evolved significantly in the last few years.
+18:4918 phút, 49 giâyThe very left side is the naive RAG fashion, where you can see user query, documents.
+18:5518 phút, 55 giâyWe do index, we do retrieval, and then we can query the model to answer it.
+19:0119 phút, 1 giâyYou can also add some kind of components there to make RAG more sophisticated and more powerful.
+19:0819 phút, 8 giâyIn the middle column, you can see that pre retrieval, you can actually do something like query routing or query rerouting-- query expansion.
+19:1919 phút, 19 giâyYou can actually provide a lot of rich context for your query to make it easily processable.
+19:2619 phút, 26 giâyAnd then post the retrieval, you can also do-- maybe you tried a different approach to do the retrieval. So maybe you want to combine them. You want to rerank them.
+19:3419 phút, 34 giâyYou want to summarize them. You want to fuse them together.
+19:3719 phút, 37 giâySo there are a lot of techniques you can actually introduce to make RAG better.
+19:4419 phút, 44 giâyI think more recently, this more modular RAG on the right part actually goes one step further.
+19:5319 phút, 53 giâyIt breaks everything into modules, search, routing, rewrite, rerank, memory, and fusion.
+20:0020 phútAnd then you can compose them into patterns such as retrieve and then read or iterative retrieve and then read.
+20:0920 phút, 9 giâySo this is just what we have today.
+20:1220 phút, 12 giâyI think you can do a lot of design choices on top of those different components.
+20:1820 phút, 18 giâyBefore we move to the specific index, any quick question here?
+Phân cảnh 4: Q&A: do frontier models still need RAG?
+20:2320 phút, 23 giâyFor this library showing that RAG performing better than the other models, when something like that is proposed for the first time, they also think of how much faster or slower it is to get that result?
+20:3320 phút, 33 giâyYeah, great question.
+20:3520 phút, 35 giâyThe question is, in addition to performance comparison, do we have any benchmarking of speed and memory and even cost?
+20:4420 phút, 44 giâySo in later in this lecture, I will mention some of the different components in terms of latency and others when we compare those methods.
+20:5320 phút, 53 giâyI do think this is a very key difference.
+20:5620 phút, 56 giâyThis is why when I was talking about, like, for the document index, this is something we can actually process offline.
+21:0321 phút, 3 giâyWhen we have more of encoders that I'm going to talk about, you will see that some of them you can actually pre-compute them.
+21:1021 phút, 10 giâySome of the other like BERT encoders, you really cannot pre-compute them because you need to put the context and document in the same matrix and then do attention mechanism.
+21:2121 phút, 21 giâySo this is going to be a big consideration as we move along.
+21:2721 phút, 27 giâyWe're using API models like say ChatGPT or more frontier models.
+21:3521 phút, 35 giâyIs that already implemented within them?
+21:3821 phút, 38 giâyOr do we need to add on more extra [INAUDIBLE] instructions within the engine?
+21:4621 phút, 46 giâyYeah.
+21:4721 phút, 47 giâyThe question is, for modern models, are we going to still do RAG explicitly? Or is it already built in with them?
+21:5621 phút, 56 giâySo the answer is RAG as a principle, it can always work even for frontier models.
+22:0422 phút, 4 giâyLet me give you one example.
+22:0522 phút, 5 giâyLet's say you [INAUDIBLE] a company, and the company is for specific financial services.
+22:1022 phút, 10 giâyAll the data, all the specific database are just not public online.
+22:1422 phút, 14 giâySo in that situation, it's really hard for the model to know everything.
+22:1822 phút, 18 giâyThen when you use the model there, you can give them access to certain local database.
+22:2422 phút, 24 giâyIn this way, RAG still applies there, and you can use any kind of frontier models here in this perspective.
+22:3222 phút, 32 giâyI think if it's really just about the general internet search, I think since GPT-4, many of the models already support that.
+22:4022 phút, 40 giâySo if you're asking a question of what's the weather today in [INAUDIBLE], it actually can go fetch some of the existing database and answer you the question.
+22:5322 phút, 53 giâyOK, maybe last question.
+22:5522 phút, 55 giâyI'm wondering the retriever inside RAG, do we still use BERT behind the scenes as a model approach, or we're having better options?
+23:0623 phút, 6 giâyYeah.
+23:0723 phút, 7 giâySo I will go detailed in terms of different approach of how we encode it.
+23:1323 phút, 13 giâySo I use BERT as one example here, but we all know that the field has changed dramatically. BERT now is viewed as very historical.
+23:2223 phút, 22 giâySo we are going to move to more modern methods just in a few slides. OK, I'm going to continue.
+Phân cảnh 5: Indexing: embeddings & chunking strategies
+23:3123 phút, 31 giâyI always love the questions. Now, I want to go one layer deeper. This is actually a technique called indexing.
+23:3923 phút, 39 giâyBasically, when you want to do retrieval, you need to have the unit where you can provide embeddings for the unit.
+23:4623 phút, 46 giâyAnd then how do we make sure that each trunk here carries enough context to be found?
+23:5423 phút, 54 giâySo going back to what makes a good retrieval. So still embedding is very popular.
+24:0124 phút, 1 giâyIf you think about static word examples such as Word2Vec or GloVe, which we covered at CS224N, here you are going to get embedding for each word, for each token.
+24:1524 phút, 15 giâyYou can also get a contextual embedding, such as [INAUDIBLE] BERT. You can also use different architecture here.
+24:2124 phút, 21 giâyBasically, this token representation is going to take care of the context.
+24:2624 phút, 26 giâySo if you have a word, like a bank, in this contextual fashion, you are going to encode the financial connotation versus-- bank on its own may have different meanings.
+24:4124 phút, 41 giâyYou can also use the passage as a unit here. You can do sentence BERT. You can do DPR that I mentioned earlier.
+24:4824 phút, 48 giâyYou can also try different architecture here. Then the unit here is not a word. It's not a token.
+24:5424 phút, 54 giâyIt's actually a segment of text. You can also have multi-modal information here.
+25:0225 phút, 2 giâyFor example, CLIP.
+25:0325 phút, 3 giâyThis actually provides both encodings for text and image tokens.
+25:0925 phút, 9 giâyHere you put a text and image into the shared space.
+25:1425 phút, 14 giâyYou can also go towards multi-modal, where you have both audio, image, and text.
+25:2125 phút, 21 giâySo this is just one specific example. We can also go a bit deeper, graph.
+25:2825 phút, 28 giâyYou can have node to vector, like node2vec.
+25:3125 phút, 31 giâyYou can have different graphic neural network-- graph neural network encoder here, GNN.
+25:3725 phút, 37 giâyAnd then your embedding is going to capture the node information or the relation between different node.
+25:4525 phút, 45 giâyThis page is just to show you that the reason why RAG or a lot of the design principles behind the RAG
+25:5125 phút, 51 giâyare still powerful is because they do apply to a lot of tasks, as we will see in the next 10 minutes.
+26:0126 phút, 1 giâyOne thing that I do want to mention here is that in order to make the retrieval good, in addition to have a good embedding representation per chunk, you also need a similarity metric.
+26:1426 phút, 14 giâyIn general, people just use cosine or inner product here, and the simple approach actually work very well.
+26:2326 phút, 23 giâySo now let's think about the chunking process here. This is a basic unit in retrieval.
+26:2926 phút, 29 giâyAnd you can imagine, if I have a really, really long document, how can I segment them into different pieces?
+26:3726 phút, 37 giâyThe first approach is very simple, let's just do a fixed size segmentation. You can just segment it based on size.
+26:4426 phút, 44 giâyI'm going to have 100 to 500 tokens per segment.
+26:4826 phút, 48 giâyIf the segment is very small, then the vector does not have enough context.
+26:5326 phút, 53 giâyIf the segment is very large, then a vector may carry or average many, many topics. That's also not good.
+27:0227 phút, 2 giâySo we want something in the middle and that in the middle needs to be well configured.
+27:0827 phút, 8 giâyYou may also want to think about that, OK, if I have this segment and that segment, how should I preserve information shared between them?
+27:1727 phút, 17 giâyThis is a technique called overlap.
+27:1927 phút, 19 giâyIn general, we are going to have 10% to 20% of the tokens overlap, so those two intervals will have some overlap with each other.
+27:2927 phút, 29 giâyIn this way, we can actually preserve some of the context or sentence boundary information.
+27:3627 phút, 36 giâyBeyond that, you can also do some kind of semantic segmentation, where you can just be like, I'm going to just use this one sentence as one unit or this one paragraph as one unit.
+27:4727 phút, 47 giâyThose are different design choices.
+27:5027 phút, 50 giâyBeyond that, you can also do something even more sophisticated.
+27:5427 phút, 54 giâyFor example, people do this context-enriched chunking, where each segment actually carry additional metadata
+28:0228 phút, 2 giâyor summaries from this particular segment. Today, you can also get our LLMs to help.
+28:1028 phút, 10 giâyThis is what we call AI-driven dynamic trunking. You can use LLMs to detect natural break points.
+28:1828 phút, 18 giâySo in this way, you get something that's very, very semantically meaningful.
+28:2428 phút, 24 giâyLet me show you one example here just to see how it really works. Let's say you are curious about the grading and the deadline.
+28:3328 phút, 33 giâyAnd then on my screen, this is the example. Grading the project milestone is due week 6. This is actually raw information.
+28:4028 phút, 40 giâyCheck out our website for correct information.
+28:4328 phút, 43 giâySo if you are going to only do fixed-size trunking, this is actually what you have.
+28:4728 phút, 47 giâyYou will just have these different segments of the original document.
+28:5328 phút, 53 giâyIf you do fixed-size with overlap, you will see that some of those information are actually overlap with each other.
+29:0129 phút, 1 giâyThis is a low-level representation behind the scene.
+29:0429 phút, 4 giâyAnd then if you want to do semantic segmentation just based on headings of our website, then you get the entire block here.
+29:1329 phút, 13 giâySo this example is just to illustrate that different segmentation technique actually matters when it comes to this very low-level representation for your retrieval unit.
+29:2429 phút, 24 giâyIf you are paying attention to the field, actually one of the widely used technique today is called contextual retrieval.
+Phân cảnh 6: Contextual retrieval & late chunking
+29:3529 phút, 35 giâySo if you read this query, what was the revenue growth for ACME Corp in Q2 2023?
+29:4329 phút, 43 giâyAnd this is actually the perfect segment we are going to find from the corpus.
+29:4729 phút, 47 giâyBut if you read this result, this is actually not a very intuitive because which company-- is this the company here?
+29:5729 phút, 57 giâyWhich quarter are we talking about? This segment does not really carry much information.
+30:0430 phút, 4 giâyOur query actually asks for this specific company, specific culture, specific year, and all of those information are just not there in my retrieve the content here.
+30:1530 phút, 15 giâySo how about we can actually have a mechanism to put those words back.
+30:2030 phút, 20 giâySo on the right, what if the retrieve the segment for me is actually those words highlighted in yellow here and then followed by the original segment content?
+30:3130 phút, 31 giâyIf we can have this, now we have both the company and the timing information in the text.
+30:3830 phút, 38 giâyAnd then my vector index or my keyword index can now just match with each other. So if we could have this, that's amazing.
+30:4730 phút, 47 giâyHow can we achieve that? This is a technique proposed by Anthropic.
+30:5430 phút, 54 giâySo basically, for each segment, we are going to run a prompt over the whole document
+31:0131 phút, 1 giâyand get back around 50 to 100 tokens of the context and then prepend it to the segment themselves.
+31:1131 phút, 11 giâyAnd then we can index this contextualized segment twice.
+31:1531 phút, 15 giâyFirst time we'll just run them through an embedding model, where we can get their vector representation.
+31:2231 phút, 22 giâyThe other is that we are going to put it into a BM25 here to get their sparse index.
+31:3031 phút, 30 giâyProbably, you noticed that we actually did it twice. Why do we need both of them?
+31:3531 phút, 35 giâyIn practice, we actually want to use both because embeddings, in general, give us semantic meaning match.
+31:4231 phút, 42 giâyHowever, TF-IDF/BM25, despite being a very classic traditional metric, they are actually very, very powerful.
+31:5231 phút, 52 giâyThey can help us with exact numbers.
+31:5531 phút, 55 giâyAnd then you can just take the best of both worlds and then merge them.
+32:0032 phútOne thing I do want to mention, as you can imagine, that is, if you are going to give a prompt
+32:0932 phút, 9 giâyand then to add this additional context, then you basically need to pay a cost per search per segment.
+32:1732 phút, 17 giâyAnd then this is actually something quite expensive just to think about. Now comes to the exciting moment.
+32:2732 phút, 27 giâyHow do you really achieve this kind of context? Well, you write a prompt. And this is actually what it will look like.
+32:3532 phút, 35 giâyYou basically tell the model that here is the trunk we want to situate within the whole document.
+32:4232 phút, 42 giâyPlease give a short sufficient context to situate this trunk with the overall document. So you basically write a prompt.
+32:5032 phút, 50 giâyAnd then the LLM actually scan the entire documents, give you a summary of the context. Nothing sophisticated is here.
+32:5932 phút, 59 giâyAnd I think now you really leverage the overall context. And then you also have the specific segment. You combine both of them.
+33:0733 phút, 7 giâyNow, we are good.
+33:1133 phút, 11 giâyCompared to a lot of the classic approach, researchers show that contextual embeddings actually reduce retrieve failure rate.
+33:2233 phút, 22 giâySo this metric, I'm going to mention it in a few slides later, but they quantify this failed retrieval at 20.
+33:3133 phút, 31 giâyThat is, if you look at the top 20 results, how many of them fail?
+33:3733 phút, 37 giâyAnd then you can see that compared to embedding, contextual embedding, actually drop the error rate from 5.7 to 3.7.
+33:4733 phút, 47 giâyAnd then this is a combination, the hybrid approach. It also drops from 5 to 2.9.
+33:5433 phút, 54 giâySo it's actually pretty useful.
+33:5933 phút, 59 giâyAnd also, I think you already noticed that having both embedding, like, [INAUDIBLE] embeddings
+34:0734 phút, 7 giâyand also BM25, the combination of them actually give us much better performance.
+34:1334 phút, 13 giâySo this is about a more of modern approach of doing retrieval.
+34:1934 phút, 19 giâyThe last thing that I, or maybe not the last, one of the last thing I'm going to mention here is this technique called the late chunking here.
+34:2934 phút, 29 giâySo let's just look at the picture.
+34:3134 phút, 31 giâyThe naive segmentation I talked so far is that you have a long document. And then we segment them into different components.
+34:3934 phút, 39 giâyAnd then for each component, we are going to get their embeddings. And that's going to be the unit we use for retrieval.
+34:4634 phút, 46 giâySo late chunking was asking, well, if you do this segmentation, you really lose the idea of the entire document?
+34:5534 phút, 55 giâyBecause if you take each of them separately, you only get to see the information there.
+35:0035 phútHow can we actually get to know some kind of document level semantics?
+35:0535 phút, 5 giâySo then you can do this late chunking, where later literally means that we do the segmentation later in the process.
+35:1335 phút, 13 giâyWe got the LLM document. And we are going to pass it to any embedding model. And then you already get a rich embedding information.
+35:2335 phút, 23 giâyAnd then on top of that, we are going to do segmentation.
+35:2635 phút, 26 giâyIn this way, the segments actually carry some document level information.
+35:3235 phút, 32 giâySo this is why you get a richer information from this kind of segmentation.
+35:3835 phút, 38 giâyJust to quickly show you, I think if you look at the naive versus late chunking here,
+35:4535 phút, 45 giâyyou definitely see much better performance from this kind of document-level enrichment.
+35:5235 phút, 52 giâyOne thing that I'm going to point out is if you notice this trend here,
+35:5935 phút, 59 giâyso the improvement from late trunking is actually the largest when your chunk size is small.
+36:0736 phút, 7 giâyThis makes sense because if the size, the segment size is already very big, then this late trunking is not going to add a lot of information.
+36:1736 phút, 17 giâyIf the size is very small, then this embedding from the document is going to bring in a lot of value.
+36:2436 phút, 24 giâySo this is something to think about from a practical perspective. Now let's go a step further.
+Phân cảnh 7: Hierarchical & graph RAG: RAPTOR, GraphRAG
+36:3236 phút, 32 giâyThis is actually a very interesting topic, even just for a very specific component called indexing.
+36:4036 phút, 40 giâyWell, we all learned data structures or algorithms. So far it's very sequential. We just cut them into smaller pieces.
+36:4836 phút, 48 giâyWhat if we can actually make them more hierarchical, tree-based? We can leverage very nice properties of structures.
+36:5836 phút, 58 giâySo this is actually a research from Stanford called the RAPTOR here.
+37:0337 phút, 3 giâyBasically, what we are going to do is that for questions whose answer is spread across the document, a single segment may not be very helpful.
+37:1437 phút, 14 giâySo how about we actually take a hierarchical approach here? We can build a tree, bottom-up. First, we will embed each segment.
+37:2337 phút, 23 giâyAnd then we can cluster them. We summarize them.
+37:2637 phút, 26 giâyAnd we can then just embed the summaries and repeat until we have a root, like a tree here.
+37:3537 phút, 35 giâyAnd then at the query time, we just retrieve across all levels. And a detailed question may match the leaf node.
+37:4337 phút, 43 giâyAnd then a higher level thematic semantical question will match summary node that's one layer up.
+37:5437 phút, 54 giâyIf you read a specific example here. Let's see for Cinderella. We have two questions. What is the central theme of the story?
+38:0238 phút, 2 giâyAnd how did she find a happy ending?
+38:0538 phút, 5 giâySo if you read these arrows here, DPR, you can see that it only retrieves those specific leaf node here.
+38:1338 phút, 13 giâyBut then in the RPATOR example, it actually-- the boxes we highlighted actually
+38:1938 phút, 19 giâyfind those higher level box to represent the information, especially for the second question, how did she find the happy ending?
+38:2738 phút, 27 giâyI think you need to figure out who is she, what is the happy ending, et cetera. So that requires multiple layers of semantic processing.
+38:3838 phút, 38 giâyIf you follow this kind of data structure, we now talk about sequence. We talk about tree.
+38:4538 phút, 45 giâyLet's go a step further into graph.
+38:4838 phút, 48 giâySo you can also think about how to really make sure that we really leverage this high-level information,
+38:5638 phút, 56 giâysince some questions are not about one specific paragraph or even not one document.
+39:0439 phút, 4 giâyThey need to be synthesized across many documents. No specific trunk or segment will give you that answer.
+39:1239 phút, 12 giâySo then what if we can actually build a knowledge graph first?
+39:1739 phút, 17 giâyAt indexing time, we just segment the documents, ask LLMs to get all the entities and then the relationship between them.
+39:2539 phút, 25 giâyWe can then connect them into a graph.
+39:2739 phút, 27 giâySo now you can actually do graph clustering, different community detection algorithm here.
+39:3339 phút, 33 giâyAt query time, we do not search segments.
+39:3839 phút, 38 giâyWe are going to ask each community, each cluster summary to answer the question and then merge those partial answers into a global answer.
+39:4739 phút, 47 giâySo this is actually how you could do graph rank. To summarize, this is the last page here.
+39:5639 phút, 56 giâyIn terms of graph rank, I think, the reason why this is powerful is because you can really index across rich modalities.
+40:0540 phút, 5 giâyNot only text, image, you can even apply that to biology structures,
+40:1240 phút, 12 giâymolecules, social network, citation network, knowledge graph.
+40:1740 phút, 17 giâySo this is why the design principle behind the RAG can be really, really generalizable.
+40:2440 phút, 24 giâyOK, I think there was a question. Yeah.
+Phân cảnh 8: Q&A: GraphRAG & compounding errors
+40:2740 phút, 27 giâySo with these more complex structures, where we're not actually comparing against every chunk,
+40:3440 phút, 34 giâydoes it get harder to answer some questions that are really specific because it's not actually looking at the level that actually is encoding the information?
+40:4240 phút, 42 giâyDoes that makes sense? Yeah.
+40:4340 phút, 43 giâySo the question is about why we need this very sophisticated segmentation approach.
+40:5040 phút, 50 giâyThe reason is that if you think about the very earlier chunky segmentation, they are very localized.
+40:5840 phút, 58 giâyThey do not take care of the broader document information. This is why we want a contextual retrieval.
+41:0441 phút, 4 giâyAnd then sometimes, you may also need to know multiple segments in order to derive the answer.
+41:1241 phút, 12 giâyThis is why we need to put them into a tree structure so that we can get some higher level.
+41:1841 phút, 18 giâyGraph means that maybe it's not even within the same document.
+41:2241 phút, 22 giâyYou probably need like 10 documents to figure out how the public perceive a specific topic.
+41:2841 phút, 28 giâyFor question like that, you want to really look over many different documents. It's more from a community perspective.
+41:3541 phút, 35 giâyThis is why you want to actually maybe segments them based on some kind of themes, topics, and then do this kind of question-answering with that.
+41:4541 phút, 45 giâySo as we go more and more sophisticated, it's actually designed to answer more higher level questions rather than exact answer match.
+41:5641 phút, 56 giâyHowever, you can imagine, going back to some of the earlier questions, different chunking algorithm also carry with cost.
+42:0342 phút, 3 giâyThis is why today, if you think about the commercial or a lot of the large scale QA systems,
+42:1142 phút, 11 giâythey still prefer some of the earlier techniques that I mentioned, since it's very fast. It covers majority of the questions we have.
+42:2042 phút, 20 giâyYes?
+42:2142 phút, 21 giâyDuring the query time, how do you choose which [INAUDIBLE] need to take into the question, or are all of the [INAUDIBLE]?
+42:2942 phút, 29 giâyYeah.
+42:2942 phút, 29 giâySo this is, again, think about it from-- the question is, how do we choose which community to focus?
+42:3642 phút, 36 giâyAgain, this is going to be a design choice. You can define a relevant score here.
+42:4242 phút, 42 giâyIf my question is which sport should I look at this weekend, or which game should I look at?
+42:4842 phút, 48 giâyAnd then you may want to fetch those clusters that talk about the sports, talk about games, et cetera.
+42:5542 phút, 55 giâySo you can define some kind of relevancy estimation and use that.
+42:5942 phút, 59 giâyAnd then instead of only looking at the one cluster output, you can actually aggregate partial answers from multiple clusters to answer your question.
+43:0943 phút, 9 giây[INAUDIBLE] retrieval, you need to use L1 to append the context. So here, how important is the quality of the LLM?
+43:1843 phút, 18 giâySo if you're using a very cheap LLM, does that affect the quality a lot? Yeah.
+43:2443 phút, 24 giâyThe question is, is a choice of LLM sensitive to the setup here? And how should we think about that?
+43:3243 phút, 32 giâySo the LLM definitely needs to be somewhat capable, but it does not need to be state of art.
+43:3843 phút, 38 giâyYou are going to do a parental analysis in terms of the accuracy of the retrieval, the quality of the retrieval, and then the cost of LLMs or the speed of LLMs.
+43:4843 phút, 48 giâyAnd then you make a design choice based on that.
+43:5143 phút, 51 giâyIn general, the LLM people use here are quite, I would say small, capable, rather than a very large commercial API based models.
+44:0144 phút, 1 giâyYes?
+44:0244 phút, 2 giâySo I'm wondering, is there an office where it goes back to the original source ground truth?
+44:1144 phút, 11 giâyBecause I imagine, like during the whole processing, there might be errors, and errors would be magnified throughout the whole process.
+44:2144 phút, 21 giâyIs there a way to tell [INAUDIBLE] actually is the right thing? Yeah, great question.
+44:2644 phút, 26 giâySo the question is that if you think about a RAG, the design pattern may suffer from compound errors, where the error may cascade along the pipeline.
+44:3644 phút, 36 giâyAnd then if we made a wrong, let's say, retrieval in the first place, there's no way you are going to get a good answer in the end.
+44:4344 phút, 43 giâySo this is actually one of the limitations of the RAG approach.
+44:4744 phút, 47 giâyAs we move more towards agenetic RAG, we will add some additional components, such as self-reflection or critique,
+44:5644 phút, 56 giâyet cetera So we'll add some additional components to make sure we do not suffer from that. But in practice, this is still a concern.
+45:0445 phút, 4 giâyOK, I will continue. So we now finish chunking, which is a very exciting topic actually.
+45:1345 phút, 13 giâyNow, we are going to a little bit higher level to the vector search here.
+Phân cảnh 9: Vector search: ANN & HNSW
+45:1845 phút, 18 giâySo if you think about the top-K selection for RAG, you are provided with a query vector, and you want to get the top-K segments.
+45:2845 phút, 28 giâyYou can definitely do an exact search.
+45:3045 phút, 30 giâyThis is going to be a very brute force process, where if you have N documents and then d dimension, your complexity is all O Nd here.
+45:4145 phút, 41 giâyN is, in general, I don't know, millions of records.
+45:4545 phút, 45 giâySo it's going to be very, very expensive if you do exact search. Again, you can actually use approximate algorithm here.
+45:5545 phút, 55 giâyPeople use Approximate Nearest Neighbor like ANN here. You treat a little bit record with a lot of speed.
+46:0246 phút, 2 giâySo we do not need to search everything. We only need to search for a small region.
+46:0946 phút, 9 giâyDifferent techniques have been proposed, such as IVF here.
+46:1346 phút, 13 giâyYou basically cluster the index, and you only do search probe in a nearest neighbor region.
+46:2146 phút, 21 giâyYou can also do quantization here. You can compress each vector into a quantized version.
+46:2846 phút, 28 giâySo it's going to be a much shorter code. You reduce the dimension of d here.
+46:3346 phút, 33 giâyOne approach I'm going to show you here is called HNSW, Hierarchical Navigable Small World.
+46:4246 phút, 42 giâyThis is actually one of the widely used approach.
+46:4546 phút, 45 giâyI will share the high-level idea here, but I'm happy to talk about the details.
+46:5046 phút, 50 giâySo what this does is that since it's really hard to do exact search, what if we arrange the information at different layers?
+47:0147 phút, 1 giâySo different layers.
+47:0347 phút, 3 giâyFirst, all vectors we have will be in layer 0, so they are all at the bottom.
+47:0847 phút, 8 giâyAs you move a little bit higher level, you have fewer and fewer samples.
+47:1447 phút, 14 giâySo when we do search, we actually search from the top here. And then you can greet the hope towards the query.
+47:2247 phút, 22 giâyIf you cannot find the answer, let's see, at layer 2, you go to layer 1. If you cannot find the answer here, you go to layer 0.
+47:2947 phút, 29 giâyAnd at each layer, you are just doing a nearest neighbor search.
+47:3347 phút, 33 giâySo this hierarchical representation enable us to do very fast.
+47:3847 phút, 38 giâyI think here like all N hops here log N, sorry. This is the HNSW.
+47:4647 phút, 46 giâyIf you are curious, OK, how is this actually constructed? I recommend that you read the algorithm yourself.
+47:5447 phút, 54 giâyIt's actually a very interesting random algorithm here.
+47:5847 phút, 58 giâyYou basically insert a vector at each time, and then you pick its top layer at random.
+48:0448 phút, 4 giâyMost node will stay at layer 0, and then few node will reach the top.
+48:0948 phút, 9 giâyAnd then you basically link it at each layer, the nearest neighbors and then the heuristic link across to another cluster
+48:1848 phút, 18 giâyso that the gradient walk across those different layers can happen.
+48:2248 phút, 22 giâyAnd then you do not trap a specific node in a specific layer. So you can basically construct a layered representation.
+48:2948 phút, 29 giâyAnd then when you do the search, you go from the top layer to middle layer to the bottom layer.
+48:3648 phút, 36 giâySo this actually concludes our indexing. This is, again, a very specific component behind the RAG.
+Phân cảnh 10: BM25 vs. dense retrieval (DPR)
+48:4548 phút, 45 giâyAnd then I'm now going to go towards retrieval.
+48:4948 phút, 49 giâyThis is actually a component that answers a lot of the questions about why we need a DPR.
+48:5648 phút, 56 giâyDo we still need a BERT? What are some kind of other choices here? So first, let's talk about different type of retrievers.
+49:0549 phút, 5 giâyI already mentioned those terms. You already see DPR. You can do sentence vectors.
+49:1149 phút, 11 giâyYou can also do word-overlap, BM25. You can use neural systems. You can use LLMs.
+49:1849 phút, 18 giâyThose are just like a different type of retrievers we can have. So let's look at the BM25.
+49:2649 phút, 26 giâyThis is, again, the most widely used approach. Very, very classic.
+49:3149 phút, 31 giâyIt's from 1990s, and it's still the baseline that every retriever paper reports today.
+49:3849 phút, 38 giâyI'm going to show you the results. This is literally a TF-IDF-ish setup. So nothing is very sophisticated here.
+49:4849 phút, 48 giâyWe are just going to go through this one-by-one.
+49:5149 phút, 51 giâySo if you read this kind of score, BM25 score here, it's literally two components.
+49:5849 phút, 58 giâyYou have IDF, you have the TF here.
+50:0350 phút, 3 giâySo f qi D refers to how often a specific word in the query qi occurs in the document.
+50:1150 phút, 11 giâyAnd then you do some kind of normalization here.
+50:1450 phút, 14 giâyAnd then IDF is going to look at how nqi here refers to the docs that contain qi.
+50:2250 phút, 22 giâySo basically, the second piece is just like a term frequency with some kind of length normalization here.
+50:3050 phút, 30 giâyAnd then with those two terms, we just get to the BM25.
+50:3750 phút, 37 giâyI'm not going to go deep into those different parameter choices here. There are different variants of this.
+50:4450 phút, 44 giâyThe good thing about BM25 is that there is no training, no vector, and it's very hard to beat on exact term representation.
+50:5550 phút, 55 giâySo I want to provide you some kind of intuitions because if you look at this, it definitely feels like, OK, this is so complicated.
+51:0451 phút, 4 giâyHow did they come up with qi here? What exactly is doing with this kind of IDF?
+51:1051 phút, 10 giâySo instead walk you through with the terms, let's look at some intuitions behind this. So IDF, let's just take them as a whole.
+51:1951 phút, 19 giâyIf you read the left side, so the x-axis is a document frequency. That is how often a term occurs in document.
+51:2851 phút, 28 giâyAnd then the y-axis, we plot the IDF score. So as you can see, BM25 here, this line.
+51:3851 phút, 38 giâyIt definitely has two shapes.
+51:4351 phút, 43 giâySo when it is less than 50% of the document, the term has a positive value.
+51:5051 phút, 50 giâyWhen a term occurs, more than half of the documents it actually receive a negative value. So this is actually what we want.
+51:5751 phút, 57 giâyWe want to find the things that's very unique to the query. So this is the intuition behind IDF score here.
+52:0552 phút, 5 giâyThe term frequency.
+52:0652 phút, 6 giâyIn the earlier thing, you see this big box here refers to term frequency. It has some kind of normalization with k1 here.
+52:1652 phút, 16 giâySo let's just look at what k1 is doing.
+52:1852 phút, 18 giâyIf k1 is very small, like 0.5 here, so that's the bottom line, versus k1 is 5,
+52:2552 phút, 25 giâywhich is the top line, this literally tells us about the term frequency saturation.
+52:3252 phút, 32 giâyYou can see that each term actually starts at 1 here for a single mission.
+52:3852 phút, 38 giâyAnd then a higher k1 one will give more credits for repeats before it flattens.
+52:4552 phút, 45 giâySmall k1 here is nearly binary, so the word is there or it is not. So if you look at this, it converge very earlier.
+52:5452 phút, 54 giâyIt basically quantify is the word there or it did not. So IDF decides which words matters.
+53:0153 phút, 1 giâyAnd then the saturation actually stops any word from being dominating in the output.
+53:0853 phút, 8 giâySo this is just a very classic, as I mentioned, a very fast approach to process information.
+53:1753 phút, 17 giâyNow, if we go to this DPR stage, Dense Passage Retrieval here.
+53:2253 phút, 22 giâyIn the offline, what we do is that for different passages, we pass them through an encoder.
+53:2853 phút, 28 giâyThis could be BERT or Roberta or other type of architecture here. You get different vectors.
+53:3553 phút, 35 giâyYou store them into your vector index.
+53:3953 phút, 39 giâyDuring the online fashion, whenever we get a query, we pass it to a query encoder. And then we can do the dot product.
+53:4753 phút, 47 giâyAnd then you do the top K here. So this is a neural approach.
+53:5253 phút, 52 giâyOne thing I do want to mention is that the passage encoder and the query encoder, they are two separate BERT's here.
+54:0054 phútA quiz you need to answer yourself is which side is expensive? Is it this one or is this one?
+54:0754 phút, 7 giâyWhen it's done offline, when it's done online.
+54:1154 phút, 11 giâyOne minor thing that I do want to mention is that if you want to go deep, you can also see how we train DPR here.
+54:2054 phút, 20 giâySo what we do is that once you get the representation from the question encoder, the passage encoder, we do an inner product similarity here.
+54:3054 phút, 30 giâyAnd then you can just pass them into a normalization here. So the loss function here is what we call a contrastive loss.
+54:3954 phút, 39 giâyThat is, the negative log softmax of the positive retrievals against the negatives.
+54:4554 phút, 45 giâySo that's referred as the p plus here versus p minus. So think about the idea.
+54:5254 phút, 52 giâyThe idea is that we want to promote those correct search to be closer.
+54:5954 phút, 59 giâyAnd then we want to penalize those incorrect or less relevant search.
+55:0555 phút, 5 giâySo one of the key design question here is, where do the negatives come from?
+55:1155 phút, 11 giâyI think you can use the other passages in the same batch since you do batch processing, which-- this
+55:1855 phút, 18 giâyis what we call in-batch negative, or you can use BM25 hard negatives.
+55:2455 phút, 24 giâyThat is, the passage that matches the questions words but do not contain the answer. So you give it a really hard negative here.
+55:3355 phút, 33 giâyAnd those hard negatives are what teach the model to go beyond just word overlap.
+55:3955 phút, 39 giâySo you can see that the right line here, this shows how the gradient updates both encoders.
+Phân cảnh 11: Retrieval metrics & hybrid search
+55:4655 phút, 46 giâySo this is the architecture behind the DPR. I'm going to show you more equations.
+55:5255 phút, 52 giâyBut they literally means how we do the evaluation, since some people may get confused as we have so many, many different metrics whenever it comes to RAG.
+56:0456 phút, 4 giâyLet's start with a very simple one, hit@k.
+56:0856 phút, 8 giâyAgain, as the name mentions, it basically means that if I look at the top key positions, is that content relevant or not?
+56:1756 phút, 17 giâySo you basically use this index function and then look at whether the passage is relevant or not.
+56:2656 phút, 26 giâyAnd then you do a normalization. So this is very straightforward, hit@k.
+56:3056 phút, 30 giâyFailed@k. Again, same. You just look at, is this relevant?
+56:3856 phút, 38 giâyOr is this not? This is the metric we mentioned earlier for context retrieval. And it basically complements hit@k here.
+56:4656 phút, 46 giâyA much more common metric, but look a little bit scary, but let's unpack them.
+56:5756 phút, 57 giâySo this is called the NDCG@k.
+57:0057 phútAnd then in order to understand this, let's look at the DCG here.
+57:0657 phút, 6 giâyIt basically means that for the current list, if I look at the top K passages, this is relevance.
+57:1457 phút, 14 giâyAnd then you basically discount them by their rank position.
+57:1857 phút, 18 giâySo you basically get how relevant they are with regard to their ranking.
+57:2357 phút, 23 giâySo this gives you a more accurate description of the relevance.
+57:2857 phút, 28 giâyAnd then since you have ground truth, the IDCG here refers to, if you look at your ground truth
+57:3457 phút, 34 giâyretrieval and then give them the relevant score and ranking, what is the ideal situation? And then you do a normalization here to refer to the outcome.
+57:4457 phút, 44 giâySo again, NASA is really new. We are just trying to walk through the metrics here.
+57:5257 phút, 52 giâyI have two more metrics before we finish. So the next one is called a MRR here.
+57:5957 phút, 59 giâyThis is also a widely used metric.
+58:0258 phút, 2 giâySo you literally just going to look at the rank of the specific first relevant query, and then where is the rank.
+58:1058 phút, 10 giâyAnd then you do the average across all queries. Recalk@k is also intuitive.
+58:1758 phút, 17 giâyIf you look at the top retrieved content, did we find those in the top K. And then across all the relevant passage we have for that query.
+58:2958 phút, 29 giâySo this is a lot of the metrics. You may encounter some of those in your implementation.
+58:3658 phút, 36 giâyWith those contexts, now let's look at the results. So DPR is also a very powerful technique.
+58:4558 phút, 45 giâyWhen researchers compared with BM25, you can see that it actually outperforms 4 out of 5 data sets.
+58:5458 phút, 54 giâyThis is the met-- I think-- yes, so here the contrastive loss is actually trained with two parts.
+59:0359 phút, 3 giâyThe in impact negative, as I mentioned, as well as BM25 hard negatives. So this is a trained DPR.
+59:1059 phút, 10 giâyAnd you can see the results compared to BM25 and then the combination of both of them.
+59:1859 phút, 18 giâySo single here refers to training the DPR only using individual data set.
+59:2459 phút, 24 giâyAnd then multi means that you are going to combine different data sets to train the DPR. Two more interesting things that I want to highlight.
+59:3359 phút, 33 giâySo on this figure, you can see that the top K accuracy, how it evolve over different training sites here.
+59:4359 phút, 43 giâyIt turns out that only 1,000 annotated pairs. You can actually train a DPR much better than BM25 here.
+59:5359 phút, 53 giâyAnd then, again, more training examples help. So you see this higher line here.
+59:5959 phút, 59 giâyWith no extra pre-training, DPR with 1,000 or 2000 ORQA pairs
+1:00:081 tiếng, 8 giâyactually beats like a REALM, which is a earlier system from Google that trains the entire pipeline end-to-end.
+1:00:151 tiếng, 15 giâySo this is indeed a very, very powerful technique.
+1:00:181 tiếng, 18 giâySo last thing that I want to mention here related to this kind of retrieval.
+1:00:261 tiếng, 26 giâyThe two approach that I mentioned to you so far, BM25.
+1:00:321 tiếng, 32 giâyThey cannot handle semantic paraphrase-ish scenarios.
+1:00:371 tiếng, 37 giâyAnd then DPR, they will miss very exact match, such as specific code numbers, product IDs, et cetera.
+1:00:471 tiếng, 47 giâyThe reality is that we want to take the best of both worlds. So what if we can do a hybrid search.
+1:00:541 tiếng, 54 giâyWe can run both retrievers and then fuse them through their rank list.
+1:01:011 tiếng, 1 phút, 1 giâyAnd then one technique that you will come across is called the reciprocal rank function.
+1:01:081 tiếng, 1 phút, 8 giâyIt gives you an approach to merge positions instead of raw scores because the score of ranking actually cannot be combined easily.
+1:01:171 tiếng, 1 phút, 17 giâySo we are going to think about how to merge positions here.
+1:01:221 tiếng, 1 phút, 22 giâySo again, this approach, know per corpus tuning and works with any number of retrievers.
+1:01:301 tiếng, 1 phút, 30 giâyI'll stop here in case there are any questions.
+1:01:341 tiếng, 1 phút, 34 giâyIn this slide that you showed where you're doing a dot product between the query vector and the position vectors to retrieve the top K passages, what is the result?
+1:01:441 tiếng, 1 phút, 44 giâyIs it the index of those passages? Yeah.
+1:01:471 tiếng, 1 phút, 47 giâySo usually, you look at the index of those passages, but use the index to get their actual embeddings.
+1:01:551 tiếng, 1 phút, 55 giâyA lot of the embeddings for each segments, passage are already processed offline.
+1:02:001 tiếng, 2 phútSo you use the index to get their embeddings and then do the inner product there.
+1:02:041 tiếng, 2 phút, 4 giâyAny other questions here?
+1:02:101 tiếng, 2 phút, 10 giâyI think those are a lot of the metrics, but they literally are more from an illustrative perspective.
+1:02:151 tiếng, 2 phút, 15 giâySo you can use them to understand tables and results.
+1:02:201 tiếng, 2 phút, 20 giâyIf there is no more question, I'm going to go a little bit deeper here in terms of encoder.
+1:02:281 tiếng, 2 phút, 28 giâySo this lecture literally contains everything you need to know about the retrieval. So it really contains many, many different components.
+Phân cảnh 12: Bi-encoders, cross-encoders & ColBERT
+1:02:381 tiếng, 2 phút, 38 giâySo I would really divide a lot of the representation process into two parts.
+1:02:451 tiếng, 2 phút, 45 giâyFirst, you can have what we call a bi-encorder. You query and passage. They are encoded separately.
+1:02:531 tiếng, 2 phút, 53 giâyYou can also think about what if we could have a cross-encoder?
+1:02:571 tiếng, 2 phút, 57 giâyThat is, instead of these two separate encoders for my query, for my passage, I'm going to do this cross-encoder.
+1:03:051 tiếng, 3 phút, 5 giâyThe query and passage go through the model together and we do full attention across both, and then we use the results to do some further processing.
+1:03:161 tiếng, 3 phút, 16 giâySimilarly to late trunking, we also have late interaction here. And this page is actually very important.
+1:03:231 tiếng, 3 phút, 23 giâySo I want to decompose it a little bit.
+1:03:261 tiếng, 3 phút, 26 giâySo the very left side, this is you have a query, you have a document. You do information processing of them separately.
+1:03:341 tiếng, 3 phút, 34 giâyAnd then you look at their inner product. Now, think about what may go wrong in the process.
+1:03:411 tiếng, 3 phút, 41 giâySecond is that I'm going to maintain a big matrix here, query and document. And then I process everything together.
+1:03:501 tiếng, 3 phút, 50 giâyThird is that what if I just concatenate the query and document together, pass it through a transformer or any network, and do it together?
+1:04:001 tiếng, 4 phútThe last one is I pass the query through a network-- I pass the document through a network,
+1:04:071 tiếng, 4 phút, 7 giâyand then I do some inner product there in an interesting way, and then I got an output.
+1:04:151 tiếng, 4 phút, 15 giâySo now think about what are the pros and cons of each setup? Anyone want to give it a try?
+1:04:231 tiếng, 4 phút, 23 giâyYes. [INAUDIBLE] small cluster lost.
+1:04:301 tiếng, 4 phút, 30 giâyAlso, you lost your source for the-- but it doesn't care about the [INAUDIBLE] the sequence.
+1:04:371 tiếng, 4 phút, 37 giây[INAUDIBLE]
+1:04:381 tiếng, 4 phút, 38 giâyis more complex.
+1:04:431 tiếng, 4 phút, 43 giâyIt take more time for each query [INAUDIBLE], especially for [INAUDIBLE].
+1:04:501 tiếng, 4 phút, 50 giâyYeah. That's a beautiful answer.
+1:04:581 tiếng, 4 phút, 58 giâySo just to repeat. So the left side is actually very fast.
+1:05:021 tiếng, 5 phút, 2 giâyActually, the most complicated one is probability of B and C here, especially for C, since you need to put the document and the query together in the same matrix.
+1:05:121 tiếng, 5 phút, 12 giâyAnd then D is actually somewhere in the middle.
+1:05:151 tiếng, 5 phút, 15 giâyOne thing you do need to remember is that documents, we have a lot of documents.
+1:05:201 tiếng, 5 phút, 20 giâySo documents and representations in general, if we can process them offline, we prefer that. So you also need to think about decoupling of them.
+1:05:281 tiếng, 5 phút, 28 giâySo the fashion we have in C, you really cannot pre-compute many of them in advance, versus D and A, you can actually easily just get this blue part pre-processed.
+1:05:421 tiếng, 5 phút, 42 giâyAnd then later you just do a query at inference time and then their product calculation there.
+1:05:491 tiếng, 5 phút, 49 giâySo this is actually the key difference here.
+1:05:521 tiếng, 5 phút, 52 giâyThe later interaction I'm going to mention for this cobalt here refers to that we are going to keep one vector per token, and we will encode the query and the passage still independently.
+1:06:051 tiếng, 6 phút, 5 giâyBut then we do an interaction only at the scoring time. And then this is actually what we call a maxim here.
+1:06:131 tiếng, 6 phút, 13 giâyFor each token in the query, we are going to find the token in the document that match this token the most.
+1:06:221 tiếng, 6 phút, 22 giâyAnd then we take that score and we add it across all the query terms. So this is actually the score we used here.
+1:06:311 tiếng, 6 phút, 31 giâyJust to zoom in a little bit, so you have both the query encoder, document encoder.
+1:06:381 tiếng, 6 phút, 38 giâyThe document encoder is something we can process offline.
+1:06:411 tiếng, 6 phút, 41 giâyAnd then each time, we are going to take each specific token, find which token match them best from the document encoder
+1:06:501 tiếng, 6 phút, 50 giâyand then do this for every single token there in the query.
+1:06:561 tiếng, 6 phút, 56 giâySo again, this is a lot of content to remember.
+1:07:011 tiếng, 7 phút, 1 giâyBut the high-level idea is that ColBERT actually works pretty well.
+1:07:071 tiếng, 7 phút, 7 giâyIf you can see that compared to a lot of the approach we mentioned earlier, it's definitely give you much higher number compared to BM25 and a lot of the baselines.
+1:07:191 tiếng, 7 phút, 19 giâyOn this page, you can also see latency get mentioned here and the different type of recall.
+1:07:261 tiếng, 7 phút, 26 giâyTo summarize this part. So there are different choices when you build a RAG, especially if your application domain is very diverse.
+1:07:371 tiếng, 7 phút, 37 giâyYou work with graph data. You work with image data. You work with different documents.
+1:07:431 tiếng, 7 phút, 43 giâyA document on social media is going to be very different than a financial document that contains a lot of specific entities.
+1:07:511 tiếng, 7 phút, 51 giâySo if you look at this, we need to think about their precompute whether we can do them offline. The query latency.
+1:08:001 tiếng, 8 phútWhat situations is best for which specific retriever? And then where do they fail or break?
+1:08:061 tiếng, 8 phút, 6 giâyAnd then this table actually give you some summarization based on the empirical results in the two papers we just mentioned.
+1:08:161 tiếng, 8 phút, 16 giâyAny quick questions here?
+Phân cảnh 13: Agentic RAG: Self-RAG, CRAG, Search-R1
+1:08:181 tiếng, 8 phút, 18 giâyIf not, we are going to finish up with the agentic RAG.
+1:08:281 tiếng, 8 phút, 28 giâySo far, if you look at the RAG that I mentioned, it's a lot probability, models, encoding, index, et cetera.
+1:08:381 tiếng, 8 phút, 38 giâyBut we have AI and agents right now.
+1:08:411 tiếng, 8 phút, 41 giâySo everything so far feels like they are not really have the initiative to do something because the system cannot decide
+1:08:511 tiếng, 8 phút, 51 giâywhether to retrieve, what to ask, and when to stop.
+1:08:571 tiếng, 8 phút, 57 giâyWhat if we could actually make retrieval an action that the agent takes. So there will be three decisions they need to make.
+1:09:041 tiếng, 9 phút, 4 giâyRetrieval answer directly. Do I need extra information or not? What query to issue if I need to search additional information?
+1:09:131 tiếng, 9 phút, 13 giâyWhether the result is good enough that I should stop. So this is more from agenetic perspective to leverage RAG.
+1:09:211 tiếng, 9 phút, 21 giâyAnd I'll share some of the widely used agenetic RAG system here. The first one is called self RAG.
+1:09:291 tiếng, 9 phút, 29 giâySo how about we teach one model to retrieve, critique, and then generate here?
+1:09:351 tiếng, 9 phút, 35 giâyYou can just give them some spatial reflection tokens along with the text.
+1:09:401 tiếng, 9 phút, 40 giâySo if you look at this specific example, how did the US states get their names?
+1:09:471 tiếng, 9 phút, 47 giâyStep one, we are going to retrieve on demand.
+1:09:491 tiếng, 9 phút, 49 giâyThe model starts writing and emits a retrieval token here when it decides that it needs evidence to answer your question.
+1:10:011 tiếng, 10 phút, 1 giâyStep two here, it actually generates a segment for each retrieved passage in parallel.
+1:10:081 tiếng, 10 phút, 8 giâyIn step 3, it actually critique each response or each segment. And is the passage relevant?
+1:10:161 tiếng, 10 phút, 16 giâyIs a segment supported? You ask a lot of questions here. It then ranks the segments and keeps the best.
+1:10:231 tiếng, 10 phút, 23 giâySo decisions 1 and 3 are actually trained here into a generator itself.
+1:10:301 tiếng, 10 phút, 30 giâyThe cost is the training pipeline with the critique labeled data. So these are the parts we need to have it writing.
+1:10:381 tiếng, 10 phút, 38 giâySo through this process, you basically combine this RAG design principle with a lot of the self-critique, self-reflect natures of agentic systems.
+1:10:491 tiếng, 10 phút, 49 giâyCRAG actually push it further or take a very different approach.
+1:10:561 tiếng, 10 phút, 56 giâyHow about we do not touch the generator and we put an evaluator between the retriever and the generator?
+1:11:041 tiếng, 11 phút, 4 giâyThis evaluator is going to grade and retrieve the documents and give us a score, a confidence score which map to an action.
+1:11:131 tiếng, 11 phút, 13 giâyIf the score says this is correct, then we'll keep them. We can still refine them, split them into different parts.
+1:11:221 tiếng, 11 phút, 22 giâyIf it tells us that this is incorrect, then we need to throw them away, rewrite the query, and search the web again.
+1:11:291 tiếng, 11 phút, 29 giâySo there is more like a judge there. If the query is very ambiguous here, then you need to do both.
+1:11:371 tiếng, 11 phút, 37 giâySo this design is really like a plug play on any kind of RAG stack we can implement.
+1:11:451 tiếng, 11 phút, 45 giâyIt answers a decision 3 with a separate very lightweight model.
+1:11:511 tiếng, 11 phút, 51 giâyAnd it does not need to touch the generator at all.
+1:11:561 tiếng, 11 phút, 56 giâySo with more and more reasoning capabilities, people are also looking at, can we use R1-ish thinking to improve the search process?
+1:12:081 tiếng, 12 phút, 8 giâySo this is a recent work called search-R1.
+1:12:111 tiếng, 12 phút, 11 giâyInstead of hand-designing the loop, how about we learned with RL.
+1:12:171 tiếng, 12 phút, 17 giâySo this is actually a real trajectory from a search process. The question is, who is older here?
+1:12:251 tiếng, 12 phút, 25 giâyAnd the model thinks, search, read what comes back, and then think again, search again, and eventually answer your question.
+1:12:341 tiếng, 12 phút, 34 giâyIt actually searched three times and refine the query each time.
+1:12:391 tiếng, 12 phút, 39 giâyAnd then no one needs to write this plan on how the agents should work.
+1:12:441 tiếng, 12 phút, 44 giâySo remember the difference between workflow and agents here.
+1:12:481 tiếng, 12 phút, 48 giâySo one thing to point out here is that a lot of the passage we are going to retrieve may get chunked here.
+1:12:571 tiếng, 12 phút, 57 giâySo the trees that you see here does not actually reflect the detailed process.
+1:13:051 tiếng, 13 phút, 5 giâySo how do we train it? We're not going to go deep into PPO and GRPO here.
+1:13:111 tiếng, 13 phút, 11 giâyWe will have some lectures later this course, but I only want you to look at the architecture and pay attention to the search module.
+1:13:201 tiếng, 13 phút, 20 giâySo the entire process here is very similar to a classic PPO or GRPO instance.
+1:13:271 tiếng, 13 phút, 27 giâyWe only add those two additional components here.
+1:13:301 tiếng, 13 phút, 30 giâySo whenever you are going to get a policy, we will do search first. So that's the only component we add there.
+1:13:391 tiếng, 13 phút, 39 giâyNothing else here. So basically, during a rollout, the policy generates text.
+1:13:441 tiếng, 13 phút, 44 giâyAnd every time it will emit a search query, and that hit the search engine.
+1:13:491 tiếng, 13 phút, 49 giâyAnd then the results come back into the context as some information tokens. The reward is going to be very classic as other type of reward.
+1:13:581 tiếng, 13 phút, 58 giâyIt's only the outcome. Is the final answer correct or not?
+1:14:031 tiếng, 14 phút, 3 giâySo this is how you could potentially do it with search R1. The process actually works pretty well.
+1:14:121 tiếng, 14 phút, 12 giâyResearchers show that compared to R1, SFT, RAG, search-R1, search-R1 actually have much better performance in the process.
+1:14:241 tiếng, 14 phút, 24 giâySo this is actually what we have for the agentic RAG.
+1:14:281 tiếng, 14 phút, 28 giâySo RAG as a design principle, you can actually use it in many, many settings.
+Phân cảnh 14: RAG failure modes
+1:14:331 tiếng, 14 phút, 33 giâyThis is why when agenetic systems come out, we can still use similar principle here.
+1:14:401 tiếng, 14 phút, 40 giâyThe last two minutes, I'm going to show you some kind of failure mode here. This actually goes back to some of the question asked earlier.
+1:14:491 tiếng, 14 phút, 49 giâyRAG is powerful. Some people would say that a RAG is out of date today.
+1:14:541 tiếng, 14 phút, 54 giâyOthers would say that it's really hard to anticipate what may go wrong with RAG. So here we break them into three parts.
+1:15:031 tiếng, 15 phút, 3 giâyThe retrieval part, how rag would fail?
+1:15:061 tiếng, 15 phút, 6 giâyYou can imagine maybe it didn't catch the right evidence, maybe the embedding, the offline documents we have are just so out of date.
+1:15:151 tiếng, 15 phút, 15 giâyMaybe the search actually look at some content which we should not look at.
+1:15:221 tiếng, 15 phút, 22 giâySo all of those questions may happen at the retrieval side. From a reader side, there may be lost in the middle.
+1:15:311 tiếng, 15 phút, 31 giâyModels may get distracted. Evidence we may conflict with each other.
+1:15:361 tiếng, 15 phút, 36 giâyThat is, when RAG go outside to fetch evidence, they actually get two evidence. They do not agree with each other.
+1:15:441 tiếng, 15 phút, 44 giâySo how should we think about that?
+1:15:461 tiếng, 15 phút, 46 giâyFrom a loop, like retriever generator-perspective, there may be compound errors.
+1:15:531 tiếng, 15 phút, 53 giâyThat is some mistake happened earlier may affect later decisions.
+1:16:001 tiếng, 16 phútThere may even be prompt injections in the search process.
+1:16:051 tiếng, 16 phút, 5 giâyWhat if bad actors actually added something to your search documents and then really attack your entire pipeline?
+1:16:131 tiếng, 16 phút, 13 giâySo those are all the issues we can or we are going to mention about RAG later.
+1:16:191 tiếng, 16 phút, 19 giâyWith that, this is all what we are going to cover for today's class. Thank you all and happy to take more questions.
+1:16:261 tiếng, 16 phút, 26 giây
+RAG Explained: From BM25 to Agentic RAG | Stanford CS329Z Lecture 3 with Diyi Yang
+Stanford Online
+Stanford Online

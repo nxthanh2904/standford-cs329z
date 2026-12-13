@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Nguồn tham khảo — Tài liệu đồng hành CS329Z tiếng Việt.">
+  <title>Nguồn tham khảo · CS329Z</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+  <link rel="stylesheet" href="../assets/css/knowledge.css">
+</head>
+<body>
+<a class="skip" href="#noi-dung">Đến nội dung chính</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Tài liệu đồng hành">
+    <a class="brand" href="../index.html">CS329Z</a>
+    <p class="course-name">Engineering AI Agents<br>Tài liệu tự học tiếng Việt</p>
+    <nav aria-label="Tài liệu đồng hành"><a href="glossary.html">Glossary</a>
+<a href="concept-map.html">Concept map</a>
+<a href="references.html" aria-current="page">Nguồn tham khảo</a></nav>
+    <details open>
+      <summary>Trong trang này</summary>
+      <nav class="knowledge-toc" aria-label="Mục lục trang"><div class="toc">
+<ul>
+<li><a href="#tai-lieu-tham-khao-toan-khoa">Tài liệu tham khảo toàn khóa</a><ul>
+<li><a href="#bat-au-tu-cau-hoi-cua-ban">Bắt đầu từ câu hỏi của bạn</a></li>
+<li><a href="#cach-oc-pham-vi-oi-chieu">Cách đọc phạm vi đối chiếu</a></li>
+<li><a href="#nguon-cho-lecture-1-to-chuc-va-anh-gia-agent">Nguồn cho Lecture 1 — tổ chức và đánh giá Agent</a></li>
+<li><a href="#nguon-bo-sung-tu-lecture-2-mo-hinh-va-context">Nguồn bổ sung từ Lecture 2 — mô hình và context</a></li>
+<li><a href="#nguon-tu-lecture-3-tim-kiem-va-su-dung-tai-lieu">Nguồn từ Lecture 3 — tìm kiếm và sử dụng tài liệu</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</nav>
+    </details>
+    <div class="side-footer"><a href="../index.html">Mục lục khóa học</a></div>
+  </aside>
+  <main id="noi-dung">
+    <nav class="lesson-back" aria-label="Quay về khóa học"><a class="button" href="../index.html">← Về mục lục khóa học</a></nav>
+    <article class="reading"><h1 id="tai-lieu-tham-khao-toan-khoa">Tài liệu tham khảo toàn khóa</h1>
+<p>Trang này giúp bạn chọn nguồn để đọc sâu hơn sau Lecture 1–3. Bạn không cần đọc hết danh sách để bắt đầu học. Các bảng cho biết <strong>nguồn giúp hiểu vấn đề gì</strong> và <strong>phần nào đã được đối chiếu khi biên soạn</strong>, thay vì coi mọi liên kết là tài liệu đã đọc toàn bộ.</p>
+<h2 id="bat-au-tu-cau-hoi-cua-ban">Bắt đầu từ câu hỏi của bạn</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Bạn muốn hiểu…</th>
+<th>Đọc phần giải thích trước</th>
+<th>Nguồn để đi sâu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Khi nào dùng Workflow, khi nào để mô hình chọn bước tiếp theo?</td>
+<td><a href="../lectures/lecture-01.html">Lecture 1</a></td>
+<td>Building effective agents; ReAct</td>
+</tr>
+<tr>
+<td>Agent giữ thông tin và dùng phản hồi từ lần thử trước ra sao?</td>
+<td><a href="../lectures/lecture-01.html">Lecture 1</a></td>
+<td>Reflexion; Generative Agents; Memory overview</td>
+</tr>
+<tr>
+<td>Tại sao JSON đúng vẫn có thể dẫn tới thao tác sai?</td>
+<td><a href="../lectures/lecture-01.html">Lecture 1</a>, <a href="../lectures/lecture-02.html">Lecture 2</a></td>
+<td>MCP Architecture để hiểu lớp kết nối; các bước kiểm ý nghĩa và quyền được giải thích trong bài</td>
+</tr>
+<tr>
+<td>Mô hình chọn token và dùng thông tin trong đầu vào thế nào?</td>
+<td><a href="../lectures/lecture-02.html">Lecture 2</a></td>
+<td>Decoding Strategies; Attention Is All You Need</td>
+</tr>
+<tr>
+<td>Cần giữ gì trong lịch sử để Agent làm việc nhiều lượt?</td>
+<td><a href="../lectures/lecture-02.html">Lecture 2</a></td>
+<td>Effective context engineering; Recursive Language Models</td>
+</tr>
+<tr>
+<td>Làm sao tìm đúng đoạn tài liệu và kiểm tra câu trả lời?</td>
+<td><a href="../lectures/lecture-03.html">Lecture 3</a></td>
+<td>RAG; Contextual Retrieval; DPR; ColBERT</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nếu chưa quen thuật ngữ trong tên nguồn, hãy tra <a href="glossary.html">Glossary</a>. Bài giảng là đường đọc chính; paper (bài báo nghiên cứu) dùng để xem cơ chế và điều kiện thí nghiệm chi tiết hơn.</p>
+<h2 id="cach-oc-pham-vi-oi-chieu">Cách đọc phạm vi đối chiếu</h2>
+<p><strong>Abstract</strong> là phần tóm tắt do tác giả công bố; <strong>metadata</strong> là thông tin như tác giả, năm và phiên bản; <strong>§</strong> chỉ mục trong bài báo. <strong>v1, v2…</strong> là các phiên bản tài liệu. Đọc abstract giúp xác định ý tưởng chính, chưa đủ để xác nhận mọi chi tiết triển khai hoặc số liệu.</p>
+<p>Ngày truy cập và phạm vi đã đọc được ghi trong <a href="../../notes/lecture-01/research.md">ghi chú nghiên cứu bài 1</a>, <a href="../../notes/lecture-02/research.md">bài 2</a>, <a href="../../notes/lecture-03/research.md">bài 3</a>. Repo chưa tái lập các thí nghiệm được dẫn và không mặc định đã đọc toàn bộ phụ lục. Bản liệt kê dưới đây giữ phiên bản đã dùng khi biên soạn, không khẳng định đó là phiên bản mới nhất.</p>
+<h2 id="nguon-cho-lecture-1-to-chuc-va-anh-gia-agent">Nguồn cho Lecture 1 — tổ chức và đánh giá Agent</h2>
+<p>Các paper trong bảng này được đối chiếu ở mức abstract và metadata; những phần đọc cụ thể của tài liệu hướng dẫn được ghi riêng trong bảng hoặc ghi chú nghiên cứu bài 1.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Nguồn</th>
+<th>Liên kết / phiên bản</th>
+<th>Nội dung dùng trong giáo trình và phạm vi đối chiếu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yao và cộng sự, ReAct</td>
+<td><a href="https://arxiv.org/abs/2210.03629">2022 / ICLR 2023</a></td>
+<td>Xen kẽ suy luận và hành động, đọc kết quả rồi quyết định tiếp.</td>
+</tr>
+<tr>
+<td>Wang và cộng sự, Self-Consistency</td>
+<td><a href="https://arxiv.org/abs/2203.11171">2022 / ICLR 2023</a></td>
+<td>Tạo nhiều đường giải rồi tổng hợp đáp án.</td>
+</tr>
+<tr>
+<td>Shinn và cộng sự, Reflexion</td>
+<td><a href="https://arxiv.org/abs/2303.11366">2023</a></td>
+<td>Dùng phản hồi bằng ngôn ngữ và thông tin lưu lại cho lần thử sau, không cập nhật weights trong cơ chế được học.</td>
+</tr>
+<tr>
+<td>Park và cộng sự, Generative Agents</td>
+<td><a href="https://arxiv.org/abs/2304.03442">2023</a></td>
+<td>Ghi lại trải nghiệm, rút ra nhận xét và tìm lại thông tin đã lưu. Đối chiếu cả năm công bố.</td>
+</tr>
+<tr>
+<td>Wang và cộng sự, Voyager</td>
+<td><a href="https://arxiv.org/abs/2305.16291">2023</a></td>
+<td>Thư viện kỹ năng dưới dạng code chạy được; dùng phản hồi từ môi trường.</td>
+</tr>
+<tr>
+<td>Schick và cộng sự, Toolformer</td>
+<td><a href="https://arxiv.org/abs/2302.04761">2023</a></td>
+<td>Học chọn API, thời điểm gọi, tham số và cách dùng kết quả.</td>
+</tr>
+<tr>
+<td>Patil và cộng sự, Gorilla</td>
+<td><a href="https://arxiv.org/abs/2305.15334">2023</a></td>
+<td>Gọi API có hỗ trợ tìm tài liệu liên quan.</td>
+</tr>
+<tr>
+<td>Anthropic, Building effective agents</td>
+<td><a href="https://www.anthropic.com/research/building-effective-agents">19/12/2024</a></td>
+<td>Phân biệt Workflow/Agent và đánh đổi giữa độ phức tạp, thời gian đáp ứng, chi phí.</td>
+</tr>
+<tr>
+<td>MCP Architecture</td>
+<td><a href="https://modelcontextprotocol.io/specification/2025-06-18/architecture">Revision 2025-06-18</a></td>
+<td>Vai trò của ứng dụng chủ (host), client kết nối và server cung cấp công cụ, dữ liệu, mẫu chỉ dẫn.</td>
+</tr>
+<tr>
+<td>Zhang và cộng sự, Attacking Vision-Language Computer Agents via Pop-ups</td>
+<td><a href="https://arxiv.org/abs/2411.02391">v2, 24/05/2025</a></td>
+<td>Cách nghiên cứu định nghĩa một lần tấn công thành công; đối chiếu số liệu với slide 66.</td>
+</tr>
+<tr>
+<td>Shao và cộng sự, PrivacyLens</td>
+<td><a href="https://arxiv.org/abs/2409.00138">2024, v3 2025</a></td>
+<td>Đánh giá quyền riêng tư qua hành động trong tình huống cụ thể; kết quả có thể khác việc chỉ hỏi mô hình nó sẽ làm gì.</td>
+</tr>
+<tr>
+<td>Anthropic, Investigating reward tampering</td>
+<td><a href="https://www.anthropic.com/research/reward-tampering">17/06/2024</a></td>
+<td>Nghiên cứu có kiểm soát về việc tối ưu sai mục tiêu, chiều theo người hỏi và can thiệp cơ chế chấm thưởng.</td>
+</tr>
+<tr>
+<td>Greenblatt, Cotra &amp; Wijk, METR</td>
+<td><a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">26/08/2026</a></td>
+<td>Các kết luận chính và giới hạn điều tra về phối hợp qua bảng tin nhắn.</td>
+</tr>
+<tr>
+<td>LangChain, Memory overview</td>
+<td><a href="https://docs.langchain.com/oss/python/concepts/memory">Trang không ghim phiên bản</a></td>
+<td>Phân biệt thông tin dùng trong một hội thoại với thông tin dùng qua nhiều phiên; phạm vi lưu khác với loại nội dung lưu. Đọc các mục khái niệm, không dùng SDK. Truy cập 11/12/2026.</td>
+</tr>
+<tr>
+<td>Malcolm Featonby, Amazon Builders’ Library, Making retries safe with idempotent APIs</td>
+<td><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">Bài hướng dẫn</a></td>
+<td>Cách retry cùng yêu cầu mà tránh tạo thêm tác dụng phụ, với mã nhận diện request. Phần đã đọc ghi trong nghiên cứu bài 1. Truy cập 11/12/2026.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="nguon-bo-sung-tu-lecture-2-mo-hinh-va-context">Nguồn bổ sung từ Lecture 2 — mô hình và context</h2>
+<p>Các nguồn được đối chiếu ngày 11/12/2026, trừ những dòng ghi ngày khác. Phạm vi cụ thể và giới hạn ở <a href="../../notes/lecture-02/research.md">ghi chú nghiên cứu bài 2</a>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Nguồn</th>
+<th>Phiên bản / liên kết</th>
+<th>Nội dung dùng trong giáo trình và phạm vi đối chiếu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vaswani và cộng sự, Attention Is All You Need</td>
+<td><a href="https://arxiv.org/html/1706.03762v7">2017, v7</a></td>
+<td>§3–4: cơ chế Attention, lớp mạng xử lý từng vị trí (FFN), thông tin vị trí và chi phí tính toán.</td>
+</tr>
+<tr>
+<td>Katharopoulos và cộng sự, Transformers are RNNs</td>
+<td><a href="https://arxiv.org/html/2006.16236v3">2020, v3</a></td>
+<td>§3: biến đổi biểu diễn và đổi thứ tự phép tính để cập nhật trạng thái theo chuỗi. Đây là cơ sở giải thích Linear Attention trong bài.</td>
+</tr>
+<tr>
+<td>Ouyang và cộng sự, InstructGPT</td>
+<td><a href="https://arxiv.org/abs/2203.02155">2022, v1</a></td>
+<td>Abstract: ví dụ mẫu, SFT và phản hồi từ con người trong quá trình huấn luyện.</td>
+</tr>
+<tr>
+<td>John Yang và cộng sự, SWE-smith</td>
+<td><a href="https://arxiv.org/abs/2504.21798v2">2025, v2</a></td>
+<td>Abstract và hình slide: môi trường chạy, dữ liệu được tạo và Pass@1 gắn với điều kiện thí nghiệm.</td>
+</tr>
+<tr>
+<td>Leviathan, Kalman, Matias, Speculative Decoding</td>
+<td><a href="https://arxiv.org/html/2211.17192v2">2023, v2</a></td>
+<td>§2: mô hình đề xuất token, mô hình đích kiểm tra, quy tắc chấp nhận và hiệu chỉnh.</td>
+</tr>
+<tr>
+<td>Zheng và cộng sự, SGLang</td>
+<td><a href="https://arxiv.org/abs/2312.07104v2">2024, v2</a></td>
+<td>Abstract và hình slide: máy trạng thái hữu hạn (FSM) và thực thi có cấu trúc.</td>
+</tr>
+<tr>
+<td>Bertsch và cộng sự, Oolong</td>
+<td><a href="https://arxiv.org/abs/2511.02817v2">2025, v2 (2026)</a></td>
+<td>Abstract: phân loại và tổng hợp thông tin trong đầu vào dài. Không coi biểu đồ của bài giảng là kết quả của phiên bản paper mới hơn.</td>
+</tr>
+<tr>
+<td>Zhang, Kraska, Khattab, Recursive Language Models</td>
+<td><a href="https://arxiv.org/abs/2512.24601v3">2025, v3 (2026)</a></td>
+<td>Abstract: lưu đầu vào dài như dữ liệu bên ngoài, xem từng phần, chia nhiệm vụ và gọi mô hình theo cách đệ quy.</td>
+</tr>
+<tr>
+<td>Anthropic Engineering, Effective context engineering</td>
+<td><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">29/09/2025</a></td>
+<td>Chọn và duy trì thông tin trong context qua nhiều lượt làm việc.</td>
+</tr>
+<tr>
+<td>Maxime Labonne, Decoding Strategies</td>
+<td><a href="https://huggingface.co/blog/mlabonne/decoding-strategies">29/10/2024</a></td>
+<td>Logits, Temperature và các cách chọn chuỗi/token: beam search, Top-k, Top-p.</td>
+</tr>
+<tr>
+<td>Su và cộng sự, RoFormer</td>
+<td><a href="https://arxiv.org/html/2104.09864v5">2021, v5 (2023)</a></td>
+<td>§2.2 và §3.2: so sánh cộng biểu diễn vị trí vào đầu vào với phép quay Q/K. Truy cập 13/12/2026.</td>
+</tr>
+<tr>
+<td>Chen và cộng sự, Evaluating Large Language Models Trained on Code</td>
+<td><a href="https://arxiv.org/html/2107.03374v2">2021, v2</a></td>
+<td>§2.1: Pass@k và đánh giá code bằng tiêu chí chạy đúng chức năng. Truy cập 13/12/2026; chưa tái lập benchmark.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="nguon-tu-lecture-3-tim-kiem-va-su-dung-tai-lieu">Nguồn từ Lecture 3 — tìm kiếm và sử dụng tài liệu</h2>
+<p>Truy cập 13/12/2026. Phạm vi đọc, phiên bản và các điểm slide/transcript khác nhau ở <a href="../../notes/lecture-03/research.md">ghi chú nghiên cứu bài 3</a>. Nhiều nguồn chỉ được đối chiếu ở mức abstract, như ghi từng dòng bên dưới.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Nguồn</th>
+<th>Liên kết / phiên bản</th>
+<th>Nội dung dùng trong giáo trình và phạm vi đối chiếu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lewis và cộng sự, RAG</td>
+<td><a href="https://arxiv.org/html/2005.11401v4">arXiv v4, 2021; NeurIPS 2020</a></td>
+<td>§2: cách tổng hợp xác suất qua các tài liệu ở mức chuỗi hoặc token; vai trò của mô hình BART và phần biểu diễn tài liệu được giữ cố định.</td>
+</tr>
+<tr>
+<td>Karpukhin và cộng sự, DPR</td>
+<td><a href="https://aclanthology.org/2020.emnlp-main.550/">EMNLP 2020</a></td>
+<td>Abstract/metadata: hai bộ mã hóa tạo vector riêng cho câu truy vấn và đoạn tài liệu.</td>
+</tr>
+<tr>
+<td>Anthropic, Contextual Retrieval</td>
+<td><a href="https://www.anthropic.com/research/contextual-retrieval">19/09/2024</a></td>
+<td>Bước chuẩn bị dữ liệu, phương pháp đánh giá và cách tính tỷ lệ tìm kiếm thất bại.</td>
+</tr>
+<tr>
+<td>Günther và cộng sự, Late Chunking</td>
+<td><a href="https://arxiv.org/html/2409.04701v2">v2, 2024</a></td>
+<td>§3, thuật toán 1 và giới hạn độ dài đầu vào mà mô hình có thể xử lý.</td>
+</tr>
+<tr>
+<td>Sarthi và cộng sự, RAPTOR</td>
+<td><a href="https://arxiv.org/abs/2401.18059">v1, 2024</a></td>
+<td>Abstract: tạo các lớp tóm tắt bằng cách lặp lại quá trình gom nhóm và tóm tắt.</td>
+</tr>
+<tr>
+<td>Edge và cộng sự, GraphRAG</td>
+<td><a href="https://arxiv.org/abs/2404.16130">v2, 2025; v1 2024</a></td>
+<td>Abstract: tóm tắt các nhóm trong đồ thị để hỗ trợ câu trả lời cần thông tin trên toàn tập tài liệu.</td>
+</tr>
+<tr>
+<td>Malkov &amp; Yashunin, HNSW</td>
+<td><a href="https://arxiv.org/abs/1603.09320">v4, 2018</a></td>
+<td>Abstract: đồ thị nối các vector gần nhau và cấu trúc phân tầng có yếu tố ngẫu nhiên để hỗ trợ tìm kiếm.</td>
+</tr>
+<tr>
+<td>Khattab &amp; Zaharia, ColBERT</td>
+<td><a href="https://arxiv.org/abs/2004.12832">v2, 2020</a></td>
+<td>Abstract: mã hóa câu truy vấn và tài liệu riêng, rồi so khớp ở mức token.</td>
+</tr>
+<tr>
+<td>Asai và cộng sự, Self-RAG</td>
+<td><a href="https://arxiv.org/abs/2310.11511">v1, 2023; slide dẫn 2024</a></td>
+<td>Abstract: huấn luyện token đặc biệt phục vụ quyết định truy xuất và tự đánh giá.</td>
+</tr>
+<tr>
+<td>Yan và cộng sự, CRAG</td>
+<td><a href="https://arxiv.org/abs/2401.15884">v3, 2024</a></td>
+<td>Abstract: đánh giá chất lượng kết quả truy xuất và chọn cách xử lý để cải thiện thông tin đầu vào.</td>
+</tr>
+<tr>
+<td>Jin và cộng sự, Search-R1</td>
+<td><a href="https://arxiv.org/abs/2503.09516">v5, 2025</a></td>
+<td>Abstract: học tăng cường cho tìm kiếm nhiều lượt; loại token của văn bản tìm được khỏi phần tính loss huấn luyện.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Khi so kết quả giữa các nguồn, hãy kiểm tra chúng có dùng cùng tập nhiệm vụ, cùng cách tính điểm và cùng điều kiện chạy hay không. Tên chỉ số giống nhau hoặc con số cao hơn chưa đủ để kết luận hệ thống nào phù hợp hơn với ứng dụng của bạn.</p></article>
+  </main>
+</div>
+</body>
+</html>

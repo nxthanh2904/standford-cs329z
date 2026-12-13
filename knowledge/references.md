@@ -1,42 +1,83 @@
 # Tài liệu tham khảo toàn khóa
 
-Tổng hợp nguồn đã dùng cho Lecture 1 và 2; ngày đối chiếu và phạm vi đọc ở [research bài 1](../notes/lecture-01/research.md) và [research bài 2](../notes/lecture-02/research.md).
+Trang này giúp bạn chọn nguồn để đọc sâu hơn sau Lecture 1–3. Bạn không cần đọc hết danh sách để bắt đầu học. Các bảng cho biết **nguồn giúp hiểu vấn đề gì** và **phần nào đã được đối chiếu khi biên soạn**, thay vì coi mọi liên kết là tài liệu đã đọc toàn bộ.
 
-Các paper trong bảng đầu được đối chiếu ở mức abstract và metadata; phạm vi mở rộng của Lecture 2 ghi ở bảng riêng. Không tuyên bố tái lập thí nghiệm hoặc đã rà toàn bộ phụ lục.
+## Bắt đầu từ câu hỏi của bạn
 
-| Nguồn | URL | Phạm vi hỗ trợ |
+| Bạn muốn hiểu… | Đọc phần giải thích trước | Nguồn để đi sâu |
 | --- | --- | --- |
-| Yao et al., ReAct, 2022 / ICLR 2023 | https://arxiv.org/abs/2210.03629 | Reasoning và acting xen kẽ để lấy observation và cập nhật kế hoạch |
-| Wang et al., Self-Consistency, 2022 / ICLR 2023 | https://arxiv.org/abs/2203.11171 | Sampling reasoning paths và tổng hợp đáp án |
-| Shinn et al., Reflexion, 2023 | https://arxiv.org/abs/2303.11366 | Linguistic feedback, memory, không cập nhật weights |
-| Park et al., Generative Agents, 2023 | https://arxiv.org/abs/2304.03442 | Experience record, reflection, retrieval; xác minh năm |
-| Wang et al., Voyager, 2023 | https://arxiv.org/abs/2305.16291 | Skill library bằng executable code và phản hồi môi trường |
-| Schick et al., Toolformer, 2023 | https://arxiv.org/abs/2302.04761 | Học lựa chọn API, thời điểm, arguments và dùng kết quả |
-| Patil et al., Gorilla, 2023 | https://arxiv.org/abs/2305.15334 | API calls kết hợp retrieval tài liệu |
-| Anthropic, Building effective agents, 19/12/2024 | https://www.anthropic.com/research/building-effective-agents | Workflow/Agent và đánh đổi complexity, latency, cost |
-| MCP Architecture, revision 2025-06-18 | https://modelcontextprotocol.io/specification/2025-06-18/architecture | Host quản lý clients, client nối server; server cung cấp tools/resources/prompts |
-| Zhang et al., Attacking Vision-Language Computer Agents via Pop-ups, v2, 24/05/2025 | https://arxiv.org/abs/2411.02391 | Định nghĩa attack success và đối chiếu số liệu với slide 66 |
-| Shao et al., PrivacyLens, 2024, v3 2025 | https://arxiv.org/abs/2409.00138 | Contextual privacy trong hành động thực tế khác câu trả lời thăm dò |
-| Anthropic, Investigating reward tampering, 17/06/2024 | https://www.anthropic.com/research/reward-tampering | Specification gaming, sycophancy và reward tampering trong nghiên cứu có kiểm soát |
-| Greenblatt, Cotra & Wijk, METR, 26/08/2026 | https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/ | Core takeaways và giới hạn điều tra về phối hợp qua message board |
-| LangChain, Memory overview, trang không ghim phiên bản | https://docs.langchain.com/oss/python/concepts/memory | Phạm vi thread / nhiều phiên khác với loại nội dung memory; đọc các mục khái niệm, không dùng SDK. Truy cập 11/12/2026; xem research bài 1. |
-| Malcolm Featonby, Amazon Builders’ Library, Making retries safe with idempotent APIs | https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/ | Retry và mã nhận diện request; đọc các mục được ghi trong research bài 1. Truy cập 11/12/2026. |
+| Khi nào dùng Workflow, khi nào để mô hình chọn bước tiếp theo? | [Lecture 1](../content/lecture-01.md) | Building effective agents; ReAct |
+| Agent giữ thông tin và dùng phản hồi từ lần thử trước ra sao? | [Lecture 1](../content/lecture-01.md) | Reflexion; Generative Agents; Memory overview |
+| Tại sao JSON đúng vẫn có thể dẫn tới thao tác sai? | [Lecture 1](../content/lecture-01.md), [Lecture 2](../content/lecture-02.md) | MCP Architecture để hiểu lớp kết nối; các bước kiểm ý nghĩa và quyền được giải thích trong bài |
+| Mô hình chọn token và dùng thông tin trong đầu vào thế nào? | [Lecture 2](../content/lecture-02.md) | Decoding Strategies; Attention Is All You Need |
+| Cần giữ gì trong lịch sử để Agent làm việc nhiều lượt? | [Lecture 2](../content/lecture-02.md) | Effective context engineering; Recursive Language Models |
+| Làm sao tìm đúng đoạn tài liệu và kiểm tra câu trả lời? | [Lecture 3](../content/lecture-03.md) | RAG; Contextual Retrieval; DPR; ColBERT |
 
-## Nguồn bổ sung từ Lecture 2
+Nếu chưa quen thuật ngữ trong tên nguồn, hãy tra [Glossary](glossary.md). Bài giảng là đường đọc chính; paper (bài báo nghiên cứu) dùng để xem cơ chế và điều kiện thí nghiệm chi tiết hơn.
 
-Truy cập 11/12/2026. Phiên bản, phạm vi đọc và giới hạn cụ thể ở [research bài 2](../notes/lecture-02/research.md).
+## Cách đọc phạm vi đối chiếu
 
-| Nguồn | Phiên bản / URL | Phạm vi hỗ trợ |
+**Abstract** là phần tóm tắt do tác giả công bố; **metadata** là thông tin như tác giả, năm và phiên bản; **§** chỉ mục trong bài báo. **v1, v2…** là các phiên bản tài liệu. Đọc abstract giúp xác định ý tưởng chính, chưa đủ để xác nhận mọi chi tiết triển khai hoặc số liệu.
+
+Ngày truy cập và phạm vi đã đọc được ghi trong [ghi chú nghiên cứu bài 1](../notes/lecture-01/research.md), [bài 2](../notes/lecture-02/research.md), [bài 3](../notes/lecture-03/research.md). Repo chưa tái lập các thí nghiệm được dẫn và không mặc định đã đọc toàn bộ phụ lục. Bản liệt kê dưới đây giữ phiên bản đã dùng khi biên soạn, không khẳng định đó là phiên bản mới nhất.
+
+## Nguồn cho Lecture 1 — tổ chức và đánh giá Agent
+
+Các paper trong bảng này được đối chiếu ở mức abstract và metadata; những phần đọc cụ thể của tài liệu hướng dẫn được ghi riêng trong bảng hoặc ghi chú nghiên cứu bài 1.
+
+| Nguồn | Liên kết / phiên bản | Nội dung dùng trong giáo trình và phạm vi đối chiếu |
 | --- | --- | --- |
-| Vaswani et al., Attention Is All You Need | 2017, [v7](https://arxiv.org/html/1706.03762v7) | §3–4: Attention, FFN, position và chi phí |
-| Katharopoulos et al., Transformers are RNNs | 2020, [v3](https://arxiv.org/html/2006.16236v3) | §3: feature maps, associativity và causal state |
-| Ouyang et al., InstructGPT | 2022, [v1](https://arxiv.org/abs/2203.02155) | Abstract: demonstrations, SFT và human feedback |
-| John Yang et al., SWE-smith | 2025, [v2](https://arxiv.org/abs/2504.21798v2) | Abstract và hình slide: môi trường, data sinh, Pass@1 có điều kiện |
-| Leviathan, Kalman, Matias, Speculative Decoding | 2023, [v2](https://arxiv.org/html/2211.17192v2) | §2: draft/target, acceptance và correction |
-| Zheng et al., SGLang | 2024, [v2](https://arxiv.org/abs/2312.07104v2) | Abstract và hình slide: FSM, structured execution |
-| Bertsch et al., Oolong | 2025, [v2 (2026)](https://arxiv.org/abs/2511.02817v2) | Abstract: classification và aggregation trong long context; không trộn chart lecture với số revision mới |
-| Zhang, Kraska, Khattab, Recursive Language Models | 2025, [v3 (2026)](https://arxiv.org/abs/2512.24601v3) | Abstract: prompt như dữ liệu môi trường, inspect/decompose/recursive calls |
-| Anthropic Engineering, Effective context engineering | [29/09/2025](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) | Quản trị toàn bộ context qua nhiều lượt |
-| Maxime Labonne, Decoding Strategies | [29/10/2024](https://huggingface.co/blog/mlabonne/decoding-strategies) | Logits, Temperature, beam, top-k và nucleus |
-| Su et al., RoFormer | 2021, [v5 (2023)](https://arxiv.org/html/2104.09864v5) | §2.2 và §3.2: cộng positional embedding so với phép quay Q/K; truy cập 13/12/2026 |
-| Chen et al., Evaluating Large Language Models Trained on Code | 2021, [v2](https://arxiv.org/html/2107.03374v2) | §2.1: Pass@k và functional correctness; truy cập 13/12/2026, không tái lập benchmark |
+| Yao và cộng sự, ReAct | [2022 / ICLR 2023](https://arxiv.org/abs/2210.03629) | Xen kẽ suy luận và hành động, đọc kết quả rồi quyết định tiếp. |
+| Wang và cộng sự, Self-Consistency | [2022 / ICLR 2023](https://arxiv.org/abs/2203.11171) | Tạo nhiều đường giải rồi tổng hợp đáp án. |
+| Shinn và cộng sự, Reflexion | [2023](https://arxiv.org/abs/2303.11366) | Dùng phản hồi bằng ngôn ngữ và thông tin lưu lại cho lần thử sau, không cập nhật weights trong cơ chế được học. |
+| Park và cộng sự, Generative Agents | [2023](https://arxiv.org/abs/2304.03442) | Ghi lại trải nghiệm, rút ra nhận xét và tìm lại thông tin đã lưu. Đối chiếu cả năm công bố. |
+| Wang và cộng sự, Voyager | [2023](https://arxiv.org/abs/2305.16291) | Thư viện kỹ năng dưới dạng code chạy được; dùng phản hồi từ môi trường. |
+| Schick và cộng sự, Toolformer | [2023](https://arxiv.org/abs/2302.04761) | Học chọn API, thời điểm gọi, tham số và cách dùng kết quả. |
+| Patil và cộng sự, Gorilla | [2023](https://arxiv.org/abs/2305.15334) | Gọi API có hỗ trợ tìm tài liệu liên quan. |
+| Anthropic, Building effective agents | [19/12/2024](https://www.anthropic.com/research/building-effective-agents) | Phân biệt Workflow/Agent và đánh đổi giữa độ phức tạp, thời gian đáp ứng, chi phí. |
+| MCP Architecture | [Revision 2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18/architecture) | Vai trò của ứng dụng chủ (host), client kết nối và server cung cấp công cụ, dữ liệu, mẫu chỉ dẫn. |
+| Zhang và cộng sự, Attacking Vision-Language Computer Agents via Pop-ups | [v2, 24/05/2025](https://arxiv.org/abs/2411.02391) | Cách nghiên cứu định nghĩa một lần tấn công thành công; đối chiếu số liệu với slide 66. |
+| Shao và cộng sự, PrivacyLens | [2024, v3 2025](https://arxiv.org/abs/2409.00138) | Đánh giá quyền riêng tư qua hành động trong tình huống cụ thể; kết quả có thể khác việc chỉ hỏi mô hình nó sẽ làm gì. |
+| Anthropic, Investigating reward tampering | [17/06/2024](https://www.anthropic.com/research/reward-tampering) | Nghiên cứu có kiểm soát về việc tối ưu sai mục tiêu, chiều theo người hỏi và can thiệp cơ chế chấm thưởng. |
+| Greenblatt, Cotra & Wijk, METR | [26/08/2026](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/) | Các kết luận chính và giới hạn điều tra về phối hợp qua bảng tin nhắn. |
+| LangChain, Memory overview | [Trang không ghim phiên bản](https://docs.langchain.com/oss/python/concepts/memory) | Phân biệt thông tin dùng trong một hội thoại với thông tin dùng qua nhiều phiên; phạm vi lưu khác với loại nội dung lưu. Đọc các mục khái niệm, không dùng SDK. Truy cập 11/12/2026. |
+| Malcolm Featonby, Amazon Builders’ Library, Making retries safe with idempotent APIs | [Bài hướng dẫn](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) | Cách retry cùng yêu cầu mà tránh tạo thêm tác dụng phụ, với mã nhận diện request. Phần đã đọc ghi trong nghiên cứu bài 1. Truy cập 11/12/2026. |
+
+## Nguồn bổ sung từ Lecture 2 — mô hình và context
+
+Các nguồn được đối chiếu ngày 11/12/2026, trừ những dòng ghi ngày khác. Phạm vi cụ thể và giới hạn ở [ghi chú nghiên cứu bài 2](../notes/lecture-02/research.md).
+
+| Nguồn | Phiên bản / liên kết | Nội dung dùng trong giáo trình và phạm vi đối chiếu |
+| --- | --- | --- |
+| Vaswani và cộng sự, Attention Is All You Need | [2017, v7](https://arxiv.org/html/1706.03762v7) | §3–4: cơ chế Attention, lớp mạng xử lý từng vị trí (FFN), thông tin vị trí và chi phí tính toán. |
+| Katharopoulos và cộng sự, Transformers are RNNs | [2020, v3](https://arxiv.org/html/2006.16236v3) | §3: biến đổi biểu diễn và đổi thứ tự phép tính để cập nhật trạng thái theo chuỗi. Đây là cơ sở giải thích Linear Attention trong bài. |
+| Ouyang và cộng sự, InstructGPT | [2022, v1](https://arxiv.org/abs/2203.02155) | Abstract: ví dụ mẫu, SFT và phản hồi từ con người trong quá trình huấn luyện. |
+| John Yang và cộng sự, SWE-smith | [2025, v2](https://arxiv.org/abs/2504.21798v2) | Abstract và hình slide: môi trường chạy, dữ liệu được tạo và Pass@1 gắn với điều kiện thí nghiệm. |
+| Leviathan, Kalman, Matias, Speculative Decoding | [2023, v2](https://arxiv.org/html/2211.17192v2) | §2: mô hình đề xuất token, mô hình đích kiểm tra, quy tắc chấp nhận và hiệu chỉnh. |
+| Zheng và cộng sự, SGLang | [2024, v2](https://arxiv.org/abs/2312.07104v2) | Abstract và hình slide: máy trạng thái hữu hạn (FSM) và thực thi có cấu trúc. |
+| Bertsch và cộng sự, Oolong | [2025, v2 (2026)](https://arxiv.org/abs/2511.02817v2) | Abstract: phân loại và tổng hợp thông tin trong đầu vào dài. Không coi biểu đồ của bài giảng là kết quả của phiên bản paper mới hơn. |
+| Zhang, Kraska, Khattab, Recursive Language Models | [2025, v3 (2026)](https://arxiv.org/abs/2512.24601v3) | Abstract: lưu đầu vào dài như dữ liệu bên ngoài, xem từng phần, chia nhiệm vụ và gọi mô hình theo cách đệ quy. |
+| Anthropic Engineering, Effective context engineering | [29/09/2025](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) | Chọn và duy trì thông tin trong context qua nhiều lượt làm việc. |
+| Maxime Labonne, Decoding Strategies | [29/10/2024](https://huggingface.co/blog/mlabonne/decoding-strategies) | Logits, Temperature và các cách chọn chuỗi/token: beam search, Top-k, Top-p. |
+| Su và cộng sự, RoFormer | [2021, v5 (2023)](https://arxiv.org/html/2104.09864v5) | §2.2 và §3.2: so sánh cộng biểu diễn vị trí vào đầu vào với phép quay Q/K. Truy cập 13/12/2026. |
+| Chen và cộng sự, Evaluating Large Language Models Trained on Code | [2021, v2](https://arxiv.org/html/2107.03374v2) | §2.1: Pass@k và đánh giá code bằng tiêu chí chạy đúng chức năng. Truy cập 13/12/2026; chưa tái lập benchmark. |
+
+## Nguồn từ Lecture 3 — tìm kiếm và sử dụng tài liệu
+
+Truy cập 13/12/2026. Phạm vi đọc, phiên bản và các điểm slide/transcript khác nhau ở [ghi chú nghiên cứu bài 3](../notes/lecture-03/research.md). Nhiều nguồn chỉ được đối chiếu ở mức abstract, như ghi từng dòng bên dưới.
+
+| Nguồn | Liên kết / phiên bản | Nội dung dùng trong giáo trình và phạm vi đối chiếu |
+| --- | --- | --- |
+| Lewis và cộng sự, RAG | [arXiv v4, 2021; NeurIPS 2020](https://arxiv.org/html/2005.11401v4) | §2: cách tổng hợp xác suất qua các tài liệu ở mức chuỗi hoặc token; vai trò của mô hình BART và phần biểu diễn tài liệu được giữ cố định. |
+| Karpukhin và cộng sự, DPR | [EMNLP 2020](https://aclanthology.org/2020.emnlp-main.550/) | Abstract/metadata: hai bộ mã hóa tạo vector riêng cho câu truy vấn và đoạn tài liệu. |
+| Anthropic, Contextual Retrieval | [19/09/2024](https://www.anthropic.com/research/contextual-retrieval) | Bước chuẩn bị dữ liệu, phương pháp đánh giá và cách tính tỷ lệ tìm kiếm thất bại. |
+| Günther và cộng sự, Late Chunking | [v2, 2024](https://arxiv.org/html/2409.04701v2) | §3, thuật toán 1 và giới hạn độ dài đầu vào mà mô hình có thể xử lý. |
+| Sarthi và cộng sự, RAPTOR | [v1, 2024](https://arxiv.org/abs/2401.18059) | Abstract: tạo các lớp tóm tắt bằng cách lặp lại quá trình gom nhóm và tóm tắt. |
+| Edge và cộng sự, GraphRAG | [v2, 2025; v1 2024](https://arxiv.org/abs/2404.16130) | Abstract: tóm tắt các nhóm trong đồ thị để hỗ trợ câu trả lời cần thông tin trên toàn tập tài liệu. |
+| Malkov & Yashunin, HNSW | [v4, 2018](https://arxiv.org/abs/1603.09320) | Abstract: đồ thị nối các vector gần nhau và cấu trúc phân tầng có yếu tố ngẫu nhiên để hỗ trợ tìm kiếm. |
+| Khattab & Zaharia, ColBERT | [v2, 2020](https://arxiv.org/abs/2004.12832) | Abstract: mã hóa câu truy vấn và tài liệu riêng, rồi so khớp ở mức token. |
+| Asai và cộng sự, Self-RAG | [v1, 2023; slide dẫn 2024](https://arxiv.org/abs/2310.11511) | Abstract: huấn luyện token đặc biệt phục vụ quyết định truy xuất và tự đánh giá. |
+| Yan và cộng sự, CRAG | [v3, 2024](https://arxiv.org/abs/2401.15884) | Abstract: đánh giá chất lượng kết quả truy xuất và chọn cách xử lý để cải thiện thông tin đầu vào. |
+| Jin và cộng sự, Search-R1 | [v5, 2025](https://arxiv.org/abs/2503.09516) | Abstract: học tăng cường cho tìm kiếm nhiều lượt; loại token của văn bản tìm được khỏi phần tính loss huấn luyện. |
+
+Khi so kết quả giữa các nguồn, hãy kiểm tra chúng có dùng cùng tập nhiệm vụ, cùng cách tính điểm và cùng điều kiện chạy hay không. Tên chỉ số giống nhau hoặc con số cao hơn chưa đủ để kết luận hệ thống nào phù hợp hơn với ứng dụng của bạn.

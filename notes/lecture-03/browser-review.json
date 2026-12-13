@@ -1,0 +1,15 @@
+{
+  "images_loaded_and_viewers_opened_closed": 41,
+  "keyboard_enter_escape_focus_return": true,
+  "no_page_overflow_widths": [
+    360,
+    390,
+    768,
+    1440
+  ],
+  "mobile_navigation_anchor": true,
+  "print_styles_and_answer_events": true,
+  "home_link": true,
+  "no_js_content_figures_answers": true,
+  "page_errors": []
+}
