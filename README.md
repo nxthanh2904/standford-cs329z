@@ -8,6 +8,10 @@ Mở [site/index.html](site/index.html) bằng trình duyệt để xem mục l�
 
 Trang chủ có sơ đồ Observe → Decide → Act tương tác, danh mục tự cập nhật theo nguồn bài và liên kết tài liệu đồng hành. Animation dùng CSS và Web Animations API, không tải thư viện ngoài; hỗ trợ `prefers-reduced-motion`. Nguồn giao diện ở `scripts/templates/index.html`, `site/assets/css/home.css` và `site/assets/js/home.js`; chạy build để sinh lại `site/index.html`.
 
+Trang chủ đã điền khung Stanford CS329Z Fall 2026 theo [lịch chính thức](https://cs329z.stanford.edu/index.html#schedule), đối chiếu 14/12/2026: 19 buổi học theo tuần, gồm buổi khách mời và Fireside Chat; hai ngày nghỉ Thanksgiving và Final Demo Day hiển thị riêng. Có tên bài gốc, mô tả tiếng Việt, ngày học và các liên kết slide/video/code/readings được nguồn công bố. Hiện 3 bài đã biên soạn, 16 buổi chưa biên soạn; builder chỉ tạo nút vào bài khi có content. Metadata nằm ở [knowledge/course-outline.json](knowledge/course-outline.json), được lưu cùng phiên bản nguồn để build offline; không lấy lịch qua mạng khi build. Xem [review khung khóa học](notes/course-outline-review.md).
+
+Danh sách mặc định thu gọn: giữ số buổi, tên bài và trạng thái; chọn tên bài đã biên soạn để học, mở “Chi tiết” để xem ngày, mô tả và nguồn. Các phần mở rộng dùng HTML details, hoạt động bằng bàn phím và khi tắt JavaScript; nội dung chi tiết hiện đầy đủ khi in. Dòng desktop cao 72px trong lượt kiểm Edge, không tràn trang ở 360–1440px.
+
 ## Trạng thái
 
 Ngày 14/12/2026 bổ sung ba lab tương tác offline: [theo dấu Agent](site/lectures/lecture-01.html#lab-agent-trace), [chọn context sau compaction](site/lectures/lecture-02.html#lab-compaction) và [tìm, đọc, dẫn nguồn RAG](site/lectures/lecture-03.html#lab-rag). Có đáp án, bài tập tĩnh khi tắt JavaScript/in và nguồn chính thức. Đã kiểm nhánh đúng/sai, reset, bàn phím và màn hình 360–1440px trên Edge; không gọi API hoặc tải dữ liệu mạng. Compaction dùng đơn vị dung lượng minh họa, RAG dùng lexical search và corpus A–E giả lập. Xem [review và giới hạn](notes/practice-labs-review-2026-12-14.md).
