@@ -27,6 +27,7 @@
 <li><a href="#nguon-cho-lecture-1-to-chuc-va-anh-gia-agent">Nguồn cho Lecture 1 — tổ chức và đánh giá Agent</a></li>
 <li><a href="#nguon-bo-sung-tu-lecture-2-mo-hinh-va-context">Nguồn bổ sung từ Lecture 2 — mô hình và context</a></li>
 <li><a href="#nguon-tu-lecture-3-tim-kiem-va-su-dung-tai-lieu">Nguồn từ Lecture 3 — tìm kiếm và sử dụng tài liệu</a></li>
+<li><a href="#code-tham-khao-cho-ba-lab-offline">Code tham khảo cho ba lab offline</a></li>
 </ul>
 </li>
 </ul>
@@ -314,7 +315,36 @@
 </tr>
 </tbody>
 </table></div>
-<p>Khi so kết quả giữa các nguồn, hãy kiểm tra chúng có dùng cùng tập nhiệm vụ, cùng cách tính điểm và cùng điều kiện chạy hay không. Tên chỉ số giống nhau hoặc con số cao hơn chưa đủ để kết luận hệ thống nào phù hợp hơn với ứng dụng của bạn.</p></article>
+<p>Khi so kết quả giữa các nguồn, hãy kiểm tra chúng có dùng cùng tập nhiệm vụ, cùng cách tính điểm và cùng điều kiện chạy hay không. Tên chỉ số giống nhau hoặc con số cao hơn chưa đủ để kết luận hệ thống nào phù hợp hơn với ứng dụng của bạn.</p>
+<h2 id="code-tham-khao-cho-ba-lab-offline">Code tham khảo cho ba lab offline</h2>
+<p>CS329Z, <a href="https://github.com/cs329z/assignment1-harness/tree/95f4cb7bfe28a27a7cf5bcb1eccb1aaaf1385eb3">Assignment 1: Building an Agent Harness</a>, commit <code>95f4cb7</code> (10/11/2026), đối chiếu 14/12/2026. Đây là starter có stub, không phải lời giải hoàn chỉnh. Đọc code/test không yêu cầu API; live tests của assignment cần model thật. Ba lab trên website tự chạy offline và dùng dữ liệu do repo biên soạn.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Phần nguồn thực đọc</th>
+<th>Liên hệ trong website</th>
+<th>Phạm vi hỗ trợ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent loop tests: đoạn mở đầu, tên test và docstring liên quan</td>
+<td><a href="../lectures/lecture-01.html#lab-agent-trace">Theo dấu Agent</a></td>
+<td>Quan sát riêng input model, tool calls và transcript; kiểm luồng với model theo kịch bản</td>
+</tr>
+<tr>
+<td>Toàn file compaction tests</td>
+<td><a href="../lectures/lecture-02.html#lab-compaction">Chọn context</a></td>
+<td>Budget ở mỗi model call, giữ yêu cầu hiện tại và log; phân biệt kiểm cấu trúc với kiểm nghĩa</td>
+</tr>
+<tr>
+<td>Toàn search/read tests; BM25 đọc công thức/corpus nhỏ và test chính</td>
+<td><a href="../lectures/lecture-03.html#lab-rag">Tìm và dẫn nguồn</a></td>
+<td>Tách snippet khỏi bước đọc nguồn; ghi cụ thể biến thể IDF khác slide</td>
+</tr>
+</tbody>
+</table></div>
+<p>Không chạy assignment hoặc dùng ngưỡng test như benchmark đã tái lập. <a href="../../notes/github-course-review-2026-12-14.md">Bản đối chiếu nguồn</a> và <a href="../../notes/practice-labs-review-2026-12-14.md">review ba lab</a> ghi xuất xứ, thiết kế và giới hạn kiểm tra.</p></article>
   </main>
 </div>
 </body>

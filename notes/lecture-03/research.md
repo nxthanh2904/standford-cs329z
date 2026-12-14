@@ -1,5 +1,9 @@
 # Research — Lecture 3
 
+## Đối chiếu GitHub khóa học — 14/12/2026
+
+Đọc công thức/corpus nhỏ và test chính trong `tests/test_bm25.py`, toàn `tests/test_search_docs.py` và `tests/fixtures/doc_questions.json` Assignment 1, commit `95f4cb7bfe28a27a7cf5bcb1eccb1aaaf1385eb3`. IDF assignment có `+1` bên trong log, khác biến thể slide 41; không phải lỗi cần thay công thức slide. Search/read contract và nhóm `superseded` có thể bổ sung lab kiểm context và nguồn hiện hành. Chưa chạy retrieval hoặc xác nhận chất lượng/latency. Xem [nguồn và đề xuất](../github-course-review-2026-12-14.md). Chưa sửa content.
+
 Truy cập 13/12/2026. Nguồn ngoài dùng để làm rõ cơ chế và các điểm lệch nguồn; không phải review toàn bộ tài liệu hay thử model. Phần lớn giáo trình dựa trên raw được cung cấp. Không cập nhật bảng latency/benchmark thành kết quả hiện hành.
 
 | Nguồn / phiên bản | Phạm vi thực đọc | Nhận định hỗ trợ / giới hạn |
@@ -26,3 +30,8 @@ Truy cập 13/12/2026. Nguồn ngoài dùng để làm rõ cơ chế và các đ
 4. Contextual Retrieval là preprocessing, không mặc định chạy LLM cho từng chunk ở mỗi query. Failed@k theo slide 45 và 1−Recall@k theo blog chỉ trùng trong trường hợp thích hợp, ví dụ đúng một gold passage mỗi query.
 5. BM25 dùng IDF log-odds như slide 41; nhiều implementation có biến thể, không quy mọi hệ thống phải có IDF âm. Không khẳng định implementation cụ thể khi chưa mở tài liệu của nó.
 6. PQ nén representation, không đồng nhất với giảm số chiều; HNSW ANN recall khác gold evidence Recall@k. Latency bảng slide 54 khác hardware/scope, không so tốc độ bằng tỷ số trực tiếp.
+
+
+## Tích hợp lab — 14/12/2026
+
+Đã tích hợp nguồn Assignment 1 đã đối chiếu ở trên vào phần thực hành mới. Search/read/cite kho A–E có số dòng; lexical search, lọc metadata và rubric bốn điều kiện. Không chạy BM25 hoặc model. Dữ liệu và bộ chấm là ví dụ tự biên soạn. Xem [review và phạm vi nguồn](../practice-labs-review-2026-12-14.md), [references chung](../../knowledge/references.md#code-tham-khao-cho-ba-lab-offline). Không chạy assignment hoặc mở rộng phạm vi xác minh PDF/audio.

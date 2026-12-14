@@ -94,3 +94,8 @@ Bổ sung sau phản hồi điều hướng: template bài học có nút “V�
 ### Phạm vi và giới hạn
 
 Đây là lượt biên tập ngôn ngữ toàn bài, không phải đọc lại toàn bộ PDF/audio hoặc kiểm chứng lại mọi nguồn ngoài. Các giải thích thêm được gắn nhãn Diễn giải; không bổ sung benchmark hoặc coi ví dụ là kết quả chạy model thật. Chưa thử nghiệm đọc hiểu với dev thực tế, chưa kiểm screen reader/trình duyệt khác Edge hay rà từng trang PDF in.
+
+
+## Lab tương tác offline — 14/12/2026
+
+Theo dấu model input, tool calls và transcript với bốn script cố định; budget 3 đếm cả final. Kiểm dự đoán và reset. Đã sinh HTML và thử tương tác trên Edge qua file://, reset/bàn phím, 360/390/768/1440px, phần đọc khi tắt JavaScript và controls ẩn ở print media. Mỗi bài thử lại một viewer bằng Enter/Escape; không rà toàn bộ hình/demo cũ. Chi tiết ở [review ba lab](../practice-labs-review-2026-12-14.md) và [JSON kiểm trình duyệt](../practice-labs-review-2026-12-14.json). Kiểm tags/IDs/liên kết/assets đạt; integrity vẫn báo PDF Lecture 3 lệch manifest như đã ghi trước, raw/manifest giữ nguyên. Chưa thử screen reader, model thật, người học thực tế hoặc rà từng trang PDF in.

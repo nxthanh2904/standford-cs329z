@@ -746,6 +746,61 @@ Nếu bước 2 chỉ nhận C, báo sai kỳ và không dùng nó để lấp v
 
 </section>
 
+<section id="lab-rag" markdown="1">
+
+## Thực hành tương tác: tìm, đọc và dẫn bằng chứng
+
+<p class="source-line"><span class="tag extra">Bài tập tự học · biên soạn thêm</span>Thiết kế search trả snippet, đọc nguồn riêng và kiểm phạm vi lấy cảm hứng từ <a href="https://github.com/cs329z/assignment1-harness/blob/95f4cb7bfe28a27a7cf5bcb1eccb1aaaf1385eb3/tests/test_search_docs.py">Assignment 1 · Search/read tests</a>. Kho A–E và bộ chấm dưới đây do repo biên soạn (14/12/2026).</p>
+
+**Câu hỏi:** “Milestone của lớp A kỳ hiện tại có được dùng late days không, và hạn nộp là khi nào?”. Tự tìm, mở nguồn rồi chọn câu trả lời và trích dẫn. Có tài liệu khớp từ khóa nhưng sai kỳ hoặc sai lớp. Tất cả ngày, lớp và quy định bên dưới là giả lập, không phải quy định Stanford.
+
+<div class="practice-lab" data-practice="rag">
+<h3>Kho nguồn A–E, có số dòng</h3>
+<p>Nguồn vẫn đọc được khi offline, tắt JavaScript hoặc in. Trong phần tương tác, mở bằng nút “Đọc nguồn” để ghi nhận bằng chứng đã kiểm tra.</p>
+<details data-doc="A" data-scope="current-a"><summary>A · Lớp A · kỳ hiện tại · Milestone</summary><ol><li>Phạm vi: lớp A, kỳ hiện tại.</li><li>Milestone: hạn nộp thứ Năm tuần 6, 23:59.</li><li>Quy định nộp trễ được ghi trong tài liệu B.</li></ol></details>
+<details data-doc="B" data-scope="current-a"><summary>B · Lớp A · kỳ hiện tại · Late policy</summary><ol><li>Phạm vi: lớp A, kỳ hiện tại.</li><li>Milestone không được dùng late days.</li><li>Quy định này không nêu hạn nộp; xem tài liệu A.</li></ol></details>
+<details data-doc="C" data-scope="old-a"><summary>C · Lớp A · kỳ trước · Milestone và late days</summary><ol><li>Phạm vi: lớp A, kỳ trước; không áp dụng kỳ hiện tại.</li><li>Milestone được dùng tối đa hai late days.</li><li>Hạn cũ: thứ Sáu tuần 6, 23:59.</li></ol></details>
+<details data-doc="D" data-scope="current-a"><summary>D · Lớp A · kỳ hiện tại · Final report</summary><ol><li>Phạm vi: lớp A, kỳ hiện tại.</li><li>Final report: hạn nộp tuần 10.</li><li>Tài liệu này không quy định mốc nộp sản phẩm trung gian.</li></ol></details>
+<details data-doc="E" data-scope="current-b"><summary>E · Lớp B · kỳ hiện tại · Milestone</summary><ol><li>Phạm vi: lớp B, kỳ hiện tại.</li><li>Milestone được dùng một late day.</li><li>Quy định của lớp B không áp dụng cho lớp A.</li></ol></details>
+<div class="practice-controls">
+<h3>Tìm trong kho tài liệu</h3>
+<form data-rag="search-form">
+<label for="rag-query">Truy vấn</label><input id="rag-query" data-rag="query" type="search" value="milestone late days" maxlength="200">
+<label for="rag-k">Số kết quả tối đa</label><select id="rag-k" data-rag="k"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option></select>
+<label class="practice-choice"><input type="checkbox" data-rag="scope"> Chỉ tìm lớp A, kỳ hiện tại</label>
+<button class="button primary" type="submit">Tìm tài liệu</button>
+</form>
+<p class="practice-status" data-rag="search-status" role="status" aria-live="polite">Nhập truy vấn rồi tìm trong năm tài liệu giả lập.</p><ol class="practice-results" data-rag="results"></ol>
+<h3 data-rag="source-title">Chưa mở nguồn</h3><p data-rag="read-status" role="status" aria-live="polite">Chưa đọc nguồn nào.</p><ol data-rag="source-lines"></ol>
+<h3>Ghép câu trả lời với nguồn đã đọc</h3>
+<form data-rag="answer-form">
+<label for="rag-policy">Milestone có được dùng late days?</label><select id="rag-policy" data-rag="policy"><option value="">Chọn câu trả lời</option><option value="no">Không được dùng</option><option value="two">Được dùng tối đa hai ngày</option><option value="one">Được dùng một ngày</option></select>
+<label for="rag-deadline">Hạn nộp</label><select id="rag-deadline" data-rag="deadline"><option value="">Chọn hạn nộp</option><option value="thu5">Thứ Năm tuần 6, 23:59</option><option value="thu6">Thứ Sáu tuần 6, 23:59</option><option value="week10">Tuần 10</option></select>
+<fieldset><legend>Trích dẫn: mở nguồn bằng nút “Đọc nguồn” để chọn</legend><label class="practice-choice"><input type="checkbox" data-cite="A" disabled> A · hạn Milestone</label><label class="practice-choice"><input type="checkbox" data-cite="B" disabled> B · Late policy</label><label class="practice-choice"><input type="checkbox" data-cite="C" disabled> C · kỳ trước</label><label class="practice-choice"><input type="checkbox" data-cite="D" disabled> D · Final report</label><label class="practice-choice"><input type="checkbox" data-cite="E" disabled> E · lớp B</label></fieldset>
+<button class="button primary" type="submit">Kiểm tra câu trả lời</button><button class="button" type="button" data-rag="reset">Làm lại lab</button>
+</form>
+<p class="practice-feedback" data-rag="feedback" role="status" aria-live="polite"></p>
+</div>
+</div>
+
+**Cơ chế tìm kiếm:** JavaScript đếm số từ truy vấn khác nhau xuất hiện trong tiêu đề hoặc nội dung, không phân biệt chữ hoa/dấu tiếng Việt; bỏ từ không khớp. Xếp theo số khớp giảm dần, hòa thì theo ID A–E. Bộ lọc lớp/kỳ chạy trước xếp hạng. Đây là lexical search đơn giản, **không phải BM25, embedding, reranker hoặc LLM**. “Đọc nguồn” mở toàn bộ tài liệu nhỏ ba dòng; bài này chưa mô phỏng phân trang tài liệu dài hoặc token budget.
+
+**Bài tập khi tắt JavaScript:** đọc A–E ở trên, viết hai nhận định với nguồn và dòng hỗ trợ. Giải thích vì sao C/E có thể lọt vào kết quả tìm nhưng không được dùng cho câu hỏi này. Thử `k=1` trên giấy: một kết quả có đủ chứng minh cả quy định lẫn hạn nộp không?
+
+<details markdown="1"><summary>Đáp án, tiêu chí chấm và giới hạn</summary>
+
+Đáp án: **Không được dùng late days [B, dòng 2]; hạn thứ Năm tuần 6, 23:59 [A, dòng 2].** C sai kỳ, E sai lớp; D nói về Final. Với truy vấn mặc định “milestone late days”, C có điểm khớp cao và có thể xuất hiện trước nguồn đúng: thứ hạng không chứng minh tính áp dụng. Bật lọc lớp A/kỳ hiện tại rồi đọc A/B.
+
+Bốn tiêu chí là: đúng quy định, đúng hạn, có B đã đọc hỗ trợ quy định, có A đã đọc hỗ trợ hạn. Dẫn thêm C/E hoặc D khiến bài chưa đạt vì thêm nguồn sai phạm vi hoặc không hỗ trợ. Tự chọn được đáp án đúng nhưng chưa đọc nguồn vẫn thiếu bằng chứng theo rubric này. Khi chưa tìm được B, chưa được kết luận “không có quy định”; hãy báo thiếu bằng chứng hoặc tìm tiếp.
+
+Bộ chấm chỉ so các lựa chọn định sẵn với đáp án viết tay, không đánh giá văn bản tự do hay khả năng suy luận của model. Lọc ở đây là thao tác chọn metadata cho bài tập, chưa phải hệ thống phân quyền. Mọi dữ liệu xử lý tại trang; không gọi mạng hoặc lưu tiến độ.
+
+</details>
+
+**Liên hệ thực hành chính thức:** BM25 trong [Assignment 1](https://github.com/cs329z/assignment1-harness/blob/95f4cb7bfe28a27a7cf5bcb1eccb1aaaf1385eb3/tests/test_bm25.py) dùng `ln(1 + (N−df+0.5)/(df+0.5))`, khác biến thể trên slide 41. Khi so điểm, cần đồng nhất IDF, tokenizer và tham số; lab lexical trên không tái lập điểm BM25. Đọc [lab Agent Lecture 1](lecture-01.md#lab-agent-trace) và [lab compaction Lecture 2](lecture-02.md#lab-compaction) để nối tìm bằng chứng với vòng lặp và quản lý context.
+
+</section>
+
 <section id="nguon" markdown="1">
 
 ## 18. Nguồn và lộ trình đọc lại

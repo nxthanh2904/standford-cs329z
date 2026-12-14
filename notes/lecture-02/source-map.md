@@ -55,3 +55,8 @@ Các trang chuyển phần, lịch sử N-gram/RNN/LSTM và animation dựng Att
 | Mục 11–14 | Ví dụ A–E và rubric hiện có; RLM abstract đã đối chiếu ở lượt phân tích | Thêm grounding/semantics, budget số giả định, RLM so với batch; bài tập mới có đáp án |
 
 Giữ 37 hình cùng bytes/caption/attribution. Không thêm ảnh cho ví dụ tự biên soạn; các bảng/trace/phép tính là minh họa mới cạnh hình gốc hiện có. Không đọc lại toàn bộ 176 trang hoặc nghe audio trong lượt này. Raw không sửa.
+
+
+## Lab tương tác bổ sung — 14/12/2026
+
+Vị trí: [phần thực hành mới](../../content/lecture-02.md#lab-compaction). Chọn trong sáu khối context có kích thước quy ước, giữ transcript; đáp án đủ yêu cầu là 9/10 đơn vị. Không đếm token thật. Đây là Bài tập tự học do repo biên soạn từ Assignment 1, không phải lời giảng gốc. Không có trang slide/timestamp mới; không đọc lại PDF/audio hoặc thêm hình. Nguồn và phạm vi đọc ở [review chung](../practice-labs-review-2026-12-14.md).

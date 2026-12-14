@@ -28,3 +28,8 @@
 - Trang chuyển phần 3/9/15/22/39/55/62 gộp. Trang 17–19 trình bày bằng công thức/văn bản cạnh kiến trúc 14/16 và DPR 43/44; trang 12 gộp với framework 13; trang 24 được minh họa cụ thể bằng 25; trang 28 prompt gộp vào quy trình 27. Trang 40 chỉ danh sách loại retriever, thay bằng các phần BM25/DPR/ColBERT. Không nhúng logistics.
 - 41 hình được chọn theo vai trò: motivation, architecture, chunking, contextual/late chunking, tree/graph, ANN, scoring/training, metrics, empirical limits, agent loop/failure. Mỗi hình có hướng dẫn đọc, caption, attribution, link trang và viewer. Bài tập/ví dụ mới dùng văn bản/bảng vì không có slide nguyên bản tương ứng.
 - Các mốc là khoảng chủ đề của transcript, không khẳng định đồng bộ chính xác frame/audio. Chưa hiệu đính audio, chưa tái lập benchmark.
+
+
+## Lab tương tác bổ sung — 14/12/2026
+
+Vị trí: [phần thực hành mới](../../content/lecture-03.md#lab-rag). Search/read/cite kho A–E có số dòng; lexical search, lọc metadata và rubric bốn điều kiện. Không chạy BM25 hoặc model. Đây là Bài tập tự học do repo biên soạn từ Assignment 1, không phải lời giảng gốc. Không có trang slide/timestamp mới; không đọc lại PDF/audio hoặc thêm hình. Nguồn và phạm vi đọc ở [review chung](../practice-labs-review-2026-12-14.md).

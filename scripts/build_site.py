@@ -181,8 +181,10 @@ def build():
             pdf = pdfs[0]
         substitutions = {"TITLE": escape(title), "DESCRIPTION": escape("Tài liệu tự học tiếng Việt CS329Z: " + title), "ARTICLE": article, "NAV": "\n".join(nav),
                          "PDF": quote(Path(os.path.relpath(pdf, output.parent)).as_posix()),
-                         "DEMOS": '\n<script src="../assets/js/lecture-02-demos.js" defer></script>'
-                         if 'id="decoding-playground"' in article or 'id="kv-calculator"' in article else ""}
+                         "DEMOS": ('\n<script src="../assets/js/lecture-02-demos.js" defer></script>'
+                         if 'id="decoding-playground"' in article or 'id="kv-calculator"' in article else "")
+                         + ('\n<script src="../assets/js/practice-labs.js" defer></script>'
+                         if 'data-practice=' in article else "")}
         page = template
         for key, value in substitutions.items():
             page = page.replace("@@" + key + "@@", value)

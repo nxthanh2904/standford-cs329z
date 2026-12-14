@@ -858,6 +858,57 @@ Khi giải thích được vì sao một lỗi xảy ra ở dữ liệu, context
 
 </section>
 
+<section id="lab-compaction" markdown="1">
+
+## Thực hành tương tác: chọn context sau compaction
+
+<p class="source-line"><span class="tag extra">Bài tập tự học · biên soạn thêm</span>Tham khảo cách tách transcript khỏi input và kiểm budget từng lần gọi trong <a href="https://github.com/cs329z/assignment1-harness/blob/95f4cb7bfe28a27a7cf5bcb1eccb1aaaf1385eb3/tests/test_compaction.py">Assignment 1 · Compaction tests</a> (CS329Z; đối chiếu 14/12/2026).</p>
+
+Tiếp tục bài A–E: đã phân loại A–C, còn D/E chưa đọc. Người dùng vừa yêu cầu “Đọc tiếp D/E rồi tổng hợp, không đếm trùng”. **Hãy chọn context đủ để tiếp tục trong budget 10 đơn vị.** Mỗi khối có kích thước quy ước để tập chọn thông tin; đây **không phải số token thật**, không đo tokenizer hoặc bộ nhớ GPU.
+
+<div class="practice-lab" data-practice="compaction">
+<h3>Transcript đầy đủ vẫn được giữ</h3>
+<ol class="practice-transcript"><li>User: kiểm kê bản tin A–E, chỉ đọc dữ liệu nguồn.</li><li>Assistant và tools: đã xử lý A, B, C; A=08/economy, B=08/sports, C=09/economy. Tổng tạm economy: 08=1, 09=1; D/E chưa đọc.</li><li>Tool: nội dung C có ghi tháng 09 và chủ đề economy; output dài có phần lặp không liên quan.</li><li>User: cảm ơn, phần trước dễ theo dõi.</li><li>User hiện tại: đọc tiếp D/E rồi tổng hợp, không đếm trùng.</li></ol>
+<p>Chọn hoặc bỏ khối chỉ thay context bên dưới. Transcript phía trên không bị xóa. Trạng thái và trích đoạn ở bài tập này được soạn sẵn; không có model tự tóm tắt.</p>
+<div class="practice-controls">
+<fieldset><legend>Chọn khối gửi vào lần gọi tiếp theo</legend>
+<label class="practice-choice"><input type="checkbox" value="system" data-cost="2" data-text="Mục tiêu: kiểm kê A–E; chỉ đọc nguồn, không sửa dữ liệu." checked> Mục tiêu và quyền chỉ đọc · 2 đơn vị</label>
+<label class="practice-choice"><input type="checkbox" value="user" data-cost="2" data-text="User hiện tại: đọc tiếp D/E rồi tổng hợp, không đếm trùng." checked> Yêu cầu hiện tại · 2 đơn vị</label>
+<label class="practice-choice"><input type="checkbox" value="state" data-cost="3" data-text="Đã xử lý A=08/economy, B=08/sports, C=09/economy. Tổng tạm economy: 08=1, 09=1. D/E chưa đọc; đây chưa phải tổng cuối." checked> Trạng thái theo ID và việc còn lại · 3 đơn vị</label>
+<label class="practice-choice"><input type="checkbox" value="evidence" data-cost="2" data-text="Trích đoạn C: tháng 09, chủ đề economy; giữ đường dẫn nguồn C để đọc lại khi cần."> Trích đoạn C và mã nguồn · 2 đơn vị</label>
+<label class="practice-choice"><input type="checkbox" value="chat" data-cost="7" data-text="Trao đổi cũ: lời cảm ơn và diễn giải lặp lại, không thêm dữ kiện cho A–E."> Trao đổi cũ không thêm dữ kiện · 7 đơn vị</label>
+<label class="practice-choice"><input type="checkbox" value="raw" data-cost="12" data-text="Toàn bộ output C: có tháng 09/economy và nhiều đoạn lặp không liên quan."> Toàn bộ output C chưa rút gọn · 12 đơn vị</label>
+</fieldset>
+<p class="practice-status" data-compact="size"></p><meter min="0" max="10" value="7" aria-label="Dung lượng context được chọn, budget 10 đơn vị"></meter>
+<h3>Context sẽ gửi model</h3><ol data-compact="context"></ol>
+<p class="practice-feedback" data-compact="feedback" role="status" aria-live="polite"></p>
+<button class="button" type="button" data-compact="reset">Làm lại lựa chọn</button>
+</div>
+</div>
+
+**Làm trên giấy hoặc khi in:** dùng danh sách khối dưới đây với budget 10. Giải thích việc tiếp tục D/E sẽ sai thế nào nếu chỉ giữ hai số đếm, hoặc nếu bỏ yêu cầu hiện tại. Nếu một output đã dài hơn budget, chỉ xóa các tin nhắn cũ có giải quyết được không?
+
+| Khối có thể chọn | Dung lượng minh họa | Nội dung cần giữ / có thể bỏ |
+| --- | --- | --- |
+| Mục tiêu và quyền | 2 | Kiểm kê A–E; chỉ đọc nguồn |
+| Yêu cầu hiện tại | 2 | Đọc tiếp D/E, tổng hợp, không đếm trùng |
+| Trạng thái | 3 | Nhãn A/B/C, tổng tạm 08=1 và 09=1; D/E chưa đọc |
+| Trích đoạn C | 2 | C ghi 09/economy; giữ mã nguồn C |
+| Trao đổi cũ | 7 | Lời cảm ơn và diễn giải lặp, không thêm dữ kiện |
+| Output C nguyên khối | 12 | Bằng chứng 09/economy và nhiều đoạn lặp |
+
+<details markdown="1"><summary>Đáp án và cách kiểm chứng</summary>
+
+Chọn mục tiêu, yêu cầu hiện tại, trạng thái và trích đoạn C: `2+2+3+2=9 ≤ 10`. Không cần giữ lời cảm ơn. Output C nguyên khối đã tốn 12 nên tự nó không vừa budget; phải chọn phần có ích và giữ mã để đọc lại, thay vì chỉ bỏ tin nhắn cũ. Trong bài này trích đoạn đã được soạn sẵn, chưa mô phỏng quá trình rút gọn tự động.
+
+Kiểm **mỗi lần gọi**: input nằm trong budget, còn yêu cầu hiện tại, có mục tiêu/quyền, ID đã xử lý và danh sách việc chưa làm. Kiểm riêng transcript vẫn đầy đủ. Cuối cùng phải kiểm nghĩa bằng cách tiếp tục D/E và đối chiếu đáp án bài A–E; đủ checklist chưa chứng minh model sẽ dùng thông tin đúng. Quyền chỉ đọc cần được thực thi ở Harness, không chỉ viết trong context.
+
+</details>
+
+So sánh với [nhật ký Agent ở Lecture 1](lecture-01.md#lab-agent-trace). Ở [lab RAG Lecture 3](lecture-03.md#lab-rag), bạn sẽ chọn đoạn nguồn thật trong kho giả lập để đưa vào câu trả lời.
+
+</section>
+
 <section id="nguon" markdown="1">
 
 ## 15. Nguồn, phạm vi đọc và cách đối chiếu

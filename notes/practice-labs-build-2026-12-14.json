@@ -1,0 +1,11 @@
+{
+  "html_repeat_identical": true,
+  "html_pages": 7,
+  "build_exit": 1,
+  "build_output": "Built 3 lessons, 3 knowledge pages and course index\nPASS: 7 HTML pages; tags, IDs, local links, anchors and assets",
+  "build_error": "ERROR: Integrity mismatch: C:\\Users\\ACER\\OneDrive\\Documents\\standford-cs329z\\docs\\lecture-03\\lecture03.pdf",
+  "integrity_entries": 110,
+  "integrity_mismatches": [
+    "docs/lecture-03/lecture03.pdf"
+  ]
+}

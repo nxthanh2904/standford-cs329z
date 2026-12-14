@@ -1,5 +1,9 @@
 # Lecture 1 — Nghiên cứu bổ sung
 
+## Đối chiếu GitHub khóa học — 14/12/2026
+
+Assignment 1 có thể bổ sung bài đọc test Harness bằng ScriptedLM. Đọc README/adapters và các đoạn test liên quan; chưa chạy assignment hoặc đọc handout PDF. Đọc thêm BAIR Compound AI Systems (định nghĩa và lý do dùng hệ thống), Lilian Weng (overview và đầu Planning/Self-Reflection), AI Agents That Matter (chỉ abstract/metadata arXiv v1). Rubric đã có chi phí; phần đáng mở rộng là holdout và khả năng tái lập. Chi tiết, nguồn ghim commit và giới hạn ở [bản đối chiếu chung](../github-course-review-2026-12-14.md). Chưa tích hợp nguồn mới vào content.
+
 Ngày đối chiếu nguồn: 10/12/2026.
 
 Các paper bên dưới được đối chiếu ở mức abstract và metadata; không tuyên bố tái lập thí nghiệm hoặc đã rà toàn bộ phụ lục.
@@ -31,3 +35,8 @@ Các paper bên dưới được đối chiếu ở mức abstract và metadata;
 | [Anthropic — Building effective agents](https://www.anthropic.com/research/building-effective-agents) | Bài gốc 19/12/2024; truy cập lại 11/12/2026 | Đọc định nghĩa Workflow/Agent, lựa chọn độ phức tạp, mục Agents về environment feedback và stopping conditions. Trang cảnh báo tooling đã đổi từ 2024; chỉ dùng ý niệm kiến trúc, không dùng làm hướng dẫn API hiện hành. |
 
 Checklist Capture → Select → Store → Retrieve → Inject → Use → Update/Expire, bảng rubric Evals, ví dụ retry gửi bài làm và lab là diễn giải/bài tập do repo biên soạn từ contribution, không gán cho các tác giả trên. Công thức p^n là mô hình xác suất minh họa đã có trong bài; chỉ thêm calculator, không thêm số liệu benchmark. Không đọc lại slide hay nghe lại video trong lượt tích hợp này; giữ nguyên phạm vi đối chiếu nguồn bài giảng trước đó.
+
+
+## Tích hợp lab — 14/12/2026
+
+Đã tích hợp nguồn Assignment 1 đã đối chiếu ở trên vào phần thực hành mới. Theo dấu model input, tool calls và transcript với bốn script cố định; budget 3 đếm cả final. Kiểm dự đoán và reset. Dữ liệu và bộ chấm là ví dụ tự biên soạn. Xem [review và phạm vi nguồn](../practice-labs-review-2026-12-14.md), [references chung](../../knowledge/references.md#code-tham-khao-cho-ba-lab-offline). Không chạy assignment hoặc mở rộng phạm vi xác minh PDF/audio.

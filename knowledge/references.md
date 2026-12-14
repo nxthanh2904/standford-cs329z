@@ -81,3 +81,15 @@ Truy cập 13/12/2026. Phạm vi đọc, phiên bản và các điểm slide/tra
 | Jin và cộng sự, Search-R1 | [v5, 2025](https://arxiv.org/abs/2503.09516) | Abstract: học tăng cường cho tìm kiếm nhiều lượt; loại token của văn bản tìm được khỏi phần tính loss huấn luyện. |
 
 Khi so kết quả giữa các nguồn, hãy kiểm tra chúng có dùng cùng tập nhiệm vụ, cùng cách tính điểm và cùng điều kiện chạy hay không. Tên chỉ số giống nhau hoặc con số cao hơn chưa đủ để kết luận hệ thống nào phù hợp hơn với ứng dụng của bạn.
+
+## Code tham khảo cho ba lab offline
+
+CS329Z, [Assignment 1: Building an Agent Harness](https://github.com/cs329z/assignment1-harness/tree/95f4cb7bfe28a27a7cf5bcb1eccb1aaaf1385eb3), commit `95f4cb7` (10/11/2026), đối chiếu 14/12/2026. Đây là starter có stub, không phải lời giải hoàn chỉnh. Đọc code/test không yêu cầu API; live tests của assignment cần model thật. Ba lab trên website tự chạy offline và dùng dữ liệu do repo biên soạn.
+
+| Phần nguồn thực đọc | Liên hệ trong website | Phạm vi hỗ trợ |
+| --- | --- | --- |
+| Agent loop tests: đoạn mở đầu, tên test và docstring liên quan | [Theo dấu Agent](../content/lecture-01.md#lab-agent-trace) | Quan sát riêng input model, tool calls và transcript; kiểm luồng với model theo kịch bản |
+| Toàn file compaction tests | [Chọn context](../content/lecture-02.md#lab-compaction) | Budget ở mỗi model call, giữ yêu cầu hiện tại và log; phân biệt kiểm cấu trúc với kiểm nghĩa |
+| Toàn search/read tests; BM25 đọc công thức/corpus nhỏ và test chính | [Tìm và dẫn nguồn](../content/lecture-03.md#lab-rag) | Tách snippet khỏi bước đọc nguồn; ghi cụ thể biến thể IDF khác slide |
+
+Không chạy assignment hoặc dùng ngưỡng test như benchmark đã tái lập. [Bản đối chiếu nguồn](../notes/github-course-review-2026-12-14.md) và [review ba lab](../notes/practice-labs-review-2026-12-14.md) ghi xuất xứ, thiết kế và giới hạn kiểm tra.

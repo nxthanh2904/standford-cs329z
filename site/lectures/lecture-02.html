@@ -30,6 +30,7 @@
 <a href="#context-engineering">12. Context Engineering chọn thông tin cho mỗi quyết định</a>
 <a href="#compaction-rlm">13. Compaction và Recursive LMs quản lý thông tin dài</a>
 <a href="#thuc-hanh">14. Tự kiểm chứng và thiết kế một thí nghiệm nhỏ</a>
+<a href="#lab-compaction">Thực hành tương tác: chọn context sau compaction</a>
 <a href="#nguon">15. Nguồn, phạm vi đọc và cách đối chiếu</a></nav>
     </details>
     <div class="side-footer"><a href="../index.html">Mục lục khóa học</a><br><a href="../../docs/lecture-02/slides.pdf">Slide gốc</a></div>
@@ -839,6 +840,85 @@ Bước tiếp: đọc D và E; xác minh coverage rồi tổng hợp.
 </div>
 <p>Khi giải thích được vì sao một lỗi xảy ra ở dữ liệu, context selection, inference hay verifier, bạn đã nối được kiến thức LLM Core với công việc xây Agent ở Lecture 1. Phần tiếp theo của khóa học chuyển trọng tâm sang Retrieval; repo chỉ liên kết bài khi đã có nội dung tương ứng.</p>
 </section>
+<section id="lab-compaction">
+<h2>Thực hành tương tác: chọn context sau compaction</h2>
+<p class="source-line"><span class="tag extra">Bài tập tự học · biên soạn thêm</span>Tham khảo cách tách transcript khỏi input và kiểm budget từng lần gọi trong <a href="https://github.com/cs329z/assignment1-harness/blob/95f4cb7bfe28a27a7cf5bcb1eccb1aaaf1385eb3/tests/test_compaction.py">Assignment 1 · Compaction tests</a> (CS329Z; đối chiếu 14/12/2026).</p>
+<p>Tiếp tục bài A–E: đã phân loại A–C, còn D/E chưa đọc. Người dùng vừa yêu cầu “Đọc tiếp D/E rồi tổng hợp, không đếm trùng”. <strong>Hãy chọn context đủ để tiếp tục trong budget 10 đơn vị.</strong> Mỗi khối có kích thước quy ước để tập chọn thông tin; đây <strong>không phải số token thật</strong>, không đo tokenizer hoặc bộ nhớ GPU.</p>
+<div class="practice-lab" data-practice="compaction">
+<h3>Transcript đầy đủ vẫn được giữ</h3>
+<ol class="practice-transcript">
+<li>User: kiểm kê bản tin A–E, chỉ đọc dữ liệu nguồn.</li>
+<li>Assistant và tools: đã xử lý A, B, C; A=08/economy, B=08/sports, C=09/economy. Tổng tạm economy: 08=1, 09=1; D/E chưa đọc.</li>
+<li>Tool: nội dung C có ghi tháng 09 và chủ đề economy; output dài có phần lặp không liên quan.</li>
+<li>User: cảm ơn, phần trước dễ theo dõi.</li>
+<li>User hiện tại: đọc tiếp D/E rồi tổng hợp, không đếm trùng.</li>
+</ol>
+<p>Chọn hoặc bỏ khối chỉ thay context bên dưới. Transcript phía trên không bị xóa. Trạng thái và trích đoạn ở bài tập này được soạn sẵn; không có model tự tóm tắt.</p>
+<div class="practice-controls">
+<fieldset>
+<legend>Chọn khối gửi vào lần gọi tiếp theo</legend>
+<label class="practice-choice"><input type="checkbox" value="system" data-cost="2" data-text="Mục tiêu: kiểm kê A–E; chỉ đọc nguồn, không sửa dữ liệu." checked> Mục tiêu và quyền chỉ đọc · 2 đơn vị</label>
+<label class="practice-choice"><input type="checkbox" value="user" data-cost="2" data-text="User hiện tại: đọc tiếp D/E rồi tổng hợp, không đếm trùng." checked> Yêu cầu hiện tại · 2 đơn vị</label>
+<label class="practice-choice"><input type="checkbox" value="state" data-cost="3" data-text="Đã xử lý A=08/economy, B=08/sports, C=09/economy. Tổng tạm economy: 08=1, 09=1. D/E chưa đọc; đây chưa phải tổng cuối." checked> Trạng thái theo ID và việc còn lại · 3 đơn vị</label>
+<label class="practice-choice"><input type="checkbox" value="evidence" data-cost="2" data-text="Trích đoạn C: tháng 09, chủ đề economy; giữ đường dẫn nguồn C để đọc lại khi cần."> Trích đoạn C và mã nguồn · 2 đơn vị</label>
+<label class="practice-choice"><input type="checkbox" value="chat" data-cost="7" data-text="Trao đổi cũ: lời cảm ơn và diễn giải lặp lại, không thêm dữ kiện cho A–E."> Trao đổi cũ không thêm dữ kiện · 7 đơn vị</label>
+<label class="practice-choice"><input type="checkbox" value="raw" data-cost="12" data-text="Toàn bộ output C: có tháng 09/economy và nhiều đoạn lặp không liên quan."> Toàn bộ output C chưa rút gọn · 12 đơn vị</label>
+</fieldset>
+<p class="practice-status" data-compact="size"></p><meter min="0" max="10" value="7" aria-label="Dung lượng context được chọn, budget 10 đơn vị"></meter>
+<h3>Context sẽ gửi model</h3><ol data-compact="context"></ol>
+<p aria-live="polite" class="practice-feedback" data-compact="feedback" role="status"></p>
+<button class="button" type="button" data-compact="reset">Làm lại lựa chọn</button>
+</div>
+</div>
+<p><strong>Làm trên giấy hoặc khi in:</strong> dùng danh sách khối dưới đây với budget 10. Giải thích việc tiếp tục D/E sẽ sai thế nào nếu chỉ giữ hai số đếm, hoặc nếu bỏ yêu cầu hiện tại. Nếu một output đã dài hơn budget, chỉ xóa các tin nhắn cũ có giải quyết được không?</p>
+<table>
+<thead>
+<tr>
+<th>Khối có thể chọn</th>
+<th>Dung lượng minh họa</th>
+<th>Nội dung cần giữ / có thể bỏ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mục tiêu và quyền</td>
+<td>2</td>
+<td>Kiểm kê A–E; chỉ đọc nguồn</td>
+</tr>
+<tr>
+<td>Yêu cầu hiện tại</td>
+<td>2</td>
+<td>Đọc tiếp D/E, tổng hợp, không đếm trùng</td>
+</tr>
+<tr>
+<td>Trạng thái</td>
+<td>3</td>
+<td>Nhãn A/B/C, tổng tạm 08=1 và 09=1; D/E chưa đọc</td>
+</tr>
+<tr>
+<td>Trích đoạn C</td>
+<td>2</td>
+<td>C ghi 09/economy; giữ mã nguồn C</td>
+</tr>
+<tr>
+<td>Trao đổi cũ</td>
+<td>7</td>
+<td>Lời cảm ơn và diễn giải lặp, không thêm dữ kiện</td>
+</tr>
+<tr>
+<td>Output C nguyên khối</td>
+<td>12</td>
+<td>Bằng chứng 09/economy và nhiều đoạn lặp</td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary>Đáp án và cách kiểm chứng</summary>
+<p>Chọn mục tiêu, yêu cầu hiện tại, trạng thái và trích đoạn C: <code>2+2+3+2=9 ≤ 10</code>. Không cần giữ lời cảm ơn. Output C nguyên khối đã tốn 12 nên tự nó không vừa budget; phải chọn phần có ích và giữ mã để đọc lại, thay vì chỉ bỏ tin nhắn cũ. Trong bài này trích đoạn đã được soạn sẵn, chưa mô phỏng quá trình rút gọn tự động.</p>
+<p>Kiểm <strong>mỗi lần gọi</strong>: input nằm trong budget, còn yêu cầu hiện tại, có mục tiêu/quyền, ID đã xử lý và danh sách việc chưa làm. Kiểm riêng transcript vẫn đầy đủ. Cuối cùng phải kiểm nghĩa bằng cách tiếp tục D/E và đối chiếu đáp án bài A–E; đủ checklist chưa chứng minh model sẽ dùng thông tin đúng. Quyền chỉ đọc cần được thực thi ở Harness, không chỉ viết trong context.</p>
+</details>
+<p>So sánh với <a href="lecture-01.html#lab-agent-trace">nhật ký Agent ở Lecture 1</a>. Ở <a href="lecture-03.html#lab-rag">lab RAG Lecture 3</a>, bạn sẽ chọn đoạn nguồn thật trong kho giả lập để đưa vào câu trả lời.</p>
+</section>
 <section id="nguon">
 <h2>15. Nguồn, phạm vi đọc và cách đối chiếu</h2>
 <p>Nguồn bài giảng: <a href="https://www.youtube.com/watch?v=Vr1NzH8bT44">Video bài giảng gốc trên YouTube</a> · <a href="../../docs/lecture-02/slides.pdf">PDF 176 trang</a>. Các mốc trong bài trỏ tới lời giảng tách được, không phải mọi câu hỏi đều nghe rõ. Transcript sạch chỉ tách nhiễu, chưa hiệu đính audio; <a href="../../notes/lecture-02/slides-extracted.md">slide text</a> không thay thế hình.</p>
@@ -868,5 +948,6 @@ Bước tiếp: đọc D và E; xác minh coverage rồi tổng hợp.
 </dialog>
 <script src="../assets/js/lecture.js" defer></script>
 <script src="../assets/js/lecture-02-demos.js" defer></script>
+<script src="../assets/js/practice-labs.js" defer></script>
 </body>
 </html>

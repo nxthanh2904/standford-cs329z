@@ -1,0 +1,8 @@
+{
+  "trace": "PASS: four scenarios, budget boundary, input timing, predictions, reset, Enter",
+  "compaction": "PASS: missing requirements/evidence, valid 9/10, oversized output, immutable transcript, reset, Space",
+  "rag": "PASS: ranking, wrong scope, metadata filter, search/read/cite, four checks, missing evidence, empty/unmatched/HTML query, Unicode, k=1, reset, Enter",
+  "layout_accessibility": "PASS: 360/390/768/1440, TOC anchors, viewer keyboard regression, print controls hidden, no-JS exercises/answers/source text",
+  "page_errors": [],
+  "external_requests": []
+}

@@ -1,5 +1,9 @@
 # Research — Lecture 2
 
+## Đối chiếu GitHub khóa học — 14/12/2026
+
+Đọc toàn `tests/test_compaction.py` Assignment 1, commit `95f4cb7bfe28a27a7cf5bcb1eccb1aaaf1385eb3`. Hỗ trợ checklist: giới hạn mỗi input, giữ yêu cầu hiện tại, transcript không bị rút gọn, xử lý tool result lớn hơn budget và giữ thông tin khi chưa cần compact. Test live kiểm giữ ràng buộc, khác deterministic tests về cấu trúc. Chưa chạy test, xác minh tokenizer/API hoặc sửa giáo trình. Xem [nguồn và đề xuất](../github-course-review-2026-12-14.md).
+
 Truy cập 11/12/2026. Nguồn ngoài để làm rõ cơ chế và giới hạn; không tái lập benchmark. Không gọi việc mở abstract là đọc full paper. Các trang HTML full text chỉ đọc các mục nêu bên dưới.
 
 | Nguồn / tác giả / phiên bản | Phạm vi đã đọc | Hỗ trợ sử dụng trong bài |
@@ -38,3 +42,8 @@ Chưa kiểm chứng độc lập những nhận định về model release cụ
 | Katharopoulos et al., [Transformers are RNNs v3](https://arxiv.org/html/2006.16236v3); truy cập lại 13/12/2026 | §3.1–3.3 | Đối chiếu QKV, feature map, normalization và recurrent state; ví dụ 2×2 vẫn là đại số bỏ normalization |
 
 Các ví dụ QKV, state, budget và memory calculator là phép tính do người biên soạn đặt. KV memory tính dữ liệu K và V theo layer/head/token/precision; không phải measurement GPU hoặc mô hình allocator/runtime. Không thêm API, benchmark hay số đo model thật. Không hiệu đính audio, không mở rộng phạm vi đọc paper cũ ngoài các mục nêu trên.
+
+
+## Tích hợp lab — 14/12/2026
+
+Đã tích hợp nguồn Assignment 1 đã đối chiếu ở trên vào phần thực hành mới. Chọn trong sáu khối context có kích thước quy ước, giữ transcript; đáp án đủ yêu cầu là 9/10 đơn vị. Không đếm token thật. Dữ liệu và bộ chấm là ví dụ tự biên soạn. Xem [review và phạm vi nguồn](../practice-labs-review-2026-12-14.md), [references chung](../../knowledge/references.md#code-tham-khao-cho-ba-lab-offline). Không chạy assignment hoặc mở rộng phạm vi xác minh PDF/audio.

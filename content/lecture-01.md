@@ -695,6 +695,47 @@ Sản phẩm tự đánh giá: một trace mặc định, hai trace thay đổi 
 
 </section>
 
+<section id="lab-agent-trace" markdown="1">
+
+## Thực hành tương tác: theo dấu Agent
+
+<p class="source-line"><span class="tag extra">Bài tập tự học · biên soạn thêm</span>Lấy cảm hứng từ cách kiểm messages, tool calls và transcript trong <a href="https://github.com/cs329z/assignment1-harness/blob/95f4cb7bfe28a27a7cf5bcb1eccb1aaaf1385eb3/tests/test_agent_loop.py">Assignment 1 · Agent loop tests</a> (CS329Z; đối chiếu 14/12/2026).</p>
+
+**Nhiệm vụ:** trước mỗi lần chạy, dự đoán lý do dừng. Sau đó theo dõi model đã thấy gì và tool đã thực sự làm gì. Người dùng hỏi “ReAct khác CoT ở đâu?”. Hai tool giả lập là `search()` tìm mã nguồn và `read()` đọc nội dung sau khi có mã. Harness cho tối đa **3 lượt gọi model**, kể cả lượt trả lời cuối. Tool lỗi cũng tạo observation để model quyết định tiếp.
+
+<div class="practice-lab" data-practice="trace">
+<p>Đây là các quyết định theo kịch bản cố định, tương tự ScriptedLM; không chạy LLM hoặc tool bên ngoài. Một lần bấm thực hiện một lượt model và tool được yêu cầu trong lượt đó.</p>
+<div class="practice-controls">
+<label for="trace-scenario">Chọn tình huống</label>
+<select id="trace-scenario" data-trace="scenario"><option value="success">Search → read → trả lời</option><option value="recovery">Read lỗi → search → read → trả lời</option><option value="loop">Lặp search, chưa đọc nguồn</option><option value="early">Trả lời ngay, không dùng tool</option></select>
+<label for="trace-prediction">Dự đoán lý do dừng với budget 3 lượt</label>
+<select id="trace-prediction" data-trace="prediction"><option value="">Chọn dự đoán</option><option value="model_finished">model_finished · model tự kết thúc</option><option value="budget_exhausted">budget_exhausted · hết lượt</option></select>
+<div class="actions"><button class="button primary" type="button" data-trace="next">Chạy lượt tiếp theo</button><button class="button" type="button" data-trace="check">Kiểm tra dự đoán</button><button class="button" type="button" data-trace="reset">Chạy lại tình huống</button></div>
+<p class="practice-status" data-trace="status" role="status" aria-live="polite"></p>
+<div class="practice-columns"><div><h3>Input của lượt model vừa chạy</h3><ol data-trace="messages"></ol></div><div><h3>Nhật ký sự kiện đến hiện tại</h3><ol data-trace="events"></ol></div></div>
+<p class="practice-feedback" data-trace="feedback" role="status" aria-live="polite"></p>
+</div>
+</div>
+
+**Tự làm trên giấy hoặc khi tắt JavaScript:** lập bảng ba cột: input của mỗi lượt, quyết định của model và observation của tool. Với kịch bản thành công: lượt 1 gọi search, nhận `fixture:comparison`; lượt 2 gọi read, nhận “ReAct xen kẽ action và observation”; lượt 3 trả lời dựa vào nội dung đã đọc. Ghi rõ input lượt 2 đã có kết quả search, còn input lượt 3 mới có nội dung read.
+
+<details markdown="1"><summary>Đáp án và giới hạn tự kiểm tra</summary>
+
+| Tình huống | Model calls / tool calls | Lý do dừng | Điều cần nhận ra |
+| --- | --- | --- | --- |
+| Search → read → trả lời | 3 / 2 | model_finished | Observation đọc ở lượt 2 chỉ vào input từ lượt 3. |
+| Read lỗi → search → read → trả lời | 3 / 3 | budget_exhausted | Sau khi đọc được nguồn vẫn cần lượt 4 để trả lời; Harness chặn trước lượt đó. |
+| Lặp search | 3 / 3 | budget_exhausted | Có mã nguồn lặp lại chưa phải đã đọc bằng chứng. |
+| Trả lời ngay | 1 / 0 | model_finished | Tự dừng chưa chứng minh câu trả lời đạt yêu cầu về bằng chứng. |
+
+Theo rubric của bài này, chỉ kịch bản đầu có đủ cả câu trả lời và bằng chứng đã đọc. Đây là kiểm cấu trúc của một ví dụ cố định; chưa đánh giá model thật có chọn đúng tool, đọc đúng nguồn hoặc chống được prompt injection. Tên trạng thái thuộc lab local, không phải hợp đồng API của Stanford.
+
+</details>
+
+Đọc tiếp [lab compaction ở Lecture 2](lecture-02.md#lab-compaction) để xem transcript đầy đủ khác context gửi model thế nào, rồi [lab RAG ở Lecture 3](lecture-03.md#lab-rag) để tự chọn bằng chứng.
+
+</section>
+
 <section id="tu-dien" aria-labelledby="heading-tu-dien" markdown="1">
 
 <p class="section-kicker">Tra cứu nhanh</p>
