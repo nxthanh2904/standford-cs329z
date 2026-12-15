@@ -1,0 +1,3327 @@
+[
+  {
+    "timestamp": "00:00",
+    "raw_line": 3,
+    "text": "Today, our topic is going to be around tool use."
+  },
+  {
+    "timestamp": "00:09",
+    "raw_line": 4,
+    "text": "With that, let's go to our content today."
+  },
+  {
+    "timestamp": "00:13",
+    "raw_line": 5,
+    "text": "First, I'm going to wrap up a RAG that we covered last week in five minutes."
+  },
+  {
+    "timestamp": "00:18",
+    "raw_line": 6,
+    "text": "And then we are going to move towards tool use, particularly around the why we need to consider tool use for agents, what are tools,"
+  },
+  {
+    "timestamp": "00:28",
+    "raw_line": 7,
+    "text": "and how to get models to learn what type of tool to use."
+  },
+  {
+    "timestamp": "00:34",
+    "raw_line": 8,
+    "text": "And then how can we actually scale to many, many different types of tools we have?"
+  },
+  {
+    "timestamp": "00:39",
+    "raw_line": 9,
+    "text": "We'll then shift from how to teach model to do it, to how to have a standard that people can use"
+  },
+  {
+    "timestamp": "00:46",
+    "raw_line": 10,
+    "text": "different type of tools, from a standard interface aspect, where we'll cover REST, function calling, and MCP."
+  },
+  {
+    "timestamp": "00:55",
+    "raw_line": 11,
+    "text": "The last part of this lecture will cover many different type of function call and tool use datasets and evaluations."
+  },
+  {
+    "timestamp": "01:03",
+    "raw_line": 12,
+    "text": "So hopefully, by the end of this lecture, you'll understand why we need the tools, how models learn to call them, and how tools are exposed"
+  },
+  {
+    "timestamp": "01:12",
+    "raw_line": 13,
+    "text": "through standard interface and how tool use as validated."
+  },
+  {
+    "timestamp": "01:17",
+    "raw_line": 14,
+    "text": "So with that, coming back to what we were talking about last week. So I talk about the RAG."
+  },
+  {
+    "timestamp": "01:25",
+    "raw_line": 15,
+    "text": "RAG is more from a design principle perspective, where in the process of answering a question or working on a task,"
+  },
+  {
+    "timestamp": "01:35",
+    "raw_line": 16,
+    "text": "we can actually do retrieval and then use those retrieved content to better facilitate the current task. So that's RAG."
+  },
+  {
+    "timestamp": "01:43",
+    "raw_line": 17,
+    "text": "And in addition to many of the algorithms we have learned, I want you all to pay attention to issues with RAG, because this is where RAG actually fails."
+  },
+  {
+    "timestamp": "01:54",
+    "raw_line": 18,
+    "text": "On the retrieval side, as we mentioned, maybe agents actually access some information which they should not have access to."
+  },
+  {
+    "timestamp": "02:04",
+    "raw_line": 19,
+    "text": "So that's called the permission leak."
+  },
+  {
+    "timestamp": "02:06",
+    "raw_line": 20,
+    "text": "On the reader side, there is this phenomenon called lost in the middle, which I will cover in the next few pages."
+  },
+  {
+    "timestamp": "02:13",
+    "raw_line": 21,
+    "text": "Distraction-- agents get distracted by very similar but irrelevant content."
+  },
+  {
+    "timestamp": "02:19",
+    "raw_line": 22,
+    "text": "The real world also has a lot of conflicting knowledge, so agents may fetch information that covers different aspects."
+  },
+  {
+    "timestamp": "02:29",
+    "raw_line": 23,
+    "text": "For queries such as, \"is drinking milk good for my health,\" you may get articles that talk about the benefits."
+  },
+  {
+    "timestamp": "02:36",
+    "raw_line": 24,
+    "text": "There are also a lot of articles talk about drawbacks."
+  },
+  {
+    "timestamp": "02:40",
+    "raw_line": 25,
+    "text": "So how would an agent actually takes care of this conflicting evidence is actually a big challenge."
+  },
+  {
+    "timestamp": "02:47",
+    "raw_line": 26,
+    "text": "On the loop side, so if you think about the RAG, it's like retrieve and then read and then generate."
+  },
+  {
+    "timestamp": "02:53",
+    "raw_line": 27,
+    "text": "So this is actually a compounding system."
+  },
+  {
+    "timestamp": "02:57",
+    "raw_line": 28,
+    "text": "Some of the errors or mistakes agents made earlier may also lead to issues in the later stage."
+  },
+  {
+    "timestamp": "03:05",
+    "raw_line": 29,
+    "text": "And then more importantly, we will cover this detail later this quarter is around the prompt injection."
+  },
+  {
+    "timestamp": "03:12",
+    "raw_line": 30,
+    "text": "That is, what if bad actors actually decided to inject something negative or malicious in the retrieved documents."
+  },
+  {
+    "timestamp": "03:22",
+    "raw_line": 31,
+    "text": "And this actually will destroy or influence your RAG system."
+  },
+  {
+    "timestamp": "03:27",
+    "raw_line": 32,
+    "text": "So I want to go deep into one part here called the lost in the middle, which is actually a very big issue RAG used to suffer from."
+  },
+  {
+    "timestamp": "03:38",
+    "raw_line": 33,
+    "text": "So let's get started. So this is a very simple setup."
+  },
+  {
+    "timestamp": "03:44",
+    "raw_line": 34,
+    "text": "If you read this example, the prompt basically says that, let's write a high-quality answer for the given question using only the provided the search results."
+  },
+  {
+    "timestamp": "03:54",
+    "raw_line": 35,
+    "text": "And then what we are going to do is that we give you many document here-- Document 1, Document 2, Document 3."
+  },
+  {
+    "timestamp": "04:01",
+    "raw_line": 36,
+    "text": "And then the question is supposed to read all this content and then retrieve the right document and then do the question answering."
+  },
+  {
+    "timestamp": "04:10",
+    "raw_line": 37,
+    "text": "So here, you can see that Document 2 is correct, as I bolded them here."
+  },
+  {
+    "timestamp": "04:15",
+    "raw_line": 38,
+    "text": "So the question now is, if this is how we do it, why don't we just give a question answering system a lot of documents?"
+  },
+  {
+    "timestamp": "04:25",
+    "raw_line": 39,
+    "text": "We can literally give the internet here, if the context window permits."
+  },
+  {
+    "timestamp": "04:31",
+    "raw_line": 40,
+    "text": "And also what happens if we have instead of three, but many, many, many documents?"
+  },
+  {
+    "timestamp": "04:37",
+    "raw_line": 41,
+    "text": "And also, what if the position of the correct document is not 2?"
+  },
+  {
+    "timestamp": "04:42",
+    "raw_line": 42,
+    "text": "It's actually 13, 43, or just like somewhere in the sequence? Would that change the RAG results?"
+  },
+  {
+    "timestamp": "04:52",
+    "raw_line": 43,
+    "text": "So the answer is yes. And this is a very classic \"lost in the middle\" results."
+  },
+  {
+    "timestamp": "04:59",
+    "raw_line": 44,
+    "text": "So if you look at this trend, many of them is more this kind of U-shape, where"
+  },
+  {
+    "timestamp": "05:06",
+    "raw_line": 45,
+    "text": "if the correct document is in the top or in the most recent or the last position of your sequence, models are very likely to use them well."
+  },
+  {
+    "timestamp": "05:17",
+    "raw_line": 46,
+    "text": "But if the correct document is somewhere in the middle of the sequence, you actually get worse performance here."
+  },
+  {
+    "timestamp": "05:26",
+    "raw_line": 47,
+    "text": "So this is actually very surprising."
+  },
+  {
+    "timestamp": "05:28",
+    "raw_line": 48,
+    "text": "This is also what we call a position bias when we think about RAG. In the bottom, I show you some numbers."
+  },
+  {
+    "timestamp": "05:35",
+    "raw_line": 49,
+    "text": "So basically, without the RAG, you just do closed book QA, GPT-3-Turbo here got a results like 56%."
+  },
+  {
+    "timestamp": "05:45",
+    "raw_line": 50,
+    "text": "And then if you could give them the relevant document, you can actually boost this number to 88%, which is pretty high. This is why RAG is useful."
+  },
+  {
+    "timestamp": "05:54",
+    "raw_line": 51,
+    "text": "But then if you look at it in the middle part, we actually really just degrade to even without search."
+  },
+  {
+    "timestamp": "06:02",
+    "raw_line": 52,
+    "text": "So this is quite surprising."
+  },
+  {
+    "timestamp": "06:04",
+    "raw_line": 53,
+    "text": "And the correct answer is actually in the context, but models actually ignore it."
+  },
+  {
+    "timestamp": "06:14",
+    "raw_line": 54,
+    "text": "So this is the very classic \"lost in the middle\" phenomenon."
+  },
+  {
+    "timestamp": "06:21",
+    "raw_line": 55,
+    "text": "So the same paper, but I'm going to instead of thinking about the positions, let's look at how many documents we can retrieve and how does that affect the results."
+  },
+  {
+    "timestamp": "06:31",
+    "raw_line": 56,
+    "text": "So the yellow line here is the system the authors build, that is, how often the answer is somewhere in the retrieved set."
+  },
+  {
+    "timestamp": "06:41",
+    "raw_line": 57,
+    "text": "And you can see that it slowly grows to about 90% at around 50 documents here."
+  },
+  {
+    "timestamp": "06:49",
+    "raw_line": 58,
+    "text": "And I think the other lines here are reader accuracy."
+  },
+  {
+    "timestamp": "06:53",
+    "raw_line": 59,
+    "text": "Most of the reader actually saturates after 10 to 20 documents, and around like 50% to 60% here."
+  },
+  {
+    "timestamp": "07:01",
+    "raw_line": 60,
+    "text": "And some even go down here."
+  },
+  {
+    "timestamp": "07:04",
+    "raw_line": 61,
+    "text": "So the gap between the yellow and the rest the evidence that models actually cannot use."
+  },
+  {
+    "timestamp": "07:10",
+    "raw_line": 62,
+    "text": "So more retrieved documents do not mean better results."
+  },
+  {
+    "timestamp": "07:15",
+    "raw_line": 63,
+    "text": "So you need to pick this carefully and then rerank, et cetera."
+  },
+  {
+    "timestamp": "07:20",
+    "raw_line": 64,
+    "text": "So all of this is trying to share with you that even for an algorithm or design principle as simple as RAG,"
+  },
+  {
+    "timestamp": "07:28",
+    "raw_line": 65,
+    "text": "it may suffer from certain issues, such as \"lost in the middle\" or such as they cannot actually use all the retrieved documents there."
+  },
+  {
+    "timestamp": "07:40",
+    "raw_line": 66,
+    "text": "If we go this a little bit deeper, the reason why people like RAG is earlier days, as model hallucinates, we want the evidence, we want citations."
+  },
+  {
+    "timestamp": "07:52",
+    "raw_line": 67,
+    "text": "If they tell us that coffee is not good for our health, they may need to give us the article that supports that."
+  },
+  {
+    "timestamp": "07:59",
+    "raw_line": 68,
+    "text": "This is a mechanism called a citation."
+  },
+  {
+    "timestamp": "08:02",
+    "raw_line": 69,
+    "text": "And this is actually an earlier approach to deal with hallucination."
+  },
+  {
+    "timestamp": "08:06",
+    "raw_line": 70,
+    "text": "But the interesting part here is that because citation is also generated by LLMs, citation itself can also be hallucinated."
+  },
+  {
+    "timestamp": "08:17",
+    "raw_line": 71,
+    "text": "That is, you were supposed to get a citation to support your answer, but your citation itself is also wrong."
+  },
+  {
+    "timestamp": "08:26",
+    "raw_line": 72,
+    "text": "This is why you probably have heard of the lawyer situation, where they use LLMs to write a court case where they"
+  },
+  {
+    "timestamp": "08:34",
+    "raw_line": 73,
+    "text": "were presented with very convincing instance, but it turned out to be a hallucination."
+  },
+  {
+    "timestamp": "08:42",
+    "raw_line": 74,
+    "text": "If you quantify this from a rigorous perspective, on my screen, those two tables actually are from the original \"lost in the middle\" paper."
+  },
+  {
+    "timestamp": "08:53",
+    "raw_line": 75,
+    "text": "And they actually look at the different search engines, Bing, Perplexity, and YouChat here, if you"
+  },
+  {
+    "timestamp": "09:01",
+    "raw_line": 76,
+    "text": "look at the perceived utility from users, from a 1 to 5, it's actually pretty high-- 4.5, 4.48."
+  },
+  {
+    "timestamp": "09:09",
+    "raw_line": 77,
+    "text": "So users think of the results from RAG as of high quality and fluent."
+  },
+  {
+    "timestamp": "09:17",
+    "raw_line": 78,
+    "text": "If you look at the citation correctness here, so the left side is the citation precision and the right side is citation recall."
+  },
+  {
+    "timestamp": "09:26",
+    "raw_line": 79,
+    "text": "So this is a number from 1 to 100."
+  },
+  {
+    "timestamp": "09:29",
+    "raw_line": 80,
+    "text": "You can see that while the precision is only 75, which means that the other 25, other 1/4 is actually fake"
+  },
+  {
+    "timestamp": "09:39",
+    "raw_line": 81,
+    "text": "or hallucinated content, which means that if you get four references there, one of them is wrong."
+  },
+  {
+    "timestamp": "09:46",
+    "raw_line": 82,
+    "text": "And same if you look at the recall. This is also pretty low here."
+  },
+  {
+    "timestamp": "09:52",
+    "raw_line": 83,
+    "text": "And I think that this actually reveals a big issue of a lot of the RAG that is even if we can get the right content,"
+  },
+  {
+    "timestamp": "10:00",
+    "raw_line": 84,
+    "text": "the generation may still indicates issues."
+  },
+  {
+    "timestamp": "10:06",
+    "raw_line": 85,
+    "text": "This is also a phenomena that I want to connect with research community."
+  },
+  {
+    "timestamp": "10:10",
+    "raw_line": 86,
+    "text": "So LLM citations and hallucinations is actually a big topic."
+  },
+  {
+    "timestamp": "10:16",
+    "raw_line": 87,
+    "text": "Last year, a team was looking at NeurIPS, which is a big machine learning conference."
+  },
+  {
+    "timestamp": "10:22",
+    "raw_line": 88,
+    "text": "A lot of the papers getting accepted there, and they check how many of those papers actually contain hallucinated citations."
+  },
+  {
+    "timestamp": "10:33",
+    "raw_line": 89,
+    "text": "And it turns out that there was at least 100 new hallucinations in Europe's proceedings."
+  },
+  {
+    "timestamp": "10:39",
+    "raw_line": 90,
+    "text": "And this is the paper many of us read to get to know algorithms, to know a field. But we start to see this."
+  },
+  {
+    "timestamp": "10:47",
+    "raw_line": 91,
+    "text": "Not only with research papers, we also start to see this hallucination of citations in student research project and the course project."
+  },
+  {
+    "timestamp": "10:56",
+    "raw_line": 92,
+    "text": "So make sure whatever you submit represents your standard and quality."
+  },
+  {
+    "timestamp": "11:02",
+    "raw_line": 93,
+    "text": "This year, ICLR conference, which I served as a program chair, we also encounter a lot of hallucinated reference."
+  },
+  {
+    "timestamp": "11:11",
+    "raw_line": 94,
+    "text": "So as a result, there was a conference-level action to do desk reject based on hallucinated reference."
+  },
+  {
+    "timestamp": "11:20",
+    "raw_line": 95,
+    "text": "So all of this is just to let you know that those content may look very authoritative, may have a citation or link,"
+  },
+  {
+    "timestamp": "11:28",
+    "raw_line": 96,
+    "text": "but it's a little bit unclear whether they are correct."
+  },
+  {
+    "timestamp": "11:34",
+    "raw_line": 97,
+    "text": "So the last piece of information I want to present here, because this is a really neat algorithm, it's called a \"Needle in a Haystack\" here."
+  },
+  {
+    "timestamp": "11:43",
+    "raw_line": 98,
+    "text": "So if you look at this figure, the x-axis is actually the context length."
+  },
+  {
+    "timestamp": "11:49",
+    "raw_line": 99,
+    "text": "So here, it ranges from 1 to 200K context. The model being tested here is a very earlier model, Claude 2.1."
+  },
+  {
+    "timestamp": "11:59",
+    "raw_line": 100,
+    "text": "And then you can see on the y-axis, imagine we have one correct fact, just one correct fact in a long document."
+  },
+  {
+    "timestamp": "12:10",
+    "raw_line": 101,
+    "text": "And then what if we are going to vary the document length along the x-axis, where the facts actually sits somewhere in the middle."
+  },
+  {
+    "timestamp": "12:18",
+    "raw_line": 102,
+    "text": "And then we can ask for that from a QA perspective."
+  },
+  {
+    "timestamp": "12:22",
+    "raw_line": 103,
+    "text": "A good RAG system is supposed to read all the documents and tell me the correct answer."
+  },
+  {
+    "timestamp": "12:29",
+    "raw_line": 104,
+    "text": "And then I think the interesting thing happens is that as the context gets longer, you can see that, first from a color perspective, we seem to have more red color here."
+  },
+  {
+    "timestamp": "12:40",
+    "raw_line": 105,
+    "text": "Red means the model got it wrong. Green means that the model gets the results."
+  },
+  {
+    "timestamp": "12:45",
+    "raw_line": 106,
+    "text": "And then you can see that shorter context here are almost green. As the context gets long, red spreads."
+  },
+  {
+    "timestamp": "12:53",
+    "raw_line": 107,
+    "text": "And most of those actually focus on the top or the middle here. The bottom seems to be pretty good."
+  },
+  {
+    "timestamp": "13:00",
+    "raw_line": 108,
+    "text": "That is, as long as the correct answer is what I just read, then I can get it right."
+  },
+  {
+    "timestamp": "13:06",
+    "raw_line": 109,
+    "text": "But if it happens several documents away from me, I cannot get it right."
+  },
+  {
+    "timestamp": "13:13",
+    "raw_line": 110,
+    "text": "So this is actually very surprising because for the first time, we see that despite that the model can handle a 200K"
+  },
+  {
+    "timestamp": "13:22",
+    "raw_line": 111,
+    "text": "token context, it cannot reliably use it."
+  },
+  {
+    "timestamp": "13:28",
+    "raw_line": 112,
+    "text": "So if we do the same kind of \"needle in a haystack\" test with GPT-4, this is actually a very performative model."
+  },
+  {
+    "timestamp": "13:38",
+    "raw_line": 113,
+    "text": "And here the context window is 128K here."
+  },
+  {
+    "timestamp": "13:42",
+    "raw_line": 114,
+    "text": "So first, we see that seems great because the color we see here is mostly green here."
+  },
+  {
+    "timestamp": "13:49",
+    "raw_line": 115,
+    "text": "But you also see that there are some kind degrade here, especially around 73K, we start to see some kind of red or yellow color here."
+  },
+  {
+    "timestamp": "14:02",
+    "raw_line": 116,
+    "text": "And if you look at this box that we highlighted, I think most of those facts, they are around like 10% to 15% during that range."
+  },
+  {
+    "timestamp": "14:13",
+    "raw_line": 117,
+    "text": "And same story as before, the facts at the top and the bottom survive."
+  },
+  {
+    "timestamp": "14:19",
+    "raw_line": 118,
+    "text": "But then the middle at the longer context is actually where this kind of RAG systems fail."
+  },
+  {
+    "timestamp": "14:25",
+    "raw_line": 119,
+    "text": "So it is the same story-- lost in the middle. So this is a quick overview of many of the issues with RAG."
+  },
+  {
+    "timestamp": "14:35",
+    "raw_line": 120,
+    "text": "Despite that, I think it's still a very cool design principle because it gives model the capability to use external knowledge that's not memorized by the model."
+  },
+  {
+    "timestamp": "14:46",
+    "raw_line": 122,
+    "text": "So still a very good principle for us to think about when building agents."
+  },
+  {
+    "timestamp": "14:51",
+    "raw_line": 123,
+    "text": "Any quick questions before we move to tool use?"
+  },
+  {
+    "timestamp": "14:56",
+    "raw_line": 124,
+    "text": "Sorry, I might have missed it, but is there any intuition for why that happens?"
+  },
+  {
+    "timestamp": "15:02",
+    "raw_line": 125,
+    "text": "Yes. So I think there are several reasons if you think about this."
+  },
+  {
+    "timestamp": "15:12",
+    "raw_line": 126,
+    "text": "First is that, if you think about it from an attention"
+  },
+  {
+    "timestamp": "15:18",
+    "raw_line": 127,
+    "text": "perspective, especially when some information is"
+  },
+  {
+    "timestamp": "15:27",
+    "raw_line": 128,
+    "text": "in an earlier stage of the sequence, it's just a little bit harder to take care of this kind of long-range dependency."
+  },
+  {
+    "timestamp": "15:34",
+    "raw_line": 129,
+    "text": "Second, I think, is that this seems to be an artifact or position bias that we have observed"
+  },
+  {
+    "timestamp": "15:41",
+    "raw_line": 130,
+    "text": "that maybe when there are a lot of information, just as shortcuts that humans may make, we tend to put a lot of attention"
+  },
+  {
+    "timestamp": "15:50",
+    "raw_line": 131,
+    "text": "on what happened yesterday, but tend to forget what happened earlier last week. So you seem to observe this."
+  },
+  {
+    "timestamp": "15:58",
+    "raw_line": 132,
+    "text": "And I think that this is indeed an indication that models cannot actually reliably use the context."
+  },
+  {
+    "timestamp": "16:05",
+    "raw_line": 133,
+    "text": "We will see more and more of those when we go to the memory component as well. Yes?"
+  },
+  {
+    "timestamp": "16:13",
+    "raw_line": 134,
+    "text": "If you want to retrieve external knowledge, is there any alternative route? Or you have to use RAG?"
+  },
+  {
+    "timestamp": "16:21",
+    "raw_line": 135,
+    "text": "I didn't hear your first sentence. If you have to?"
+  },
+  {
+    "timestamp": "16:24",
+    "raw_line": 136,
+    "text": "If you have to use external knowledge, is there any alternative? Yes. So this is what I was trying to summarize."
+  },
+  {
+    "timestamp": "16:32",
+    "raw_line": 137,
+    "text": "So I showed you an artifact or an issue with RAG. But that does not mean that a RAG is not good on its own."
+  },
+  {
+    "timestamp": "16:40",
+    "raw_line": 138,
+    "text": "So I think as an overall general principle, especially if you have external knowledge doing a retrieval fact sheet, this is actually one type of tool use as well."
+  },
+  {
+    "timestamp": "16:49",
+    "raw_line": 139,
+    "text": "So retrieval itself is also a tool use. So it's still a very powerful approach."
+  },
+  {
+    "timestamp": "16:55",
+    "raw_line": 140,
+    "text": "And when you need external data, I would still recommend that to go ahead with RAG."
+  },
+  {
+    "timestamp": "17:00",
+    "raw_line": 141,
+    "text": "However, just as large language model being a very interesting technology, there are promise of it."
+  },
+  {
+    "timestamp": "17:07",
+    "raw_line": 142,
+    "text": "There are also issues that we need to pay attention to."
+  },
+  {
+    "timestamp": "17:10",
+    "raw_line": 143,
+    "text": "So what I would recommend is that for your task, you go ahead with RAG, and then you do a lot of the ablations"
+  },
+  {
+    "timestamp": "17:16",
+    "raw_line": 144,
+    "text": "or just like validity check just to make sure that, OK, I do not suffer from this."
+  },
+  {
+    "timestamp": "17:22",
+    "raw_line": 145,
+    "text": "And this seems to be not only correct, but also I'm not influenced by this kind of precision bias,"
+  },
+  {
+    "timestamp": "17:29",
+    "raw_line": 146,
+    "text": "or in the process all the retrieved content are secure, and there is no bad actors injection of bad content."
+  },
+  {
+    "timestamp": "17:40",
+    "raw_line": 147,
+    "text": "OK, with that, let's continue. So we need to talk about tools."
+  },
+  {
+    "timestamp": "17:46",
+    "raw_line": 148,
+    "text": "And as I just mentioned, retrieval is also one type of tool use. Before that, I want to give you more examples of earlier days."
+  },
+  {
+    "timestamp": "17:56",
+    "raw_line": 149,
+    "text": "This is, again, around the GPT-4 stage."
+  },
+  {
+    "timestamp": "17:59",
+    "raw_line": 150,
+    "text": "So at that time, if you ask questions such as, \"Who is the current president of United States?\" the model will be like, I don't know."
+  },
+  {
+    "timestamp": "18:09",
+    "raw_line": 151,
+    "text": "If you ask them what's the day of the week, is it today?"
+  },
+  {
+    "timestamp": "18:13",
+    "raw_line": 152,
+    "text": "It cannot help you answer that despite that, they can solve very hard math problems."
+  },
+  {
+    "timestamp": "18:19",
+    "raw_line": 153,
+    "text": "Something interesting occurred, that is, as Professor Yejin Choi mentioned in her talk, when it comes to multiplication, so here,"
+  },
+  {
+    "timestamp": "18:29",
+    "raw_line": 154,
+    "text": "let's just ask GPT-4 a very simple question-- multiply 999 by 867."
+  },
+  {
+    "timestamp": "18:36",
+    "raw_line": 155,
+    "text": "And then you get an answer here, but it's not correct."
+  },
+  {
+    "timestamp": "18:42",
+    "raw_line": 156,
+    "text": "So overall, you start to notice that it's so interesting."
+  },
+  {
+    "timestamp": "18:47",
+    "raw_line": 157,
+    "text": "It's very capable technology, but then their accuracy for multiplication is only 59% accuracy."
+  },
+  {
+    "timestamp": "18:55",
+    "raw_line": 158,
+    "text": "Their performance on ME or other kind of score is probably much higher than this."
+  },
+  {
+    "timestamp": "19:01",
+    "raw_line": 159,
+    "text": "If you argue like, OK, maybe GPT-4 was not a very capable, this figure is using o1, which is a pretty strong reasoning model that's supposed to be much smarter and capable with math."
+  },
+  {
+    "timestamp": "19:14",
+    "raw_line": 160,
+    "text": "So let's do the same task."
+  },
+  {
+    "timestamp": "19:16",
+    "raw_line": 161,
+    "text": "But then you also see this trend-- when we increase the number of digits in the multiplication, even when it's only like 4, you start to observe that things start to get red here."
+  },
+  {
+    "timestamp": "19:29",
+    "raw_line": 162,
+    "text": "Red means failure."
+  },
+  {
+    "timestamp": "19:32",
+    "raw_line": 163,
+    "text": "So you see that we start to have worse and worse performance in multiplication. Multiplication is not a hard task."
+  },
+  {
+    "timestamp": "19:40",
+    "raw_line": 164,
+    "text": "As long as you learn how to do A times B, usually humans can actually do the generalization to multiple digits easily."
+  },
+  {
+    "timestamp": "19:49",
+    "raw_line": 165,
+    "text": "But this seems to be an issue with earlier models. And this trend is actually very general."
+  },
+  {
+    "timestamp": "19:57",
+    "raw_line": 166,
+    "text": "Like here on my screen, similar bag, you see that not only for multiplication, for puzzles,"
+  },
+  {
+    "timestamp": "20:05",
+    "raw_line": 167,
+    "text": "like solving puzzles or even doing dynamic programming, as the situation gets more complex, model performance starts to get worse."
+  },
+  {
+    "timestamp": "20:15",
+    "raw_line": 168,
+    "text": "That is, maybe models only know how to solve easy problems, not harder problems."
+  },
+  {
+    "timestamp": "20:21",
+    "raw_line": 169,
+    "text": "This is not a bug in one particular model."
+  },
+  {
+    "timestamp": "20:24",
+    "raw_line": 170,
+    "text": "And I think the pattern here is that those models seem pretty good when the problem is small, and then"
+  },
+  {
+    "timestamp": "20:31",
+    "raw_line": 171,
+    "text": "the accuracy actually drop as the number of steps that needs to be used to actually grow here."
+  },
+  {
+    "timestamp": "20:39",
+    "raw_line": 172,
+    "text": "So this is actually maybe a component that, what if we can actually delegate that to something else? Because the model seems still capable."
+  },
+  {
+    "timestamp": "20:49",
+    "raw_line": 173,
+    "text": "They just cannot handle very complicated task. This actually leads me to the introduction of tools here."
+  },
+  {
+    "timestamp": "20:59",
+    "raw_line": 175,
+    "text": "So here I summarize why LLMs on its own is actually not good enough, and why we actually need tool use."
+  },
+  {
+    "timestamp": "21:07",
+    "raw_line": 176,
+    "text": "First, as I showed you, for this relatively longer sequence multiplication, models seem to struggle."
+  },
+  {
+    "timestamp": "21:16",
+    "raw_line": 177,
+    "text": "And this is true with multi-step logic deduction, exact or very verifiable settings."
+  },
+  {
+    "timestamp": "21:23",
+    "raw_line": 178,
+    "text": "The other thing related to what's the weather today in Palo Alto, if the model didn't see that in the training corpus, it's really hard for them to get them right."
+  },
+  {
+    "timestamp": "21:35",
+    "raw_line": 179,
+    "text": "So you can imagine that the long-tail effects or post-cutoff events or private, preparatory, or external data, models seem to struggle with it."
+  },
+  {
+    "timestamp": "21:49",
+    "raw_line": 180,
+    "text": "The other thing is that model seems to do well with text, code, math."
+  },
+  {
+    "timestamp": "21:56",
+    "raw_line": 181,
+    "text": "But we also have a lot of API database, like non-language interface. We also have the physical world."
+  },
+  {
+    "timestamp": "22:04",
+    "raw_line": 182,
+    "text": "We may also have some kind of live states that we want to get out of."
+  },
+  {
+    "timestamp": "22:11",
+    "raw_line": 183,
+    "text": "So this is actually what agents can do for you."
+  },
+  {
+    "timestamp": "22:14",
+    "raw_line": 184,
+    "text": "If they cannot do like three digits by three digits, maybe we can give them a calculator here."
+  },
+  {
+    "timestamp": "22:21",
+    "raw_line": 185,
+    "text": "If they cannot write dynamic programming easily, maybe we can get them to write code instead."
+  },
+  {
+    "timestamp": "22:28",
+    "raw_line": 186,
+    "text": "We can also give them symbolic solvers, verifiers that we have from other research field."
+  },
+  {
+    "timestamp": "22:34",
+    "raw_line": 187,
+    "text": "In terms of content that they never see in the training corpus, we can give them retrieval, RAG, web search."
+  },
+  {
+    "timestamp": "22:43",
+    "raw_line": 188,
+    "text": "We can let them access news feed, today's news, live APIs."
+  },
+  {
+    "timestamp": "22:48",
+    "raw_line": 189,
+    "text": "They can also do some kind of RAG over a company-specific corpus. This is more like an internal corpus here."
+  },
+  {
+    "timestamp": "22:56",
+    "raw_line": 190,
+    "text": "For a lot of non-language interface, maybe we can enable agents to use function calls, APIs, MCPs."
+  },
+  {
+    "timestamp": "23:05",
+    "raw_line": 191,
+    "text": "They can use browsers. They can work with robots, et cetera."
+  },
+  {
+    "timestamp": "23:10",
+    "raw_line": 192,
+    "text": "So this is why having tool use is going to really enable agents to do a lot on top of LLMs."
+  },
+  {
+    "timestamp": "23:19",
+    "raw_line": 193,
+    "text": "I think in earlier days, there was a lot of debate on what really defines an agent, what is agenetic system and what is not."
+  },
+  {
+    "timestamp": "23:27",
+    "raw_line": 194,
+    "text": "And one big factor is actually whether the system knows how to use tools."
+  },
+  {
+    "timestamp": "23:33",
+    "raw_line": 195,
+    "text": "And this is actually a really big differentiator there. So what are tools?"
+  },
+  {
+    "timestamp": "23:40",
+    "raw_line": 196,
+    "text": "We do not need a formal definition here, but just to separate this with a lot of the real-world tools we"
+  },
+  {
+    "timestamp": "23:49",
+    "raw_line": 197,
+    "text": "have, such as a car, here we are talking about a large language model tool use."
+  },
+  {
+    "timestamp": "23:56",
+    "raw_line": 198,
+    "text": "You can view them as a function interface to a computer program that runs externally to the LLM,"
+  },
+  {
+    "timestamp": "24:04",
+    "raw_line": 199,
+    "text": "where the LLM actually generates the function calls and inputs parameters, arguments, in order to use the tool."
+  },
+  {
+    "timestamp": "24:12",
+    "raw_line": 200,
+    "text": "This is probably a little bit abstract, and I want to mention two words here, first, \"external.\""
+  },
+  {
+    "timestamp": "24:20",
+    "raw_line": 201,
+    "text": "For a lot of the tool use, the model does not need to do the task themselves."
+  },
+  {
+    "timestamp": "24:25",
+    "raw_line": 202,
+    "text": "It only needs to write down the tool use arguments, and then some external program will do it."
+  },
+  {
+    "timestamp": "24:33",
+    "raw_line": 203,
+    "text": "So this is why it's external. We will see some of the examples later."
+  },
+  {
+    "timestamp": "24:38",
+    "raw_line": 204,
+    "text": "The second word that I want to highlight here is \"function interface.\" So a lot of the tools we are going to see is not like, OK, here's a car."
+  },
+  {
+    "timestamp": "24:47",
+    "raw_line": 205,
+    "text": "What we are going to see is that it's a text string with a name, with a signature, with some kind of parameters or arguments."
+  },
+  {
+    "timestamp": "24:54",
+    "raw_line": 206,
+    "text": "So this is actually what we want the models to learn to use."
+  },
+  {
+    "timestamp": "24:58",
+    "raw_line": 207,
+    "text": "It's actually a very interesting setup because LLMs, in general, are trained to deal with text."
+  },
+  {
+    "timestamp": "25:06",
+    "raw_line": 208,
+    "text": "So if we could put tool use also in a similar textual format, maybe it would work better."
+  },
+  {
+    "timestamp": "25:12",
+    "raw_line": 209,
+    "text": "So on this figure, you can see that one of the tool uses, if we want to know what's the time right now,"
+  },
+  {
+    "timestamp": "25:20",
+    "raw_line": 210,
+    "text": "they can actually use get_time time to access the real world and figure out that it's 3:00 PM right now."
+  },
+  {
+    "timestamp": "25:26",
+    "raw_line": 211,
+    "text": "And then similarly, they can do some calculations."
+  },
+  {
+    "timestamp": "25:30",
+    "raw_line": 212,
+    "text": "Instead of doing this very complicated math that's going to fail, it gives it to an external calculator here and then it can get the correct result."
+  },
+  {
+    "timestamp": "25:41",
+    "raw_line": 213,
+    "text": "So this table actually gives you a wider range of examples in terms of tool use."
+  },
+  {
+    "timestamp": "25:47",
+    "raw_line": 214,
+    "text": "I already talked about knowledge access or computation activities."
+  },
+  {
+    "timestamp": "25:52",
+    "raw_line": 215,
+    "text": "They can also interact with the real world, such as get the weather, get the location, look at your calendar, and use your email."
+  },
+  {
+    "timestamp": "26:04",
+    "raw_line": 216,
+    "text": "They can deal with non-text modalities such as, maybe they will call image generation tool to generate a meme for your specific task."
+  },
+  {
+    "timestamp": "26:16",
+    "raw_line": 217,
+    "text": "Otherwise, you are going to rely on the model themselves to do image generation."
+  },
+  {
+    "timestamp": "26:21",
+    "raw_line": 218,
+    "text": "But now you can actually delegate it to external image generation tool."
+  },
+  {
+    "timestamp": "26:26",
+    "raw_line": 219,
+    "text": "So the last column here is actually something I think open tool use to a wider range of domains."
+  },
+  {
+    "timestamp": "26:35",
+    "raw_line": 220,
+    "text": "Not only this kind of very ready-to-use tools such as calculator or get the weather API, we also have models that we have trained in the past."
+  },
+  {
+    "timestamp": "26:47",
+    "raw_line": 221,
+    "text": "We may have really good machine translation systems."
+  },
+  {
+    "timestamp": "26:50",
+    "raw_line": 222,
+    "text": "Maybe there's a dictionary that someone maintains, and it's just awesome to explain the meaning of a word in your favorite language."
+  },
+  {
+    "timestamp": "26:57",
+    "raw_line": 223,
+    "text": "And then a lot of those external tools or systems, models that we have built, they can also be used as a tool here."
+  },
+  {
+    "timestamp": "27:05",
+    "raw_line": 224,
+    "text": "So the definition of tool is actually very broad."
+  },
+  {
+    "timestamp": "27:09",
+    "raw_line": 225,
+    "text": "OK, so again, let's look at one last example here before I go deep into tool use."
+  },
+  {
+    "timestamp": "27:15",
+    "raw_line": 226,
+    "text": "So our familiar multiplication example here. What is 17,423 times 892?"
+  },
+  {
+    "timestamp": "27:27",
+    "raw_line": 227,
+    "text": "I do not know the answer, but models also do not. However, they can actually write it down in this format."
+  },
+  {
+    "timestamp": "27:35",
+    "raw_line": 228,
+    "text": "So the one that I highlighted here in yellow is actually a specific tool call here."
+  },
+  {
+    "timestamp": "27:41",
+    "raw_line": 229,
+    "text": "So you can see that it's not like some other format. It's actually in text."
+  },
+  {
+    "timestamp": "27:46",
+    "raw_line": 230,
+    "text": "It uses this specific indicator to let the models know that here, you need to call a calculator here"
+  },
+  {
+    "timestamp": "27:55",
+    "raw_line": 231,
+    "text": "to calculate this kind of digits multiplication. And the same on the right."
+  },
+  {
+    "timestamp": "28:02",
+    "raw_line": 232,
+    "text": "So you can see, \"how is the weather today?\" It's actually pretty hot."
+  },
+  {
+    "timestamp": "28:06",
+    "raw_line": 233,
+    "text": "And then the model is going to call check_weather and then look at some external dashboard or database."
+  },
+  {
+    "timestamp": "28:13",
+    "raw_line": 234,
+    "text": "And then tells us that, oh, it's sunny today. So this is how they do the tool call."
+  },
+  {
+    "timestamp": "28:18",
+    "raw_line": 235,
+    "text": "And then internally, it's all these kind of arguments or a string here."
+  },
+  {
+    "timestamp": "28:25",
+    "raw_line": 236,
+    "text": "So before we talk about how to really enable models to learn how to use tools, any questions so far?"
+  },
+  {
+    "timestamp": "28:36",
+    "raw_line": 237,
+    "text": "So maybe a decade ago, we had all these interface definition languages and all the distributed objects stuff all about type checking in order to make sure that we could get an interface call right."
+  },
+  {
+    "timestamp": "28:48",
+    "raw_line": 238,
+    "text": "And it seems like all your examples were strings. So now we've blown away type checking."
+  },
+  {
+    "timestamp": "28:55",
+    "raw_line": 239,
+    "text": "And now we're to semantic questions. So how do you deal with versioning of the semantics?"
+  },
+  {
+    "timestamp": "29:01",
+    "raw_line": 240,
+    "text": "Is that all just both sides have to make it right? It doesn't seem like it's caller makes right. Doesn't seem like it's callee makes right."
+  },
+  {
+    "timestamp": "29:09",
+    "raw_line": 241,
+    "text": "How do you deal with that? Yeah, great question."
+  },
+  {
+    "timestamp": "29:12",
+    "raw_line": 242,
+    "text": "So we will briefly hint about that when we come to the standard interface as well. The short answer is that models suffer from that."
+  },
+  {
+    "timestamp": "29:21",
+    "raw_line": 243,
+    "text": "So you can imagine, because you rely on AI to generate a string with that specified input, arguments, functions, things like that, it's"
+  },
+  {
+    "timestamp": "29:30",
+    "raw_line": 244,
+    "text": "very likely since they can already hallucinate citations, they can also hallucinate that stream, which means that if you're going to do external type check and things like that, they fail."
+  },
+  {
+    "timestamp": "29:40",
+    "raw_line": 245,
+    "text": "So this is actually a big failure of tool use, which we are going to cover later. Yeah?"
+  },
+  {
+    "timestamp": "29:46",
+    "raw_line": 246,
+    "text": "So when it calls a function, will also be possible that itself will write Python code and then creates this tool itself?"
+  },
+  {
+    "timestamp": "29:55",
+    "raw_line": 247,
+    "text": "Or how does it? Yeah, so good question."
+  },
+  {
+    "timestamp": "29:59",
+    "raw_line": 248,
+    "text": "In case I didn't hear you clearly, I think you are asking whether the models actually can come up with tools themselves on the fly. The answer is yes."
+  },
+  {
+    "timestamp": "30:07",
+    "raw_line": 249,
+    "text": "So in addition to a lot of the widely used tools that I'm going to share, you can also imagine if the model is intelligent enough,"
+  },
+  {
+    "timestamp": "30:16",
+    "raw_line": 250,
+    "text": "they realize that in order to do this task, it will be much easier if I generate an interface so that I can just do everything on the interface."
+  },
+  {
+    "timestamp": "30:24",
+    "raw_line": 251,
+    "text": "Then, that's actually generating the tool on the fly. This is actually very possible. And there has been research showing that."
+  },
+  {
+    "timestamp": "30:31",
+    "raw_line": 252,
+    "text": "But again, since it's going to be a new tool, you suffer from all the issues that I talk about, such as hallucinations."
+  },
+  {
+    "timestamp": "30:39",
+    "raw_line": 253,
+    "text": "Or maybe this tool is actually not generated by the model, but the model memorized someone else's tool."
+  },
+  {
+    "timestamp": "30:45",
+    "raw_line": 254,
+    "text": "And then as a result, it gives it here to you. OK, we are going to continue."
+  },
+  {
+    "timestamp": "30:52",
+    "raw_line": 255,
+    "text": "In the next 15 minutes, we are going to learn a little bit of math. So I want to give a warning first."
+  },
+  {
+    "timestamp": "30:58",
+    "raw_line": 257,
+    "text": "So the question that I want to share here is, so far I tell you why we need the tools and then what a tool is-- so if you think about it from a model perspective, how does the model know when to use a tool?"
+  },
+  {
+    "timestamp": "31:13",
+    "raw_line": 258,
+    "text": "How does the model know what kind of tool to use? It feels like a lot of decisions we need to make."
+  },
+  {
+    "timestamp": "31:19",
+    "raw_line": 259,
+    "text": "And I think many of us that have learned machine learning, if you figure out that there is a question that we need to decide whether to do it, which tool to use,"
+  },
+  {
+    "timestamp": "31:29",
+    "raw_line": 260,
+    "text": "this is actually a very classic kind of machine learning question."
+  },
+  {
+    "timestamp": "31:33",
+    "raw_line": 261,
+    "text": "So what I'm going to show next is, let's teach models to use tools."
+  },
+  {
+    "timestamp": "31:40",
+    "raw_line": 262,
+    "text": "So the title here is literally what I have been saying, that is large language models, they can teach themselves to use tools."
+  },
+  {
+    "timestamp": "31:49",
+    "raw_line": 263,
+    "text": "So let's be a little bit slow here."
+  },
+  {
+    "timestamp": "31:52",
+    "raw_line": 264,
+    "text": "The system I'm going to share with you is called a Toolformer, earlier from Matlab."
+  },
+  {
+    "timestamp": "31:59",
+    "raw_line": 265,
+    "text": "It basically trains large language model to decide which API tool to use, when to use them,"
+  },
+  {
+    "timestamp": "32:06",
+    "raw_line": 266,
+    "text": "what arguments I'm going to generate to pass, and how to better incorporate those results."
+  },
+  {
+    "timestamp": "32:13",
+    "raw_line": 267,
+    "text": "So we have four stages here."
+  },
+  {
+    "timestamp": "32:16",
+    "raw_line": 268,
+    "text": "On the right, this is actually what a tool call looked like in earlier days. So I'll just use the shorter example here."
+  },
+  {
+    "timestamp": "32:25",
+    "raw_line": 269,
+    "text": "So out of the 14,000 participants, 400 passed the test."
+  },
+  {
+    "timestamp": "32:34",
+    "raw_line": 270,
+    "text": "So here, in order for the model to know that the next token is 29%, they actually need to do some calculation."
+  },
+  {
+    "timestamp": "32:44",
+    "raw_line": 271,
+    "text": "So what's happening in a hypothetical string is that we now insert this two-argument string here so that the model"
+  },
+  {
+    "timestamp": "32:54",
+    "raw_line": 272,
+    "text": "knows that here, I need to do a calculation of 400 divided by 1,400 here, which is 0.29."
+  },
+  {
+    "timestamp": "33:03",
+    "raw_line": 273,
+    "text": "And then they use the 0.29 as the next token."
+  },
+  {
+    "timestamp": "33:06",
+    "raw_line": 274,
+    "text": "And similarly here, if you look at the first one, The New England Journal of Medicine is a registered trademark of?"
+  },
+  {
+    "timestamp": "33:14",
+    "raw_line": 275,
+    "text": "So at this stage, it feels like good timing for models to use a QA system."
+  },
+  {
+    "timestamp": "33:20",
+    "raw_line": 276,
+    "text": "The QA system is going to ask, who is the publisher?"
+  },
+  {
+    "timestamp": "33:24",
+    "raw_line": 277,
+    "text": "And then you get Massachusetts Medical Society, and then the model generates the MMS here."
+  },
+  {
+    "timestamp": "33:31",
+    "raw_line": 278,
+    "text": "So now let's figure out, when should I ask this question? Why is it here, not here?"
+  },
+  {
+    "timestamp": "33:39",
+    "raw_line": 279,
+    "text": "And then, why is the QA not a translation? So those are the questions we need the models to learn."
+  },
+  {
+    "timestamp": "33:47",
+    "raw_line": 280,
+    "text": "So before I talk about what's going to happen, I'll show you that in Toolformer, the first system"
+  },
+  {
+    "timestamp": "33:53",
+    "raw_line": 281,
+    "text": "that the learn how to use tools, or maybe the first of many systems, actually only work with five tools."
+  },
+  {
+    "timestamp": "34:01",
+    "raw_line": 282,
+    "text": "Today, our agents can actually use thousands of tools, but this is actually an earlier idea."
+  },
+  {
+    "timestamp": "34:07",
+    "raw_line": 283,
+    "text": "So there was only five systems we provide-- a QA system, a calculator here, a search engine, a translation system, a calendar."
+  },
+  {
+    "timestamp": "34:18",
+    "raw_line": 284,
+    "text": "And this is all what we have, only five tools. So now think about a method. So what would be a good training?"
+  },
+  {
+    "timestamp": "34:27",
+    "raw_line": 285,
+    "text": "I already showed you some of the examples earlier, such as this very slightly different format that are very different than natural language."
+  },
+  {
+    "timestamp": "34:38",
+    "raw_line": 286,
+    "text": "But it's also certain type of thing that's related to natural language. So what if we can actually create a dataset?"
+  },
+  {
+    "timestamp": "34:46",
+    "raw_line": 287,
+    "text": "The dataset is going to be that kind of string that I showed you."
+  },
+  {
+    "timestamp": "34:52",
+    "raw_line": 288,
+    "text": "So every real sentence will have some kind of augmented format with API calls."
+  },
+  {
+    "timestamp": "34:59",
+    "raw_line": 289,
+    "text": "And then what if we can actually train a model on top of that?"
+  },
+  {
+    "timestamp": "35:03",
+    "raw_line": 290,
+    "text": "Then at inference stage, my model knows when to generate such tokens, how to parse the results."
+  },
+  {
+    "timestamp": "35:12",
+    "raw_line": 291,
+    "text": "So we literally turn that into a learning problem here. On my screen, you probably saw that I showed you this."
+  },
+  {
+    "timestamp": "35:20",
+    "raw_line": 292,
+    "text": "This is a very earlier model called the GPT-J here. So we are going to fine-tune a small model."
+  },
+  {
+    "timestamp": "35:27",
+    "raw_line": 293,
+    "text": "Now I'm going to show you how we actually decide how to really train this kind of system."
+  },
+  {
+    "timestamp": "35:33",
+    "raw_line": 294,
+    "text": "So to take a step back, what I want to have is, I want to have a regular text string,"
+  },
+  {
+    "timestamp": "35:40",
+    "raw_line": 295,
+    "text": "and I want to insert a few tool calls in this string to make it look like the format I shared earlier."
+  },
+  {
+    "timestamp": "35:47",
+    "raw_line": 296,
+    "text": "And then I'm going to train a model on top of that."
+  },
+  {
+    "timestamp": "35:50",
+    "raw_line": 297,
+    "text": "In the inference stage, whenever they saw this kind of prefix, they are going to generate a tool call at a certain position."
+  },
+  {
+    "timestamp": "35:58",
+    "raw_line": 298,
+    "text": "So this is literally a learning problem. So as I mentioned, there are many steps."
+  },
+  {
+    "timestamp": "36:05",
+    "raw_line": 299,
+    "text": "So let's now go a little bit deeper here."
+  },
+  {
+    "timestamp": "36:09",
+    "raw_line": 300,
+    "text": "First is a sentence has so many words, like this sentence, \"Pittsburgh is known as the Steel City.\""
+  },
+  {
+    "timestamp": "36:16",
+    "raw_line": 301,
+    "text": "So if you need to insert an API call or if you know where to insert the API call, where is actually a design choice."
+  },
+  {
+    "timestamp": "36:26",
+    "raw_line": 302,
+    "text": "So we are going to call this magic position i here."
+  },
+  {
+    "timestamp": "36:31",
+    "raw_line": 303,
+    "text": "So for any kind of input, we first need to select that position i where, if we insert an API call there, that makes a lot of sense."
+  },
+  {
+    "timestamp": "36:41",
+    "raw_line": 304,
+    "text": "So assume we know this. This is actually how we pick where to insert that API call."
+  },
+  {
+    "timestamp": "36:48",
+    "raw_line": 305,
+    "text": "And where is actually determined by this probability here, that is pi equals everything so far."
+  },
+  {
+    "timestamp": "36:55",
+    "raw_line": 306,
+    "text": "And then the probability of i inserted at API here."
+  },
+  {
+    "timestamp": "36:59",
+    "raw_line": 307,
+    "text": "So we basically want to find those positions that can give us the highest probability of inserting an API call. So this is the first step."
+  },
+  {
+    "timestamp": "37:08",
+    "raw_line": 308,
+    "text": "Once I decided that, OK, this is the position I want to insert an API call, what should I do next?"
+  },
+  {
+    "timestamp": "37:15",
+    "raw_line": 309,
+    "text": "I'm going to just sample different API calls I can use here, because once I know the position 3, I could use a QA system."
+  },
+  {
+    "timestamp": "37:24",
+    "raw_line": 310,
+    "text": "I could use math, I could use a search engine. I can use many, many choices here. So which call is going to be great?"
+  },
+  {
+    "timestamp": "37:32",
+    "raw_line": 311,
+    "text": "So here, we will have several candidates of API calls. And then we literally are going to execute those APIs calls."
+  },
+  {
+    "timestamp": "37:41",
+    "raw_line": 312,
+    "text": "On the figure here, you can see that one node that I need a QA call here, I got the answer that it's called a Steel City."
+  },
+  {
+    "timestamp": "37:49",
+    "raw_line": 313,
+    "text": "And then I execute that and get the answer. So all the execution actually happen externally."
+  },
+  {
+    "timestamp": "37:57",
+    "raw_line": 314,
+    "text": "So that's the execution part."
+  },
+  {
+    "timestamp": "38:00",
+    "raw_line": 315,
+    "text": "But now imagine, I tried five different APIs, and they all give me some kind of execution outcome."
+  },
+  {
+    "timestamp": "38:07",
+    "raw_line": 316,
+    "text": "Which one should I use as my ground truths here? So this is what we call a filtering process."
+  },
+  {
+    "timestamp": "38:14",
+    "raw_line": 317,
+    "text": "The process is also very kind of straightforward."
+  },
+  {
+    "timestamp": "38:17",
+    "raw_line": 318,
+    "text": "So we are going to make this as a learning problem, as I mentioned. First I'm going to show you the loss function here."
+  },
+  {
+    "timestamp": "38:24",
+    "raw_line": 319,
+    "text": "This is a very classic cross entropy loss on the tokens from position i and onwards."
+  },
+  {
+    "timestamp": "38:32",
+    "raw_line": 320,
+    "text": "So basically j starts from i, so everything that I'm going to generate from the current token till the end."
+  },
+  {
+    "timestamp": "38:40",
+    "raw_line": 321,
+    "text": "One minor thing different from the classic cross entropy is that we also add this weight here."
+  },
+  {
+    "timestamp": "38:49",
+    "raw_line": 322,
+    "text": "This basically decays with distance. So tokens right after the call actually count more."
+  },
+  {
+    "timestamp": "38:56",
+    "raw_line": 323,
+    "text": "But tokens really further away actually does not count a lot."
+  },
+  {
+    "timestamp": "39:02",
+    "raw_line": 324,
+    "text": "So then what this model does to filter this is literally a comparison. So we have Li plus."
+  },
+  {
+    "timestamp": "39:10",
+    "raw_line": 325,
+    "text": "This is that we are going to give not only the current prefix but also tool call and the execution output."
+  },
+  {
+    "timestamp": "39:18",
+    "raw_line": 326,
+    "text": "So this is a complete package. This is our Li plus. All that manners is like two baselines."
+  },
+  {
+    "timestamp": "39:25",
+    "raw_line": 327,
+    "text": "What if I just do not do API call? What's the loss function? What if I did the API call, but I do not have output?"
+  },
+  {
+    "timestamp": "39:33",
+    "raw_line": 328,
+    "text": "What's the loss function?"
+  },
+  {
+    "timestamp": "39:35",
+    "raw_line": 329,
+    "text": "And I take whichever is the better and then compare it with my finished tool call loss."
+  },
+  {
+    "timestamp": "39:43",
+    "raw_line": 330,
+    "text": "If this is bigger than a threshold, then I'm going to keep this specific API call."
+  },
+  {
+    "timestamp": "39:49",
+    "raw_line": 331,
+    "text": "So this is actually what's happening here. Let's look at one example."
+  },
+  {
+    "timestamp": "39:56",
+    "raw_line": 332,
+    "text": "So the loss function that I mentioned to you, that weighted decay cross entropy, so let's say we use it to calculate my example"
+  },
+  {
+    "timestamp": "40:04",
+    "raw_line": 333,
+    "text": "of \"Pittsburgh is known by what?\" And then the prefix is, \"Pittsburgh is known by.\""
+  },
+  {
+    "timestamp": "40:11",
+    "raw_line": 334,
+    "text": "And then let's see, we got \"Steel City\" from this kind of QA API call."
+  },
+  {
+    "timestamp": "40:17",
+    "raw_line": 335,
+    "text": "So the condition A is that I'm not going to do any API call. I will just have this prefix. And then you get your loss, 2.5 here."
+  },
+  {
+    "timestamp": "40:26",
+    "raw_line": 336,
+    "text": "If I get the QA call but I didn't give them the answer, this is one of the stronger baseline there."
+  },
+  {
+    "timestamp": "40:35",
+    "raw_line": 337,
+    "text": "You can see that my loss is only 2.1."
+  },
+  {
+    "timestamp": "40:39",
+    "raw_line": 338,
+    "text": "If I execute this QA API call and also give them the answer, then this gives me a loss of 0.8."
+  },
+  {
+    "timestamp": "40:47",
+    "raw_line": 339,
+    "text": "Loss, in general, is lower the better."
+  },
+  {
+    "timestamp": "40:49",
+    "raw_line": 340,
+    "text": "So here, if I look at the usefulness of this API call for the current situation, it's actually 1.3."
+  },
+  {
+    "timestamp": "40:57",
+    "raw_line": 341,
+    "text": "It seems pretty good. So I'm going to keep QA call as a choice here."
+  },
+  {
+    "timestamp": "41:03",
+    "raw_line": 342,
+    "text": "Of course, you can do this for many other API calls and select whichever give you the smallest loss."
+  },
+  {
+    "timestamp": "41:12",
+    "raw_line": 343,
+    "text": "You're being very clear, but why, so it's not just a textual comparison?"
+  },
+  {
+    "timestamp": "41:19",
+    "raw_line": 344,
+    "text": "You're actually executing the call, getting the response."
+  },
+  {
+    "timestamp": "41:22",
+    "raw_line": 345,
+    "text": "So if it was caching the answer to these questions, because you don't have any control over what"
+  },
+  {
+    "timestamp": "41:28",
+    "raw_line": 346,
+    "text": "the server is doing, I guess my question is, how robust will this be?"
+  },
+  {
+    "timestamp": "41:35",
+    "raw_line": 347,
+    "text": "Because you could easily just get cached answers. Yes. So a few things."
+  },
+  {
+    "timestamp": "41:41",
+    "raw_line": 348,
+    "text": "First, you are right that, here, everything would need to be executed by an external system."
+  },
+  {
+    "timestamp": "41:47",
+    "raw_line": 349,
+    "text": "And then when they execute that, you fetch back the results. And then you see how good is this fetched-back result. This is what's happening here."
+  },
+  {
+    "timestamp": "41:55",
+    "raw_line": 350,
+    "text": "And it's totally plausible that I called this QA server, but the QA server was down, do I get nothing back."
+  },
+  {
+    "timestamp": "42:03",
+    "raw_line": 351,
+    "text": "So you just use whatever has been produced here."
+  },
+  {
+    "timestamp": "42:06",
+    "raw_line": 352,
+    "text": "Or you give it, but then because your format is wrong or whatever, you didn't get anything."
+  },
+  {
+    "timestamp": "42:13",
+    "raw_line": 353,
+    "text": "You get an error or the number is wrong. And then that's also the cost that you would pay here."
+  },
+  {
+    "timestamp": "42:18",
+    "raw_line": 354,
+    "text": "So this is why this learning-based approach may not be the best. And we will see the evolution of how things go."
+  },
+  {
+    "timestamp": "42:26",
+    "raw_line": 355,
+    "text": "OK, I hope that part is clear, in terms of how they determine where to insert the API call and then how to determine which API call to use."
+  },
+  {
+    "timestamp": "42:37",
+    "raw_line": 356,
+    "text": "And overall, if you just look at a more examples, so I gave you the usefulness score that is the loss comparison."
+  },
+  {
+    "timestamp": "42:45",
+    "raw_line": 357,
+    "text": "So you can see that the first one, \"The WL will be open on Friday, March 10.\" So actually, they can figure out this with the right API call."
+  },
+  {
+    "timestamp": "42:57",
+    "raw_line": 358,
+    "text": "And then the usefulness score of this one versus the last one is not very useful. So you can see the score is pretty low."
+  },
+  {
+    "timestamp": "43:03",
+    "raw_line": 359,
+    "text": "So this is actually how you are going to determine whether a particular API call is useful in a position or not."
+  },
+  {
+    "timestamp": "43:12",
+    "raw_line": 360,
+    "text": "So Toolformers actually work pretty well when it was first introduced."
+  },
+  {
+    "timestamp": "43:16",
+    "raw_line": 361,
+    "text": "So on my screen, you see five different types of tasks-- fact-checking, question answering, math, temporal, multilingual."
+  },
+  {
+    "timestamp": "43:25",
+    "raw_line": 362,
+    "text": "You can see that models are doing extremely well, especially like Toolformer is probably like many times smaller than GPT-3."
+  },
+  {
+    "timestamp": "43:35",
+    "raw_line": 363,
+    "text": "You can see Toolformer is actually trained on GPT-J here, so it's much smaller than GPT-3."
+  },
+  {
+    "timestamp": "43:42",
+    "raw_line": 364,
+    "text": "You can see that at least the Toolformer results on math is just so much better on temporal information, even on fact completion, on multilinguality."
+  },
+  {
+    "timestamp": "43:54",
+    "raw_line": 365,
+    "text": "So it's just much better if the model actually knows how to use tools and they can actually outperform a very big model Is this actually how modern agents actually work?"
+  },
+  {
+    "timestamp": "44:07",
+    "raw_line": 366,
+    "text": "That basically inside of an output token stream, the model decides to switch to a tool?"
+  },
+  {
+    "timestamp": "44:13",
+    "raw_line": 367,
+    "text": "Or is it more like after one agent turn, the agent decides, OK, I want to use these tools, and another agent turn, it does the output?"
+  },
+  {
+    "timestamp": "44:20",
+    "raw_line": 368,
+    "text": "Do you understand my question?"
+  },
+  {
+    "timestamp": "44:22",
+    "raw_line": 369,
+    "text": "Yes, so here the fashion, again, I'm going to show you an evolution of how the agent tool use evolves."
+  },
+  {
+    "timestamp": "44:29",
+    "raw_line": 370,
+    "text": "What I'm covering right now is actually like when you generate each token, one of the tokens may trigger the tool use, and then you put that as part of your generation."
+  },
+  {
+    "timestamp": "44:39",
+    "raw_line": 371,
+    "text": "So this is the current fashion."
+  },
+  {
+    "timestamp": "44:41",
+    "raw_line": 372,
+    "text": "Later when we go to the very agentic systems today, it's more like agents actually decided that OK, I need to use a tool for this particular question."
+  },
+  {
+    "timestamp": "44:49",
+    "raw_line": 373,
+    "text": "And then they retrieve one tool."
+  },
+  {
+    "timestamp": "44:51",
+    "raw_line": 374,
+    "text": "And maybe it didn't work, and then they go to another tool, et cetera. So you get trees of how agents use tools."
+  },
+  {
+    "timestamp": "44:59",
+    "raw_line": 375,
+    "text": "OK, let's continue, since this is a very classical work and people are already eager to ask more questions."
+  },
+  {
+    "timestamp": "45:07",
+    "raw_line": 376,
+    "text": "So even for a model like GPT-2 size, with and without Toolformers, the change is actually a lot."
+  },
+  {
+    "timestamp": "45:16",
+    "raw_line": 377,
+    "text": "So the blue curve is actually when we have tool former, and then the red is without the tool former. And the dashed line here refers to GPT-3."
+  },
+  {
+    "timestamp": "45:24",
+    "raw_line": 378,
+    "text": "So you can see that this is actually a very important design."
+  },
+  {
+    "timestamp": "45:30",
+    "raw_line": 379,
+    "text": "Going back to some of the earlier question that is, oh, this is a fashion where the model is generating the next token, and then suddenly we let them to do this kind of tool use."
+  },
+  {
+    "timestamp": "45:41",
+    "raw_line": 380,
+    "text": "And apparently, since this has a lot of connection to words, tokens, there was a lot of work talking about, what if we just view tools as words?"
+  },
+  {
+    "timestamp": "45:52",
+    "raw_line": 381,
+    "text": "And then there's this study called Toolken GPT. So you basically view each tool as a token."
+  },
+  {
+    "timestamp": "45:59",
+    "raw_line": 382,
+    "text": "And then you can actually learn an embedding for it."
+  },
+  {
+    "timestamp": "46:02",
+    "raw_line": 383,
+    "text": "So whenever, in the generation process, a toolken-- not a token-- a toolken is triggered, large language model will complement the arguments, and then for the tool to execute."
+  },
+  {
+    "timestamp": "46:14",
+    "raw_line": 384,
+    "text": "So now we actually really use it in a token-based fashion. So I'll give you a quick example."
+  },
+  {
+    "timestamp": "46:21",
+    "raw_line": 385,
+    "text": "It will be very fast here. So imagine you are solving kind of like a math problem here."
+  },
+  {
+    "timestamp": "46:27",
+    "raw_line": 386,
+    "text": "And then at this point, the model needs to generate the answer for this math question. And then they decided that I need to use GCD function here."
+  },
+  {
+    "timestamp": "46:37",
+    "raw_line": 387,
+    "text": "And then they trigger that. They use the embedding. That embedding get triggered. And then they do this kind of calculation."
+  },
+  {
+    "timestamp": "46:44",
+    "raw_line": 388,
+    "text": "So as a result, you can see that there is this reasoning mode. There is this tool mode. There is this kind of plugging-back mode."
+  },
+  {
+    "timestamp": "46:52",
+    "raw_line": 389,
+    "text": "We have talked about word embeddings briefly."
+  },
+  {
+    "timestamp": "46:58",
+    "raw_line": 390,
+    "text": "So word embedding, the key idea is that, OK, how can I get a dense representation for each word?"
+  },
+  {
+    "timestamp": "47:05",
+    "raw_line": 391,
+    "text": "So here, we also want to just view toolken as a regular token."
+  },
+  {
+    "timestamp": "47:12",
+    "raw_line": 392,
+    "text": "This is a process of how it got triggered. First, you predict a toolken here."
+  },
+  {
+    "timestamp": "47:17",
+    "raw_line": 393,
+    "text": "And then once the model see that I need to use the tool, they stop the generation and they're going to switch to something else."
+  },
+  {
+    "timestamp": "47:26",
+    "raw_line": 394,
+    "text": "They look at the available tools and to decide which tool I want to use, what is the arguments, the parameter I need to give to my tool."
+  },
+  {
+    "timestamp": "47:35",
+    "raw_line": 395,
+    "text": "And then they will give this tool to an external model like in-context learning or others."
+  },
+  {
+    "timestamp": "47:41",
+    "raw_line": 396,
+    "text": "And then they get the results, execute that, and then bring the results back. And then it goes back to the original generation."
+  },
+  {
+    "timestamp": "47:49",
+    "raw_line": 397,
+    "text": "So you can view this as whenever they realize they need to do a tool called, they pause, they do the tool calculation."
+  },
+  {
+    "timestamp": "47:56",
+    "raw_line": 398,
+    "text": "Once they get the results, then they continue. So this is the process of ToolkenGPT."
+  },
+  {
+    "timestamp": "48:03",
+    "raw_line": 399,
+    "text": "Very briefly, they do a lot of synthetic data to construct this training corpus."
+  },
+  {
+    "timestamp": "48:11",
+    "raw_line": 400,
+    "text": "And then they can actually train the specific toolken embeddings."
+  },
+  {
+    "timestamp": "48:18",
+    "raw_line": 401,
+    "text": "This kind of ToolkenGPT also works well."
+  },
+  {
+    "timestamp": "48:23",
+    "raw_line": 402,
+    "text": "One thing I do want you to notice is that you see here, I have one hop versus multi-hop here."
+  },
+  {
+    "timestamp": "48:30",
+    "raw_line": 403,
+    "text": "Multi-hop means that the agent actually used a sequence of tools. It's not like enough if they only use one."
+  },
+  {
+    "timestamp": "48:38",
+    "raw_line": 404,
+    "text": "And then if you look at the numbers, like one hop is 0.7, 0.5, it's pretty high."
+  },
+  {
+    "timestamp": "48:43",
+    "raw_line": 405,
+    "text": "But then if it's multi-hops, this is literally like 0.03, 0.09, it's pretty bad."
+  },
+  {
+    "timestamp": "48:50",
+    "raw_line": 406,
+    "text": "So this is actually a big challenge earlier for tool use."
+  },
+  {
+    "timestamp": "48:53",
+    "raw_line": 407,
+    "text": "That is, if the agent needs to use a sequence of tools, this is actually much harder. OK, I'll stop here."
+  },
+  {
+    "timestamp": "49:02",
+    "raw_line": 409,
+    "text": "You all just finish the most math-heavy part of this class. Any questions?"
+  },
+  {
+    "timestamp": "49:10",
+    "raw_line": 410,
+    "text": "OK. Yes?"
+  },
+  {
+    "timestamp": "49:11",
+    "raw_line": 411,
+    "text": "Why are multi-hops really bad?"
+  },
+  {
+    "timestamp": "49:19",
+    "raw_line": 412,
+    "text": "Is it on the inside side problem? Or is it the positional embedding problem?"
+  },
+  {
+    "timestamp": "49:24",
+    "raw_line": 413,
+    "text": "Yeah, I think there are many reasons of why multi-hop is more challenging."
+  },
+  {
+    "timestamp": "49:28",
+    "raw_line": 414,
+    "text": "First is that, if you just view this as each step is a degree of freedom, many steps, you just have so many choices there."
+  },
+  {
+    "timestamp": "49:38",
+    "raw_line": 415,
+    "text": "The combination of possible sequences is just huge. This is one."
+  },
+  {
+    "timestamp": "49:43",
+    "raw_line": 416,
+    "text": "Second is that I think in a lot of, like when I was talking about how they train the model, they do have some kind of ground truth data."
+  },
+  {
+    "timestamp": "49:50",
+    "raw_line": 417,
+    "text": "If you look at ground truth data, a lot of them is actually just like a single tool call."
+  },
+  {
+    "timestamp": "49:54",
+    "raw_line": 418,
+    "text": "The reality is that as AI gets better and better, we expect them to do a lot."
+  },
+  {
+    "timestamp": "49:59",
+    "raw_line": 419,
+    "text": "And that kind of sequence of tool use is just not a very well represented in the natural world. So that's another thing."
+  },
+  {
+    "timestamp": "50:07",
+    "raw_line": 420,
+    "text": "But I think the major reason is just like the search space is huge."
+  },
+  {
+    "timestamp": "50:11",
+    "raw_line": 421,
+    "text": "Yes? I wonder, everyday, there are new tools being created."
+  },
+  {
+    "timestamp": "50:18",
+    "raw_line": 422,
+    "text": "How does anyone know what are the new tools out there that's not worth training and which ones are better? OK, great question."
+  },
+  {
+    "timestamp": "50:27",
+    "raw_line": 423,
+    "text": "We will talk about that in 10 minutes. So I will continue."
+  },
+  {
+    "timestamp": "50:31",
+    "raw_line": 424,
+    "text": "So what I shared here is really just how tool call gets introduced to us like two years ago. And then a lot of things have changed."
+  },
+  {
+    "timestamp": "50:40",
+    "raw_line": 425,
+    "text": "First is that you probably noticed that in the Toolformer, they only use five tools. But we actually have a lot of tools."
+  },
+  {
+    "timestamp": "50:48",
+    "raw_line": 426,
+    "text": "How can we actually scale these to many, many tools here?"
+  },
+  {
+    "timestamp": "50:53",
+    "raw_line": 427,
+    "text": "The first work that I want to share with you is actually called a ToolLLM. They actually enable AI to use over 16,000 APIs."
+  },
+  {
+    "timestamp": "51:04",
+    "raw_line": 428,
+    "text": "The way how they do it is actually very straightforward."
+  },
+  {
+    "timestamp": "51:08",
+    "raw_line": 429,
+    "text": "You can also view this as a modern fashion of self-supervised or synthetic data construction."
+  },
+  {
+    "timestamp": "51:17",
+    "raw_line": 430,
+    "text": "So what it does is that it first just crawls a lot of APIs, because those are available online. And then they come to ChatGPT."
+  },
+  {
+    "timestamp": "51:26",
+    "raw_line": 431,
+    "text": "They ask ChatGPT like, OK, here's is the tool used."
+  },
+  {
+    "timestamp": "51:30",
+    "raw_line": 432,
+    "text": "Pretend that you are a user asking for something that would trigger this tool call. Give me the input and output."
+  },
+  {
+    "timestamp": "51:36",
+    "raw_line": 433,
+    "text": "So they actually work with AI with LLMs to generate this kind of synthetic data."
+  },
+  {
+    "timestamp": "51:42",
+    "raw_line": 434,
+    "text": "Once they generate this kind of input request and which kind of tools to potentially use,"
+  },
+  {
+    "timestamp": "51:49",
+    "raw_line": 435,
+    "text": "they can then ask ChatGPT again, OK, now pretend you have this question, and you may want to use these kind of tools, just try to solve it."
+  },
+  {
+    "timestamp": "52:00",
+    "raw_line": 436,
+    "text": "Then the ChatGPT is going to use this tool to solve it. And if it didn't succeed, try a different tool, et cetera."
+  },
+  {
+    "timestamp": "52:07",
+    "raw_line": 437,
+    "text": "So there is actually traces of how AI solve this kind of complicated user query."
+  },
+  {
+    "timestamp": "52:14",
+    "raw_line": 438,
+    "text": "OK, so that's actually the dataset called the ToolBench."
+  },
+  {
+    "timestamp": "52:20",
+    "raw_line": 439,
+    "text": "This is literally a self or machine-constructed datasets where we use AI to simulate user queries."
+  },
+  {
+    "timestamp": "52:28",
+    "raw_line": 440,
+    "text": "We use AI to solve how to do it."
+  },
+  {
+    "timestamp": "52:31",
+    "raw_line": 441,
+    "text": "Now you have a ChatGPT-ish solution trees of how to do tool use."
+  },
+  {
+    "timestamp": "52:38",
+    "raw_line": 442,
+    "text": "Well, then we can do distillation."
+  },
+  {
+    "timestamp": "52:40",
+    "raw_line": 443,
+    "text": "We take Llama, which is an earlier model from Meta, and then we will just do SFT on these ChatGPT reasoning traces."
+  },
+  {
+    "timestamp": "52:49",
+    "raw_line": 444,
+    "text": "We can then have a pretty capable ToolLlama that knows how to do tool call."
+  },
+  {
+    "timestamp": "52:56",
+    "raw_line": 445,
+    "text": "OK, so this is a key idea of ToolLLMs."
+  },
+  {
+    "timestamp": "53:00",
+    "raw_line": 446,
+    "text": "And then at inference stage, what the model does is that they get an instruction from the user, they look for different APIs, then"
+  },
+  {
+    "timestamp": "53:10",
+    "raw_line": 447,
+    "text": "they give it to the ToolLlama, and the ToolLlama will produce the final answer. So this is actually how it works."
+  },
+  {
+    "timestamp": "53:17",
+    "raw_line": 448,
+    "text": "This is a constructed dataset to give them over 16,000 APIs."
+  },
+  {
+    "timestamp": "53:24",
+    "raw_line": 449,
+    "text": "Yeah?"
+  },
+  {
+    "timestamp": "53:26",
+    "raw_line": 450,
+    "text": "If you want to train a smaller model in my domain, where I give this to the frontier models like,"
+  },
+  {
+    "timestamp": "53:34",
+    "raw_line": 451,
+    "text": "OK, do this task, and then they give me an output, and I want to generate a training set. Yeah."
+  },
+  {
+    "timestamp": "53:40",
+    "raw_line": 452,
+    "text": "Now they've currently disabled a thinking trace because of distillation."
+  },
+  {
+    "timestamp": "53:44",
+    "raw_line": 453,
+    "text": "Can I make it such that the model generates all the tools that it's used so I can solve the problem and I can be able to use that to train my much more smaller model"
+  },
+  {
+    "timestamp": "53:53",
+    "raw_line": 454,
+    "text": "that will be not the same size, but on par with the ability of the much bigger model?"
+  },
+  {
+    "timestamp": "54:01",
+    "raw_line": 455,
+    "text": "What are your ideas on how to do this? OK, so this kind of distillation."
+  },
+  {
+    "timestamp": "54:09",
+    "raw_line": 456,
+    "text": "So first I want to make a claim that this is not the classic, like Jeff Hinton-ish knowledge distillation."
+  },
+  {
+    "timestamp": "54:15",
+    "raw_line": 457,
+    "text": "This is a new wave of distillation, where we have a very capable model."
+  },
+  {
+    "timestamp": "54:20",
+    "raw_line": 458,
+    "text": "And if we know their reasoning traces or if we know how they solve the problems, we can actually do SFT to enable a much smaller model to have similar capabilities here."
+  },
+  {
+    "timestamp": "54:34",
+    "raw_line": 459,
+    "text": "If you pay attention to news, you actually see a lot of discussions about distillation these days between different frontier model providers."
+  },
+  {
+    "timestamp": "54:43",
+    "raw_line": 460,
+    "text": "Going back here, so I know this may seem like, oh, wow, is this even possible?"
+  },
+  {
+    "timestamp": "54:51",
+    "raw_line": 461,
+    "text": "The data seems not a very high quality or reliable or whatever."
+  },
+  {
+    "timestamp": "54:57",
+    "raw_line": 462,
+    "text": "The reality is that you can actually do this kind of synthetic data generation, where you pretend a user is going to ask some question that may involve this set of tools."
+  },
+  {
+    "timestamp": "55:07",
+    "raw_line": 463,
+    "text": "So then ChatGPT can help you write such a question, because this is a very clear task."
+  },
+  {
+    "timestamp": "55:13",
+    "raw_line": 464,
+    "text": "Now the tool ask them for their reasoning traces, but ask them to do a specific task."
+  },
+  {
+    "timestamp": "55:18",
+    "raw_line": 465,
+    "text": "Once they did that, and then you frame it as, OK, now this is a question, you may could use this set of tools, how would you solve it?"
+  },
+  {
+    "timestamp": "55:26",
+    "raw_line": 466,
+    "text": "Again, the \"how\" is actually a process. They are going to describe I'm going to do this and do that."
+  },
+  {
+    "timestamp": "55:32",
+    "raw_line": 467,
+    "text": "Still, we are not touching the internal reasoning traces, so slightly different here."
+  },
+  {
+    "timestamp": "55:38",
+    "raw_line": 468,
+    "text": "And then once you have this kind of synthetic data your training set, you can train a much smaller model on top of that."
+  },
+  {
+    "timestamp": "55:47",
+    "raw_line": 469,
+    "text": "You don't just ask for the output, which they saw in a folder somewhere, but then also ask them for how they actually generate? Exactly."
+  },
+  {
+    "timestamp": "55:55",
+    "raw_line": 470,
+    "text": "So you can use that in your query. OK."
+  },
+  {
+    "timestamp": "55:57",
+    "raw_line": 471,
+    "text": "Yeah, so you basically use them to do very specific user instruct task."
+  },
+  {
+    "timestamp": "56:02",
+    "raw_line": 472,
+    "text": "And then maybe you need a multiple steps to construct a training set. OK, I'm going to continue. So this is about the ToolLLMs."
+  },
+  {
+    "timestamp": "56:11",
+    "raw_line": 474,
+    "text": "And then one thing actually occur in this process."
+  },
+  {
+    "timestamp": "56:14",
+    "raw_line": 475,
+    "text": "So this is again even at the GPT-4, more recent Claude stage, if you want the model to help you with speech-to-text, they need to call certain type of models to do this."
+  },
+  {
+    "timestamp": "56:26",
+    "raw_line": 476,
+    "text": "And then on the left side, you can see that here a particular model, they call from Torch Hub is actually ASR and the source equals local."
+  },
+  {
+    "timestamp": "56:36",
+    "raw_line": 477,
+    "text": "Those two are actually wrong. It does not exist."
+  },
+  {
+    "timestamp": "56:39",
+    "raw_line": 478,
+    "text": "So the model actually hallucinates certain type of parameters in the process. In the middle, Claude was also trying to do the same task."
+  },
+  {
+    "timestamp": "56:49",
+    "raw_line": 479,
+    "text": "And then they said that, OK, you are going to use translation here."
+  },
+  {
+    "timestamp": "56:52",
+    "raw_line": 480,
+    "text": "The user want to speech-to-text, so it actually calls a translation module here, which is the wrong library. So the model actually used the wrong API here."
+  },
+  {
+    "timestamp": "57:02",
+    "raw_line": 481,
+    "text": "Especially when they are so similar to each other, this is where issues may occur."
+  },
+  {
+    "timestamp": "57:06",
+    "raw_line": 482,
+    "text": "And then what you really want is actually speech-to-text going to Torch Hub and load this particular transcribe model here."
+  },
+  {
+    "timestamp": "57:16",
+    "raw_line": 483,
+    "text": "So now, how could we really teach models to use a lot of those tools and especially have a way to quantify hallucination in the process?"
+  },
+  {
+    "timestamp": "57:25",
+    "raw_line": 484,
+    "text": "So far, we haven't talked anything about how to quantify hallucination in tool use. It's only correct or incorrect."
+  },
+  {
+    "timestamp": "57:33",
+    "raw_line": 485,
+    "text": "But is there a way for us to even do this?"
+  },
+  {
+    "timestamp": "57:36",
+    "raw_line": 486,
+    "text": "So Gorilla is actually a system from Berkeley where they are trying to connect LLMs with a lot of APIs."
+  },
+  {
+    "timestamp": "57:44",
+    "raw_line": 487,
+    "text": "By a lot, I mean 1,600 here, which is actually 10 times smaller than ToolLLM."
+  },
+  {
+    "timestamp": "57:51",
+    "raw_line": 488,
+    "text": "So what they do is very similar to the construction I just mentioned. You are going to scan a lot of the APIs."
+  },
+  {
+    "timestamp": "58:01",
+    "raw_line": 489,
+    "text": "So here, they actually focus on a lot of the modern AI tool use-- HuggingFace, The Model Hub, PyTorch Hub, or the TensorFlow Hub."
+  },
+  {
+    "timestamp": "58:11",
+    "raw_line": 490,
+    "text": "And then they get a lot of API calls in JSON format."
+  },
+  {
+    "timestamp": "58:15",
+    "raw_line": 491,
+    "text": "And then they use GPT-4 to generate a synthetic instruction data."
+  },
+  {
+    "timestamp": "58:20",
+    "raw_line": 492,
+    "text": "So here's a query, here's what kind of tool you should use, et cetera."
+  },
+  {
+    "timestamp": "58:25",
+    "raw_line": 493,
+    "text": "On top of this synthetic data, just like how I mentioned with ToolLLMs, they are going to train a model."
+  },
+  {
+    "timestamp": "58:32",
+    "raw_line": 494,
+    "text": "But the training here may not always be trivial, because if you only train the model with correct docs in the prompt, then"
+  },
+  {
+    "timestamp": "58:41",
+    "raw_line": 495,
+    "text": "the model only learns to copy whatever it's given, and wrong doc actually will lead to the wrong call."
+  },
+  {
+    "timestamp": "58:49",
+    "raw_line": 496,
+    "text": "So the way how they deal with it is to do this kind of retrieval aware training, where they introduce both correct and incorrect retrieval"
+  },
+  {
+    "timestamp": "58:58",
+    "raw_line": 497,
+    "text": "during the instruction fine-tuning process, with the goal that this kind of setup will teach the model to first recognize what is correct,"
+  },
+  {
+    "timestamp": "59:07",
+    "raw_line": 498,
+    "text": "what is incorrect retrieval, and then do a lot of the generation on top of that."
+  },
+  {
+    "timestamp": "59:12",
+    "raw_line": 499,
+    "text": "So at the inference stage, like here, let's say you can do a zero-shot inference."
+  },
+  {
+    "timestamp": "59:17",
+    "raw_line": 500,
+    "text": "If the user says that, \"I want to see some cats dancing,\" the model is going to look at all the available API database,"
+  },
+  {
+    "timestamp": "59:26",
+    "raw_line": 501,
+    "text": "and decide that, OK, I can actually call Stable Diffusion pipeline here."
+  },
+  {
+    "timestamp": "59:31",
+    "raw_line": 502,
+    "text": "And then you call Stable Diffusion by giving them this query. And then you get a specific result. And then Gorilla actually return it."
+  },
+  {
+    "timestamp": "59:40",
+    "raw_line": 503,
+    "text": "And then from a user side, what you see is only these execution results. Everything that I just described are just in the middle."
+  },
+  {
+    "timestamp": "59:48",
+    "raw_line": 504,
+    "text": "Today, that \"in the middle\" just means a lot of tokens, a lot of costs are produced."
+  },
+  {
+    "timestamp": "59:57",
+    "raw_line": 505,
+    "text": "So how would you evaluate an API call?"
+  },
+  {
+    "timestamp": "01:00:00",
+    "raw_line": 506,
+    "text": "If you are going to do string matching, it's going to be very strict, very hard because those two calls, like here, it's actually very detailed."
+  },
+  {
+    "timestamp": "01:00:08",
+    "raw_line": 507,
+    "text": "Like 1.1 version is very different than 10.1, et cetera."
+  },
+  {
+    "timestamp": "01:00:14",
+    "raw_line": 508,
+    "text": "So what this work produced is that we can actually pass the generated call into a syntax tree."
+  },
+  {
+    "timestamp": "01:00:23",
+    "raw_line": 509,
+    "text": "For many of us, when we learn programming earlier days, or compute a graph, you can actually turn many of them into a graph representation here."
+  },
+  {
+    "timestamp": "01:00:32",
+    "raw_line": 510,
+    "text": "So on the left, this is actually a syntax tree of what we have here for this particular API call."
+  },
+  {
+    "timestamp": "01:00:40",
+    "raw_line": 511,
+    "text": "And then we are going to check whether this is a subtree of the tree that we are going to build from a real API database."
+  },
+  {
+    "timestamp": "01:00:49",
+    "raw_line": 512,
+    "text": "So if it match, then at least it means that this is a valid API call."
+  },
+  {
+    "timestamp": "01:00:57",
+    "raw_line": 513,
+    "text": "So you also get some other numbers."
+  },
+  {
+    "timestamp": "01:01:00",
+    "raw_line": 514,
+    "text": "First if, the subtree does not match, then you know that the model probably hallucinated the API that does not exist in my database."
+  },
+  {
+    "timestamp": "01:01:09",
+    "raw_line": 515,
+    "text": "So it gives you a very intuitive idea."
+  },
+  {
+    "timestamp": "01:01:11",
+    "raw_line": 516,
+    "text": "Or maybe it match, but it gives you a wrong node or something like that. Then that's an error."
+  },
+  {
+    "timestamp": "01:01:19",
+    "raw_line": 517,
+    "text": "You know that this is an error, not a hallucination."
+  },
+  {
+    "timestamp": "01:01:24",
+    "raw_line": 518,
+    "text": "To show you the results, first, definitely they are better than a lot of the baselines they compare. What I want you to see is actually this figure."
+  },
+  {
+    "timestamp": "01:01:33",
+    "raw_line": 519,
+    "text": "So the zero-shot here, you can see that if we quantify hallucination of API call versus accuracy on a parental analysis figure here,"
+  },
+  {
+    "timestamp": "01:01:44",
+    "raw_line": 520,
+    "text": "Gorilla, because of this AST-based setup, they're actually having a much lower hallucination"
+  },
+  {
+    "timestamp": "01:01:53",
+    "raw_line": 521,
+    "text": "and a much higher accuracy compared to many of the other models."
+  },
+  {
+    "timestamp": "01:01:57",
+    "raw_line": 522,
+    "text": "So this is actually one way to teach models to use certain types of tools. So now I actually shared a lot."
+  },
+  {
+    "timestamp": "01:02:05",
+    "raw_line": 523,
+    "text": "Those are actually four classic learning frameworks to think about how to let models use tools."
+  },
+  {
+    "timestamp": "01:02:12",
+    "raw_line": 524,
+    "text": "And then again, take many steps back."
+  },
+  {
+    "timestamp": "01:02:16",
+    "raw_line": 525,
+    "text": "This is again like a learning approach, which means that we want models to know what kind of API to use,"
+  },
+  {
+    "timestamp": "01:02:23",
+    "raw_line": 526,
+    "text": "where to use, what type of things to use, and they need to know how to fetch back the results."
+  },
+  {
+    "timestamp": "01:02:30",
+    "raw_line": 527,
+    "text": "So this is actually a very different thinking."
+  },
+  {
+    "timestamp": "01:02:35",
+    "raw_line": 528,
+    "text": "But the issue here is that if, let's say, as some of the questions asked earlier, like today, different APIs and the tools come out every day."
+  },
+  {
+    "timestamp": "01:02:45",
+    "raw_line": 529,
+    "text": "Whenever someone introduces a new API, if you train the model before, now you need to retrain your model. This is actually very costly."
+  },
+  {
+    "timestamp": "01:02:52",
+    "raw_line": 530,
+    "text": "Or you need to retrain your word embedding, which is not going to be very flexible as well."
+  },
+  {
+    "timestamp": "01:02:58",
+    "raw_line": 531,
+    "text": "So what if instead of training the model, we are going to change how those tools are described so that any model can actually use them at runtime."
+  },
+  {
+    "timestamp": "01:03:12",
+    "raw_line": 532,
+    "text": "That is, I'm not going to get my model to know what kind of things to use as an intrinsic capability."
+  },
+  {
+    "timestamp": "01:03:19",
+    "raw_line": 533,
+    "text": "I'm going to make sure those tools are specified in some kind of universal format,"
+  },
+  {
+    "timestamp": "01:03:26",
+    "raw_line": 534,
+    "text": "so that as long as I can have a conversation with the tool, I know what kind of tool to use, what functions they have, et cetera."
+  },
+  {
+    "timestamp": "01:03:33",
+    "raw_line": 535,
+    "text": "So this is what I'm going to share next."
+  },
+  {
+    "timestamp": "01:03:36",
+    "raw_line": 536,
+    "text": "That is it's actually not from a learning perspective, but more from an industry or an easy-to-use perspective."
+  },
+  {
+    "timestamp": "01:03:43",
+    "raw_line": 537,
+    "text": "This is what we call standard interface."
+  },
+  {
+    "timestamp": "01:03:48",
+    "raw_line": 538,
+    "text": "So just to recap what I have said, why we need a standard interface."
+  },
+  {
+    "timestamp": "01:03:54",
+    "raw_line": 539,
+    "text": "What I have covered so far is, we are changing the model to fit the tools."
+  },
+  {
+    "timestamp": "01:04:01",
+    "raw_line": 540,
+    "text": "And then basically, every new API means that we need to do another training."
+  },
+  {
+    "timestamp": "01:04:05",
+    "raw_line": 541,
+    "text": "But now what I want to share is that, in practice, what works better is that we are going"
+  },
+  {
+    "timestamp": "01:04:11",
+    "raw_line": 542,
+    "text": "to change how the tools are described so that any model know how to use them. So this is going to be a mindset shift."
+  },
+  {
+    "timestamp": "01:04:20",
+    "raw_line": 543,
+    "text": "It also means that no more math for the next 15 minutes. So I'm going to share you three generations that we have."
+  },
+  {
+    "timestamp": "01:04:28",
+    "raw_line": 545,
+    "text": "So this is also where a lot of debates about tool use happen."
+  },
+  {
+    "timestamp": "01:04:33",
+    "raw_line": 546,
+    "text": "There was also even a lot of debate on whether we should redesign the internet so that the internet is going to be agent friendly, because a lot of the APIs we have were human-facing."
+  },
+  {
+    "timestamp": "01:04:44",
+    "raw_line": 547,
+    "text": "OK, so the very left side, this is actually a human-facing tool called the REST API."
+  },
+  {
+    "timestamp": "01:04:51",
+    "raw_line": 548,
+    "text": "A lot of details that you can learn about that, I will have examples next page."
+  },
+  {
+    "timestamp": "01:04:57",
+    "raw_line": 549,
+    "text": "But this is literally, you give the model some string, and then they are going to read it or execute that."
+  },
+  {
+    "timestamp": "01:05:08",
+    "raw_line": 550,
+    "text": "And then this is what's happening."
+  },
+  {
+    "timestamp": "01:05:12",
+    "raw_line": 551,
+    "text": "And then you can see that the process is also very human readable. So it's like GET, and then weather, city equals SF here."
+  },
+  {
+    "timestamp": "01:05:21",
+    "raw_line": 552,
+    "text": "So a function call is slightly different. It's designed for developers or designed for the model."
+  },
+  {
+    "timestamp": "01:05:28",
+    "raw_line": 553,
+    "text": "So each tool is going to get a JSON format."
+  },
+  {
+    "timestamp": "01:05:31",
+    "raw_line": 554,
+    "text": "And then the model every time just emits the name and arguments, and you can also have a harness around it to validate whether the call is specified correctly."
+  },
+  {
+    "timestamp": "01:05:43",
+    "raw_line": 555,
+    "text": "And here again, if the tool change, the function call needs to change as well."
+  },
+  {
+    "timestamp": "01:05:50",
+    "raw_line": 556,
+    "text": "So that's probably also not a very easy to use."
+  },
+  {
+    "timestamp": "01:05:55",
+    "raw_line": 557,
+    "text": "So what if we just have a lot of agents now, and they all want to use different type of tools."
+  },
+  {
+    "timestamp": "01:06:01",
+    "raw_line": 558,
+    "text": "So this is actually from an ecosystem-facing perspective of MCP. Model context protocol is designed for the ecosystem."
+  },
+  {
+    "timestamp": "01:06:11",
+    "raw_line": 559,
+    "text": "We will have a server that exposes its tools. I'll show you the tool list discovery."
+  },
+  {
+    "timestamp": "01:06:17",
+    "raw_line": 560,
+    "text": "Then, others, or any client can actually discover that at runtime with tool lists or invoke them with tool use, tool call."
+  },
+  {
+    "timestamp": "01:06:27",
+    "raw_line": 561,
+    "text": "And then the server only needs to be written once and then reused across many different hosts."
+  },
+  {
+    "timestamp": "01:06:33",
+    "raw_line": 562,
+    "text": "So I guess a plain language summary here is that REST, those are more like English docs written for humans."
+  },
+  {
+    "timestamp": "01:06:41",
+    "raw_line": 563,
+    "text": "Function calls are written in a JSON schema so that the models can read."
+  },
+  {
+    "timestamp": "01:06:47",
+    "raw_line": 564,
+    "text": "In MCP, they are written in a protocol format that every model, every application can reuse."
+  },
+  {
+    "timestamp": "01:06:55",
+    "raw_line": 565,
+    "text": "So let's just look at some examples to make it very clear. So this is a very classic REST API."
+  },
+  {
+    "timestamp": "01:07:02",
+    "raw_line": 566,
+    "text": "A lot of them is actually over like HTTP requests."
+  },
+  {
+    "timestamp": "01:07:05",
+    "raw_line": 567,
+    "text": "So here, if I want to know the weather at Stanford today, you'll just use GET and then give them this kind of URL query."
+  },
+  {
+    "timestamp": "01:07:13",
+    "raw_line": 568,
+    "text": "And then you get a code 200, it means success. And then it gives you the specific temperature."
+  },
+  {
+    "timestamp": "01:07:22",
+    "raw_line": 569,
+    "text": "This is actually what it looks like. There are four different actions or even more."
+  },
+  {
+    "timestamp": "01:07:31",
+    "raw_line": 570,
+    "text": "I think this is the whole vocabulary-- GET, POST, PUT, DELETE. So those are very limited actions you can do."
+  },
+  {
+    "timestamp": "01:07:38",
+    "raw_line": 571,
+    "text": "So the limitation for a lot of the REST APIs is that the model must know the URL parameter names and response shape."
+  },
+  {
+    "timestamp": "01:07:45",
+    "raw_line": 572,
+    "text": "So you need to get all of those information there."
+  },
+  {
+    "timestamp": "01:07:50",
+    "raw_line": 573,
+    "text": "Second generation, as I was talking about, is a function call."
+  },
+  {
+    "timestamp": "01:07:54",
+    "raw_line": 574,
+    "text": "That is what if we actually could get those tools in this kind of very structured JSON schema?"
+  },
+  {
+    "timestamp": "01:08:00",
+    "raw_line": 575,
+    "text": "This is actually a concept I think OpenAI introduced in around 2023, in the summer."
+  },
+  {
+    "timestamp": "01:08:07",
+    "raw_line": 576,
+    "text": "And then after that, many companies follow this tradition."
+  },
+  {
+    "timestamp": "01:08:11",
+    "raw_line": 577,
+    "text": "So the key idea here is that we give tools to the model as some kind of JSON schema, since JSON is just much easier to work with."
+  },
+  {
+    "timestamp": "01:08:20",
+    "raw_line": 578,
+    "text": "And then the model is going to answer with the tool name and type the arguments instead of some kind of free text here."
+  },
+  {
+    "timestamp": "01:08:28",
+    "raw_line": 579,
+    "text": "And then the code is going to run the code and then return the results."
+  },
+  {
+    "timestamp": "01:08:32",
+    "raw_line": 580,
+    "text": "So here for the same query, instead of a URL, we actually give them a schema."
+  },
+  {
+    "timestamp": "01:08:37",
+    "raw_line": 581,
+    "text": "And then the model is going to give us some kind of output, also in JSON format. This is just a much easier."
+  },
+  {
+    "timestamp": "01:08:44",
+    "raw_line": 582,
+    "text": "Very earlier days, actually, this kind of JSON schema is a great way to do prompt engineering because if you just ask the question, it's really hard to get it correct."
+  },
+  {
+    "timestamp": "01:08:53",
+    "raw_line": 583,
+    "text": "But if you let them to return the output in a JSON format, you get a little bit more luck with it."
+  },
+  {
+    "timestamp": "01:09:01",
+    "raw_line": 584,
+    "text": "So again, the limitation here is that since this is a tool call, there is a tool schema, et cetera, if I have a new tool,"
+  },
+  {
+    "timestamp": "01:09:09",
+    "raw_line": 585,
+    "text": "then the API or this kind of JSON schema needs to be rewritten, which is not very scalable."
+  },
+  {
+    "timestamp": "01:09:18",
+    "raw_line": 586,
+    "text": "This is why the third generation, we are talking about, MCP, so it's one protocol between any AI applications and any tools or data source."
+  },
+  {
+    "timestamp": "01:09:29",
+    "raw_line": 587,
+    "text": "So on the left, you can see that we can have Chat, Claude Desktop, IDE, Cloud Code, or other AI applications here."
+  },
+  {
+    "timestamp": "01:09:37",
+    "raw_line": 588,
+    "text": "And then MCP sits in the middle. And then on the right, those are different data sources."
+  },
+  {
+    "timestamp": "01:09:43",
+    "raw_line": 589,
+    "text": "This could be data and file systems, or even your Slack, or developer tools such as Git here."
+  },
+  {
+    "timestamp": "01:09:51",
+    "raw_line": 590,
+    "text": "And then this is just like a very interesting setup because with function calling, we need to do this kind of JSON schemas."
+  },
+  {
+    "timestamp": "01:10:01",
+    "raw_line": 591,
+    "text": "Here, it seems that we just need to figure out how to do this standardized protocol."
+  },
+  {
+    "timestamp": "01:10:07",
+    "raw_line": 592,
+    "text": "So if we go a little bit deeper here, there are a few terms that you will encounter."
+  },
+  {
+    "timestamp": "01:10:14",
+    "raw_line": 593,
+    "text": "So MCP host is the app that you tap into, such as Clause Desktop."
+  },
+  {
+    "timestamp": "01:10:21",
+    "raw_line": 594,
+    "text": "And then a server is like a tool provider."
+  },
+  {
+    "timestamp": "01:10:25",
+    "raw_line": 595,
+    "text": "So your local files, your database, remote service, and then a client is actually the connection object the host actually creates for each server."
+  },
+  {
+    "timestamp": "01:10:35",
+    "raw_line": 596,
+    "text": "So you will have one per server."
+  },
+  {
+    "timestamp": "01:10:37",
+    "raw_line": 597,
+    "text": "It does the handshaking, deal with the tool lists, forward the calls, return results, et cetera."
+  },
+  {
+    "timestamp": "01:10:44",
+    "raw_line": 598,
+    "text": "So you can see that here we actually have four clients here."
+  },
+  {
+    "timestamp": "01:10:48",
+    "raw_line": 599,
+    "text": "It means that there are four open connections we have, not four users, it's like four connections."
+  },
+  {
+    "timestamp": "01:10:55",
+    "raw_line": 600,
+    "text": "You also see that server A serves file system, server B deal with database, and both client 3 and the client 4 actually link to this specific server C here."
+  },
+  {
+    "timestamp": "01:11:09",
+    "raw_line": 601,
+    "text": "So the host never learns anything about a specific file or database format."
+  },
+  {
+    "timestamp": "01:11:16",
+    "raw_line": 602,
+    "text": "It only needs to know how to speak MCP language. And then they talk to it with this MCP protocol."
+  },
+  {
+    "timestamp": "01:11:25",
+    "raw_line": 603,
+    "text": "So you can view it as a one-layer abstraction."
+  },
+  {
+    "timestamp": "01:11:28",
+    "raw_line": 604,
+    "text": "So let's say you just established a connection between the server and the client. And then how do I know which tools to use?"
+  },
+  {
+    "timestamp": "01:11:37",
+    "raw_line": 605,
+    "text": "In the past, we need to get you to train a model to figure out which one gave the lowest loss."
+  },
+  {
+    "timestamp": "01:11:43",
+    "raw_line": 606,
+    "text": "Here, you are just going to ask, what tools do you have? And this is like tools/list."
+  },
+  {
+    "timestamp": "01:11:50",
+    "raw_line": 607,
+    "text": "The server is going to return you a list."
+  },
+  {
+    "timestamp": "01:11:53",
+    "raw_line": 608,
+    "text": "And then each tool will have the name, description, a JSON input schema."
+  },
+  {
+    "timestamp": "01:11:58",
+    "raw_line": 609,
+    "text": "And then your job is to decide, based on the description, is this the tool I want to use or not?"
+  },
+  {
+    "timestamp": "01:12:06",
+    "raw_line": 610,
+    "text": "There is another tool execution that we keep talking about. And this is like the tool/call in MCP."
+  },
+  {
+    "timestamp": "01:12:14",
+    "raw_line": 611,
+    "text": "Basically, it tells a model that now I know which tool to use, run this tool with those arguments."
+  },
+  {
+    "timestamp": "01:12:22",
+    "raw_line": 612,
+    "text": "You need to first pick a tool, using the name."
+  },
+  {
+    "timestamp": "01:12:25",
+    "raw_line": 613,
+    "text": "And the arguments, basically, just fulfill all the input schema. And then you get a certain kind of results. So this is actually the process."
+  },
+  {
+    "timestamp": "01:12:34",
+    "raw_line": 614,
+    "text": "One minor thing, if you are just reading this or hearing this for the first time, you probably notice that, wow, this format is like insane."
+  },
+  {
+    "timestamp": "01:12:42",
+    "raw_line": 615,
+    "text": "Like, am I going to write this kind of code in my code? The answer is no."
+  },
+  {
+    "timestamp": "01:12:49",
+    "raw_line": 616,
+    "text": "We are not going to write it."
+  },
+  {
+    "timestamp": "01:12:52",
+    "raw_line": 617,
+    "text": "As I was talking about, MCP being a protocol, we want the models to actually generate those kind of detailed schema, stuff like that."
+  },
+  {
+    "timestamp": "01:13:02",
+    "raw_line": 618,
+    "text": "We are only in charge of a high-level specification. So let's look at a real example."
+  },
+  {
+    "timestamp": "01:13:10",
+    "raw_line": 619,
+    "text": "So let's say our course actually has learning management system, and there's an API."
+  },
+  {
+    "timestamp": "01:13:17",
+    "raw_line": 620,
+    "text": "You can have assignments, submissions, or deal with grades."
+  },
+  {
+    "timestamp": "01:13:23",
+    "raw_line": 621,
+    "text": "So in the MCP fashion, there is this a package called FastMCP."
+  },
+  {
+    "timestamp": "01:13:28",
+    "raw_line": 622,
+    "text": "So you can basically just tell them like, this is the specific API I want to visit, and then what is the specific specification I want to give."
+  },
+  {
+    "timestamp": "01:13:39",
+    "raw_line": 623,
+    "text": "And then you establish this."
+  },
+  {
+    "timestamp": "01:13:41",
+    "raw_line": 624,
+    "text": "Then the model is going to, let's say if some of your agent wants to access our course LMS, then they are going to see what are the tools do you support."
+  },
+  {
+    "timestamp": "01:13:54",
+    "raw_line": 625,
+    "text": "And then our course will tell you like, we support give you the list of assignments, get submissions, or even post the grade."
+  },
+  {
+    "timestamp": "01:14:02",
+    "raw_line": 626,
+    "text": "OK, this seems fine, right?"
+  },
+  {
+    "timestamp": "01:14:04",
+    "raw_line": 627,
+    "text": "But then think about, any of you can build agents to access our course website."
+  },
+  {
+    "timestamp": "01:14:10",
+    "raw_line": 628,
+    "text": "And then posted grade is probably not something that everyone will have access to."
+  },
+  {
+    "timestamp": "01:14:14",
+    "raw_line": 629,
+    "text": "So in addition to also enable the connection, we could also control who has access to what kind of tools."
+  },
+  {
+    "timestamp": "01:14:23",
+    "raw_line": 630,
+    "text": "So very simple, again, let's use this as an example."
+  },
+  {
+    "timestamp": "01:14:28",
+    "raw_line": 631,
+    "text": "You can see that the course MCP server actually sits between your agent and then our REST API here."
+  },
+  {
+    "timestamp": "01:14:36",
+    "raw_line": 632,
+    "text": "And then there is going to be an inbound check whether you have access for a specific thing. And again, there is also an outbound here."
+  },
+  {
+    "timestamp": "01:14:45",
+    "raw_line": 633,
+    "text": "One interesting thing is that agent never sees my MS token here. And likewise, API, you never see the agent token."
+  },
+  {
+    "timestamp": "01:14:55",
+    "raw_line": 634,
+    "text": "So everything is kind of separated."
+  },
+  {
+    "timestamp": "01:14:57",
+    "raw_line": 635,
+    "text": "So you are only allowed to use whatever tools you are allowed to do."
+  },
+  {
+    "timestamp": "01:15:02",
+    "raw_line": 636,
+    "text": "Anything beyond that, we will gate it with access or off here."
+  },
+  {
+    "timestamp": "01:15:08",
+    "raw_line": 637,
+    "text": "So this is actually what we have in terms of standard interface."
+  },
+  {
+    "timestamp": "01:15:12",
+    "raw_line": 638,
+    "text": "It may look like a lot of content, but it's really just a protocol change. And people have been using them very often these days."
+  },
+  {
+    "timestamp": "01:15:21",
+    "raw_line": 639,
+    "text": "And so it's a very practical thing that you can play around."
+  },
+  {
+    "timestamp": "01:15:24",
+    "raw_line": 641,
+    "text": "So in the next three minutes I'm going to quickly mention a few tool use datasets just as an information for you to know where to look at."
+  },
+  {
+    "timestamp": "01:15:35",
+    "raw_line": 642,
+    "text": "This is actually the live leaderboard from Berkeley called the Berkeley Function-Calling Leaderboard."
+  },
+  {
+    "timestamp": "01:15:40",
+    "raw_line": 643,
+    "text": "So if you care about the function call, this is actually a great resource to check out. They benchmark the different models in terms of the dataset."
+  },
+  {
+    "timestamp": "01:15:50",
+    "raw_line": 644,
+    "text": "So the evaluation here, we already briefly talk about that."
+  },
+  {
+    "timestamp": "01:15:54",
+    "raw_line": 645,
+    "text": "So you can do this abstract syntax tree matching to quantify hallucination."
+  },
+  {
+    "timestamp": "01:15:59",
+    "raw_line": 646,
+    "text": "You can also look at the execution to see whether you get it right or wrong."
+  },
+  {
+    "timestamp": "01:16:04",
+    "raw_line": 647,
+    "text": "You can also do a lot of state-based evaluation for multi-step or multi-term function call here."
+  },
+  {
+    "timestamp": "01:16:10",
+    "raw_line": 648,
+    "text": "Their dataset is created by looking at a lot of real-world use cases established from different taxonomies."
+  },
+  {
+    "timestamp": "01:16:18",
+    "raw_line": 649,
+    "text": "They also try to insert some situations where you can also check for a specific query."
+  },
+  {
+    "timestamp": "01:16:25",
+    "raw_line": 650,
+    "text": "If the answer is no, there is not available tool, or no, I cannot deal with this, model knows how to set it back,"
+  },
+  {
+    "timestamp": "01:16:33",
+    "raw_line": 651,
+    "text": "not only just to give you a fixed query or API."
+  },
+  {
+    "timestamp": "01:16:39",
+    "raw_line": 652,
+    "text": "If you are interested in checking out the dataset, I think this is literally what a function call look like-- multiplication, parallel function, or even"
+  },
+  {
+    "timestamp": "01:16:48",
+    "raw_line": 653,
+    "text": "like a relevance detection here, so a wide range of function call situations."
+  },
+  {
+    "timestamp": "01:16:55",
+    "raw_line": 654,
+    "text": "I already talked about the ToolBench, where they use this kind of synthetic data construction to come up with how ChatGPT solve a particular user query,"
+  },
+  {
+    "timestamp": "01:17:05",
+    "raw_line": 655,
+    "text": "and then you can use it to quantify whether your systems can use tools correctly or not."
+  },
+  {
+    "timestamp": "01:17:13",
+    "raw_line": 656,
+    "text": "Tau-bench is actually another widely used dataset. It basically introduces the role of customer."
+  },
+  {
+    "timestamp": "01:17:21",
+    "raw_line": 657,
+    "text": "So now you have an agent, and then the customer is interacting with the agent."
+  },
+  {
+    "timestamp": "01:17:26",
+    "raw_line": 658,
+    "text": "The customer may want to cancel their flight or may want to change their flight."
+  },
+  {
+    "timestamp": "01:17:30",
+    "raw_line": 659,
+    "text": "And then the agent needs to know which correct tool call to use to make the action happen."
+  },
+  {
+    "timestamp": "01:17:36",
+    "raw_line": 660,
+    "text": "So it's actually this tool-agent user interaction dataset."
+  },
+  {
+    "timestamp": "01:17:42",
+    "raw_line": 661,
+    "text": "Last thing that I want to mention here is if you think about evaluation, for a lot of retrieval, we talk about the last class."
+  },
+  {
+    "timestamp": "01:17:50",
+    "raw_line": 662,
+    "text": "We use pass at k."
+  },
+  {
+    "timestamp": "01:17:51",
+    "raw_line": 663,
+    "text": "That is, if you try it k times, if you succeed once, then that's good."
+  },
+  {
+    "timestamp": "01:17:57",
+    "raw_line": 664,
+    "text": "However, when it comes to this kind of multi-turn interactions, we actually want reliability and consistency."
+  },
+  {
+    "timestamp": "01:18:05",
+    "raw_line": 665,
+    "text": "The user is not going to try your systems eight times and then as long as one time work, they are happy."
+  },
+  {
+    "timestamp": "01:18:10",
+    "raw_line": 666,
+    "text": "As long as the user tried it, it didn't work, user is going to be very angry. So this is why we need a new metric called pass hat k here."
+  },
+  {
+    "timestamp": "01:18:20",
+    "raw_line": 667,
+    "text": "It literally means that if I tried k times out of n, I want all my k times to succeed."
+  },
+  {
+    "timestamp": "01:18:26",
+    "raw_line": 668,
+    "text": "So this is actually a much stronger metric. Tau-bench, the first version included retail, airline."
+  },
+  {
+    "timestamp": "01:18:34",
+    "raw_line": 669,
+    "text": "You can see the numbers here."
+  },
+  {
+    "timestamp": "01:18:37",
+    "raw_line": 670,
+    "text": "What I can share with you, especially in the bottom, is that pass hat k and pass@k has a very different trend."
+  },
+  {
+    "timestamp": "01:18:44",
+    "raw_line": 671,
+    "text": "So this is why we need to be very careful in terms of what metrics we are going to use. Tau-bench also has evolved a lot."
+  },
+  {
+    "timestamp": "01:18:53",
+    "raw_line": 672,
+    "text": "The one that I mentioned is from 2024."
+  },
+  {
+    "timestamp": "01:18:56",
+    "raw_line": 673,
+    "text": "You can see that over the last two years, now we just have Tau-squared-bench, Tau-knowledge, tau-voice, a lot of those."
+  },
+  {
+    "timestamp": "01:19:04",
+    "raw_line": 674,
+    "text": "So with that, that's all what I want to cover today. And thank you. See you next class."
+  }
+]

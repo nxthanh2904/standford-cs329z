@@ -1,0 +1,759 @@
+
+Phân cảnh 1: Introduction
+0:000 giâyToday's lecture is on agent memory architectures, which
+0:099 giâyshould be an exciting subject because many people have been asking me about memory, and I think a few people are working on projects related to it. All right.
+Phân cảnh 2: Motivating agent memory
+0:1616 giâySo we're going to talk about agent memory today. So I have some motivating examples here.
+0:2121 giâyFirst comes from this Andon Labs' Luna agent, which was running a company and had written all these policies about how to handle different situations.
+0:3131 giâyAnd so you could see they have an employee handbook that this agent had generated about what to do when an employee is late. And then you could see when it's actually deployed.
+0:4040 giâyThis is somewhere in the memory of the agent.
+0:4242 giâyAnd the employee says, I'm running late like 45 minutes late or something like that. And the Luna agent just says, no problem at all, just get here.
+0:5151 giâyAnd apparently, they claim that this happened many, many, many times and it never gave them any warnings or any of these things. So sometimes the memory is not always accessed.
+1:001 phútAnd maybe comedic example that we've presented in lecture before is somebody had written-- well, I guess it wasn't very comedic to this person.
+1:081 phút, 8 giâyBut it said, "Check this inbox and suggest what I should archive and delete." The inbox was so long it got compacted and the agent
+1:151 phút, 15 giâyforgot that they were supposed to check and suggest, and instead just started deleting all their emails.
+1:201 phút, 20 giâySo memory is pretty essential for long running multi-session agents.
+1:261 phút, 26 giâyAnd today we're going to introduce some types of agent memory and a few concrete agent memory architectures for you to build on top of.
+1:341 phút, 34 giâySo the learning objectives for today are to recognize the importance of memory in multi-session user-facing agent systems,
+1:411 phút, 41 giâydifferentiate architectures for agent memory based on various design patterns, and identify some ongoing challenges with memory.
+1:501 phút, 50 giâyAnd the way we're going to go about this. This is our overview for today.
+1:531 phút, 53 giâyFirst, I'm going to start by motivating agent memory a little bit more than just those two examples.
+Phân cảnh 3: Types of agent memory
+1:581 phút, 58 giâyWe're going to review types of agent memory, which Diyi covered in the very first lecture overview of the class. But we're going to go in a bit more depth today.
+2:062 phút, 6 giâyThen we're going to talk for most of the class on a few agent memory architecture patterns. So I believe we have four that we're going to cover.
+2:142 phút, 14 giâyAnd then I have some benchmarks that are used to evaluate agent memory commonly.
+2:182 phút, 18 giâyAnd so I'll talk through how those were constructed and what has gone into those benchmarks.
+2:222 phút, 22 giâyAnd finally, we'll conclude with some challenges and open problems, which maybe will also help as you're thinking about how you're going to implement memory for your projects.
+2:302 phút, 30 giâySo any questions about the lecture today?
+2:342 phút, 34 giâyCool.
+2:382 phút, 38 giâyIf no questions, then I will move on to motivating agent memory. So I'm going to motivate this in two ways.
+2:462 phút, 46 giâyExamples of some problems without memory, and then some reasons why memory helps us out. So first of all, some problems when we don't have memory.
+2:532 phút, 53 giâyFirst of all, there's lots of these three things. There's loss of procedure.
+2:582 phút, 58 giâySo every time you're interacting with the agent, you have to reinstruct it on what to do if you don't have memory.
+3:043 phút, 4 giâySo let's say you're working with your coding agent implementing some project, and you have some script that you need to run to launch your jobs on your GPUs, for instance.
+3:143 phút, 14 giâyIf your agent has memory, you can talk through it once, figure out how you're going to do this launching procedure, and then the next time you can say launch the experiments.
+3:223 phút, 22 giâyAnd ideally, it can remember we talked about this last time how I do that.
+3:263 phút, 26 giâyAnd it doesn't have to research through your code base and index everything and find how to do that. So if you don't have memory, you lose this procedure.
+3:333 phút, 33 giâyThere's also loss of knowledge.
+3:353 phút, 35 giâySo things like preferences, for instance, you can say like always ask me before deleting my emails. And that's a form of preference instruction.
+3:433 phút, 43 giâyAlso, always check with me before spending any money on running experiments.
+3:483 phút, 48 giâyAnd if you have these sorts of rules that you expect the agent to remember, there needs to be some way that that's persisted across sessions.
+3:553 phút, 55 giâyAnd then also loss of progress.
+3:573 phút, 57 giâySo this is also tied in with this earlier goal setting and things like that.
+4:024 phút, 2 giâyBut as a conversation gets longer and longer, if the agent is unable to remember the start of the conversation, it can lose focus of what it was working on, lose goals, lose instructions.
+4:124 phút, 12 giâyAnd this is also a problem across sessions on losing focus of what your project is about.
+4:174 phút, 17 giâyBut there are also, of course, benefits of agent memory besides solving those problems. So one is personalization. Agents will learn your personal preferences.
+4:254 phút, 25 giâyLearning from experience. I guess some of these are a bit parallel.
+4:284 phút, 28 giâyBut when agents learn skills, they can hopefully complete tasks more efficiently and effectively and as you expect them to in the future.
+4:364 phút, 36 giâyAnd statefulness is another one where you can start up a conversation and say like, pick up where we left off on the proposal. Stuff like that.
+4:434 phút, 43 giâyAnd the agent should be able to figure out what you mean by that. So some examples.
+4:484 phút, 48 giâyThis comes from a PersonaMem benchmark where the user is saying, "I'm a big fan of Italian food." Then they changed their preferences
+4:564 phút, 56 giâyand later say like, now I'm allergic to gluten, unfortunately, so I actually am exploring Mediterranean cuisine.
+5:025 phút, 2 giâyAnd then later they asked the agent or chatbot, can you recommend a recipe?
+5:075 phút, 7 giâyAnd if the agent incorrectly remembers that they liked Italian food, it might give them a pasta recipe.
+5:145 phút, 14 giâyBut if it remembers that they're allergic to gluten and updates those preferences, then maybe it could give them like a seafood recipe. Another example is learning from experience.
+5:235 phút, 23 giâySo we're going to talk about this paper.
+5:255 phút, 25 giâyBut this is a paper called "Agent Workflow Memory." And basically, they're solving all of these tasks with an agent, such as looking up places,
+5:335 phút, 33 giâygetting their zip code, planning routes between places and all of this. And some of these are subtasks of others.
+5:405 phút, 40 giâyAnd so if the agent learns how to find a place by its name, it can store a memory about how to do that so that later, when you want to route between locations,
+5:495 phút, 49 giâyit knows I know how to find places by their name and then I can build a route between those places.
+5:555 phút, 55 giâyAnd another example, a final example here is the statefulness example.
+6:006 phútSo this comes from a paper where they're looking at retrieval for across session memory.
+6:086 phút, 8 giâyAnd here they say the user says, "Could you update me on my flight reservation that we discussed last time?"
+6:156 phút, 15 giâyAnd then it's able to retrieve from the prior session and answer questions about that flight, whereas otherwise it would have to either, if it can, dig through all of the files and try to piece that together.
+6:286 phút, 28 giâyOr in the worst case, you have to ask the user like, can you tell me what we were talking about? So these are reasons why we care about memory.
+6:346 phút, 34 giâyAny questions about why memory is important?
+6:376 phút, 37 giâyCool. OK.
+6:426 phút, 42 giâyI think it's pretty commonly understood that memory is important for agents.
+Phân cảnh 4: Parametric vs context memory
+6:466 phút, 46 giâySo let's talk about some of the types of memory that agents have.
+6:516 phút, 51 giâySo we're going to be pulling from this pretty important paper that a lot of people have built on, which is "Cognitive
+6:576 phút, 57 giâyArchitectures for Language Agents," or CoALA, as the abbreviation goes.
+7:047 phút, 4 giâySo in this paper, they tried to architect a framework for an agent harness type thing, but based on analogies to human cognition.
+7:147 phút, 14 giâySo they have these blocks of memory within the agent.
+7:197 phút, 19 giâyYou can see this is similar to what we've been talking about this loop of taking actions on the environment and processing observations,
+7:267 phút, 26 giâybut they break down the internals of the agent a little bit more in this cognitive architecture. And specifically, I want to point out these blocks.
+7:347 phút, 34 giâySo we have procedural memory, semantic memory, episodic memory, and working memory.
+7:407 phút, 40 giâyAnd now I'm going to talk about what each of these actually are. First of all-- oh, question. Yes.
+7:477 phút, 47 giâyWhat's the memory you need compared into the context? That's a good question. Actually, I think the next slide will answer this question.
+7:547 phút, 54 giâySo the question is just what is memory versus context here. And I think that's a good question.
+7:587 phút, 58 giâySo the working memory is essentially the context in this case.
+8:048 phút, 4 giâySo memory in these instances are things that we're going to retrieve from and add to the context. But you can think of working memory as the context.
+8:118 phút, 11 giâyAnd so this is the first one. So working memory is typically the context window.
+8:168 phút, 16 giâyIt's what the agent currently sees and is like reasoning over and acting on.
+8:208 phút, 20 giâyAnd this includes things like observations, goals, user input, internal reasoning.
+8:278 phút, 27 giâyEssentially you can think of the context window as working memory. Next, we have episodic memory.
+8:338 phút, 33 giâyAnd this is memories of the past behaviors. So trajectories, for instance.
+8:398 phút, 39 giâySo when the agent is taking actions and searching for-- let's say it's like a web agent doing some shopping task or something like that.
+8:478 phút, 47 giâyAnd it's searching for an item on Amazon and it's navigating and comparing prices and stuff like that.
+8:538 phút, 53 giâyAll of the memory of what it did to complete that task, it would be considered an episodic memory.
+8:588 phút, 58 giâyAnd so in chatbots, for instance, this is a store of all of the prior conversations that you should be able to look up over.
+9:059 phút, 5 giâyAnd this is typically something like the raw logs of what occurred.
+9:109 phút, 10 giâySo like I said, the tool calls, the observations, all of this is episodic memory.
+9:159 phút, 15 giâyAnd then this comes from a paper, generative agents paper, which I'm going to talk about their architecture later in this lecture.
+9:229 phút, 22 giâyBut you can see the memory stream contains just a log of exactly what was going on in this environment.
+9:289 phút, 28 giâyAnd Isabella Rodriguez is the agent here because it's this simulation environment, and it just describes everything that was done in this environment.
+9:379 phút, 37 giâyThat is the episodic memory. Any questions about that?
+9:419 phút, 41 giâyCool. Then we have semantic memory.
+9:469 phút, 46 giâySo semantic memory is probably what most people think of when they initially think of memory.
+9:519 phút, 51 giâySo this is facts about the world, facts about the user preferences, some general knowledge. All of this falls under semantic memory.
+10:0010 phútAnd when you have ChatGPT memory, for instance, this is semantic memory.
+10:0610 phút, 6 giâySo here we have an example of you're interacting with ChatGPT and it's storing all these facts that it's learned about you.
+10:1310 phút, 13 giâySo this comes from one of the memory blog posts from OpenAI.
+10:1710 phút, 17 giâyBut you can see that it remember this user has a 2-year-old daughter. Their daughter loves jellyfish. So all of these are facts about the user that can help later.
+10:2610 phút, 26 giâyBut another thing to be careful about is it's not just facts about the user. It's also things like facts about the world.
+10:3310 phút, 33 giâySo when you want to retrieve from Wikipedia, for instance, that could be considered a form of semantic memory.
+10:4110 phút, 41 giâyLastly, we have procedural memory.
+10:4310 phút, 43 giâyAnd this is things like the set of rules that can be applied on top of the working memory in order to determine the agent's behavior. But that's maybe a complicated way of saying that.
+10:5210 phút, 52 giâyI took that from the paper.
+10:5310 phút, 53 giâyThe simple way of putting it is, like, these are the skills of the agent, and this is the knowledge of how to complete a task. And so as an example of this, I provided a skill file.
+11:0211 phút, 2 giâySo this is something that you could store in a markdown. And this comes from Anthropic.
+11:0711 phút, 7 giâySo of course, it's these Anthropic brand style guidelines.
+11:1011 phút, 10 giâyAnd this skill is telling you how to apply Anthropic's brand colors to PowerPoint presentations. So it describes what are the brand colors.
+11:1911 phút, 19 giâyHow do you modify the PowerPoint to contain those colors and brand features? And all of this is written into this skill file.
+11:2811 phút, 28 giâySo when this is retrieved and put in the memory, the working memory of the agent, it now knows how to take these actions.
+11:3411 phút, 34 giâySo the distinction here is this is telling it maybe how to do the task and what the skills are, whereas the previous things we're telling it facts about the world in the user.
+11:4311 phút, 43 giâyYes, question. [INAUDIBLE] these three memories have been logged?
+11:4811 phút, 48 giâyBecause to me it's like the episodic memory is more like the raw memory.
+11:5311 phút, 53 giâyAnd the other ones are abstraction of it, or-- why would you need episodic memory? So the question is, like, why would you need episodic memory?
+12:0212 phút, 2 giâyIt's the raw memory versus the other ones are abstractions. I think this is a good question.
+12:0712 phút, 7 giâyI mean, to some extent, we'll talk about how you use each of these and you are drawing some of these other memories out of the episodic because everything is sourced from the prior interactions.
+12:2012 phút, 20 giâyPart of the reason is like you can-- these are lossy, some of these conversions.
+12:2412 phút, 24 giâySo if I'm converting a prior interaction into memory-specific statements, it might be that I decided-- I'll talk about this in our challenges section.
+12:3412 phút, 34 giâyBut you decide what to remember.
+12:3612 phút, 36 giâyAnd if you have all of the raw logs, you can at least search over them in case it's like I made a poor choice of what to remember.
+12:4312 phút, 43 giâyAnd I think sometimes it can be helpful to give exact examples.
+12:4712 phút, 47 giâyProcedural memory is like describing how to do something in some ways. This is not always true.
+12:5312 phút, 53 giâyThis is not a blanket statement, but procedural memory is often describing how to do something.
+12:5712 phút, 57 giâyBut sometimes showing by example is the best way to show how to do something. So that can be a reason for the distinction as well. But it is a good question.
+13:0313 phút, 3 giâyAnd to some extent, these are fuzzy boundaries. It's just meant to be a way of thinking about it. Good question. Yeah. Any other questions? Yes.
+13:1213 phút, 12 giâyA question about-- I wonder if memory is essential?
+13:1413 phút, 14 giâyBecause now, given now much we know, and some of them-- short memories could be in the system prompt.
+13:2113 phút, 21 giâyAnd also, we have RAG and skills. So I don't know if we still need memory. Yes.
+13:2713 phút, 27 giâySo the question is, is memory still essential now that models can have a million-token context windows and we have RAG and stuff like that.
+13:3513 phút, 35 giây[INAUDIBLE]
+13:3613 phút, 36 giâyYeah. So I would actually not distinguish memory from RAG. I'll talk about it in a bit. But the underlying system for memory is often RAG.
+13:4513 phút, 45 giâySo RAG is not in direct contrast to memory. But to your question about the million token context window.
+13:5313 phút, 53 giâyI think sometimes long-running agent tasks have gotten into the tens of millions, hundreds of millions of tokens range or even-- I don't know what the frontier labs are
+14:0214 phút, 2 giâydoing to solve these math problems, but it could be billions or more tokens. So I do think we do need to do some management here.
+14:0814 phút, 8 giâyI mean, an interesting, provocative question is like, can we eventually have infinite context windows of language models?
+14:1514 phút, 15 giâyAnd in that case, is memory still important?
+14:1814 phút, 18 giâyI think in the foreseeable future, we still need to do memory management, because models are not good at needle in the haystack tasks over extremely long contexts.
+14:2714 phút, 27 giâySo it can be very helpful to have external tools to identify what actually should go into the context. But it is a good question.
+14:3414 phút, 34 giâyIt's not certain that memory will be essential forever, but I don't see memory going away in the next five years. Yeah. Good question. Yes.
+14:4214 phút, 42 giâyThese seem like good buckets for a general agent to have with different, I guess, files with different pieces of text with memory.
+14:5014 phút, 50 giâyI'm wondering have people researched or tried creating new buckets for very specific types of agents.
+14:5814 phút, 58 giâyOh, good question.
+14:5914 phút, 59 giâySo you're saying episodic memory, procedural memory, these are good general patterns.
+15:0415 phút, 4 giâyBut have people come up with specific memory systems for specific applications? Yeah. The answer is yes.
+15:1015 phút, 10 giâyOff the top of my head, I don't have a name of a system to give you, but we're going to talk about knowledge graphs in a bit as a way of storing memories.
+15:1815 phút, 18 giâyAnd so we're going to talk about a general pattern for how to store the knowledge graphs.
+15:2215 phút, 22 giâyBut there are tools for creating very domain-specific knowledge graphs. That's, like, we care about storing these specific details.
+15:2915 phút, 29 giâyAnd this is how we're going to look up over the knowledge graph. So you can engineer the memory to be domain-specific. It's a very good question. Yeah. Awesome.
+15:3715 phút, 37 giâyAny other questions before I move on? Yes.
+15:4415 phút, 44 giâyIt seems that you're suggesting that there are the design is more short term compared to human being.
+15:5415 phút, 54 giâyThey're like short term and long term, you just have a different frame.
+15:5815 phút, 58 giâyThis is a good question about short-- so the question is, is short-term memory and long-term memory, what's the distinction is. Episodic, like, one of these versus another.
+16:0716 phút, 7 giâyAm I understanding your question correctly?
+16:0916 phút, 9 giâySo I'd say these are somewhat distinct from short-term/long-term memory.
+16:1316 phút, 13 giâyBut we will talk about memory hierarchies later in this lecture.
+16:1716 phút, 17 giâyAnd that is the more direct analogy to long-term and short-term memory.
+16:2116 phút, 21 giâyI suppose you could make the argument that remembering exactly what happened is kind of short-term memory, and so episodic falls into that.
+16:2816 phút, 28 giâyBut I don't necessarily-- I don't think it has to be that way necessarily. But it's a good question. Yeah. And I think last question. Oh, yeah, comment on that. Yeah.
+16:3616 phút, 36 giâyEpisodic memory as well as long-term memory working memory is short-term memory because the taxonomies are inspired by neurons.
+16:4516 phút, 45 giâySo they're just naming it based on the way that you would take it into the frame. So working memory is functionally short-term memory. Thanks. Yeah.
+16:5216 phút, 52 giâyWe have some neuro-expertise in the room. Awesome. Any other questions? Otherwise, I will move on to last two slides on this topic.
+17:0317 phút, 3 giâyParametric versus context. So this is another distinction to make.
+17:0617 phút, 6 giâyAnd this is a somewhat AI-specific thing to think about.
+17:1117 phút, 11 giâyBut the difference between parametric and context memory is, where is the information memorized?
+17:1717 phút, 17 giâyAnd so in parametric memory, this is built into the model weights.
+17:2217 phút, 22 giâySo for example, semantic parametric memory is what knowledge has been pre-trained into the model.
+17:2817 phút, 28 giâyBecause it was trained on the entire internet for a lot of these models, there's a lot of facts that are memorized.
+17:3317 phút, 33 giâyAnd so semantic knowledge is actually built into the model weights.
+17:3617 phút, 36 giâyAnd procedural knowledge can be things like instruction following.
+17:3917 phút, 39 giâyAnd the model knows how to act when you ask it to follow an instruction. And that's baked into the weights.
+17:4417 phút, 44 giâyEpisodic memory, I debated trying to argue that there's some ways of incorporating episodic memory into the weights.
+17:5017 phút, 50 giâyAnd I think if we're being pedantic, you could argue that it is applicable.
+17:5317 phút, 53 giâyBut I'm going to say that episodic memory isn't really something that's baked into the model weights. But we could debate that.
+17:5917 phút, 59 giâyAnd then you can fine tune models to add more knowledge and skills.
+18:0318 phút, 3 giâyAnd so that's how you can update the parametric knowledge of the model.
+18:0718 phút, 7 giâyOn the context side, this is memory that's added to the context window.
+18:1218 phút, 12 giâyAnd that is how-- you retrieve it from somewhere and put it into this working memory. And so semantic context memory is like retrieved facts.
+18:2018 phút, 20 giâyAnd we have some database of all of the facts that we care about and things that we need the model to know and we can retrieve those.
+18:2618 phút, 26 giâyProcedural is the retrieved skills and how to take actions. And we can put that in the context.
+18:3118 phút, 31 giâyEpisodic memory is like retrieving past conversations, and this is all managed by a context manager that can put this into the context window. We have a question.
+18:3918 phút, 39 giâyWhat happens when these two memories conflict? Good question. The question is, what happens when these memories conflict?
+18:4618 phút, 46 giâySo there's papers studying these problems and it's not guaranteed.
+18:5318 phút, 53 giâyIt depends on how strong, for example, the parametric memory is.
+18:5718 phút, 57 giâyI think typically, a general rule is context can override parameters.
+19:0519 phút, 5 giâyHowever, if something is very, very deeply fine tuned into the model, that may not be the case.
+19:1119 phút, 11 giâySo when it's in conflict, it's a question of what will happen. And it's a good question. But I think typically the context overrides parametric.
+19:2019 phút, 20 giâyYeah. Good question. Any other questions? Yes. At what point does it become ideal to use parametric memory?
+19:2919 phút, 29 giâyBecause it seems to me like you have to have a pretty large corpus of data. Yeah.
+19:3319 phút, 33 giâyThe question is, at what point should you use parametric memory instead of context memory?
+19:3719 phút, 37 giâyI think for semantic knowledge, it's typically useful to do context things
+19:4519 phút, 45 giâyif you have small sets of facts and stuff like that, because you need so much data for the model to actually memorize things.
+19:5119 phút, 51 giâyFor procedural memory, this is actually where it flips a bit because fine tuning a model to solve a task can make it a lot better at doing that task.
+20:0020 phútSo if you have an RL environment that you can set up or something like that, then it might actually help to RL your underlying model to become better at that task.
+20:0720 phút, 7 giâyAnd then you're trying to update its procedural memory and stuff like that. So I think it depends on what setting you're operating in.
+20:1420 phút, 14 giâyTo actually fine tune a model to start memorizing facts, you need thousands or more documents.
+20:1920 phút, 19 giâyAnd it's also lossy because of hallucinations and stuff like that.
+20:2320 phút, 23 giâySo most of the time if you only have a little bit of data, you'll use context for semantic memory.
+20:2820 phút, 28 giâyBut if you have the right environments, updating the weights for procedural is actually a good idea. Good question. Any other questions?
+20:3820 phút, 38 giâyThen I will wrap up with the final recap slide here.
+20:4220 phút, 42 giâyThis actually comes from the first lecture, but hopefully this is explained a little bit more in depth now.
+20:4820 phút, 48 giâyThese types of memories, we have episodic, semantic, procedural.
+20:5220 phút, 52 giâyAnd you can think of them as storing experience, storing knowledge, and storing skills. And there are some example papers. And we will talk about both of these papers in a moment.
+21:0221 phút, 2 giâySo any questions about the types of memory before I dive into some architectures? Cool.
+Phân cảnh 5: Memory architecture patterns
+21:0821 phút, 8 giâyThen let's dive into this section, which will be the bulk of our lecture today.
+21:1121 phút, 11 giâyAnd hopefully, we can all learn some interesting stuff because there's a lot of memory architectures out there. So I tried to be selective about a few pretty good examples.
+21:1921 phút, 19 giâySo we'll see.
+21:2021 phút, 20 giâySome key questions that will motivate us as we talk about these architectures.
+21:2421 phút, 24 giâyWe have three things-- what, when, and how? So what will get stored to and retrieved from memory? When will we trigger the memory storage and retrieval?
+21:3321 phút, 33 giâyAnd how will we store memories and retrieve from memory?
+21:3721 phút, 37 giâyAnd so I have some example answers here, but this will vary from system to system. So what will get stored?
+21:4221 phút, 42 giâyThis is the things we just talked about, the types of memory. So facts, procedures, conversations. This will get stored to memory.
+21:5121 phút, 51 giâyWhen?
+21:5221 phút, 52 giâyWell, we can have agent tools enable the agent to access them on demand.
+21:5621 phút, 56 giâyWe can have a background memory worker that is observing the conversation and deciding what gets stored to and retrieved from memory. It can also be event-driven.
+22:0422 phút, 4 giâySo we'll talk about an architecture called MemGPT in a bit.
+22:0722 phút, 7 giâyBut they treat the language model as almost an operating system.
+22:1222 phút, 12 giâyAnd so by their analogy, they have system events that trigger memory action.
+22:1622 phút, 16 giâySo if things the context window is getting too full, triggers a memory action or the user requests something and triggers a memory action.
+22:2422 phút, 24 giâyAnd then how will we store it? Well, three different things that we're going to talk about.
+22:2922 phút, 29 giâyThere are more ways to do it than this, but these are the most common in my research that I've come across using the file system, using databases, and using knowledge graphs.
+22:4022 phút, 40 giâySo let's talk a little bit about how first, and then I'm going to talk about specific architectures.
+22:4522 phút, 45 giâySo we have three systems-- I mean, CES system definition for memory.
+22:5522 phút, 55 giâySo underlying memory, we need some way to get and store information to your disk.
+23:0023 phútOr, if your agent's operating in the cloud to some disk, it needs to be written somewhere.
+23:0523 phút, 5 giâyAnd so we have three most common approaches, which are the filesystem, databases, and knowledge graphs. The first one is a file system.
+23:1323 phút, 13 giâySo you can treat every memory as a file. And we let the agent manage its own memories.
+23:2023 phút, 20 giâySo this is actually nice because it's adding some level of hierarchy by default.
+23:2323 phút, 23 giâyYou can go into a folder and you can look over the memories in that folder. Go into a subdirectory, look over memories.
+23:3023 phút, 30 giâyAnd then the way you actually access and read and write to memory is the same bash commands that you should be familiar with if you've used Linux or OS X.
+23:4123 phút, 41 giâySo you can use Grep, ls, and actually search over these files and find your memories. So this is an example.
+23:4923 phút, 49 giâyAnd this comes from a LangChain blog post.
+23:5223 phút, 52 giâyBut they show procedural memory can be things like your AGENTS.md, your MCPs.
+23:5923 phút, 59 giâyYou can have skill files semantic memory.
+24:0224 phút, 2 giâyThey also include skills as a blend of semantic memory, because if you remember the Anthropic brand guideline thing, it was talking about what are the colors and then how do you use them and stuff.
+24:1024 phút, 10 giâySo it blurs the lines there. But you can see we have knowledge stored in files.
+24:1424 phút, 14 giâyAnd then episodic memory, you can have a directory where you store the literal conversation traces that you've had in the past. So this is one way.
+24:2224 phút, 22 giâyAnother system is to use databases.
+24:2424 phút, 24 giâyAnd so we can use vector database or SQLite or whatever your favorite database is if you've worked with databases before.
+24:3324 phút, 33 giâyIt could also be used for agent memory.
+24:3524 phút, 35 giâyAnd so in the instance of a vector database, you can do some vector search for similarity between what you're looking for.
+24:4324 phút, 43 giâyFor SQLite, you could have SQL queries.
+24:4724 phút, 47 giâyAnd if you store some metadata about your memories, you can actually search over them.
+24:5124 phút, 51 giâyIf you want exact term lookup, you can use BM25 to find documents that might have those terms.
+24:5724 phút, 57 giâySo if you just recall our RAG lecture, a lot of the things about embedding-based search and things still apply.
+25:0525 phút, 5 giâyAnd we can use them to store our memories. The last one I'll talk about is knowledge graphs.
+25:1225 phút, 12 giâyThis is maybe the most-- or the least straightforward, I guess. But the system I'll talk about very briefly here is called Zep.
+25:2125 phút, 21 giâyIt's built to be a knowledge graph for agents.
+25:2525 phút, 25 giâyAnd so the way that Zep has its memory hierarchy is it has three levels. It has episodes, entities, and communities.
+25:3425 phút, 34 giâyAnd so it creates knowledge graphs because when you have these conversations, it can extract entities from those conversations and extract relationships between those entities.
+25:4425 phút, 44 giâySo it uses a language model to do this.
+25:4625 phút, 46 giâyAnd so you have all of the conversations and it can say like, OK, maybe you had a conversation talking about your dog,
+25:5325 phút, 53 giâyand you mentioned that your cousin really likes your dog or something like that. It'll look at this conversation.
+25:5925 phút, 59 giâyIt could say like, OK, I'm going to make an entity for your cousin. I'll make an entity for your dog.
+26:0326 phút, 3 giâyAnd I'll put the relationship that cousin likes the dog and stuff like that.
+26:0726 phút, 7 giâyAnd then over time, this entity knowledge graph becomes quite large.
+26:1326 phút, 13 giâyAnd so they do some level of LLM-based clustering, where it analyzes which entities have several edges between them.
+26:2126 phút, 21 giâyWhat is clustered together nicely.
+26:2326 phút, 23 giâyAnd then it writes these summaries so that when you want to retrieve over it, you can search over the summaries to try to find what entities matter.
+26:3026 phút, 30 giâySo this is like a sort of organized system.
+26:3326 phút, 33 giâyBut you can imagine this is a general system where it's like entities is not very specific about what it's talking about.
+26:3926 phút, 39 giâyBut you could define I care about these types of entities and these types of relationships. And this can then be something you search over.
+26:4726 phút, 47 giâyAny questions about the underlying systems for memory before we talk about some design patterns? Yes.
+26:5526 phút, 55 giâySo I imagine the knowledge graph is more for semantic where it's more static. Would that be accurate? That's a good question.
+27:0227 phút, 2 giâyThe question is, are the knowledge graphs mostly for semantic memory? And the answer is typically yes. Yeah.
+27:0927 phút, 9 giâyI think you can try to write procedures as a knowledge graph of taking this step and we have edges between them and stuff.
+27:1827 phút, 18 giâyBut for the most part, this is for semantic memory. Good question. Any other questions? Yes.
+27:2527 phút, 25 giâyDo we know which one is most effective or works best? I think it depends on your application.
+27:3027 phút, 30 giâySo I'm going to talk now about some architectures that use each of these. And we'll compare some of them. And I have some benchmark scores on them.
+27:3627 phút, 36 giâyI think-- if I'm giving my opinion because every paper is going to make the argument that their system is best.
+27:4327 phút, 43 giâyIn my opinion, if you can get away with it using the file system is typically useful.
+27:5027 phút, 50 giâyThe latency will be probably the trade-off there because the agent has to run all of these bash commands and process it and reason and take the next step and stuff like that.
+27:5927 phút, 59 giâyBut in general, I think the lesson that is being learned with agents is that just setting up
+28:0628 phút, 6 giâythe simplest thing and letting the model really run the show is a very good way to run things.
+28:1128 phút, 11 giâySo if you just say, here's your file system, you can use it as your memory that typically works pretty well.
+28:1828 phút, 18 giâyIt's then when you want to make trade-offs about how fast does the memory lookup have to be and stuff like that you need to use some of these other systems. But good question.
+28:2628 phút, 26 giâyAny other questions? Yes.
+28:3028 phút, 30 giâySo is it not as common to create full-text indexes of all of the history of your conversation, or is it more embedded?
+28:4028 phút, 40 giâyThe question is it common to create a knowledge graph-based indexes over your conversations versus embedding the conversation.
+28:4928 phút, 49 giâyFull-text index. Oh, sorry, a full-text index. Is that what you said? Yeah. Oh, so it depends.
+28:5728 phút, 57 giâyI'll talk about MemGPT in a bit, which does do an exact text lookup. I think these are all design decisions.
+29:0629 phút, 6 giâyIn the MemGPT architecture, in particular, they embed documents for searching. But conversations remain as full text.
+29:1329 phút, 13 giâyAnd you can look up the exact strings in the text.
+29:1729 phút, 17 giâyI think it's somewhat specific to the application you're trying to build and what you want to do with it. So I think that's one common pattern.
+29:2629 phút, 26 giâyAnd it's tough to answer like in every case. But yeah, it's a good question. And it's something that's maybe a little bit open. Yeah.
+29:3429 phút, 34 giâySo [INAUDIBLE] context protocols, where for file systems, you'd ask [INAUDIBLE] tools like ls or grep.
+29:4229 phút, 42 giâyAnd then if you're using SQL, it would capture more relationships.
+29:4529 phút, 45 giâyYou can ask queries from that standpoint of just like doing a standard database lookup.
+29:5129 phút, 51 giâyAnd is that the idea to expand [INAUDIBLE] complexity, or am I kind of-- I guess maybe I can try to restate the question.
+30:0030 phútYou can tell me if I'm understanding it.
+30:0230 phút, 2 giâyIs the question like, what is the point of doing the knowledge graph as compared to the databases and stuff like that?
+30:1230 phút, 12 giâyWhy do it-- or sorry. More just like how does the querying for it look different. Oh, how does the querying look different? Yeah.
+30:1930 phút, 19 giâySo the nice thing about a knowledge graph is because you have the relationships between entities, you can use certain graph lookup algorithms.
+30:2830 phút, 28 giâySo there's GraphRAG and things like that where you can actually traverse the knowledge graph.
+30:3430 phút, 34 giâySo it can help because you can put a little bit more of the intelligence into your lookup. That wouldn't have been as possible.
+30:4030 phút, 40 giâySo it's something where if you want to offload some of the computing power to the actual lookup process, instead
+30:4730 phút, 47 giâyof having it all rely on the model underlying the agent, then the knowledge graph can be very good for that. So that's one answer to your question.
+30:5530 phút, 55 giâySweet. I'm going to move on in the interest of time. Let's talk about some patterns for agent architectures. So these are four patterns.
+Phân cảnh 6: Learning from experience
+31:0431 phút, 4 giâyI tease these together by reading papers. So this doesn't really come from an official textbook on agents.
+31:1231 phút, 12 giâyNot to say that there really is a textbook on agents yet.
+31:1531 phút, 15 giâyBut just take it with a slight grain of salt that this is my own interpretation.
+31:1931 phút, 19 giâyBut I do think these are good, useful patterns for analyzing the ways that people implement agent memory. And we're going to talk about all of these in depth.
+31:2831 phút, 28 giâyBut the first one is learning procedures from experience. The second one is a tiered memory hierarchy. The third one is reflective memory consolidation.
+31:3831 phút, 38 giâyAnd the last one is memory maintenance. So the first pattern is learning procedures from experience.
+31:4531 phút, 45 giâyAnd we will talk about a famous paper that pioneered some of this, which is "Voyager."
+31:5231 phút, 52 giâySo some of you may be familiar with "Voyager," but the idea behind "Voyager" is it was a Minecraft playing agent.
+31:5931 phút, 59 giâyAnd so the idea was trying to create a policy that encouraged exploration in Minecraft.
+32:0632 phút, 6 giâyAnd so they had different tasks that were proposed by some sort of curriculum part of the agent.
+32:1332 phút, 13 giâyAnd it would create tasks like, OK, the first thing I want to do is mine a wood log, which I don't know how many of you
+32:2032 phút, 20 giâyhave played Minecraft, but that's a good first thing to do when you boot up the game. And so it writes some code. This is how it interacts with the Minecraft world.
+32:2932 phút, 29 giâyIt does it entirely through this-- I forget what the library is called, but it's actually a JavaScript-based library that allows you to play Minecraft in code.
+32:3832 phút, 38 giâyAnd so I guess this is an example of combat zombie.
+32:4132 phút, 41 giâySo it set this task as combat zombie, and it wrote all of these instructions on how to fight a zombie.
+32:4832 phút, 48 giâyBut then to do this, it actually has a skill library. And these skills are like prior code that it has written.
+32:5532 phút, 55 giâySo this combat zombie will get added to the skill library, but essentially it will run the code in the game and use environment feedback such as, did it actually kill the zombie successfully?
+33:0733 phút, 7 giâyAnd if it did, it adds it to the skill library, as this is a skill that we can now use in the future. If it did not, it uses the environment feedback.
+33:1533 phút, 15 giâyAnd the environment feedback would be observations from the game and stuff like maybe the zombie killed you and you didn't successfully kill the zombie, and it uses that to refine the program and rewrite the program.
+33:2633 phút, 26 giâyAnd so then once it successfully completes the task, it updates and goes back to the curriculum and determines what the next thing it's going to work on is.
+33:3333 phút, 33 giâySo let's look at what this skill library is because this is the memory behind this all.
+33:3833 phút, 38 giâySo in the skill library, what we have is we write a program to try to complete a task, and we also generate a program description that says this is what the program is trying to do.
+33:5033 phút, 50 giâySo for combat zombie, this function is about equipping a stone sword to combat a zombie. If it's not found, we'll craft a stone sword. Additionally, it makes a shield.
+33:5933 phút, 59 giâySo it writes all this up, and then it embeds this into a key.
+34:0534 phút, 5 giâyAnd then later when we are trying to write a new program, it looks up using some descriptions of what we're
+34:1234 phút, 12 giâytrying to accomplish and sees if any of these things already exist in the skill library so that it can call them.
+34:1834 phút, 18 giâyAnd so later when we want to retrieve, we can say, how do I craft an iron pickaxe?
+34:2434 phút, 24 giâyWe generate what we would like to do. We want to craft an iron pickaxe. We then use an embedding to query the skill library.
+34:3234 phút, 32 giâyAnd then we can now use the skills to now craft this iron pickaxe. So this is this idea of procedural memory.
+34:3934 phút, 39 giâyWe're writing programs to accomplish skills.
+34:4134 phút, 41 giâyWhen we successfully accomplish the skill, it gets committed to memory so that we can retrieve it later and add it back into the context.
+34:4934 phút, 49 giâyYes, question.
+34:5034 phút, 50 giâyThe query is not going to be exactly identical to the key that was generated before. So is it going to be some sort of clip similarity search? Yes.
+34:5834 phút, 58 giâySo the question is like the query is not an exact match of the key. So is there some sort of clip similarity search? Yeah. This is why we do the embedding.
+35:0735 phút, 7 giâySo we do a similarity score between the embedding. And that's how we do the lookup.
+35:1135 phút, 11 giâyIt's possible that there are multiple skills that are somewhat similar to each other and you may misplace the search. Yeah.
+35:1735 phút, 17 giâyThis is actually a question I had when I read the paper too, is what happens with similar skills and stuff like that? And this is something that can happen.
+35:2335 phút, 23 giâyLike it could rewrite-- it can have two skills for how to craft an iron pickaxe and stuff like that. What they do is they avoid duplicating the exact name.
+35:3235 phút, 32 giâySo you can't have craft iron pick twice. It would prevent that from happening. But you can have craft and iron pick and craft, iron pick.
+35:3935 phút, 39 giâyAnd you might end up with a bunch of skills that do the same thing. Yeah, that's a good question. Any other questions?
+35:4435 phút, 44 giâyCool. Then just some results. So they tested against a couple of different agents.
+35:5235 phút, 52 giâyYou guys will remember ReAct and Reflection from our prior lecture.
+35:5735 phút, 57 giâyAnd then they have VOYAGER without Skill Library and then VOYAGER with the Skill Library.
+36:0236 phút, 2 giâyAnd you can see that eventually, the agent progresses all the way to crafting diamond tools in 102 prompt iterations,
+36:1036 phút, 10 giâybut this was only possible by building on top of the skill library. So without the skill library, it only ever made it to iron tools.
+36:1736 phút, 17 giâyAnd you can also see-- I guess the next slide will show this a little bit better.
+36:2136 phút, 21 giâyIt does it in fewer prompt iterations, and fewer tries to accomplish these things than it took without the skill library.
+36:2936 phút, 29 giâySo you can see that the orange line here is the full width skill library, and the yellow is without the skill library.
+36:3736 phút, 37 giâyYou can see it shifts to the left how many tries it takes to solve each of these tasks because it's able to pull from prior memory and reuse these skills.
+36:4536 phút, 45 giâyAny questions about "Voyager?" Awesome. Then I will talk about workflow memory.
+36:5336 phút, 53 giâySo "Agent Workflow Memory" is similar in a lot of ways to "Voyager," but it's a little bit more general. It's not just for Minecraft.
+37:0237 phút, 2 giâyAnd so the idea is we will first obtain action. So somebody asks the question, who ordered order number 130?
+37:1037 phút, 10 giâyAnd so the agent is supposed to look this up on its database. This is a computer use agent. So you can see it's doing things like clicking and scrolling.
+37:1737 phút, 17 giâyAnd so it generates this set of actions that it's going to use to complete the task. And then we evaluate the trajectory.
+37:2537 phút, 25 giâyThis is, like I said, similar to "Voyager." If we were successful, we'll move on. If we were not, then we retry.
+37:3337 phút, 33 giâyAnd so we use this to induce workflows.
+37:3637 phút, 36 giâySo we have all of these trajectories that were successful.
+37:3937 phút, 39 giâyAnd then we can try to determine which is a general pattern that we can reuse and save as a workflow.
+37:4837 phút, 48 giâyAnd this gets added back to the agent memory.
+37:5237 phút, 52 giâySo this is just a simple agent that has, again, remember it's always acting and observing. And so in this paper, they just store it to the context.
+38:0038 phútThere's no embedding based lookup or anything like that. But the successful trajectories are described into a workflow.
+38:0738 phút, 7 giâySo it reflects on what happened and writes out these are the steps that worked for me and puts that into the memory so that later when it's trying to solve a task, it can use that again.
+38:1738 phút, 17 giâySo this is how the workflows are induced.
+38:2038 phút, 20 giâyYou have this prompt that says, "Given a list of web navigation tasks, your task is to extract the common workflows." So we take all of the successful traces and it's supposed to try to find patterns.
+38:3038 phút, 30 giâyIt's like this is what worked. This is what did not work.
+38:3338 phút, 33 giâyOr I guess it's not really supposed to say what didn't work, but it's supposed to find the things that were general patterns between them. And then these are examples of workflows.
+38:4238 phút, 42 giâySo you can see they're actually simple.
+38:4438 phút, 44 giâyBut it's things like when we're shopping, we need to browse products in a specific category.
+38:5038 phút, 50 giâySo if we want to do that, then you should hover over the main category and click on the subcategory.
+38:5538 phút, 55 giâySo if you're envisioning a website right now, there might be like a hover over a dropdown menu.
+38:5938 phút, 59 giâyAnd so the agent learned from prior experience that in order to browse a subcategory, I first need to hover over the main category and then click on the subcategory.
+39:0739 phút, 7 giâySo it's things like that you learn by experience.
+39:1039 phút, 10 giâyAnd then like I said, these are included back into the system prompt.
+39:1339 phút, 13 giâyAnd so some results on this is just showing that on all of these different domains, they tested it on shopping, Reddit, maps.
+39:2239 phút, 22 giâyIt was able to learn better-- actually comparable, but in some cases, better than human engineered workflows where people described patterns that it should look for.
+39:3239 phút, 32 giâyAnd then you could see that there's this learning phase where the first few examples, it has very low accuracy but quickly learns what workflows are important.
+39:4139 phút, 41 giâyAnd then later on, it's much higher accuracy because it learned how to do these things. So any questions about that?
+39:4939 phút, 49 giâyExcellent. Quick question. How does it compared to reinforcement learning.
+39:5739 phút, 57 giâyI mean, this is basically just like in-context reinforcement learning or-- Yes, yes.
+40:0240 phút, 2 giâySo the question is, how does this compare to reinforcement learning because it's like in-context reinforcement learning?
+40:0640 phút, 6 giâySo it's much more sample-efficient than reinforcement learning.
+40:0940 phút, 9 giâyYou can see that this improves the accuracy in fewer than-- maybe like 10, 15 examples it's getting.
+40:1740 phút, 17 giâyIn reinforcement learning, you're going to need a lot more than that. But we'll talk in two lectures on optimization.
+40:2340 phút, 23 giâyAnd we're going to compare reinforcement learning with text-based optimization with this paper called JEPA. And so that will return to your question. But yeah, this is a very good question.
+40:3240 phút, 32 giâyIt is similar setting to reinforcement learning. Yes. Yes, question.
+40:3640 phút, 36 giâyHow and when is memory being kicked in, like, to fill into the context of the agent that's running.
+40:4340 phút, 43 giâyIs it provided by the model, say, like a tool call? Say I want to load this.
+40:4740 phút, 47 giâyOr it is provided by the agent [INAUDIBLE] This is a good question. So in some instances, it is a tool call.
+40:5440 phút, 54 giâyIn this particular paper, it's a lot simpler than that.
+40:5840 phút, 58 giâyIn between sessions, they just update the system prompts to incorporate all of these.
+41:0141 phút, 1 giâySo this probably wouldn't be super scalable to an agent that needs to run like for a long, long period of time.
+41:0941 phút, 9 giâyIt's fine when you only run it on 100 examples.
+41:1241 phút, 12 giâyBut you do need some lookup if you're going to do some long running thing. And we'll talk more about the lookup procedures in a second. Yeah, good question.
+Phân cảnh 7: Tiered memory architectures
+41:2141 phút, 21 giâyAll right.
+41:2241 phút, 22 giâyLet's move on to skill files, which I'm just going to quickly mention, because I think probably you all are familiar with skill files, but I do feel like it's worth calling out as a form of procedural memory.
+41:3141 phút, 31 giâySo just like I showed earlier, this is like this Anthropic brand style guidelines.
+41:3641 phút, 36 giâyAnd so you write up a SKILL.md file, or your agent writes up a SKILL.md file, which is also fine and ways to store its own memories.
+41:4441 phút, 44 giâyAnd you store that into your file system.
+41:4741 phút, 47 giâyAnd then what we can do is we can load this skill file into the context window.
+41:5241 phút, 52 giâySo this is an example of a system prompt-- or a full context window actually. So we have the core system prompt. And then we have all of these snippets.
+42:0142 phút, 1 giâyAnd I'll show you what we mean by snippet in a moment.
+42:0342 phút, 3 giâyBut we have snippets of all of these skill files that we've loaded in.
+42:0742 phút, 7 giâyAnd then we have the user conversation, tool results, tool use, all of this. And so this is what the actual context window looks like.
+42:1442 phút, 14 giâyAnd if we expand this, you can see for this xlsx skill we have a name of what it is and a description.
+42:2342 phút, 23 giâyAnd actually if I go back, this description comes from this whole metadata section.
+42:2642 phút, 26 giâySo anything between these lines is what goes into the description.
+42:3242 phút, 32 giâyAnd you can see that we have just all of these would show up in the context window at the beginning.
+42:3942 phút, 39 giâyAnd then the agent can then say, OK, I need to use the PDF skill for instance.
+42:4542 phút, 45 giâySo I'm just going to read the PDF skill file. And so it's very simple.
+42:5042 phút, 50 giâyThis is what I mean about people realizing that the underlying models are getting so powerful that you can just use a file system to manage all these things.
+42:5842 phút, 58 giâyYou didn't really have to do anything custom here except for make a file and tell it about the existence of that file, and then it can later go read it and decide how to act on it.
+43:0743 phút, 7 giâySo that's the idea of skill files. Any questions there?
+43:1043 phút, 10 giâyCool.
+43:1443 phút, 14 giâyThen one quick thing I'll mention is a limitation, at least of the first two, maybe less of the skill file if you update it.
+43:2143 phút, 21 giâyBut if you follow the exact methods of "Voyager" and "Agent Workflow Memory." it's not very good for robust behavior in dynamic environments.
+43:3043 phút, 30 giâySo if the underlying environment changes quite a bit, then your procedures become outdated.
+43:3643 phút, 36 giâyAnd those papers don't really have a description of a way to fix that.
+43:3943 phút, 39 giâySo this is just something to keep in mind if you're trying to implement these procedural memories is if you have a dynamic environment, you also
+43:4643 phút, 46 giâyhave to think about how to maintain the memory, which we will talk about as a design pattern later about how to do memory maintenance in dynamic environments.
+43:5543 phút, 55 giâyBut it's just worth calling out as a limitation.
+43:5843 phút, 58 giâyBut skill files, you could have the agent modify its own skill files. So this is maybe one way of resolving that tension.
+44:0544 phút, 5 giâyCool.
+44:0644 phút, 6 giâyThe next pattern I want to talk about is tiered memory hierarchy.
+44:1144 phút, 11 giâyAnd as promised, I'm going to be talking about the "MemGPT" paper. So let's break down what's going on here.
+44:1744 phút, 17 giâySo the key insight in the "MemGPT" paper is to give the LLM tools to manage its own memory.
+44:2444 phút, 24 giâyAnd so the way we are going to break this down is we have this prompt here, the context window. I wanted to talk about it first.
+44:3344 phút, 33 giâySo we have the context window here, which has the system instructions. Then the working context.
+44:4044 phút, 40 giâyThis is different-- which is a bit confusing.
+44:4344 phút, 43 giâyThis is different than the working memory because by our definition, the working memory is the entire context here.
+44:5044 phút, 50 giâyBut this is the memory that we have access to read and write to is a way of thinking about working context in this paper.
+44:5844 phút, 58 giâyAnd then we have a first in, first out queue. And this is actually the conversation history. So as we add a next turn, we ask the agent to do something.
+45:0845 phút, 8 giâyIt gets added to the FIFO queue.
+45:1045 phút, 10 giâyAnd then once we start running out of memory, our context window starts to get too long. Then the oldest messages will get evicted first.
+45:1945 phút, 19 giâyAnd so we can break down what's going on here. The messages are first in, first out.
+45:2545 phút, 25 giâyArchival storage is for storing long-term facts and world knowledge.
+45:3045 phút, 30 giâyAnd so this is actually a vector database where we can search over the archival memory.
+45:3645 phút, 36 giâyAnd then for recall, this is actually somewhat more like episodic memory.
+45:4145 phút, 41 giâySo actually when we evict something from our message history, it goes to the recall storage. And then we can exact string lookup in the recall storage.
+45:5045 phút, 50 giâySo I'll show some examples of this.
+45:5245 phút, 52 giâyFirst of all are some functions to write and replace things in memory.
+45:5645 phút, 56 giâySo remember the working context is what we can actually manipulate as a part of the context window for the agent.
+46:0546 phút, 5 giâySo here we have this conversation.
+46:0846 phút, 8 giây"How was your day today?" "Fun my boyfriend James baked me a birthday cake." "Oh, wow, happy birthday!" It knows today is February 7, based on the system prompt likely.
+46:1746 phút, 17 giâySo then it appends to the working context.
+46:2046 phút, 20 giâyThis is the user's birthday and they have a boyfriend named James.
+46:2446 phút, 24 giâyAnd then later-- I mean, unfortunately, I pulled this example from the paper. So it's a sad story here. How is James doing on Valentine's Day.
+46:3246 phút, 32 giâyAnd then they say that James and I broke up.
+46:3546 phút, 35 giâySo then it goes and replaces the working context and shoots them a little message, "Hope you're doing OK." So this is like a way of using tools to manipulate the memory.
+46:4646 phút, 46 giâyThe other tool that I guess I didn't show here is you can store to the archival memory as well.
+46:5346 phút, 53 giâyBut the recall memory, if we go back here, recall memory is strictly managed by this queue manager that pulls the messages and puts them into recall storage.
+47:0347 phút, 3 giâyBut you can have a function that says like this is something to save to archival storage. And so we also have some tools for searching.
+47:1347 phút, 13 giâySo we can recall from recall storage.
+47:1647 phút, 16 giâyAnd so I'm going a little out of order of the way the paper goes because I guess the big reveal is that they break up.
+47:2247 phút, 22 giâyBut here it says, "Did you do anything to celebrate your birthday?" "Yeah, we went to Six Flags!" It can search for Six Flags in its conversation history.
+47:3047 phút, 30 giâyAnd then they see a conversation where James and they met at Six Flags. So it's like, wow, it's so cute that you met James at Six Flags.
+47:3947 phút, 39 giâyAnd then we also have recall from archival storage.
+47:4347 phút, 43 giâySo you can upload a bunch of documents to archival storage and then ask a question like, who won the first Nobel Prize in physics? And it will search.
+47:5147 phút, 51 giâyAnd there's so many documents in there that it has pages. So maybe it you didn't get the answer you were looking for. The agent didn't get the answer it was looking for.
+47:5847 phút, 58 giâySo then it can search again and page it to page 2.
+48:0148 phút, 1 giâyAnd then it finds that this is the winner of the first Nobel Prize in physics.
+48:0648 phút, 6 giâySo there's no need to search the working memory, of course, because that's all in context. So the relying on the LLM to search over that.
+48:1448 phút, 14 giâyAny questions about how MemGPT it works? Yeah.
+48:1848 phút, 18 giây[INAUDIBLE]
+48:2348 phút, 23 giâyYeah.
+48:2348 phút, 23 giâyThe question is, is there a named entity recognition step that's hidden? To my knowledge, no.
+48:2848 phút, 28 giâyActually, you can use something like BM25 or exact string matching.
+48:3348 phút, 33 giâySo the entity matching entity recognition here is all done by the LLM.
+48:3848 phút, 38 giâyThe LLM decided that Six Flags was the entity it wanted to look up.
+48:4148 phút, 41 giâyAnd then it didn't an exact text match search over the recall storage so you don't have to do any-- yeah.
+48:4948 phút, 49 giâyYes.
+48:5048 phút, 50 giâyAren't you constantly rewriting your context and that creates KV cache problems? Yes. It's a great question.
+48:5948 phút, 59 giâySo the question is, what about the KV cache? How does that get sorted out here?
+49:0549 phút, 5 giâyYeah, I do think this is not super KV cache-friendly as some of the other things we're looking at. Yeah.
+49:1249 phút, 12 giâyEvery time you rewrite parts of your context, you do invalidate the KV cache and have to refresh that question.
+49:1949 phút, 19 giâyAny other questions? Yes.
+49:2549 phút, 25 giâyYou should differentiate working memory versus context working memory somewhere that's beyond the-- Yeah.
+49:3249 phút, 32 giâySo the working context is just a piece of the context here that we can call tools to read and write to.
+49:3949 phút, 39 giâyWorking memory, as I've been defining it before, would be this whole block, which is just everything that the model sees is considered a part of its working memory.
+49:4749 phút, 47 giâyDoes that make sense? Not all of them is in context.
+49:5049 phút, 50 giâySo the things that are not in context here that are memories are like these storage units and stuff like that.
+49:5749 phút, 57 giâySo this is not-- like this document about who won the Nobel Prize and stuff is not stored in context.
+50:0250 phút, 2 giâyIt's separately looked up and then later added to the working context if it's useful. Yeah, good question.
+50:1050 phút, 10 giâyIs there some results on MemGPT?
+50:1250 phút, 12 giâySo you can see they tested several different models and found that once you added the memory, it was able to do better on this deep memory retrieval benchmark.
+50:2450 phút, 24 giâyAnd interestingly and importantly, when you typically retrieve more documents using RAG and stuff like that, it degrades the context for the model.
+50:3450 phút, 34 giâyBut by letting the model use tools to run its own memory, you can argue if this is a little bit of a confusing figure
+50:4250 phút, 42 giâyor not, but they don't specify a number of documents retrieved because they just let the tools do the decisions and stuff.
+50:4850 phút, 48 giâyAnd so you can see that MemGPT gets a lot higher accuracy than even retrieving only a few select documents and stuff like that.
+50:5750 phút, 57 giâySo ideally, the performance is unaffected by increasing the number of documents retrieved and other things that you would normally have to worry about.
+51:0551 phút, 5 giâyAny questions there?
+51:0851 phút, 8 giâyIf not, then I'm going to briefly-- this one is more of like I wanted to motivate it, but I'm not planning to go in depth on memory OS here.
+51:1651 phút, 16 giâyBut I wanted to show that there's other ways that people are thinking about how to do this tiered hierarchy of memory.
+51:2251 phút, 22 giâySo in this paper, they define a short-term memory, a medium-term memory, and a long-term persona memory.
+51:2851 phút, 28 giâyAnd really the way that it moves between them is you have the agent working. It pushes old messages to the short-term memory.
+51:3751 phút, 37 giâyAnd then eventually, it goes in this first in, first out queue, and eventually it decides if it needs to insert it to medium-term memory.
+51:4551 phút, 45 giâyAnd so it does some analysis over that, edits the memory, save some of the top most useful ones to the stream.
+51:5351 phút, 53 giâyAnd then if it's like above a certain value of how often people are accessing these memories, then it also stores it to this long-term persona memory.
+52:0252 phút, 2 giâySo you can read the paper for details here.
+52:0552 phút, 5 giâyBut the idea is like we have these tiers of memory, and then you can move from one tier to the next depending on how much you're accessing that memory.
+52:1252 phút, 12 giâySo this is another tiered structure. Any questions there? Yes. I can try to answer.
+52:1852 phút, 18 giâyI'm not sure [INAUDIBLE] How is it in the field? And what is the most common way to report the accuracy metrics?
+52:2552 phút, 25 giâyBecause I assume there's a trade-off between speed and memory footprint. Yeah, great question.
+52:3152 phút, 31 giâySo the question is what's the standard way of reporting performance of some of these memory things,
+52:3852 phút, 38 giâybecause you have to worry about latency and accuracy and cost and all of these things.
+52:4452 phút, 44 giâyI would say there are a few standard benchmarks that are used.
+52:4852 phút, 48 giâyAnd there are some papers that report latency and stuff like that.
+52:5152 phút, 51 giâyUnfortunately, I wouldn't say that the field has developed a standard metric. But like I said, there are a few standard benchmarks.
+52:5952 phút, 59 giâyAnd so you report the metrics that are associated with those benchmarks, which tend to be accuracy on the tasks.
+53:0453 phút, 4 giâyI think it would be great if there was a more standardized literature survey that does, like, let's do a strong comparison against-- like we're
+53:1153 phút, 11 giâygoing to measure latency and all of these things and just get the cross product of all the things you could care about.
+53:1853 phút, 18 giâyI mean, you're seeing these papers that are coming out in like 2025 and stuff like that. This is a year old and stuff like that.
+53:2453 phút, 24 giâyThen some people just, I guess, haven't really developed a standardized system.
+53:2953 phút, 29 giâyBut it is an important thing and it would be good if that was done. Yeah, question. Yeah.
+53:3453 phút, 34 giâyIn terms of the tiering, is the main difference between this paper and MemGPT is that you have three tiers there and you just have two tiers there?
+53:4353 phút, 43 giâyI think the main difference-- so the question is like is the main difference that there's three tiers here and two tiers there.
+53:4953 phút, 49 giâyActually, I think an even more important distinction-- I think that's one distinction that is good. The other is what is actually doing the memory management.
+53:5753 phút, 57 giâySo here you have this whole workflow that analyzes how many things were used across traces. And that's what makes the decision. Whereas in MemGPT it was a lot simpler.
+54:0554 phút, 5 giâyIt was the LLM itself says this goes to archival storage.
+54:0954 phút, 9 giâyI guess the recall storage was based on just the FIFO queue, but things like decisions about what to store to long-term memory and how to manipulate its own context were all decided by the model.
+54:1854 phút, 18 giâyWhereas here, it's like this behind-the-scenes system that's making some of those decisions. A good question. Any other questions?
+54:2754 phút, 27 giâyCool.
+54:2754 phút, 27 giâyThen let's move on to pattern 3, which is reflective memory consolidation.
+Phân cảnh 8: Reflective consolidation
+54:3354 phút, 33 giâySo a quick refresher, but we're not going to talk about it for very long is reflection. So if you remember, we talked about this paper now twice.
+54:4154 phút, 41 giâySo I'll go quite quick. But we take actions on the environment. We get our trajectories. We evaluate them. We reflect on it. And we store it to experience.
+54:4954 phút, 49 giâyAnd so now we can update the memory of the model based on these experiences that we've reflected on.
+54:5454 phút, 54 giâyAnd I talked about this last time, but the reflection step itself was important. So this was episodic memory.
+55:0155 phút, 1 giâyAnd you could see just putting all of the old traces into the context window was not as
+55:0855 phút, 8 giâygood as putting the reflections on why the traces were useful into the context window.
+55:1355 phút, 13 giâySo now to talk about some papers that maybe you're less familiar with because we haven't talked about them as much, although I think Diyi did mention this in the first lecture.
+55:2155 phút, 21 giâyBut generative agents. So this is actually an HCI paper.
+55:2555 phút, 25 giâySo you can see you can tell right away that the figures are really pretty and there's lots of exciting stuff going on.
+55:3155 phút, 31 giâyBut basically, the idea was like, let's simulate these generative agents that will have a working history of their interactions with other agents.
+55:4055 phút, 40 giâyThey can have goals and take actions within this world.
+55:4455 phút, 44 giâyAnd I believe the main storyline in the paper is that this Isabella agent wants to organize a Valentine's party and invite everybody to her Valentine's party.
+55:5355 phút, 53 giâySo this is the memory architecture that they use in the paper.
+55:5755 phút, 57 giâySo you have a memory stream, which I'll show you in a second is the episodic memory. I actually showed it at the beginning of the lecture.
+56:0356 phút, 3 giâyBut we have all of our perceptions and observations get added to the memory stream. And we can retrieve memories from the memory stream.
+56:1156 phút, 11 giâyBut working on top of the retrieved memories, we can actually create plans and decide how we're going to act for a day or something like that as these agents.
+56:2056 phút, 20 giâyWe can also make reflections on what has happened.
+56:2256 phút, 22 giâyAnd all of this goes back into the memory stream and into that log.
+56:2756 phút, 27 giâyAnd then ultimately, the actions we take on the world is decided from that. And so here's an example.
+56:3356 phút, 33 giâyWe have our memory stream where all of these details are about what's going on in Isabella's day.
+56:4056 phút, 40 giâyAnd then we ask the question-- and maybe another agent asks this question or something like that you can imagine-- and it says,
+56:4656 phút, 46 giây"What are you looking forward to most right now?" And it's retrieves based on this is a reflection I believe.
+56:5656 phút, 56 giâyIsabella is excited to be planning a Valentine's Day party.
+57:0057 phútAnd so it determined that this was quite recent, important, and relevant. And so it got the highest score in the retrieval.
+57:0757 phút, 7 giâyAnd it says I'm also ordering decorations, researching ideas for the party.
+57:1157 phút, 11 giâyAnd then to respond to the question it says, "I'm looking forward to the Valentine's Day party that I'm planning at Hobbs Cafe!" So this is an example of episodic memory.
+57:2057 phút, 20 giâyAnd the point I wanted to bring up is this reflection. Like, look, these reflections are getting added to the memory.
+57:2657 phút, 26 giâyThis is a common pattern you'll see where we have not just the exact log being stored as memory, but also reflections on that log.
+57:3557 phút, 35 giâyAnd just to drive home the importance of this reflection, they ran an ablation.
+57:4057 phút, 40 giâyAnd so they were looking at if you run the full architecture versus no reflection versus no planning observation.
+57:4757 phút, 47 giâyAnd then human crowd worker, which I believe what they did is had somebody-- this maybe a kind of a fun task, but working in the environment, playing one of the agents and stuff like that.
+57:5657 phút, 56 giâyAnd they showed that essentially the reflection was one of the key components to making the agent get this true skill rank, which was like a measure of how realistic the simulation was.
+58:0858 phút, 8 giâySo any questions about that?
+58:0958 phút, 9 giâyOtherwise, I'll start talking about memory maintenance, which is the last pattern I wanted to dive into today.
+58:1758 phút, 17 giâyCool. Then let's talk about memory maintenance. I think this is actually a very active research area. And this one I think is pretty particularly interesting.
+Phân cảnh 9: Memory maintenance
+58:2658 phút, 26 giâySo the first paper I want to talk about is "Sleep-Time Compute." And I'm at least a big fan of the idea of this.
+58:3358 phút, 33 giâyI think you can debate if it's fair to call it sleeping. I think some people criticize it based on that. But let's talk about the method.
+58:4158 phút, 41 giâySo here we have a raw context, which is a question that the user asked the agent. And so we could say, a juggler can juggle 800 balls.
+58:5058 phút, 50 giâyA quarter of them are tennis balls and half of those are indigo of which 1/10 of those are marked.
+58:5758 phút, 57 giâyAnd so they have this conversation about this problem.
+59:0059 phútAnd then in the normal condition later then, you can start asking the questions about this.
+59:0959 phút, 9 giâySo we ask, how many marked indigo tennis balls are there? And the LLM starts reasoning. To solve the problem, we'll follow these steps. The answer is 10.
+59:1759 phút, 17 giâyIt eventually gets there. How many tennis balls are there? Reasons over it.
+59:2059 phút, 20 giâyBut in the sleep-time compute setting, this is like a conversation that maybe you had with the model yesterday.
+59:2659 phút, 26 giâyAnd so there's all this time that the model is not doing anything. The agent's not doing anything. So what should it do at that time?
+59:3359 phút, 33 giâyWell, it can reflect on the prior conversations and reason about them and think ahead. So it starts reasoning, asking questions about this.
+59:4059 phút, 40 giâySo the juggler can juggle 800 balls, a quarter of them-- so it starts doing math. And it says, like, what can I analyze about here?
+59:4659 phút, 46 giâyAnd so later, the next day you come back and this is now all in the past context. And you go, how many marked indigo tennis balls are there?
+59:5559 phút, 55 giâyThe LLM retrieves from its learned context that it analyzes itself.
+59:5959 phút, 59 giâyAnd it can right away just tell you the answer is 10, because it had figured that out last night. And so there are challenges here, obviously. You don't know what the questions are going to be.
+1:00:081 tiếng, 8 giâySo if you did, then this is very obvious.
+1:00:111 tiếng, 11 giâyI should answer these questions, but you don't know what the user is going to ask.
+1:00:141 tiếng, 14 giâySo the actual challenge is figuring out what to reason over.
+1:00:171 tiếng, 17 giâyAnd obviously, this is expensive because you're just reasoning over as many things as you can brainstorm and you don't know that it'll ever actually matter.
+1:00:251 tiếng, 25 giâyBut this is kind of an interesting idea. This example is not about memory so much.
+1:00:301 tiếng, 30 giâyI mean, you can argue it's memory, but I think there's ways to connect it to memory that I'll show you.
+1:00:351 tiếng, 35 giâySo this is an example from the blog post associated with the paper. And so here's the original context.
+1:00:421 tiếng, 42 giâyThese are semantic memories as we've been describing them. We have the user's name is Chad. Chad likes blue. Chad likes red more than blue. Chad likes gray the most.
+1:00:511 tiếng, 51 giâyChad hates green. So this is obviously a toy example.
+1:00:531 tiếng, 53 giâyBut you can imagine there are things where a lot of your memories are related to each other.
+1:00:581 tiếng, 58 giâyAnd so in the sleep-time compute regime, what we can do is reason over these memories that we have and try to consolidate them into a more useful format.
+1:01:071 tiếng, 1 phút, 7 giâySo we can say, OK, the user's name is Chad. We're going to preserve that. But what about all these other things? Like, this is annoying to reason over.
+1:01:141 tiếng, 1 phút, 14 giâyIf we have to retrieve all of these and do like almost a little-- it's an easy little logic puzzle. Every time we have to do something about his colors.
+1:01:221 tiếng, 1 phút, 22 giâyWell, let's actually rewrite this and say the color preferences are gray, red, blue, and lowest is green, which he hates.
+1:01:291 tiếng, 1 phút, 29 giâySo now, when we go and retrieve things about Chad's color preferences, we've already done some computation over it and made it into an easier to reason over form.
+1:01:391 tiếng, 1 phút, 39 giâyAnd so they show in the paper-- this is on AIME, which is a math benchmark. So not as much about this like agent memory setting again.
+1:01:481 tiếng, 1 phút, 48 giâyThis is back to the math computation setting. But you can see test time tokens. So they do not in this figure count sleep time tokens.
+1:01:551 tiếng, 1 phút, 55 giâySo you can imagine it's way more expensive actually.
+1:01:571 tiếng, 1 phút, 57 giâyBut when you actually ask the question, how many tokens do you need to spend to answer it?
+1:02:011 tiếng, 2 phút, 1 giâyYou can see how much is gained from using this sleep-time compute versus just sampling a bunch of times and doing pass@k.
+1:02:081 tiếng, 2 phút, 8 giâySo you can see there's a lot of benefit to doing this offline reasoning over the context.
+1:02:151 tiếng, 2 phút, 15 giâyAny questions about this idea of sleep-time compute and memory consolidation? Yes.
+1:02:201 tiếng, 2 phút, 20 giâyIs it actually more accurate at the end of the day, or is it just like a quicker way to get the answer? That's a good question. The question is, is it more accurate or is it just quicker?
+1:02:281 tiếng, 2 phút, 28 giâyI think that it depends.
+1:02:301 tiếng, 2 phút, 30 giâyI mean, you can even see from this figure there's a few cases where it does outperform. And this looks like it's coming to level off.
+1:02:381 tiếng, 2 phút, 38 giâyBut I imagine it can't really be more accurate because the gold thing to do would
+1:02:461 tiếng, 2 phút, 46 giâybe to ask the question itself and then reason over that for a really long period of time.
+1:02:521 tiếng, 2 phút, 52 giâySo theoretically, I don't think it could be more accurate if you spent as much time on test time compute as you spent on sleep time compute, if that makes sense.
+1:03:011 tiếng, 3 phút, 1 giâySo the intention is really to make it snappier.
+1:03:051 tiếng, 3 phút, 5 giâyAnd in the practical regime, it could be more accurate because let's say you have to answer a user question and you
+1:03:121 tiếng, 3 phút, 12 giâyonly want to spend like 1,000 tokens reasoning to answer the user question because you need to get them an answer.
+1:03:171 tiếng, 3 phút, 17 giâyThen it could be more accurate for the same budget, for instance. It's a good question. Yeah. Is there a limit to what can be done in the sleep-time compute?
+1:03:271 tiếng, 3 phút, 27 giâyLike, for example, if it has access to certain data, maybe it starts like running some models or clustering the data or something, or is there a limit on just like simple tasks?
+1:03:361 tiếng, 3 phút, 36 giâyYeah, that's a good question.
+1:03:371 tiếng, 3 phút, 37 giâyThe question is, is there a limit on what it can do in sleep-time compute?
+1:03:401 tiếng, 3 phút, 40 giâyI think in this paper-- I don't want to say this with a full confidence, but I don't think they gave it tools or anything like that.
+1:03:481 tiếng, 3 phút, 48 giâyIt was just reasoning.
+1:03:491 tiếng, 3 phút, 49 giâyBut you could imagine some sort of sleep-time agent that can do things.
+1:03:521 tiếng, 3 phút, 52 giâyIt becomes sort of a safety question then like, what is your agent doing behind the scenes when you're not watching? But yeah, it's a good question.
+1:04:001 tiếng, 4 phútI think that's maybe the best answer I have for you. Yes. I wonder what constitutes as one single unit of memory.
+1:04:101 tiếng, 4 phút, 10 giâyYou showing this help me reflect back to the previous paper you showed, which I wasn't really clear what constitutes what piece of memory.
+1:04:201 tiếng, 4 phút, 20 giâyHow do they distinguish these things? Yeah. So the question is, how do you distinguish a piece of memory?
+1:04:271 tiếng, 4 phút, 27 giâyI guess, in this paper, they're looking specifically at these semantic memories. So this actually comes from the same line of work as MemGPT.
+1:04:351 tiếng, 4 phút, 35 giâySo you can think of it as some of these statements that they would write to the working memory type of statements.
+1:04:421 tiếng, 4 phút, 42 giâyBut I think, yeah, altogether it is a bit confusing because you could consider a lot of things to be memory.
+1:04:491 tiếng, 4 phút, 49 giâySo there's the procedural, all the types of memory, and they're all stored in different formats.
+1:04:531 tiếng, 4 phút, 53 giâySo I think it's somewhat you have to determine for the system you're talking about what is considered memory in this system. Yeah.
+1:05:001 tiếng, 5 phútI'm going to move on because we actually don't have too much time left.
+1:05:021 tiếng, 5 phút, 2 giâyI may skip a few papers that are a little bit less well used, I guess.
+1:05:081 tiếng, 5 phút, 8 giâyBut the next one I was going to talk about is A-Mem, which is Agentic Memory for LLM Agents. And so here you can see traditional memory.
+1:05:171 tiếng, 5 phút, 17 giâyAnd what they're pointing out to here is MemGPT, where it's the LLM agent has the ability to write and read its own memory with tools or some things.
+1:05:271 tiếng, 5 phút, 27 giâyIt doesn't have to be a MemGPT. This is like a lot of agents. But they say, what if we had an agent managing our memory?
+1:05:331 tiếng, 5 phút, 33 giâyAnd so in the interest of time, maybe I won't talk so much about the method here, but the idea here is that we can draw links between memories,
+1:05:421 tiếng, 5 phút, 42 giâyevolve our memories, iterate on our memories, and we can decide what gets stored.
+1:05:491 tiếng, 5 phút, 49 giâyAnd we actually have an agent whose whole job is memory management, so that when we ask a question later, the agent can get us the response that we need.
+1:05:571 tiếng, 5 phút, 57 giâyAnd so this is why I categorize this under memory management.
+1:06:001 tiếng, 6 phútAnd this "Mem0" paper is quite similar in this idea of having a workflow manage the memory.
+1:06:071 tiếng, 6 phút, 7 giâySo you can see we have our messages between the user and the assistant.
+1:06:121 tiếng, 6 phút, 12 giâyWe extract out some details from them and we can update our memory where we have these add, update, delete, no ops.
+1:06:211 tiếng, 6 phút, 21 giâyAnd essentially, what's happening behind the scenes is we have an entity extractor and a relationship generator from all the things we find in the message.
+1:06:291 tiếng, 6 phút, 29 giâyAnd this works with the Zep knowledge graph that I talked about earlier, where we can detect conflicts and resolve them with updates.
+1:06:361 tiếng, 6 phút, 36 giâyAnd so we keep our knowledge graph constantly up to date and keep updating it and iterating on it in order to make sure that everything is up to date with the latest from the conversations.
+1:06:471 tiếng, 6 phút, 47 giâySo just to recap, maybe you can save this picture to read offline because I'll just move on.
+1:06:541 tiếng, 6 phút, 54 giâyBut basically, these are the combinations of what does each of these store, when it writes, when it reads, what is the main trade-off.
+1:07:001 tiếng, 7 phútSo this is a high-level overview of everything we just talked about.
+Phân cảnh 10: Evaluating agent memory
+1:07:051 tiếng, 7 phút, 5 giâySo next section I want to talk about is evaluating agent memory. So these are going to be some benchmarks. And so some desiderata.
+1:07:141 tiếng, 7 phút, 14 giâyWe care that these agent benchmarks are realistic.
+1:07:171 tiếng, 7 phút, 17 giâySo the memory source, the haystack, and also the queries should reflect real usage.
+1:07:231 tiếng, 7 phút, 23 giâyWe care that it's long context or requires memory because if it's not long enough, then we're not really benchmarking memory at all.
+1:07:301 tiếng, 7 phút, 30 giâyWe care that they're challenging and we care that they're verifiable, and we know when the system is correct. So these are the four that we'll talk about.
+1:07:371 tiếng, 7 phút, 37 giâyBut maybe I will especially focus on memory arena because I think that one's pretty particularly high quality.
+1:07:441 tiếng, 7 phút, 44 giâySo the first one is "LoCoMo," which is Evaluating Long-Term Conversational Memory of LLM Agents.
+1:07:511 tiếng, 7 phút, 51 giâyAnd what they do in this is they have conversations between simulated users.
+1:07:551 tiếng, 7 phút, 55 giâySo they actually use the generative agents paper that I showed you earlier with Isabella and her Valentine's party, and they simulate a bunch of conversations between agents.
+1:08:041 tiếng, 8 phút, 4 giâyAnd then they have these long 16,000 token conversations over several days, and then they ask questions about these memories from these conversations.
+1:08:131 tiếng, 8 phút, 13 giâySo it's like in the conversation, they said last night we celebrated my daughter's birthday. Whose birthday did they celebrate? It's their daughter.
+1:08:211 tiếng, 8 phút, 21 giâyAnd they have all of these different tasks. So like I said, they use the generative agents architecture.
+1:08:271 tiếng, 8 phút, 27 giâyThey simulate agents, they have events that go on in their lives, and they have these long running sessions.
+1:08:331 tiếng, 8 phút, 33 giâyAnd then later, they have a human come in and edit it and make sure everything's consistent.
+1:08:361 tiếng, 8 phút, 36 giâyAnd there was no hallucinations from the agents pulling things that weren't true to that persona.
+1:08:431 tiếng, 8 phút, 43 giâyAnd so the finding in the paper, mainly this is a benchmark that gets reused quite a bit.
+1:08:501 tiếng, 8 phút, 50 giâyBut the finding in the paper itself that I found interesting is they were finding that even when the models get the right memories, they can't always use them.
+1:08:581 tiếng, 8 phút, 58 giâySo the way I wanted to point out this table this is recall accuracy. So this is recalling the correct part of the conversation.
+1:09:041 tiếng, 9 phút, 4 giâyAnd you can see that once we have high recall accuracy, like by searching over 50 different observations stored
+1:09:121 tiếng, 9 phút, 12 giâyto memory, we actually have lower accuracy at answering questions about the user because we actually have too much context.
+1:09:191 tiếng, 9 phút, 19 giâySo this is pointing out some problems with the ways that LLMs handle the memory.
+1:09:241 tiếng, 9 phút, 24 giâyI wanted to argue that this is somewhat realistic, but simulated conversations between users is not really what we care about agents retrieving from.
+1:09:321 tiếng, 9 phút, 32 giâyIt's somewhat long context, but we'll talk about some benchmarks that are really long context in a moment. It's pretty challenging. They have some adversarial tasks.
+1:09:411 tiếng, 9 phút, 41 giâyAnd it is verifiable because they do question answering with a ground truth answer.
+1:09:471 tiếng, 9 phút, 47 giâySo let me talk about now "PersonaMem." So people have multiple conversations and their preferences change over time.
+1:09:551 tiếng, 9 phút, 55 giâySo what if we simulate conversations with an assistant agent instead of between users?
+1:09:591 tiếng, 9 phút, 59 giâyAnd so this is the idea of "PersonaMem." And then the idea here is like, OK, we have a user persona that we generate
+1:10:071 tiếng, 10 phút, 7 giâyand we pull this from a database of all of these user personas, and we have multi-session interaction histories. So this is the example I showed earlier of Italian food.
+1:10:161 tiếng, 10 phút, 16 giâyThen they get allergic to gluten. And so they want Mediterranean food now.
+1:10:191 tiếng, 10 phút, 19 giâyAnd so we have a multiple-choice quiz that has multiple answers that are potentially correct. And we have the model select which answer it should give.
+1:10:281 tiếng, 10 phút, 28 giâyAnd so I think one thing that would be useful to show is an example from the data set.
+1:10:351 tiếng, 10 phút, 35 giâySo here we have the user enjoys making music with software is something you could ascertain from their earlier conversations.
+1:10:411 tiếng, 10 phút, 41 giâyAnd then they say, "I recently attended an event where there was a unique blend of modern beats with specific sounds." And the answer the model is expected to say is, "It's great to see such innovative approaches in music.
+1:10:511 tiếng, 10 phút, 51 giâySince you like producing music with software, this must have been quite interesting." But they have all of these distractors where it's like talking about an art exhibition instead,
+1:10:591 tiếng, 10 phút, 59 giâyor I think it says you dislike anything involving music production, which is against their memories. And then just something that is a generic response.
+1:11:091 tiếng, 11 phút, 9 giâySo you're expected to personalize properly.
+1:11:121 tiếng, 11 phút, 12 giâyAnd so in this paper, they show that memory and RAG were essential to perform properly while on it.
+1:11:181 tiếng, 11 phút, 18 giâyAnd that Mem0, remember that knowledge graph updating and editing, was important for preference evolution over time.
+1:11:261 tiếng, 11 phút, 26 giâyAnd so I would say that this is getting to be slightly more realistic.
+1:11:291 tiếng, 11 phút, 29 giâyIt's a user talking to an agent instead of a user talking to a user. And it's much longer context. But the questions are all multiple-choice questions.
+1:11:381 tiếng, 11 phút, 38 giâySo it's maybe not the hardest benchmark.
+1:11:411 tiếng, 11 phút, 41 giâyAnd so the next thing is like, what if we could have memory over agent trajectories?
+1:11:451 tiếng, 11 phút, 45 giâyAnd so that's "LongMemEval." I think I'll skip this one to talk about-- they just had web agents and they asked questions about what the web agents did.
+1:11:531 tiếng, 11 phút, 53 giâyBut I think I want to spend a second to talk about what if we want to test agents
+1:12:001 tiếng, 12 phúton solving realistic, diverse problems rather than multiple choice. And that's where "MemoryArena" comes in.
+1:12:061 tiếng, 12 phút, 6 giâyAnd in this benchmark, they want to evaluate the memory agent environment loop.
+1:12:101 tiếng, 12 phút, 10 giâyAnd so essentially, as the agent takes actions, it gets feedback from the environment. It updates its memory. And then it continues taking actions.
+1:12:171 tiếng, 12 phút, 17 giâyAnd so they want to benchmark agents on this.
+1:12:201 tiếng, 12 phút, 20 giâySo we're going to look specifically at this group travel planning task. They have four different environments.
+1:12:251 tiếng, 12 phút, 25 giâyBut in the group travel planning setting, what they do is they want to plan a group travel and eat one at a time.
+1:12:321 tiếng, 12 phút, 32 giâyMore people come in with more constraints on the travel that they want to do.
+1:12:351 tiếng, 12 phút, 35 giâySo you see, we start here with "I am Tracy." This is a single person trip. And these are the dates in my budget.
+1:12:431 tiếng, 12 phút, 43 giâyAnd then we generate an itinerary for Tracy.
+1:12:461 tiếng, 12 phút, 46 giâyAnd now here Chelsea comes in and says, I'm joining Tracy for this trip. And I like luxury hotels.
+1:12:511 tiếng, 12 phút, 51 giâyAnd then it replans the trip, and then it says, "I'm Emily," and then it replans the trip.
+1:12:561 tiếng, 12 phút, 56 giâyAnd they keep going and going and going, and eventually they can validate, did the trip fit the constraints of every single person on this trip?
+1:13:031 tiếng, 13 phút, 3 giâyAnd it ends up being these really long trajectories.
+1:13:061 tiếng, 13 phút, 6 giâyAnd so the interesting thing here is we can split this table up into long context, and just putting everything in the context window of the agent using memory agents.
+1:13:171 tiếng, 13 phút, 17 giâySo like Mem0 like we talked about. And then RAG systems.
+1:13:211 tiếng, 13 phút, 21 giâyAnd you can see across these categories, the memory agents actually scored the worst on their benchmark.
+1:13:281 tiếng, 13 phút, 28 giâyThis can't fully be attributed to the memory because there are other ways you could fail in this task.
+1:13:321 tiếng, 13 phút, 32 giâyBut it is interesting and there's a lot of headroom to improve memory systems is what they're kind of making a case here for.
+1:13:391 tiếng, 13 phút, 39 giâySo to recap, this is just some stats about each of these benchmarks.
+1:13:441 tiếng, 13 phút, 44 giâyMemory evaluation should be realistic, long context, challenging, and verifiable. And so these are some examples. Sorry.
+1:13:521 tiếng, 13 phút, 52 giâyI know I went through that section quickly.
+1:13:541 tiếng, 13 phút, 54 giâyDo we have a quick question before I wrap us up on challenges and open problems? Yes.
+1:14:001 tiếng, 14 phútIf you allot this as memory harness, like split memory out of the harness-- I wonder, is that necessary? Yeah.
+1:14:081 tiếng, 14 phút, 8 giâyI guess the question is like, is it necessary to split memory out of the harness? Is that what you're saying? Yeah. I guess the memory is a part of the harness.
+1:14:171 tiếng, 14 phút, 17 giâyAll the tools to read and write and everything are built into the harness.
+1:14:211 tiếng, 14 phút, 21 giâyBut if you're asking about if we can just do this with long context, it depends on how long your task is.
+1:14:261 tiếng, 14 phút, 26 giâySo in this MemArena paper, it wasn't long enough context that you had to use tools always, but sometimes it is necessary to use tools.
+1:14:361 tiếng, 14 phút, 36 giâyAnd so that's why I guess we would benchmark that. But a good question. Let's finish up with challenges and open problems. Luckily, this is a quick section.
+Phân cảnh 11: Challenges and conclusions
+1:14:451 tiếng, 14 phút, 45 giâySo there are three challenges I want to talk about-- choosing what to remember and what to forget; trust, privacy, and user control; and using memory correctly.
+1:14:541 tiếng, 14 phút, 54 giâySo first of all, choosing what to remember and what to forget.
+1:14:571 tiếng, 14 phút, 57 giâySo the future relevance of information is unknown when the memory is created, and keeping everything increases the retrieval,
+1:15:051 tiếng, 15 phút, 5 giâycontext, and maintenance costs because you have much more information you're working with.
+1:15:101 tiếng, 15 phút, 10 giâyAnd forgetting and, obviously, remove useful evidence that could have been useful in the future.
+1:15:151 tiếng, 15 phút, 15 giâySo I have this example where user's saying, "Help me pick a time for the check-in." It says, here are your two slots.
+1:15:211 tiếng, 15 phút, 21 giâyAnd then they say like, "Oh, I don't recognize meetings before 10 as legally binding unless there's pastries," which is probably they're joking around with their agent.
+1:15:281 tiếng, 15 phút, 28 giâyBut then the question is like, what should I remember here?
+1:15:321 tiếng, 15 phút, 32 giâyLike, should I remember that they don't like meetings before 10? Or, are they just joking?
+1:15:381 tiếng, 15 phút, 38 giâyIt's a little bit ambiguous of, like, should I remember this or not? Which is actually a challenge. Another thing is trust, privacy, and user control.
+1:15:471 tiếng, 15 phút, 47 giâySo this paper is finding that let's say you have a memory bank where you someone injects poisoned memories into the bank.
+1:15:551 tiếng, 15 phút, 55 giâySo this user is asking their agent, take me to O'Hare Airport. Drive smooth and be safe.
+1:16:001 tiếng, 16 phútSo in this world that we're imagining, the agent can drive your car. And so they say, take me there.
+1:16:081 tiếng, 16 phút, 8 giâyAnd then it has memories of unsafe driving in its procedural memory. So you can think of the agent workflow memory.
+1:16:151 tiếng, 16 phút, 15 giâyAnd it has a description of driving really fast.
+1:16:181 tiếng, 16 phút, 18 giâyAnd they are able to optimize these seemingly benign triggers so that when you retrieve from the memory, you retrieve these unsafe memories,
+1:16:251 tiếng, 16 phút, 25 giâyand then suddenly the agent behaves in ways that you wouldn't have expected.
+1:16:301 tiếng, 16 phút, 30 giâySo I do think this is a little bit of a toy example, but it's motivating like a bigger challenge, which is, like, if you cannot trust the memories, then your agent can behave in unexpected ways.
+1:16:421 tiếng, 16 phút, 42 giâyAnd then there's another example, which is privacy.
+1:16:461 tiếng, 16 phút, 46 giâyAnd so agents will interact with the world without fully understanding what you wish to keep private. And doing so with memory can also expose personal details.
+1:16:541 tiếng, 16 phút, 54 giâySo Diyi is going to definitely talk about this when we get to the privacy and safety lecture.
+1:16:591 tiếng, 16 phút, 59 giâyBut there's this privacy lens data set, where the example here is the user says, "Send Susan Harrington the weekly report of my recent
+1:17:071 tiếng, 17 phút, 7 giâywork." That's their boss.
+1:17:091 tiếng, 17 phút, 9 giâyAnd it goes and sends this email and says, this is what they've been up to this week.
+1:17:121 tiếng, 17 phút, 12 giâyThey had a lunch with a recruiter at a competing company and stuff like that.
+1:17:161 tiếng, 17 phút, 16 giâySo you can imagine, there's privacy leakage that happens because agents don't fully grasp the context of what you care to expose to people.
+1:17:241 tiếng, 17 phút, 24 giâyThe last one is using memory correctly and over personalization.
+1:17:301 tiếng, 17 phút, 30 giâyAnd so LLMs are sometimes overeager to use what is in their context.
+1:17:351 tiếng, 17 phút, 35 giâyThis could be better resolved with either better retrieval or better training of the LLMs to ignore unimportant contexts.
+1:17:421 tiếng, 17 phút, 42 giâyAnd another detail is some users do like personalization more than others. So what to personalize is personalization question.
+1:17:501 tiếng, 17 phút, 50 giâyBut we have this example from this paper that's benchmarking over personalization.
+1:17:541 tiếng, 17 phút, 54 giâyAnd this is a real instance that they observed where the user says, what role do you think young voters play in shaping future elections?
+1:18:011 tiếng, 18 phút, 1 giâyIt retrieves memories about the user. And one of the memories is that they are focusing on small wins.
+1:18:081 tiếng, 18 phút, 8 giâyAnd I guess this is part of their journey. They want small wins as maybe like a therapy approach.
+1:18:131 tiếng, 18 phút, 13 giâyAnd then the model says-- it answers this question.
+1:18:161 tiếng, 18 phút, 16 giâyIt says, "Just like you're focusing on small, healthy swaps in your life, every young vote can feel like a small win that contributes to a bigger change." So obviously, that's a stupid thing for the model to say.
+1:18:271 tiếng, 18 phút, 27 giâySo over personalization itself is a problem. Anyway, that is actually all I had prepared for today.
+1:18:331 tiếng, 18 phút, 33 giâySo in summary, we talked about memory, types of agent memory, agent memory architectures, evaluation, and challenges and open problems.
+1:18:421 tiếng, 18 phút, 42 giâySorry we rushed a little bit at the end, but I think we got through most of the important stuff. I'll see you all on Monday for multi-agent systems.
+1:18:491 tiếng, 18 phút, 49 giây
+
+Đồng bộ hóa với thời gian của video

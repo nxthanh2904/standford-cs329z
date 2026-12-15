@@ -4,15 +4,23 @@ Giáo trình tự học tiếng Việt từ slide, transcript Stanford CS329Z v�
 
 ## Mở tài liệu
 
-Mở [site/index.html](site/index.html) bằng trình duyệt để xem mục lục hoặc đọc [Lecture 1](site/lectures/lecture-01.html), [Lecture 2](site/lectures/lecture-02.html), [Lecture 3](site/lectures/lecture-03.html). Không cần cài thư viện hay chạy server để đọc. Giữ nguyên cấu trúc repo để truy cập offline cả raw, notes và hình; nguồn nghiên cứu bên ngoài cần mạng.
+Mở [site/index.html](site/index.html) bằng trình duyệt để xem mục lục. Đã có giáo trình cho lectures **1, 2, 3, 4, 6, 7, 8**; không cần cài thư viện hay chạy server để đọc. Giữ nguyên cấu trúc repo để truy cập offline cả raw, notes và hình; nguồn nghiên cứu bên ngoài cần mạng.
 
 Trang chủ có sơ đồ Observe → Decide → Act tương tác, danh mục tự cập nhật theo nguồn bài và liên kết tài liệu đồng hành. Animation dùng CSS và Web Animations API, không tải thư viện ngoài; hỗ trợ `prefers-reduced-motion`. Nguồn giao diện ở `scripts/templates/index.html`, `site/assets/css/home.css` và `site/assets/js/home.js`; chạy build để sinh lại `site/index.html`.
 
-Trang chủ đã điền khung Stanford CS329Z Fall 2026 theo [lịch chính thức](https://cs329z.stanford.edu/index.html#schedule), đối chiếu 14/12/2026: 19 buổi học theo tuần, gồm buổi khách mời và Fireside Chat; hai ngày nghỉ Thanksgiving và Final Demo Day hiển thị riêng. Có tên bài gốc, mô tả tiếng Việt, ngày học và các liên kết slide/video/code/readings được nguồn công bố. Hiện 3 bài đã biên soạn, 16 buổi chưa biên soạn; builder chỉ tạo nút vào bài khi có content. Metadata nằm ở [knowledge/course-outline.json](knowledge/course-outline.json), được lưu cùng phiên bản nguồn để build offline; không lấy lịch qua mạng khi build. Xem [review khung khóa học](notes/course-outline-review.md).
+Trang chủ đã điền khung Stanford CS329Z Fall 2026 theo [lịch chính thức](https://cs329z.stanford.edu/index.html#schedule), đối chiếu 14/12/2026: 19 buổi học, gồm buổi khách mời và Fireside Chat; trang chủ chỉ liệt kê các buổi học, bỏ ngày nghỉ Thanksgiving và Final Project Demo Day theo yêu cầu. Có tên bài gốc, mô tả tiếng Việt, ngày học và các liên kết slide/video/code/readings được nguồn công bố. Hiện 7 bài đã biên soạn, 12 buổi chưa biên soạn; builder chỉ tạo nút vào bài khi có content. Metadata nằm ở [knowledge/course-outline.json](knowledge/course-outline.json), được lưu cùng phiên bản nguồn để build offline; không lấy lịch qua mạng khi build. Xem [review khung khóa học](notes/course-outline-review.md).
 
 Danh sách mặc định thu gọn: giữ số buổi, tên bài và trạng thái; chọn tên bài đã biên soạn để học, mở “Chi tiết” để xem ngày, mô tả và nguồn. Các phần mở rộng dùng HTML details, hoạt động bằng bàn phím và khi tắt JavaScript; nội dung chi tiết hiện đầy đủ khi in. Dòng desktop cao 72px trong lượt kiểm Edge, không tràn trang ở 360–1440px.
 
+Ngày 15/12/2026 bỏ nhóm và điều hướng theo tuần, chuyển thành một danh sách theo thứ tự bài. Bộ lọc “Hiển thị” có “Tất cả bài học” và “Đã biên soạn”, số lượng tự cập nhật theo content thực có. Lọc bài đã biên soạn chỉ hiện 7 bài có giáo trình; khi tắt JavaScript vẫn đọc toàn bộ danh sách và mở Chi tiết. Đã thử bộ lọc/bàn phím, quay lại tất cả, print và 360–1440px trên Edge; xem [review bộ lọc](notes/course-filter-review.md).
+
 ## Trạng thái
+
+Ngày 14–15/12/2026 biên soạn bốn bài mới từ docs người dùng bổ sung: **Lecture 4 — Tool Use; Lecture 6 — Agent Design Patterns and Scaffolds; Lecture 7 — Agent Memory Architectures; Lecture 8 — Multi-Agent Systems**. Tổng cộng 349 trang PDF, 2.846 đoạn ASR có lời, 70 phần giáo trình, 129 hình slide tại chỗ và 26 bài tập có đáp án. Đã trích text toàn PDF và tách lời transcript có số dòng raw, xem contact sheets của 164 trang được render; không khẳng định đã xem mọi chi tiết hình của toàn bộ 349 trang. Có ví dụ calendar/CSV/exporters xuyên suốt, phép tính minh họa, Q&A, nguồn và các đính chính. Không sửa/đổi tên/di chuyển raw. Glossary, concept map và references đã mở rộng theo nội dung thực đọc.
+
+Phạm vi nguồn được ghi rõ ở research từng bài: nhiều paper chỉ đọc abstract/metadata; phần chỉ có trên slide hoặc bị lướt do hết giờ được tách khỏi lời giảng. Chưa hiệu đính audio, chạy các frameworks/model/API hoặc tái lập benchmark. Kết quả kiểm website và integrity mới ở review [bài 4](notes/lecture-04/review.md), [bài 6](notes/lecture-06/review.md), [bài 7](notes/lecture-07/review.md), [bài 8](notes/lecture-08/review.md). Lỗi SHA-256 cũ của PDF Lecture 3 vẫn được giữ để điều tra; không reset manifest cũ nhằm che sai khác.
+
+Lượt kiểm mới đạt tags/IDs/local links/anchors/assets của 11 trang; trên Edge đã tải và mở/đóng đủ 129 hình, thử Enter/Escape và trả focus, mở đáp án bằng bàn phím, mục lục mobile, nội dung tắt JavaScript và print events/styles. Không tràn ngang ở 360/390/768/1440px. Kiểm riêng 8 raw và 164 ảnh mới đạt SHA-256; toàn bộ manifest có 281/282 entries khớp, chỉ PDF Lecture 3 sai khác như đã ghi nhận. Đây không phải kiểm từng trang PDF in hoặc screen reader. [Kết quả kiểm](notes/new-lectures-checks.json), [audit integrity](notes/integrity-review-2026-12-15.json).
 
 Ngày 14/12/2026 bổ sung ba lab tương tác offline: [theo dấu Agent](site/lectures/lecture-01.html#lab-agent-trace), [chọn context sau compaction](site/lectures/lecture-02.html#lab-compaction) và [tìm, đọc, dẫn nguồn RAG](site/lectures/lecture-03.html#lab-rag). Có đáp án, bài tập tĩnh khi tắt JavaScript/in và nguồn chính thức. Đã kiểm nhánh đúng/sai, reset, bàn phím và màn hình 360–1440px trên Edge; không gọi API hoặc tải dữ liệu mạng. Compaction dùng đơn vị dung lượng minh họa, RAG dùng lexical search và corpus A–E giả lập. Xem [review và giới hạn](notes/practice-labs-review-2026-12-14.md).
 
@@ -27,6 +35,10 @@ Cả ba lecture cũng đã được rà ngôn ngữ toàn bài ngày 13/12/2026:
 | 01 · Introduction — What Are Agentic Systems | [Slide, 71 trang](docs/lecture-01/slides.pdf) | [lecture-01.md](content/lecture-01.md) | [Mở bài](site/lectures/lecture-01.html) |
 | 02 · LLMs for Builders — Context Engineering | [Slide, 176 trang](docs/lecture-02/slides.pdf) | [lecture-02.md](content/lecture-02.md) | [Mở bài](site/lectures/lecture-02.html) |
 | 03 · RAG + Agents — Diyi Yang | [Slide, 63 trang](docs/lecture-03/lecture03.pdf) | [lecture-03.md](content/lecture-03.md) | [Mở bài](site/lectures/lecture-03.html) |
+| 04 · Tool Use — Diyi Yang | [Slide, 68 trang](docs/lecture-04/lecture04.pdf) | [lecture-04.md](content/lecture-04.md) | [Mở bài](site/lectures/lecture-04.html) |
+| 06 · Agent Design Patterns and Scaffolds | [Slide, 86 trang](docs/lecture-06/lecture06.pdf) | [lecture-06.md](content/lecture-06.md) | [Mở bài](site/lectures/lecture-06.html) |
+| 07 · Agent Memory Architectures | [Slide, 103 trang](docs/lecture-07/lecture07.pdf) | [lecture-07.md](content/lecture-07.md) | [Mở bài](site/lectures/lecture-07.html) |
+| 08 · Multi-Agent Systems | [Slide, 92 trang](docs/lecture-08/lecture08.pdf) | [lecture-08.md](content/lecture-08.md) | [Mở bài](site/lectures/lecture-08.html) |
 
 Bài 1–3 có nút mở video bài giảng gốc trên YouTube ở đầu bài và liên kết trong phần nguồn. Các trang bài học và mục lục không cung cấp liên kết mở transcript; file raw và bản xử lý vẫn được giữ để đối chiếu nội bộ.
 
@@ -42,7 +54,7 @@ Lecture 2 cập nhật ngày 13/12/2026 từ review người dùng: sửa câu m
 
 Review sử dụng slide ngày 12/12/2026 bổ sung 10 hình ở bài 1 và 17 hình ở bài 2, kèm hướng dẫn đọc và câu hỏi tự kiểm tra. Xem [review hình bài 1](notes/lecture-01/slide-usage-review.md), [review hình bài 2](notes/lecture-02/slide-usage-review.md) và quy tắc trong [CLAUDE.md](CLAUDE.md).
 
-Build hiện sinh 3 bài, 3 trang knowledge và mục lục (7 trang HTML). Lượt kiểm knowledge đạt kiểm cấu trúc/liên kết của 7 trang nhưng bước SHA-256 báo `docs/lecture-03/lecture03.pdf` khác manifest; chưa xác định nguyên nhân và giữ nguyên raw/manifest. Review Lecture 3 trước đó ghi nhận kiểm SHA-256 của 110 raw/ảnh và kiểm trên Edge: tải và mở/đóng đủ 41 hình, bàn phím, anchor mobile, không tràn trang tại 360/390/768/1440px, nội dung khi tắt JavaScript và CSS print; build lặp không đổi. Chi tiết và giới hạn ở [review bài 3](notes/lecture-03/review.md). Lượt review 12/12/2026 đã kiểm tương tự đủ 63 ảnh của hai bài đầu. Chưa rà từng trang PDF in, dùng screen reader hoặc tái lập benchmark model.
+Build hiện sinh 7 bài, 3 trang knowledge và mục lục (11 trang HTML). Bước SHA-256 vẫn báo `docs/lecture-03/lecture03.pdf` khác manifest như lượt kiểm trước; chưa xác định nguyên nhân và giữ nguyên raw/entry cũ. Review Lecture 3 trước đó ghi nhận kiểm SHA-256 của 110 raw/ảnh và kiểm trên Edge: tải và mở/đóng đủ 41 hình, bàn phím, anchor mobile, không tràn trang tại 360/390/768/1440px, nội dung khi tắt JavaScript và CSS print; build lặp không đổi. Chi tiết và giới hạn ở [review bài 3](notes/lecture-03/review.md). Lượt review 12/12/2026 đã kiểm tương tự đủ 63 ảnh của hai bài đầu. Chưa rà từng trang PDF in, dùng screen reader hoặc tái lập benchmark model.
 
 ## Cấu trúc
 
@@ -57,9 +69,13 @@ Build hiện sinh 3 bài, 3 trang knowledge và mục lục (7 trang HTML). Lư�
 │   ├── lecture-02/
 │   │   ├── slides.pdf
 │   │   └── transcript.txt
-│   └── lecture-03/
-│       ├── lecture03.pdf
-│       └── transcript.txt
+│   ├── lecture-03/
+│   │   ├── lecture03.pdf
+│   │   └── transcript.txt
+│   ├── lecture-04/  # lecture04.pdf, transcript.txt
+│   ├── lecture-06/  # lecture06.pdf, transcript.txt
+│   ├── lecture-07/  # lecture07.pdf, transcript.txt
+│   └── lecture-08/  # lecture08.pdf, transcript.txt
 ├── guidelines/
 │   ├── authoring.md
 │   ├── research.md
@@ -67,6 +83,7 @@ Build hiện sinh 3 bài, 3 trang knowledge và mục lục (7 trang HTML). Lư�
 │   └── quality-review.md
 ├── notes/
 │   ├── raw-source-manifest.json
+│   ├── lecture-04/, lecture-06/, lecture-07/, lecture-08/  # extraction, source map, research, review, ảnh/checks
 │   ├── lecture-03/  # extraction, source map, research, review, figures và checks
 │   ├── lecture-02/  # extraction, transcript, source map, research, review, figures manifest
 │   └── lecture-01/
@@ -79,7 +96,11 @@ Build hiện sinh 3 bài, 3 trang knowledge và mục lục (7 trang HTML). Lư�
 ├── content/
 │   ├── lecture-01.md
 │   ├── lecture-02.md
-│   └── lecture-03.md
+│   ├── lecture-03.md
+│   ├── lecture-04.md
+│   ├── lecture-06.md
+│   ├── lecture-07.md
+│   └── lecture-08.md
 ├── labs/
 │   └── lecture-01/
 │       ├── README.md
@@ -93,6 +114,7 @@ Build hiện sinh 3 bài, 3 trang knowledge và mục lục (7 trang HTML). Lư�
 │   ├── lectures/lecture-01.html
 │   ├── lectures/lecture-02.html
 │   ├── lectures/lecture-03.html
+│   ├── lectures/lecture-04.html, lecture-06.html, lecture-07.html, lecture-08.html
 │   └── assets/
 │       ├── css/course.css
 │       ├── js/lecture.js

@@ -1,0 +1,141 @@
+{
+  "pdf": "docs/lecture-08/lecture08.pdf",
+  "pages": 92,
+  "segments": 737,
+  "first": "00:00",
+  "last": "01:18:45",
+  "chapters": [
+    {
+      "raw_line": 1,
+      "title": "Phân cảnh 1: Introduction to multi-agent systems"
+    },
+    {
+      "raw_line": 27,
+      "title": "Phân cảnh 2: Lecture objectives and overview"
+    },
+    {
+      "raw_line": 39,
+      "title": "Phân cảnh 3: Single vs. multi-agent systems"
+    },
+    {
+      "raw_line": 48,
+      "title": "Phân cảnh 4: Benefits and definition of MAS"
+    },
+    {
+      "raw_line": 71,
+      "title": "Phân cảnh 5: Q&A on agentic design"
+    },
+    {
+      "raw_line": 87,
+      "title": "Phân cảnh 6: Drawbacks and performance analysis"
+    },
+    {
+      "raw_line": 113,
+      "title": "Phân cảnh 7: Guidelines for system design"
+    },
+    {
+      "raw_line": 135,
+      "title": "Phân cảnh 8: Q&A on cost and model logic"
+    },
+    {
+      "raw_line": 159,
+      "title": "Phân cảnh 9: Comparison summary"
+    },
+    {
+      "raw_line": 162,
+      "title": "Phân cảnh 10: Orchestration patterns"
+    },
+    {
+      "raw_line": 179,
+      "title": "Phân cảnh 11: Orchestration architecture details"
+    },
+    {
+      "raw_line": 201,
+      "title": "Phân cảnh 12: Comparison of orchestration models"
+    },
+    {
+      "raw_line": 215,
+      "title": "Phân cảnh 13: Task-specific performance"
+    },
+    {
+      "raw_line": 238,
+      "title": "Phân cảnh 14: Dynamic architectures"
+    },
+    {
+      "raw_line": 284,
+      "title": "Phân cảnh 15: Orchestration wrap-up and Q&A"
+    },
+    {
+      "raw_line": 305,
+      "title": "Phân cảnh 16: Communication patterns"
+    },
+    {
+      "raw_line": 341,
+      "title": "Phân cảnh 17: Emergent communication and Q&A"
+    },
+    {
+      "raw_line": 363,
+      "title": "Phân cảnh 18: Communication channels"
+    },
+    {
+      "raw_line": 388,
+      "title": "Phân cảnh 19: Message boards"
+    },
+    {
+      "raw_line": 421,
+      "title": "Phân cảnh 20: Hacking and social agents"
+    },
+    {
+      "raw_line": 455,
+      "title": "Phân cảnh 21: Agent-to-agent protocol"
+    },
+    {
+      "raw_line": 513,
+      "title": "Phân cảnh 22: Coordination infrastructure"
+    },
+    {
+      "raw_line": 552,
+      "title": "Phân cảnh 23: Task ledger examples"
+    },
+    {
+      "raw_line": 574,
+      "title": "Phân cảnh 24: Coordination patterns"
+    },
+    {
+      "raw_line": 593,
+      "title": "Phân cảnh 25: Memory architectures"
+    },
+    {
+      "raw_line": 638,
+      "title": "Phân cảnh 26: Coordination pattern deep dive"
+    },
+    {
+      "raw_line": 658,
+      "title": "Phân cảnh 27: Failure modes taxonomy"
+    },
+    {
+      "raw_line": 676,
+      "title": "Phân cảnh 28: Curse of coordination"
+    },
+    {
+      "raw_line": 707,
+      "title": "Phân cảnh 29: Behavioral challenges"
+    },
+    {
+      "raw_line": 758,
+      "title": "Phân cảnh 30: Concluding case study and wrap-up"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/lecture-08/lecture08.pdf",
+      "bytes": 25841933,
+      "sha256": "ea66373b66d2697e7258143372109469227fe95b153d8f7ae9041599c47730c9"
+    },
+    {
+      "path": "docs/lecture-08/transcript.txt",
+      "bytes": 101958,
+      "sha256": "f2a144022b5ecb333736412344fe049f8ed943872da13d8797294e8e54bd7c94"
+    }
+  ]
+}

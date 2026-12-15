@@ -1,0 +1,65 @@
+{
+  "pdf": "docs/lecture-07/lecture07.pdf",
+  "pages": 103,
+  "segments": 744,
+  "first": "00:00",
+  "last": "01:18:42",
+  "chapters": [
+    {
+      "raw_line": 2,
+      "title": "Phân cảnh 1: Introduction"
+    },
+    {
+      "raw_line": 5,
+      "title": "Phân cảnh 2: Motivating agent memory"
+    },
+    {
+      "raw_line": 21,
+      "title": "Phân cảnh 3: Types of agent memory"
+    },
+    {
+      "raw_line": 68,
+      "title": "Phân cảnh 4: Parametric vs context memory"
+    },
+    {
+      "raw_line": 208,
+      "title": "Phân cảnh 5: Memory architecture patterns"
+    },
+    {
+      "raw_line": 303,
+      "title": "Phân cảnh 6: Learning from experience"
+    },
+    {
+      "raw_line": 397,
+      "title": "Phân cảnh 7: Tiered memory architectures"
+    },
+    {
+      "raw_line": 527,
+      "title": "Phân cảnh 8: Reflective consolidation"
+    },
+    {
+      "raw_line": 563,
+      "title": "Phân cảnh 9: Memory maintenance"
+    },
+    {
+      "raw_line": 644,
+      "title": "Phân cảnh 10: Evaluating agent memory"
+    },
+    {
+      "raw_line": 717,
+      "title": "Phân cảnh 11: Challenges and conclusions"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/lecture-07/lecture07.pdf",
+      "bytes": 21846259,
+      "sha256": "1864e30c516a18a61decf47f0f99958e5d97a14bff32f2cb49beacb668b0f1ed"
+    },
+    {
+      "path": "docs/lecture-07/transcript.txt",
+      "bytes": 99578,
+      "sha256": "6337ecb1843ee76941f0048b041320be5f3dec43972d451f06e7226ec973e515"
+    }
+  ]
+}

@@ -36,6 +36,62 @@
       "bytes": 77377,
       "sha256": "9e38edd84ec9bfc096e77b17eb0aef9fb0e9e355160a2c59ed142bded8e40531",
       "captured_on": "2026-12-13"
+    },
+    {
+      "path": "docs/lecture-04/lecture04.pdf",
+      "bytes": 5996989,
+      "sha256": "96ddc3339edb615ff7a8623a88b89db10de1a0acdf0c9a5d3919d9f78a2e4716",
+      "captured_on": "2026-12-14",
+      "scope": "Baseline before authoring lectures 4, 6, 7, 8"
+    },
+    {
+      "path": "docs/lecture-04/transcript.txt",
+      "bytes": 81098,
+      "sha256": "b716781e583fbef5926c7504b6d251f9bfc3a6ade383c1f26fe86f274bbf5d80",
+      "captured_on": "2026-12-14",
+      "scope": "Baseline before authoring lectures 4, 6, 7, 8"
+    },
+    {
+      "path": "docs/lecture-06/lecture06.pdf",
+      "bytes": 10861442,
+      "sha256": "a2eea4d443d8667bbfdbb972af52ff00f41d9769b8f3e41ab08c61016aa85133",
+      "captured_on": "2026-12-14",
+      "scope": "Baseline before authoring lectures 4, 6, 7, 8"
+    },
+    {
+      "path": "docs/lecture-06/transcript.txt",
+      "bytes": 96169,
+      "sha256": "1e4a914679fcd5ca8bcd9b279d5b2c4354af7ec45c6cfa86cb1b9e08b6a02d91",
+      "captured_on": "2026-12-14",
+      "scope": "Baseline before authoring lectures 4, 6, 7, 8"
+    },
+    {
+      "path": "docs/lecture-07/lecture07.pdf",
+      "bytes": 21846259,
+      "sha256": "1864e30c516a18a61decf47f0f99958e5d97a14bff32f2cb49beacb668b0f1ed",
+      "captured_on": "2026-12-14",
+      "scope": "Baseline before authoring lectures 4, 6, 7, 8"
+    },
+    {
+      "path": "docs/lecture-07/transcript.txt",
+      "bytes": 99578,
+      "sha256": "6337ecb1843ee76941f0048b041320be5f3dec43972d451f06e7226ec973e515",
+      "captured_on": "2026-12-14",
+      "scope": "Baseline before authoring lectures 4, 6, 7, 8"
+    },
+    {
+      "path": "docs/lecture-08/lecture08.pdf",
+      "bytes": 25841933,
+      "sha256": "ea66373b66d2697e7258143372109469227fe95b153d8f7ae9041599c47730c9",
+      "captured_on": "2026-12-14",
+      "scope": "Baseline before authoring lectures 4, 6, 7, 8"
+    },
+    {
+      "path": "docs/lecture-08/transcript.txt",
+      "bytes": 101958,
+      "sha256": "f2a144022b5ecb333736412344fe049f8ed943872da13d8797294e8e54bd7c94",
+      "captured_on": "2026-12-14",
+      "scope": "Baseline before authoring lectures 4, 6, 7, 8"
     }
   ]
 }

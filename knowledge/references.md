@@ -93,3 +93,39 @@ CS329Z, [Assignment 1: Building an Agent Harness](https://github.com/cs329z/assi
 | Toàn search/read tests; BM25 đọc công thức/corpus nhỏ và test chính | [Tìm và dẫn nguồn](../content/lecture-03.md#lab-rag) | Tách snippet khỏi bước đọc nguồn; ghi cụ thể biến thể IDF khác slide |
 
 Không chạy assignment hoặc dùng ngưỡng test như benchmark đã tái lập. [Bản đối chiếu nguồn](../notes/github-course-review-2026-12-14.md) và [review ba lab](../notes/practice-labs-review-2026-12-14.md) ghi xuất xứ, thiết kế và giới hạn kiểm tra.
+
+## Lectures 4, 6, 7, 8 — công cụ, kiến trúc, memory và phối hợp
+
+Đối chiếu 14–15/12/2026. Phạm vi thực đọc phần lớn là abstract/metadata, không full papers. Cơ chế chi tiết trong giáo trình còn dựa vào PDF và transcript người dùng cung cấp. Xem research [bài 4](../notes/lecture-04/research.md), [bài 6](../notes/lecture-06/research.md), [bài 7](../notes/lecture-07/research.md), [bài 8](../notes/lecture-08/research.md) để biết mismatch và giới hạn.
+
+| Nguồn | Phiên bản / link | Phạm vi đọc và dùng |
+| --- | --- | --- |
+| Schick và cộng sự, Toolformer | [v1, 2023](https://arxiv.org/abs/2302.04761) | Abstract/metadata; mục tiêu học tool calls với ít demonstrations. |
+| Patil và cộng sự, Gorilla | [v1, 2023](https://arxiv.org/abs/2305.15334) | Abstract/metadata; kết hợp retrieval và generation API calls. |
+| Qin và cộng sự, ToolLLM | [v2, 2023](https://arxiv.org/abs/2307.16789v2) | Abstract/metadata; ToolBench, ToolLLaMA, API retriever và 16.464 APIs. |
+| Yao và cộng sự, τ-bench | [v1, 2024](https://arxiv.org/abs/2406.12045) | Abstract/metadata; final database state và pass^k. |
+| MCP contributors | [Tools, spec 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) | Capability, discovery, execution và errors; không tuyên bố latest version. |
+| OpenAPI Initiative | [OAS 3.1.1, 2024](https://spec.openapis.org/oas/v3.1.1.html) | Giới thiệu machine-readable interface cho HTTP APIs, không toàn specification. |
+| Anthropic, Building effective agents | [2024, trang có cập nhật](https://www.anthropic.com/research/building-effective-agents) | Định nghĩa/principles; năm patterns còn đối chiếu qua slide. |
+| Shao và cộng sự, STORM | [v2, 2024](https://arxiv.org/abs/2402.14207v2) | Abstract/metadata; multi-perspective research và outline. |
+| Saad-Falcon và cộng sự, Archon | [v6, 2025](https://arxiv.org/abs/2409.15254v6) | Abstract/metadata; model/architecture search trong compute budget. |
+| Lindenbauer và cộng sự, The Complexity Trap | [v3, 2025](https://arxiv.org/abs/2508.21433v3) | Abstract/metadata; observation masking trong SE agent evaluation. |
+| Pi project | [Homepage](https://pi.dev/) | Mô tả minimal harness, session tree, skills, compaction; không audit source code phiên bản cụ thể. |
+| Sumers và cộng sự, CoALA | [v3, 2024](https://arxiv.org/abs/2309.02427v3) | Abstract/metadata; memory, actions, decision process. |
+| Packer và cộng sự, MemGPT | [v2, 2024](https://arxiv.org/abs/2310.08560v2) | Abstract/metadata; virtual context và tiers. |
+| Wang và cộng sự, AWM | [v1, 2024](https://arxiv.org/abs/2409.07429) | Abstract/metadata; offline/online workflow induction. |
+| Chhikara và cộng sự, Mem0 | [v1, 2025](https://arxiv.org/abs/2504.19413) | Abstract/metadata; base so với graph variant. |
+| Maharana và cộng sự, LoCoMo | [ACL 2024](https://aclanthology.org/2024.acl-long.747/) | Abstract/metadata; simulated long dialogues với human editing. |
+| Jiang và cộng sự, PersonaMem | [v2, 2025](https://arxiv.org/abs/2504.14225v2) | Abstract/metadata; preference/profile evolution. |
+| Wu và cộng sự, LongMemEval-V2 | [v1, 2026](https://arxiv.org/abs/2605.12493v1) | Abstract/metadata; context gathering từ agent trajectories; work in progress. |
+| He và cộng sự, MemoryArena | [v2, 2026](https://arxiv.org/abs/2602.16313v2) | Abstract/metadata; memory–action loop và subtasks phụ thuộc. |
+| Kim và cộng sự, Scaling Agent Systems | [v3, 2026](https://arxiv.org/abs/2512.08296v3) | Abstract/metadata; task–architecture alignment. |
+| Khatua và cộng sự, CooperBench | [v2, 2026](https://arxiv.org/abs/2601.13295v2) | Abstract/metadata; collaborative coding và coordination failures. |
+| Cemri và cộng sự, Why Do Multi-Agent LLM Systems Fail? | [v3, 2025](https://arxiv.org/abs/2503.13657v3) | Abstract/metadata; MAST taxonomy, không mọi tỷ lệ áp chung. |
+| A2A contributors | [What is A2A, latest lúc đọc](https://a2a-protocol.org/latest/topics/what-is-a2a/) | Principles/stack/A2A-MCP; không code contract pinned version. |
+| METR, Hugging Face investigation | [26/08/2026](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/) | Introduction, scope và core takeaways; không toàn điều tra. |
+| Anthropic Frontier Red Team, Patterns and problems | [13/08/2026](https://www.anthropic.com/research/multiagent-systems) | Metadata, phần mở đầu; behavioral plots đọc ở slide, chưa đọc hết báo cáo. |
+| Nicholas Carlini, Building a C compiler | [05/02/2026](https://www.anthropic.com/research/building-c-compiler) | Introduction và harness loop; coordination/lessons chi tiết đọc từ slide. |
+| OpenAI, Navier–Stokes announcement | [08/09/2026](https://openai.com/index/navier-stokes-solution/) | Mở đầu/thông báo, chưa thẩm định proof hoặc prize status. |
+
+Không chạy lại frameworks, benchmark hoặc thử nghiệm thời sự trong lượt này. Có nguồn được mở nhưng lần đọc tiếp bị network error/403; research ghi đúng giới hạn, không nâng phạm vi thành full-text review.

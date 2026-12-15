@@ -1,0 +1,77 @@
+{
+  "pdf": "docs/lecture-06/lecture06.pdf",
+  "pages": 86,
+  "segments": 700,
+  "first": "00:00",
+  "last": "01:16:42",
+  "chapters": [
+    {
+      "raw_line": 2,
+      "title": "Phân cảnh 1: Introduction: design patterns for agents"
+    },
+    {
+      "raw_line": 37,
+      "title": "Phân cảnh 2: Review: workflows vs. agents"
+    },
+    {
+      "raw_line": 66,
+      "title": "Phân cảnh 3: Anthropic's 5 workflow patterns"
+    },
+    {
+      "raw_line": 144,
+      "title": "Phân cảnh 4: Composing patterns: STORM case study"
+    },
+    {
+      "raw_line": 241,
+      "title": "Phân cảnh 5: Archon: automated workflow search"
+    },
+    {
+      "raw_line": 314,
+      "title": "Phân cảnh 6: Agent patterns: ReAct"
+    },
+    {
+      "raw_line": 349,
+      "title": "Phân cảnh 7: Reflexion, CRITIC & limits of self-correction"
+    },
+    {
+      "raw_line": 419,
+      "title": "Phân cảnh 8: CodeAct: code as actions"
+    },
+    {
+      "raw_line": 455,
+      "title": "Phân cảnh 9: Plan-then-execute: ReWOO & LLMCompiler"
+    },
+    {
+      "raw_line": 516,
+      "title": "Phân cảnh 10: Context engineering principles"
+    },
+    {
+      "raw_line": 548,
+      "title": "Phân cảnh 11: Event logs & memory offloading"
+    },
+    {
+      "raw_line": 588,
+      "title": "Phân cảnh 12: Compaction vs. observation masking"
+    },
+    {
+      "raw_line": 629,
+      "title": "Phân cảnh 13: Context isolation: subagents & skills"
+    },
+    {
+      "raw_line": 673,
+      "title": "Phân cảnh 14: Pi harness case study & Q&A"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/lecture-06/lecture06.pdf",
+      "bytes": 10861442,
+      "sha256": "a2eea4d443d8667bbfdbb972af52ff00f41d9769b8f3e41ab08c61016aa85133"
+    },
+    {
+      "path": "docs/lecture-06/transcript.txt",
+      "bytes": 96169,
+      "sha256": "1e4a914679fcd5ca8bcd9b279d5b2c4354af7ec45c6cfa86cb1b9e08b6a02d91"
+    }
+  ]
+}

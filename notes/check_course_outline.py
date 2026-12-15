@@ -11,6 +11,8 @@ OUT = Path(tempfile.gettempdir()) / 'cs329z-course-outline'
 OUT.mkdir(exist_ok=True)
 data = json.loads((ROOT / 'knowledge/course-outline.json').read_text(encoding='utf-8'))
 sessions = [item for item in data['sessions'] if item['lecture_id']]
+published = len(list((ROOT / 'content').glob('lecture-*.md')))
+pending = len(sessions) - published
 assert len(sessions) == 19
 assert len(data['sessions']) == 22
 assert [s['lecture_id'] for s in sessions] == [f'lecture-{n:02}' for n in range(1, 20)]
@@ -42,13 +44,35 @@ with sync_playwright() as p:
     url = (ROOT / 'site/index.html').as_uri()
     page.goto(url)
     assert page.locator('.lesson').count() == 19
-    assert page.locator('.schedule-event').count() == 3
-    assert page.locator('.schedule-week').count() == 12
-    assert page.locator('.lesson:not(.lesson-pending)').count() == 3
-    assert page.locator('.lesson-pending').count() == 16
-    assert page.locator('.lesson-open').count() == 3
-    assert '3 bài đã biên soạn' in page.locator('.catalog-count').inner_text()
-    assert '16 buổi chưa biên soạn' in page.locator('.catalog-count').inner_text()
+    assert page.locator('.schedule-event').count() == 0
+    assert 'Final Project Demo Day' not in page.locator('.course-schedule').inner_text()
+    assert 'Thanksgiving' not in page.locator('.course-schedule').inner_text()
+    assert page.locator('.schedule-week, .week-jumps, .week-heading').count() == 0
+    assert page.locator('.course-schedule > .lesson-list').count() == 1
+    assert page.locator('.lesson:not(.lesson-pending)').count() == published
+    assert page.locator('.lesson-pending').count() == pending
+    assert page.locator('.lesson-open').count() == published
+    assert f'{published} bài đã biên soạn' in page.locator('.catalog-count').inner_text()
+    assert f'{pending} buổi chưa biên soạn' in page.locator('.catalog-count').inner_text()
+    filter_control = page.locator('#lesson-filter')
+    assert filter_control.is_visible()
+    filter_control.select_option('ready')
+    assert page.locator('.lesson:visible').count() == published
+    assert page.locator('.lesson-pending:visible, .schedule-event:visible').count() == 0
+    assert f'{published} bài đã biên soạn' in page.locator('#filter-result').inner_text()
+    filter_control.select_option('all')
+    assert page.locator('.lesson:visible').count() == len(sessions)
+    assert page.locator('.schedule-event:visible').count() == 0
+    filter_control.focus(); page.keyboard.press('ArrowDown'); page.keyboard.press('Tab')
+    assert filter_control.input_value() == 'ready'
+    assert page.locator('.lesson:visible').count() == published
+    # Print keeps the selected subset and reports the same count.
+    page.emulate_media(media='print')
+    assert not filter_control.is_visible()
+    assert page.locator('.lesson:visible').count() == published
+    assert page.locator('#filter-result').is_visible()
+    page.emulate_media(media='screen')
+    filter_control.select_option('all')
     for item in sessions:
         row = page.locator('#outline-' + item['lecture_id'])
         outer = row.locator('.lesson-details')
@@ -79,10 +103,6 @@ with sync_playwright() as p:
         assert outer.get_attribute('open') is None
     assert page.locator('.lesson-pending a[href^="lectures/"]').count() == 0
     assert page.locator('a[href*="transcript"]').count() == 0
-    for jump in page.locator('.week-jumps a').all():
-        target = jump.get_attribute('href')
-        jump.focus(); page.keyboard.press('Enter')
-        assert page.locator(target).bounding_box()['y'] < 120
     for width in (360, 390, 768, 1440):
         page.set_viewport_size({'width': width, 'height': 1000})
         page.locator('#bai-hoc').scroll_into_view_if_needed()
@@ -93,6 +113,12 @@ with sync_playwright() as p:
         page.locator('.course-readings').first.locator('summary').click()
         page.locator('.lesson-details').first.locator(':scope > summary').click()
         page.screenshot(path=str(OUT / f'schedule-{width}.png'))
+        filter_control.select_option('ready')
+        assert page.locator('.lesson:visible').count() == published
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), ('filtered', width)
+        filter_control.evaluate('(el) => el.scrollIntoView({block: "start"})')
+        page.screenshot(path=str(OUT / f'filtered-{width}.png'))
+        filter_control.select_option('all')
     heights = page.locator('.lesson').evaluate_all('(rows) => rows.map(row => Math.round(row.getBoundingClientRect().height))')
     assert max(heights) <= 80, heights
     # Original Agent loop still responds to keyboard input.
@@ -101,7 +127,7 @@ with sync_playwright() as p:
     page.locator('.next-step').focus(); page.keyboard.press('Enter')
     assert page.locator('.loop-node[data-step="2"]').get_attribute('aria-pressed') == 'true'
     page.emulate_media(media='print')
-    assert not page.locator('.week-jumps').is_visible()
+    assert not filter_control.is_visible()
     assert page.locator('.course-readings').first.locator('ul').first.is_visible()
     page.emulate_media(media='screen')
     nojs = browser.new_context(java_script_enabled=False, viewport={'width': 390, 'height': 1000})
@@ -110,20 +136,24 @@ with sync_playwright() as p:
     static.locator('.lesson-details').first.locator(':scope > summary').click()
     static.locator('.course-readings').first.locator('summary').click()
     assert static.locator('.course-readings').first.locator('ul').first.is_visible()
-    assert static.locator('.lesson-open').count() == 3
+    assert static.locator('.lesson-open').count() == published
+    assert not static.locator('.catalog-filter').is_visible()
+    assert static.locator('.lesson:visible').count() == len(sessions)
     nojs.close()
     assert not errors, errors
     assert not external, external
-    results = {'sessions': 19, 'published': 3, 'pending': 16, 'events': 3,
+    results = {'date': '2026-12-15', 'sessions': 19, 'published': published, 'pending': pending, 'events': 0,
                'readings': sum(len(s.get('readings', [])) + len(s.get('additional', [])) for s in sessions),
                'source_links': 'PASS: all saved slide/video/code/reading URLs appear in the correct session',
-               'keyboard': 'PASS: all reading summaries and week links, original Agent loop',
+               'keyboard': 'PASS: native select filtering, all reading summaries, original Agent loop',
+               'filter': 'PASS: all/ready, dynamic counts, hidden pending/events, restore all, print selected subset',
+               'weeks_removed': True,
                'widths': [360, 390, 768, 1440], 'no_js': 'PASS: full schedule and native readings',
-               'print': 'PASS: readings visible and jump navigation hidden; no PDF pagination review',
+               'print': 'PASS: readings visible and select hidden; selected subset preserved; no PDF pagination review',
                'future_build_status': 'PASS: adding lecture-04 yields 4 published / 15 pending',
                'compact_rows': {'default_collapsed': 19, 'desktop_max_height': max(heights)},
                'page_errors': errors, 'external_requests': external}
     browser.close()
-(ROOT / 'notes/course-outline-browser-review.json').write_text(json.dumps(results, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+(ROOT / 'notes/course-filter-review.json').write_text(json.dumps(results, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 print(json.dumps(results, ensure_ascii=False, indent=2))
 print('Screenshots:', OUT)

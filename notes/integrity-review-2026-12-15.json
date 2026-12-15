@@ -1,0 +1,11 @@
+{
+  "total": 282,
+  "pass_count": 281,
+  "mismatches": [
+    {
+      "path": "docs/lecture-03/lecture03.pdf",
+      "expected": "7122e4166f03337c4ff9763646506fd25b30979c076b7649fa7fb07117bf5fab",
+      "actual": "ccd38d2a4604428b7e2574eafe00908ae55c375d010f2e138f9d1a968f1cce16"
+    }
+  ]
+}

@@ -119,3 +119,29 @@ HNSW hỗ trợ tìm các vector gần nhau; GraphRAG tổ chức quan hệ gi�
 **Tự kiểm tra:** nếu câu trả lời sai, lỗi nằm ở việc không tìm được đoạn cần thiết, xếp hạng bỏ mất đoạn đó, hay đọc đoạn đúng rồi suy diễn sai?
 
 Đọc tiếp: [Lecture 3](../content/lecture-03.md), [bản đối chiếu nguồn](../notes/lecture-03/source-map.md), [ghi chú nghiên cứu](../notes/lecture-03/research.md).
+
+## Từ tool tới hệ nhiều Agent — Lectures 4, 6, 7, 8
+
+```mermaid
+flowchart TD
+    Request[Yêu cầu có scope và tiêu chí thành công] --> ToolContract[Lecture 4: chọn tool, schema và quyền]
+    ToolContract --> Execute[Executor chạy và trả observation thật]
+    Execute --> Pattern[Lecture 6: control flow và context]
+    Pattern --> Event[Event log, masking và compaction]
+    Pattern --> Memory[Lecture 7: memory lifecycle]
+    Memory --> ReadWrite[Ghi, retrieve, cập nhật và quên có nguồn]
+    ReadWrite --> Pattern
+    Pattern --> Baseline[Single Agent baseline có eval]
+    Baseline --> Team[Lecture 8: thử phân phối công việc]
+    Team --> Orchestrate[Orchestration: ai chạy và ai dừng]
+    Team --> Communicate[Communication: messages và artifacts]
+    Team --> Coordinate[Coordination: owner, dependency và workspace]
+    Coordinate --> Verify[Kiểm bản tích hợp và outcome]
+    Verify --> Baseline
+```
+
+Một observation ghi “test fail” là episodic evidence; procedure “kiểm prefix balance khi parse ngoặc” là bài học rút ra. Khi chia task cho nhiều Agent, phải giữ liên kết từ bài học về evidence và từ lời báo hoàn tất về đúng artifact/commit. Nhiều Agents đồng ý chưa thay thế kiểm kết quả cuối.
+
+**Tự kiểm tra:** khi bản tích hợp fail, hãy hỏi lần lượt tool có chạy đúng không, context có mất constraint không, memory có cũ không và các workers có thống nhất cùng contract không. Tách các giả thuyết này trước khi đổi model hoặc thêm Agent.
+
+Đọc theo thứ tự: [Tool Use](../content/lecture-04.md) → [Design Patterns](../content/lecture-06.md) → [Memory](../content/lecture-07.md) → [Multi-Agent Systems](../content/lecture-08.md).

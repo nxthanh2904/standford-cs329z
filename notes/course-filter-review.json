@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-15",
+  "sessions": 19,
+  "published": 7,
+  "pending": 12,
+  "events": 0,
+  "readings": 57,
+  "source_links": "PASS: all saved slide/video/code/reading URLs appear in the correct session",
+  "keyboard": "PASS: native select filtering, all reading summaries, original Agent loop",
+  "filter": "PASS: all/ready, dynamic counts, hidden pending/events, restore all, print selected subset",
+  "weeks_removed": true,
+  "widths": [
+    360,
+    390,
+    768,
+    1440
+  ],
+  "no_js": "PASS: full schedule and native readings",
+  "print": "PASS: readings visible and select hidden; selected subset preserved; no PDF pagination review",
+  "future_build_status": "PASS: adding lecture-04 yields 4 published / 15 pending",
+  "compact_rows": {
+    "default_collapsed": 19,
+    "desktop_max_height": 72
+  },
+  "page_errors": [],
+  "external_requests": []
+}

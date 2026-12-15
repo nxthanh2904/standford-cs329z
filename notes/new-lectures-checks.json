@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-15",
+  "browser": "Microsoft Edge via Playwright, headless, file://",
+  "lectures": {
+    "lecture-04": {
+      "figures_loaded_and_opened_closed": 29,
+      "sections": 15,
+      "keyboard_enter_escape_focus_return": true,
+      "answers_keyboard_and_nojs": true,
+      "mobile_navigation_anchor": "toolformer",
+      "no_overflow_widths": [
+        360,
+        390,
+        768,
+        1440
+      ],
+      "print_events_styles": true,
+      "no_transcript_links": true,
+      "javascript_errors": [],
+      "screenshots": [
+        "notes/lecture-04/browser-390.png",
+        "notes/lecture-04/browser-1440.png"
+      ]
+    },
+    "lecture-06": {
+      "figures_loaded_and_opened_closed": 32,
+      "sections": 19,
+      "keyboard_enter_escape_focus_return": true,
+      "answers_keyboard_and_nojs": true,
+      "mobile_navigation_anchor": "compaction",
+      "no_overflow_widths": [
+        360,
+        390,
+        768,
+        1440
+      ],
+      "print_events_styles": true,
+      "no_transcript_links": true,
+      "javascript_errors": [],
+      "screenshots": [
+        "notes/lecture-06/browser-390.png",
+        "notes/lecture-06/browser-1440.png"
+      ]
+    },
+    "lecture-07": {
+      "figures_loaded_and_opened_closed": 33,
+      "sections": 17,
+      "keyboard_enter_escape_focus_return": true,
+      "answers_keyboard_and_nojs": true,
+      "mobile_navigation_anchor": "memgpt",
+      "no_overflow_widths": [
+        360,
+        390,
+        768,
+        1440
+      ],
+      "print_events_styles": true,
+      "no_transcript_links": true,
+      "javascript_errors": [],
+      "screenshots": [
+        "notes/lecture-07/browser-390.png",
+        "notes/lecture-07/browser-1440.png"
+      ]
+    },
+    "lecture-08": {
+      "figures_loaded_and_opened_closed": 35,
+      "sections": 19,
+      "keyboard_enter_escape_focus_return": true,
+      "answers_keyboard_and_nojs": true,
+      "mobile_navigation_anchor": "ledger",
+      "no_overflow_widths": [
+        360,
+        390,
+        768,
+        1440
+      ],
+      "print_events_styles": true,
+      "no_transcript_links": true,
+      "javascript_errors": [],
+      "screenshots": [
+        "notes/lecture-08/browser-390.png",
+        "notes/lecture-08/browser-1440.png"
+      ]
+    }
+  },
+  "home_seven_ready_links": true,
+  "new_raw_and_rendered_images_sha256_pass": 172,
+  "all_nonempty_timestamped_lines_parsed": true,
+  "illustrative_arithmetic_checked": true
+}

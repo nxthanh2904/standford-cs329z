@@ -1,0 +1,6 @@
+{
+  "repeat_identical": true,
+  "exit_code": 1,
+  "stdout": "Built 7 lessons, 3 knowledge pages and course index\nPASS: 11 HTML pages; tags, IDs, local links, anchors and assets\n",
+  "stderr": "ERROR: Integrity mismatch: C:\\Users\\ACER\\OneDrive\\Documents\\standford-cs329z\\docs\\lecture-03\\lecture03.pdf\n"
+}

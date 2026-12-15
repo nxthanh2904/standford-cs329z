@@ -115,3 +115,40 @@ Trong nhóm này, **query** là câu truy vấn; **passage** là đoạn tài li
 | Self-RAG / CRAG / Search-R1 | Ba thiết kế riêng: Self-RAG huấn luyện mô hình dùng token đặc biệt để quyết định truy xuất và tự đánh giá; CRAG dùng bộ đánh giá kết quả tìm kiếm để chọn cách xử lý tiếp; Search-R1 dùng học tăng cường để học tìm kiếm qua nhiều lượt. Không thể thay thế chúng chỉ bằng đổi tên prompt. |
 
 Đọc ví dụ tính tay và giới hạn ở [Lecture 3](../content/lecture-03.md), [ghi chú nghiên cứu bài 3](../notes/lecture-03/research.md). Điểm tìm kiếm cao chưa bảo đảm câu trả lời cuối đúng: còn phải kiểm tra cách mô hình sử dụng tài liệu.
+
+## Tool use và kiến trúc — Lectures 4, 6
+
+| Thuật ngữ | Giải thích và giới hạn |
+| --- | --- |
+| Executor / Tool observation | Executor chạy chương trình bên ngoài; observation là kết quả thực trả về. Model viết lời gọi chưa chứng minh tool đã chạy. |
+| Toolformer / Toolken | Toolformer tạo dữ liệu calls và lọc bằng loss để fine-tune; ToolkenGPT học token embeddings đại diện tool rồi điền arguments. Chi tiết ở [Lecture 4](../content/lecture-04.md#toolformer). |
+| AST matching | So cấu trúc tên hàm/arguments trong cây cú pháp, giảm phụ thuộc định dạng text. Cây hợp lệ chưa chứng minh đúng mục đích hoặc đủ quyền. |
+| Function calling / MCP / OpenAPI | Function calling giúp model đề xuất name/args có schema; MCP chuẩn hóa kết nối tools/context; OpenAPI mô tả HTTP APIs cho cả người và máy. Chúng có thể cùng nằm trong một stack. |
+| Authentication / Authorization | Authentication xác định caller; authorization quyết định caller được làm gì với resource nào. Token hợp lệ không tự cấp mọi quyền. |
+| pass^k | Đánh giá tất cả k trials thành công; khác pass@k hỏi ít nhất một thành công. Trong 5 trials có 3 thành công, pass@2=0,9 còn pass^2=0,3 theo estimator tổ hợp. |
+| Prompt chaining / Routing | Chaining nối các bước có input/output riêng; routing chọn nhánh/model/prompt theo yêu cầu. Cần kiểm cả gate/router và kết quả toàn task. |
+| Sectioning / Voting | Sectioning chia các phần khác nhau có thể làm riêng; voting xử lý cùng input nhiều lần rồi tổng hợp. Lỗi tương quan làm voting kém hiệu quả. |
+| Evaluator–optimizer | Vòng tạo → đánh giá → sửa. Hữu ích khi feedback có tiêu chí, evaluator đánh được và generator dùng được; cần budget/điều kiện dừng. |
+| CodeAct / Plan-then-execute | CodeAct dùng code làm action; plan-then-execute tạo steps/dependencies trước rồi chạy. Ít model turns không đồng nghĩa ít tool operations. |
+| Event log / Observation masking | Log lưu sự kiện; context là bản dựng từ log. Masking rút/bỏ observations cũ trong input, có thể giữ log đầy đủ để kiểm lại. |
+| Context isolation / Progressive disclosure | Isolation tách context theo subtask; progressive disclosure chỉ tải chi tiết khi cần. Cả hai cần giữ evidence và nơi truy lại thông tin. |
+
+Xem [Lecture 4](../content/lecture-04.md), [Lecture 6](../content/lecture-06.md), cùng research tương ứng để biết phần lấy từ slide và phần được đối chiếu nguồn ngoài.
+
+## Memory và phối hợp — Lectures 7, 8
+
+| Thuật ngữ | Giải thích và giới hạn |
+| --- | --- |
+| Working memory / Working context | Working memory là thông tin model đang thấy trong cách dùng của bài. MemGPT working context là một vùng read/write bên trong input đó; không dùng thay nhau. |
+| Parametric / Context memory | Thông tin mã hóa trong weights so với thông tin đưa vào context khi inference. Đây là trục khác với semantic/episodic/procedural. |
+| Memory consolidation | Tổ chức/rút bài học từ trải nghiệm. Kết luận dẫn xuất cần nguồn và uncertainty; nhiều bản sao reflection không thành nhiều evidence độc lập. |
+| Supersedes / Temporal validity | Revision mới thay hiệu lực revision cũ từ một thời điểm; lịch sử cũ vẫn có thể đúng khi hỏi quá khứ. Thời điểm được biết và thời điểm có hiệu lực có thể khác. |
+| Memory maintenance | Cập nhật, khử trùng, giải quyết conflict, tổ chức index và quên theo chính sách. Vector search riêng lẻ chưa làm đủ những việc này. |
+| Orchestration / Communication / Coordination | Lần lượt: ai chạy và control flow; thông tin trao đổi ra sao; quản lý ownership/dependencies/resources. Có group chat chưa đủ coordination. |
+| Handoff / Agent-as-tool | Handoff chuyển control cho Agent nhận; gọi Agent như tool giữ control ở caller và nhận lại kết quả subtask. Context chia sẻ do implementation quyết định. |
+| Task ledger / Progress ledger | Ghi mục tiêu/plan/facts và theo dõi assignments/progress/blockers. Done cần gắn artifacts và evidence, không chỉ lời worker nói. |
+| Worktree isolation | Workspace riêng cho các branches giúp giảm đụng file khi làm song song. Merge sạch không chứng minh bản tích hợp đúng semantics hoặc mọi tài nguyên đã tách. |
+| Agent Card / A2A | Card mô tả khả năng/interface remote Agent; A2A chuẩn hóa giao tiếp/task/artifacts giữa Agents. Protocol không tự giải quyết mâu thuẫn goals. |
+| Commitment / Expectation | Commitment là lời đã đồng ý thực hiện; expectation là cách Agent hiểu trạng thái/kế hoạch của Agent khác. Cần phân biệt proposed, accepted, implemented và verified. |
+
+Đọc [Lecture 7](../content/lecture-07.md), [Lecture 8](../content/lecture-08.md). Các định nghĩa trên phục vụ thiết kế kỹ thuật; không khẳng định Agent có trí nhớ hoặc ý định giống con người.

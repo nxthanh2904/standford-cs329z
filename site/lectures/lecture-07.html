@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tài liệu tự học tiếng Việt CS329Z: Để Agent nhớ đúng và dùng đúng Agent Memory Architectures">
+  <title>Để Agent nhớ đúng và dùng đúng Agent Memory Architectures · CS329Z</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body>
+<a class="skip" href="#noi-dung">Đến nội dung bài học</a>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" id="reading-progress"></div></div>
+<div class="layout">
+  <aside class="sidebar" aria-label="Điều hướng bài học">
+    <a class="brand" href="../index.html">CS329Z</a>
+    <p class="course-name">Engineering AI Agents<br>Tài liệu tự học tiếng Việt</p>
+    <details open id="navigation">
+      <summary>Mục lục bài học</summary>
+      <nav aria-label="Mục lục bài học"><a href="#dinh-huong">1. Memory giải quyết mất kiến thức, quy trình và tiến độ</a>
+<a href="#types">2. Bốn loại memory theo vai trò thông tin</a>
+<a href="#parametric">3. Parametric và context memory là một trục khác</a>
+<a href="#storage">4. What, when, how: ba câu hỏi trước khi chọn database</a>
+<a href="#procedures">5. Pattern 1 — học quy trình từ trải nghiệm</a>
+<a href="#memgpt">6. Pattern 2 — MemGPT và bộ nhớ nhiều tầng</a>
+<a href="#memoryos">7. MemoryOS: khác biệt còn nằm ở ai quản lý tiers</a>
+<a href="#consolidation">8. Pattern 3 — phản tư để tạo memory có mức khái quát cao hơn</a>
+<a href="#maintenance">9. Pattern 4 — maintenance, Sleep-Time Compute, A-Mem và Mem0</a>
+<a href="#lifecycle">10. Thiết kế một record có thể cập nhật và kiểm nguồn</a>
+<a href="#eval-principles">11. Đánh giá memory phải đo cả nhớ và làm</a>
+<a href="#locomo-persona">12. LoCoMo và PersonaMem: hội thoại dài và sở thích thay đổi</a>
+<a href="#lme">13. LongMemEval-V2: nhớ kinh nghiệm của một môi trường</a>
+<a href="#memoryarena">14. MemoryArena: ký ức phải giúp thực hiện nhiệm vụ kế tiếp</a>
+<a href="#challenges">15. Ba thách thức: chọn, tin và dùng memory</a>
+<a href="#tu-hoc">16. Bài tập tự học</a>
+<a href="#nguon">17. Nguồn và giới hạn biên soạn</a></nav>
+    </details>
+    <div class="side-footer"><a href="../index.html">Mục lục khóa học</a><br><a href="../../docs/lecture-07/lecture07.pdf">Slide gốc</a></div>
+  </aside>
+  <main id="noi-dung">
+  <nav class="lesson-back" aria-label="Quay về khóa học"><a class="button" href="../index.html"><span aria-hidden="true">←</span> Về mục lục khóa học</a></nav>
+  <article class="reading"><!-- Source of truth: edit this file, then run scripts/build_site.py. -->
+<header id="dau-trang">
+<div class="eyebrow">Stanford CS329Z · Lesson 7</div>
+<h1>Để Agent nhớ đúng và dùng đúng<span>Agent Memory Architectures</span></h1>
+<p class="lead">Memory giúp Agent tiếp tục công việc qua nhiều phiên, tái sử dụng kinh nghiệm và cập nhật hiểu biết về người dùng. Khó khăn nằm ở việc chọn điều cần nhớ, lưu cùng nguồn và thời gian, tìm lại đúng lúc, rồi kiểm tra memory có thực sự cải thiện nhiệm vụ hay không.</p>
+<div class="meta"><span>Slide: Diyi Yang, Michael Ryan, John Yang</span><span>103 trang PDF</span><span>Khoảng 79 phút lời giảng</span></div>
+<div class="actions"><a class="button primary" href="#dinh-huong">Bắt đầu học</a><a class="button" href="../../docs/lecture-07/lecture07.pdf">Slide gốc</a><button class="button js-only" id="print-page" type="button">In / Lưu PDF</button></div>
+<p class="subtle">Biên soạn độc lập từ raw người dùng cung cấp. Trang theo thứ tự PDF từ 1; transcript chưa nghe hiệu đính audio. Các ví dụ “Diễn giải” là tình huống giả định. A-Mem được nói ngắn; LongMemEval-V2 được giới thiệu rồi bỏ qua phần chi tiết. Bài phân biệt nội dung theo slide với phần thực sự được nói trong transcript.</p>
+</header>
+
+<section id="dinh-huong">
+<h2>1. Memory giải quyết mất kiến thức, quy trình và tiến độ</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=5">Slide 5</a>–13 · Transcript 01:10–06:42</p>
+<p>Một model có context window dài vẫn không tự có thông tin từ phiên trước. Ứng dụng phải lưu lịch sử hoặc rút ra memories, rồi chọn chúng cho input mới. <a href="lecture-06.html">Lecture 6</a> xem memory offloading là một pattern quản lý context; bài này đi sâu vào vòng đời đọc–ghi–cập nhật.</p>
+<p>Ba dạng mất mát trong bài là: <strong>loss of procedure</strong>, mỗi lần lại phải học cách chạy một việc; <strong>loss of knowledge</strong>, quên facts, sở thích và giới hạn; <strong>loss of progress</strong>, không còn biết đang làm tới đâu. Memory có thể giúp personalization, học từ kinh nghiệm và statefulness — khả năng tiếp tục trạng thái qua sessions.</p>
+<figure class="slide-excerpt" id="slide-009">
+<img src="../assets/images/lecture-07/slide-009.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ba dạng mất mát khi Agent không duy trì memory.">
+<figcaption><span class="tag">Slide gốc · trang PDF 9</span> Ba dạng mất mát khi Agent không duy trì memory.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=9">Mở trang PDF 9</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-009" aria-label="Phóng to slide trang 9">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tự đặt một ví dụ phần mềm cho mỗi dòng. Quên cách chạy test khác quên rằng test đã fail trong phiên trước.</p>
+<h3>Ví dụ xuyên suốt: tiếp tục sửa chức năng export</h3>
+<p><strong>Diễn giải.</strong> Phiên 1, người dùng yêu cầu export CSV giữ Unicode, không thay API, chưa deploy. Agent sửa quoting nhưng còn một test Unicode fail. Phiên 2, người dùng nói dự án đã chuyển test runner từ <code>npm test</code> sang <code>npm run test:unit</code>. Phiên 3, họ yêu cầu “tiếp tục việc export hôm trước”.</p>
+<p>Agent cần nhớ yêu cầu bất biến, tiến độ thật, lệnh mới và bằng chứng. Nó không được coi “đã tạo patch” là “đã pass tests”, dùng lệnh cũ như quy tắc vĩnh viễn hoặc diễn giải nhớ yêu cầu thành quyền tự deploy. Memory hỗ trợ quyết định; executor vẫn cần áp scope của nhiệm vụ hiện tại.</p>
+<p>Sau bài học, bạn cần phân loại memories; so filesystem/database/graph; giải thích bốn architecture patterns; theo dấu MemGPT và consolidation; thiết kế temporal update; phân biệt memory recall với task success; nêu được giới hạn LoCoMo, PersonaMem, LongMemEval-V2 và MemoryArena.</p>
+</section>
+<section id="types">
+<h2>2. Bốn loại memory theo vai trò thông tin</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=14">Slide 14</a>–20 · Transcript 06:46–13:03</p>
+<p>Khung <strong>CoALA</strong> mượn cách phân loại từ cognitive architectures để mô tả language agents. Đây là cách thiết kế hệ thống, không có nghĩa Agent có bộ não hay cơ chế nhớ giống con người.</p>
+<figure class="slide-excerpt" id="slide-016">
+<img src="../assets/images/lecture-07/slide-016.png" width="1600" height="900" loading="lazy" decoding="async" alt="CoALA nối working memory với các kho semantic, episodic và procedural.">
+<figcaption><span class="tag">Slide gốc · trang PDF 16</span> CoALA nối working memory với các kho semantic, episodic và procedural.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=16">Mở trang PDF 16</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-016" aria-label="Phóng to slide trang 16">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Bắt đầu từ working memory phía dưới rồi theo retrieval/learning tới các kho. Dữ liệu nằm ở kho ngoài chưa có nghĩa model đang nhìn thấy nó.</p>
+<div aria-label="Bảng đối chiếu, có thể cuộn ngang" class="table-wrap" role="region" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Loại</th>
+<th>Câu hỏi nó trả lời</th>
+<th>Ví dụ export CSV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Working memory</td>
+<td>Model đang có gì để quyết định?</td>
+<td>Yêu cầu hiện tại, patch, failure vừa nhận</td>
+</tr>
+<tr>
+<td>Episodic memory</td>
+<td>Chuyện gì đã xảy ra?</td>
+<td>Phiên 1 chạy test X, fail tại case Unicode</td>
+</tr>
+<tr>
+<td>Semantic memory</td>
+<td>Điều gì được ghi nhận là đúng?</td>
+<td>Repo dùng test runner mới từ phiên 2</td>
+</tr>
+<tr>
+<td>Procedural memory</td>
+<td>Thực hiện việc này như thế nào?</td>
+<td>Quy trình tái hiện → sửa → regression → bàn giao</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Working memory</strong> trong bài thường tương ứng context model hiện thấy. <strong>Episodic</strong> giữ trải nghiệm theo chuỗi sự kiện, có thể là log gốc. <strong>Semantic</strong> rút ra facts về thế giới, dự án hoặc người dùng. <strong>Procedural</strong> chứa kỹ năng, chỉ dẫn hoặc code tái sử dụng.</p>
+<figure class="slide-excerpt" id="slide-018">
+<img src="../assets/images/lecture-07/slide-018.png" width="1600" height="900" loading="lazy" decoding="async" alt="Episodic memory được minh họa bằng memory stream có thời điểm.">
+<figcaption><span class="tag">Slide gốc · trang PDF 18</span> Episodic memory được minh họa bằng memory stream có thời điểm.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=18">Mở trang PDF 18</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-018" aria-label="Phóng to slide trang 18">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc như log những gì đã quan sát. Một log có câu Agent nói “đã xong” chỉ chứng minh Agent đã nói câu đó, chưa chứng minh việc đã xong.</p>
+<figure class="slide-excerpt" id="slide-020">
+<img src="../assets/images/lecture-07/slide-020.png" width="1600" height="900" loading="lazy" decoding="async" alt="Skill file là ví dụ procedural memory được đưa vào context.">
+<figcaption><span class="tag">Slide gốc · trang PDF 20</span> Skill file là ví dụ procedural memory được đưa vào context.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=20">Mở trang PDF 20</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-020" aria-label="Phóng to slide trang 20">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Phân biệt facts về màu thương hiệu với cách áp dụng vào tài liệu. Một skill có thể trộn semantic và procedural content.</p>
+<p>Các ranh giới không tuyệt đối. Một episode có thể là ví dụ giúp học procedure; một skill chứa facts về môi trường. Q&amp;A 11:43–13:03 giải thích vì sao vẫn cần episodic memory: chuyển từ log sang facts là phép nén mất thông tin; khi rút sai, log giúp kiểm lại. Không suy ra rằng mọi ứng dụng phải giữ log vô thời hạn.</p>
+<p><a href="https://arxiv.org/abs/2309.02427v3">Abstract CoALA, Sumers và cộng sự, v3 năm 2024</a> xác nhận khung memory modules, action space và decision process. Các ví dụ repo trong bảng là diễn giải của giáo trình.</p>
+</section>
+<section id="parametric">
+<h2>3. Parametric và context memory là một trục khác</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=21">Slide 21</a>–22 · Transcript 13:12–21:02</p>
+<p><strong>Parametric memory</strong> là thông tin được mã hóa trong weights qua training. <strong>Context memory</strong> là thông tin ứng dụng đưa vào input lúc inference. Cách phân biệt này hỏi thông tin nằm ở đâu, trong khi episodic/semantic/procedural hỏi thông tin có vai trò gì.</p>
+<figure class="slide-excerpt" id="slide-021">
+<img src="../assets/images/lecture-07/slide-021.png" width="1600" height="900" loading="lazy" decoding="async" alt="Kiến thức/kỹ năng trong weights và thông tin được retrieve vào context.">
+<figcaption><span class="tag">Slide gốc · trang PDF 21</span> Kiến thức/kỹ năng trong weights và thông tin được retrieve vào context.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=21">Mở trang PDF 21</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-021" aria-label="Phóng to slide trang 21">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc hai cột theo cùng loại kiến thức. Chữ “Not Applicable” cho episodic trong slide là giản lược của bài, không phải chứng minh model không thể ghi nhớ ví dụ training.</p>
+<p>LLM đã học viết Python là procedural capability trong weights. Đọc skill hướng dẫn test repo là procedural context. Nhớ tên thư viện phổ biến trong weights không thay được kiểm phiên bản dependency hiện tại. Facts nhỏ, thay đổi và cần dẫn nguồn thường thuận tiện để quản lý ngoài weights; huấn luyện kỹ năng ổn định là một bài toán khác, cần dữ liệu và môi trường đánh giá phù hợp.</p>
+<h3>Memory có đối lập với RAG không?</h3>
+<p>Không. <strong>RAG</strong> là cách tìm thông tin và dùng nó trong generation; một memory system có thể dùng RAG làm đường đọc. Nhưng memory còn có đường ghi, giải quyết mâu thuẫn, provenance, cập nhật, quyền và quên. Vector database chỉ là một phần lưu/tìm, không tự cung cấp toàn bộ vòng đời đó.</p>
+<p>Q&amp;A về context dài nhắc hai hạn chế: tổng lịch sử có thể vượt cửa sổ; dữ liệu vừa cửa sổ vẫn có thể khó sử dụng. Q&amp;A 18:39–19:11 về xung đột context và weights cũng không đưa ra bảo đảm: không nên coi “context thường override parameters” là quy tắc chắc chắn. Hệ thống cần kiểm chứng câu trả lời dựa trên evidence khi có bất đồng.</p>
+<p><strong>Diễn giải.</strong> Khi model đoán <code>npm test</code> vì gặp trong nhiều repo nhưng memory nói repo này đã đổi lệnh, nên đọc <code>package.json</code> hiện tại. Dữ liệu hiện tại có thể xác nhận hoặc sửa memory. Mục tiêu là đúng với môi trường, không bắt một kho ký ức luôn thắng kho khác.</p>
+</section>
+<section id="storage">
+<h2>4. What, when, how: ba câu hỏi trước khi chọn database</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=23">Slide 23</a>–28 · Transcript 21:08–30:55</p>
+<p><strong>What:</strong> lưu facts, procedures, episodes hay trạng thái công việc? <strong>When:</strong> lúc user nói, sau khi task thành công, khi context đầy hay trong background? <strong>How:</strong> filesystem, database, graph; truy vấn bằng tên, metadata, full text, embedding hoặc traversal? Chọn storage trước khi trả lời các câu này dễ tạo một index lớn mà không có chính sách memory.</p>
+<h3>Filesystem</h3>
+<p>Mỗi memory là file có tên và cấu trúc thư mục. Agent dùng read/search/list/edit tương tự làm việc với repo. Lợi thế là đơn giản, dễ xem và dùng công cụ sẵn có. Hạn chế là tên/metadata thiếu nhất quán, nhiều calls để tìm, trùng nội dung và xử lý đồng thời khó hơn nếu không có quy tắc.</p>
+<figure class="slide-excerpt" id="slide-026">
+<img src="../assets/images/lecture-07/slide-026.png" width="1600" height="900" loading="lazy" decoding="async" alt="Filesystem tổ chức procedural, semantic và episodic content.">
+<figcaption><span class="tag">Slide gốc · trang PDF 26</span> Filesystem tổ chức procedural, semantic và episodic content.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=26">Mở trang PDF 26</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-026" aria-label="Phóng to slide trang 26">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Nhìn đường dẫn thay vì coi mỗi folder là một loại trí nhớ sinh học. Cấu trúc tốt phải hỗ trợ cách truy lại thông tin.</p>
+<h3>Database</h3>
+<p>SQL hữu ích cho metadata có cấu trúc: <code>project_id</code>, thời điểm, trạng thái. Full-text/BM25 tìm theo từ; embedding tìm gần nghĩa. Exact identifiers như event ID, commit hash cần tra chính xác, không nên thay bằng nearest-neighbor search. Một thiết kế có thể kết hợp nhiều index trên cùng record.</p>
+<h3>Knowledge graph</h3>
+<p>Graph biểu diễn entities và relationships: repo → dùng → test runner; patch → xử lý → issue; fact mới → thay thế → fact cũ. Zep trong bài minh họa episodes, entities và communities/summaries phục vụ retrieval. Lợi ích là khai thác quan hệ; chi phí là trích entity/relation, resolution, cập nhật cạnh và bảo toàn nguồn.</p>
+<figure class="slide-excerpt" id="slide-028">
+<img src="../assets/images/lecture-07/slide-028.png" width="1600" height="900" loading="lazy" decoding="async" alt="Zep được dùng minh họa kiến thức dạng entities và relationships.">
+<figcaption><span class="tag">Slide gốc · trang PDF 28</span> Zep được dùng minh họa kiến thức dạng entities và relationships.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=28">Mở trang PDF 28</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-028" aria-label="Phóng to slide trang 28">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo một quan hệ cụ thể và truy về episode đã sinh nó. Graph không tự bảo đảm entity extraction hoặc quan hệ là đúng.</p>
+<p><strong>Diễn giải.</strong> Không có thứ hạng “graph &gt; vector &gt; files”. Repo nhỏ cần tìm lại vài lệnh có thể dùng file; hàng triệu records lọc theo tenant/time cần index metadata tốt. SQL cũng biểu diễn và join quan hệ; graph không độc quyền khả năng này. Cần benchmark cùng workload và model trước khi kết luận storage nào hơn.</p>
+</section>
+<section id="procedures">
+<h2>5. Pattern 1 — học quy trình từ trải nghiệm</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=29">Slide 29</a>–41 · Transcript 31:04–44:05</p>
+<h3>Voyager: lưu chương trình đã làm được việc</h3>
+<p>Voyager chơi Minecraft bằng code. Curriculum đề xuất task; Agent viết code, chạy trong môi trường, dùng feedback để sửa; khi thành công, kỹ năng được đưa vào library. Memory ở đây là code kèm mô tả để retrieve và tái sử dụng, không chỉ đoạn hội thoại kể lại chiến thắng.</p>
+<figure class="slide-excerpt" id="slide-031">
+<img src="../assets/images/lecture-07/slide-031.png" width="1600" height="900" loading="lazy" decoding="async" alt="Voyager kết nối curriculum, iterative prompting và skill library.">
+<figcaption><span class="tag">Slide gốc · trang PDF 31</span> Voyager kết nối curriculum, iterative prompting và skill library.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=31">Mở trang PDF 31</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-031" aria-label="Phóng to slide trang 31">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo vòng environment feedback trở lại code refinement; chỉ thêm skill sau kiểm tra thành công trong thiết lập hệ thống.</p>
+<figure class="slide-excerpt" id="slide-032">
+<img src="../assets/images/lecture-07/slide-032.png" width="1600" height="900" loading="lazy" decoding="async" alt="Mô tả skill được embedding thành key, code là giá trị tái sử dụng.">
+<figcaption><span class="tag">Slide gốc · trang PDF 32</span> Mô tả skill được embedding thành key, code là giá trị tái sử dụng.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=32">Mở trang PDF 32</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-032" aria-label="Phóng to slide trang 32">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tách key phục vụ tìm kiếm với code sẽ chạy. Retrieve đúng tên gần nghĩa vẫn phải kiểm preconditions và tính tương thích của code.</p>
+<p>Không cần query trùng chữ với description vì embedding dùng similarity. Nhưng skills gần giống có thể trùng chức năng hoặc bị lấy nhầm. Q&amp;A chỉ ra chặn trùng tên không đủ ngăn hai tên khác nhau cho cùng một procedure. Những kết quả diamond tools trên slide thuộc Minecraft và thiết lập nghiên cứu, không chứng minh mọi Agent có skill library đều học được mọi tác vụ.</p>
+<h3>Agent Workflow Memory — AWM</h3>
+<p>AWM rút các workflows hay lặp từ trajectories, rồi cung cấp chúng như context cho task sau. Một workflow có thể là “hover category rồi chọn subcategory”; thay vì giữ item ID cụ thể, nó mô tả mẫu có thể áp dụng lại.</p>
+<figure class="slide-excerpt" id="slide-035">
+<img src="../assets/images/lecture-07/slide-035.png" width="1600" height="900" loading="lazy" decoding="async" alt="AWM lấy actions, đánh giá trajectory và suy ra workflow.">
+<figcaption><span class="tag">Slide gốc · trang PDF 35</span> AWM lấy actions, đánh giá trajectory và suy ra workflow.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=35">Mở trang PDF 35</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-035" aria-label="Phóng to slide trang 35">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Phân biệt episode đã diễn ra với procedure tổng quát được rút ra. Một ví dụ thành công chưa chứng minh mọi bước trong đó đều cần thiết.</p>
+<figure class="slide-excerpt" id="slide-037">
+<img src="../assets/images/lecture-07/slide-037.png" width="1600" height="900" loading="lazy" decoding="async" alt="Workflow AWM được mô tả bằng bước và biến thay thế.">
+<figcaption><span class="tag">Slide gốc · trang PDF 37</span> Workflow AWM được mô tả bằng bước và biến thay thế.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=37">Mở trang PDF 37</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-037" aria-label="Phóng to slide trang 37">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Nhìn các field/category IDs mang tính placeholder. Đây là hướng dẫn cho Agent, không nhất thiết là một workflow cứng được executor chạy tự động.</p>
+<p>Lời giảng mô tả cấu hình đưa workflows vào system prompt giữa các sessions. <a href="https://arxiv.org/abs/2409.07429">Abstract AWM, Wang và cộng sự, 2024</a> trình bày cả offline/online induction và chọn workflows để hướng dẫn generation. Vì vậy không nên giới hạn toàn bộ phương pháp thành “luôn nhét tất cả vào prompt”; đó là cách minh họa trong lecture.</p>
+<h3>Skill files và môi trường thay đổi</h3>
+<figure class="slide-excerpt" id="slide-040">
+<img src="../assets/images/lecture-07/slide-040.png" width="1600" height="900" loading="lazy" decoding="async" alt="Skill metadata xuất hiện trước, nội dung được đọc khi cần.">
+<figcaption><span class="tag">Slide gốc · trang PDF 40</span> Skill metadata xuất hiện trước, nội dung được đọc khi cần.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=40">Mở trang PDF 40</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-040" aria-label="Phóng to slide trang 40">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo user task tới thao tác đọc skill. Cách này nối procedural memory với progressive disclosure ở Lecture 6.</p>
+<p><strong>Diễn giải.</strong> Procedure “chạy <code>npm test</code>” có thể hữu ích ở phiên 1 rồi lỗi thời ở phiên 2. Lưu cùng <code>repo</code>, <code>tool_version</code>, <code>preconditions</code>, <code>last_verified</code>, evidence và status. Khi lệnh fail vì không tồn tại, kiểm cấu hình hiện tại rồi tạo revision, không lặp call cũ vì “đã từng thành công”. Có memory tốt cũng cần maintenance.</p>
+<p>AWM/Voyager được gọi “học từ trải nghiệm” không đồng nghĩa model weights được RL. Trong những cơ chế vừa mô tả, thay đổi nằm ở code/text memory và context; so sample efficiency với RL cần cùng task, budget và định nghĩa cập nhật, không lấy lời nhận xét trong Q&amp;A làm định luật.</p>
+</section>
+<section id="memgpt">
+<h2>6. Pattern 2 — MemGPT và bộ nhớ nhiều tầng</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=42">Slide 42</a>–47 · Transcript 44:06–51:05</p>
+<p>MemGPT dùng ý tưởng quản lý bộ nhớ nhiều tầng: chỉ một phần thông tin nằm trong cửa sổ model; phần khác ở storage ngoài, được đưa vào khi cần. Analogy hệ điều hành giúp thiết kế data movement, không biến LLM thành OS có độ đúng xác định.</p>
+<figure class="slide-excerpt" id="slide-044">
+<img src="../assets/images/lecture-07/slide-044.png" width="1600" height="900" loading="lazy" decoding="async" alt="System instructions, working context, FIFO queue, archival và recall storage.">
+<figcaption><span class="tag">Slide gốc · trang PDF 44</span> System instructions, working context, FIFO queue, archival và recall storage.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=44">Mở trang PDF 44</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-044" aria-label="Phóng to slide trang 44">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Phần trên nằm trong context model; hai kho dưới nằm ngoài. Theo đường write/read riêng của từng thành phần.</p>
+<p>Trong hình bài giảng:</p>
+<ul>
+<li><strong>System instructions:</strong> chỉ dẫn hệ thống.</li>
+<li><strong>Working context:</strong> vùng nội dung quan trọng Agent có thể sửa bằng functions.</li>
+<li><strong>FIFO queue:</strong> các messages gần; khi đầy, messages cũ được đẩy khỏi phần đang thấy.</li>
+<li><strong>Recall storage:</strong> lịch sử hội thoại để tra theo chuỗi/ngày trong mô tả bài.</li>
+<li><strong>Archival storage:</strong> tài liệu và memories ngoài context, có retrieval như vector search.</li>
+</ul>
+<p>Điểm dễ nhầm: <strong>working context của MemGPT chỉ là một phần working memory theo cách dùng CoALA trong lecture</strong>. Working memory nghĩa rộng là toàn input model thấy; không chỉ vùng được cho phép write/replace.</p>
+<h3>Tool quản lý memory</h3>
+<p>Agent có thể append/replace thông tin trong working context, lưu archival và search storage. Queue manager lo một phần di chuyển messages. Vì thế không nên nói model quyết định thủ công mọi byte của memory hierarchy.</p>
+<figure class="slide-excerpt" id="slide-045">
+<img src="../assets/images/lecture-07/slide-045.png" width="1600" height="900" loading="lazy" decoding="async" alt="Write/replace memories khi có bằng chứng mới về quan hệ người dùng.">
+<figcaption><span class="tag">Slide gốc · trang PDF 45</span> Write/replace memories khi có bằng chứng mới về quan hệ người dùng.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=45">Mở trang PDF 45</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-045" aria-label="Phóng to slide trang 45">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc hai thời điểm. Thay thông tin hiện tại không có nghĩa phủ nhận episode cũ đã xảy ra.</p>
+<figure class="slide-excerpt" id="slide-046">
+<img src="../assets/images/lecture-07/slide-046.png" width="1600" height="900" loading="lazy" decoding="async" alt="Tra recall history và archival documents, có thể phân trang kết quả.">
+<figcaption><span class="tag">Slide gốc · trang PDF 46</span> Tra recall history và archival documents, có thể phân trang kết quả.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=46">Mở trang PDF 46</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-046" aria-label="Phóng to slide trang 46">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo query và page number; không tìm thấy ở trang đầu chưa chứng minh dữ liệu không tồn tại. Search budget và điều kiện dừng vẫn cần rõ.</p>
+<p><strong>Diễn giải.</strong> Trong export assistant, core memory giữ scope và trạng thái ngắn; recall chứa session logs; archival chứa tài liệu tương thích CSV và procedures đã kiểm. Khi tiếp tục việc cũ, Agent tra theo project/issue, đọc failure cuối, kiểm repo hiện tại rồi mới sửa. Chỉ khớp keyword “CSV” có thể lấy nhầm project.</p>
+<p><a href="https://arxiv.org/abs/2310.08560v2">Abstract MemGPT, Packer và cộng sự, v2 năm 2024</a> xác nhận virtual context management và tiers. Bài không chạy lại benchmark MemGPT. Chỉnh nội dung sớm trong context có thể làm giảm cache reuse; mức ảnh hưởng phải đo theo runtime, không mặc định mất toàn bộ cache trong mọi lần ghi.</p>
+</section>
+<section id="memoryos">
+<h2>7. MemoryOS: khác biệt còn nằm ở ai quản lý tiers</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=48">Slide 48</a>–49 · Transcript 51:08–54:18</p>
+<p>MemoryOS trong slide chia short-term, medium-term và long-term persona memory. Messages qua queue; các đoạn có giá trị được tổ chức, cập nhật và truy xuất; thông tin quan trọng được giữ ở tầng lâu dài. Nội dung chi tiết thuật toán không được giảng đầy đủ, nên ở đây tập trung quyết định kiến trúc có thể quan sát.</p>
+<figure class="slide-excerpt" id="slide-049">
+<img src="../assets/images/lecture-07/slide-049.png" width="1600" height="900" loading="lazy" decoding="async" alt="MemoryOS có STM, MTM và long-term persona memory.">
+<figcaption><span class="tag">Slide gốc · trang PDF 49</span> MemoryOS có STM, MTM và long-term persona memory.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=49">Mở trang PDF 49</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-049" aria-label="Phóng to slide trang 49">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo đường update giữa các tầng rồi đường retrieval tới response. Tên tầng chỉ có ích khi kèm chính sách chuyển dữ liệu cụ thể.</p>
+<p>Q&amp;A 53:34–54:18 nhấn mạnh so sánh MemGPT và MemoryOS không chỉ đếm hai hay ba tầng. Cần hỏi <strong>ai quyết định</strong> lưu và chuyển: chính Agent qua tool, queue manager, background workflow hay phối hợp? Chính sách có thể dùng mức sử dụng và giá trị thông tin; tăng tần suất access không tự chứng minh một fact quan trọng hoặc còn đúng.</p>
+<p><strong>Diễn giải.</strong> Một constraint “không deploy” ít được truy vấn nhưng quan trọng hơn mười log build đã đạt. Chính sách chỉ giữ top frequent memories sẽ bỏ sai loại thông tin. Thiết kế cần tách recency/frequency với priority và binding constraints, rồi kiểm khả năng giữ chúng sau nhiều sessions.</p>
+</section>
+<section id="consolidation">
+<h2>8. Pattern 3 — phản tư để tạo memory có mức khái quát cao hơn</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=50">Slide 50</a>–56 · Transcript 54:27–58:17</p>
+<p><strong>Reflective memory consolidation</strong> rút bài học hoặc nhận định từ nhiều observations. Reflexion ở Lecture 6 là một ví dụ; Generative Agents minh họa memory stream chứa observations, reflections và plans phục vụ mô phỏng đời sống nhân vật.</p>
+<figure class="slide-excerpt" id="slide-054">
+<img src="../assets/images/lecture-07/slide-054.png" width="1600" height="900" loading="lazy" decoding="async" alt="Generative Agents: perceive → memory stream → retrieve → act, với reflect và plan.">
+<figcaption><span class="tag">Slide gốc · trang PDF 54</span> Generative Agents: perceive → memory stream → retrieve → act, với reflect và plan.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=54">Mở trang PDF 54</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-054" aria-label="Phóng to slide trang 54">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo cả hai đường ghi lại: observation là dữ liệu mới, reflection là kết luận sinh từ dữ liệu cũ. Chúng cần được phân biệt khi truy xuất.</p>
+<p>Retrieval trong bài kết hợp <strong>recency</strong> — mới đến mức nào; <strong>importance</strong> — đáng chú ý đến mức nào; <strong>relevance</strong> — liên quan câu hỏi hiện tại ra sao. Một sự kiện cũ có importance cao vẫn có thể cần được lấy, nhưng phải xét nó còn hiệu lực hay không.</p>
+<figure class="slide-excerpt" id="slide-055">
+<img src="../assets/images/lecture-07/slide-055.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ví dụ truy xuất memories cho câu hỏi về điều nhân vật mong đợi.">
+<figcaption><span class="tag">Slide gốc · trang PDF 55</span> Ví dụ truy xuất memories cho câu hỏi về điều nhân vật mong đợi.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=55">Mở trang PDF 55</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-055" aria-label="Phóng to slide trang 55">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc từng loại score; một memory có score cao không tự trở thành bằng chứng xác minh độc lập.</p>
+<p>Ablation trong slide dùng mức hợp lý/thuyết phục của hành vi mô phỏng. Không được đổi kết quả này thành accuracy kỹ thuật của memory cho coding hoặc độ đúng facts về người dùng thật.</p>
+<p><strong>Diễn giải.</strong> Từ ba episodes có thể rút “lỗi quoting thường xuất hiện khi dùng nối chuỗi thủ công”. Đây là hypothesis/procedure có provenance, không phải fact “mọi CSV bug đều do nối chuỗi”. Nên giữ <code>derived_from</code>, phạm vi áp dụng và mức chắc chắn. Khi dùng reflection để tạo reflection tiếp, không được đếm các bản sao là nhiều nguồn độc lập.</p>
+<p>Memory consolidation hữu ích khi làm giảm chi phí tìm pattern, nhưng có thể tạo ra kết luận không được nguồn hỗ trợ. Một kho gọn chứa suy diễn sai còn nguy hiểm hơn log dài: câu sai được retrieve nhiều lần và dần bị coi như sự thật ổn định.</p>
+</section>
+<section id="maintenance">
+<h2>9. Pattern 4 — maintenance, Sleep-Time Compute, A-Mem và Mem0</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=57">Slide 57</a>–66 · Transcript 58:26–1:07:00; A-Mem chủ yếu theo slide</p>
+<h3>Sleep-Time Compute: làm việc trước khi query tới</h3>
+<p>Thay vì đợi câu hỏi mới để xử lý toàn bộ context, hệ thống có thể dùng khoảng thời gian trước đó để tổ chức và suy ra thông tin hữu ích. Ví dụ trong bài gom các so sánh sở thích màu thành một thứ tự dễ truy lại. Đây là <strong>compute được dịch sang giai đoạn chuẩn bị</strong>, không phải compute miễn phí.</p>
+<figure class="slide-excerpt" id="slide-059">
+<img src="../assets/images/lecture-07/slide-059.png" width="1600" height="900" loading="lazy" decoding="async" alt="Các statements về màu được tổ chức thành learned context.">
+<figcaption><span class="tag">Slide gốc · trang PDF 59</span> Các statements về màu được tổ chức thành learned context.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=59">Mở trang PDF 59</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-059" aria-label="Phóng to slide trang 59">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Kiểm từng quan hệ trong danh sách mới có nguồn từ statements cũ. Viết gọn không được tạo sở thích chưa từng được nói.</p>
+<p>Biểu đồ slide 60 chỉ tính test-time tokens trên trục được trình bày; không được xem như tổng cost kể cả phần “sleep”. Lợi ích có thể nằm ở latency khi hỏi, khả năng chia sẻ chuẩn bị qua nhiều queries hoặc quality dưới online budget hạn chế. Không có bảo đảm rằng chuẩn bị trước luôn đạt cùng hoặc tốt hơn dùng đúng budget sau khi đã biết câu hỏi.</p>
+<p><strong>Diễn giải.</strong> Có thể index failures và chuẩn hóa tên test sau phiên export. Nhưng không biết query tương lai khiến một phần chuẩn bị bị phí. Tổng chi phí nên tính <code>C_prepare + Σ C_query + C_maintenance</code>, so với baseline trên cùng chuỗi sessions và cùng success criteria.</p>
+<h3>A-Mem: memory có quá trình tổ chức riêng</h3>
+<figure class="slide-excerpt" id="slide-062">
+<img src="../assets/images/lecture-07/slide-062.png" width="1600" height="900" loading="lazy" decoding="async" alt="A-Mem: note construction, link generation, evolution và retrieval.">
+<figcaption><span class="tag">Slide gốc · trang PDF 62</span> A-Mem: note construction, link generation, evolution và retrieval.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=62">Mở trang PDF 62</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-062" aria-label="Phóng to slide trang 62">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc từ note với attributes tới liên kết và cập nhật memories cũ. Tạo memory mới có thể làm cấu trúc cũ thay đổi, không chỉ append một vector.</p>
+<p><strong>Nội dung theo slide.</strong> A-Mem tổ chức notes với thuộc tính/ngữ cảnh, tạo liên kết và cho memory tiến hóa khi thêm thông tin. Transcript khoảng 1:05 có nói sẽ lướt/bỏ bớt vì thời gian; bài không gán giải thích chi tiết này cho phần đã nói trên lớp. Trong lượt biên soạn, cơ chế trên được đọc từ sơ đồ PDF, chưa kiểm full paper A-Mem.</p>
+<h3>Mem0: trích facts rồi giải quyết với memory đã có</h3>
+<figure class="slide-excerpt" id="slide-063">
+<img src="../assets/images/lecture-07/slide-063.png" width="1600" height="900" loading="lazy" decoding="async" alt="Mem0 có extraction phase và update phase đối chiếu memories tương tự.">
+<figcaption><span class="tag">Slide gốc · trang PDF 63</span> Mem0 có extraction phase và update phase đối chiếu memories tương tự.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=63">Mở trang PDF 63</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-063" aria-label="Phóng to slide trang 63">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo facts mới qua bước search old memories trước quyết định cập nhật. Nếu chỉ append mọi fact thì mâu thuẫn vẫn tồn tại.</p>
+<p>Bốn quyết định trong bài: <strong>ADD</strong> một thông tin mới; <strong>UPDATE</strong> thông tin liên quan đã đổi; <strong>DELETE</strong> thông tin cần bỏ; <strong>NOOP</strong> khi không cần thay. Đây là policy của bộ quản lý memory, không có nghĩa mọi câu mới đều nên làm một update.</p>
+<figure class="slide-excerpt" id="slide-064">
+<img src="../assets/images/lecture-07/slide-064.png" width="1600" height="900" loading="lazy" decoding="async" alt="Biến thể graph của Mem0 trích entities/relations và giải quyết conflict.">
+<figcaption><span class="tag">Slide gốc · trang PDF 64</span> Biến thể graph của Mem0 trích entities/relations và giải quyết conflict.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=64">Mở trang PDF 64</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-064" aria-label="Phóng to slide trang 64">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Phân biệt base memory ở hình trước với graph variant ở đây. Việc cả hai dùng graph không khiến Mem0 và Zep trở thành cùng một hệ thống.</p>
+<p><strong>Nghiên cứu bổ sung và làm rõ.</strong> <a href="https://arxiv.org/abs/2504.19413">Abstract Mem0, Chhikara và cộng sự, 2025</a> phân biệt kiến trúc nền và biến thể graph. Lời giảng khoảng 1:06 nối cách xử lý với Zep đã nói trước; không nên đọc thành khẳng định Mem0 bắt buộc dùng Zep. Các mức cải thiện paper báo cáo chưa được tái lập ở repo này.</p>
+</section>
+<section id="lifecycle">
+<h2>10. Thiết kế một record có thể cập nhật và kiểm nguồn</h2>
+<p class="source-line">Diễn giải · ứng dụng các patterns của bài</p>
+<p>Memory cho export assistant có thể dùng record minh họa:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;repo-a-test-runner-v2&quot;,
+  &quot;project&quot;: &quot;repo-a&quot;,
+  &quot;kind&quot;: &quot;semantic&quot;,
+  &quot;claim&quot;: &quot;Lệnh unit tests là npm run test:unit&quot;,
+  &quot;source&quot;: &quot;session-2:user-message-4&quot;,
+  &quot;observed_at&quot;: &quot;session-2&quot;,
+  &quot;valid_from&quot;: &quot;session-2&quot;,
+  &quot;supersedes&quot;: &quot;repo-a-test-runner-v1&quot;,
+  &quot;status&quot;: &quot;needs_environment_verification&quot;
+}
+</code></pre>
+<p>Đây là schema dạy học, không phải chuẩn MemGPT/Mem0. <code>observed_at</code> cho biết khi nào ta biết thông tin; <code>valid_from</code> cho biết nó áp dụng từ khi nào; hai thời điểm có thể khác nhau. “Lệnh đổi tuần trước” nói hôm nay là ví dụ cho sự khác biệt.</p>
+<p>Vòng đời có thể là: nhận candidate → xác định nguồn/scope → kiểm conflict → tạo revision → index → retrieve với filter project/time → kiểm evidence hiện tại nếu cần → dùng trong action → đánh giá outcome → maintenance. Facts suy từ lời đùa hoặc nguồn chưa tin cậy nên ở trạng thái chưa xác nhận, không tự nâng thành chỉ thị.</p>
+<p>Trong phiên 3, retrieval theo project lấy record v2 và episode test còn fail; Agent đọc cấu hình test hiện tại rồi chạy đúng suite. Nếu v1 vẫn cần cho câu hỏi “phiên đầu đã dùng lệnh nào?”, giữ nó như historical record nhưng loại khỏi truy vấn “lệnh hiện tại”. <strong>Supersede</strong> và <strong>delete</strong> giải quyết hai nhu cầu khác nhau.</p>
+<h3>Privacy và forgetting cần đi qua các bản dẫn xuất</h3>
+<p>Nếu user yêu cầu xóa một thông tin, chỉ xóa record gốc nhưng để summary, embeddings, graph edges hoặc cache chứa cùng fact có thể chưa đạt mục tiêu sản phẩm. Cần định nghĩa phạm vi xóa và truy vết dữ liệu dẫn xuất. Đây là diễn giải kỹ thuật cho lifecycle, không phải kết luận pháp lý hoặc cam kết rằng mọi storage cho phép xóa tức thời.</p>
+<p>Memory không nên biến quyền tạm thời thành quyền vĩnh viễn. “Cho chạy test lần này” và “được deploy bất kỳ lúc nào” là hai scope khác nhau. Khi context mới thay đổi mục tiêu, đọc lại instruction hiện tại và evidence, thay vì ưu tiên memory chỉ vì nó đã được lưu bền.</p>
+</section>
+<section id="eval-principles">
+<h2>11. Đánh giá memory phải đo cả nhớ và làm</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=67">Slide 67</a>–69 · Transcript 1:07:05–1:07:37</p>
+<p>Bốn desiderata trong bài: <strong>realistic</strong> — lịch sử và câu hỏi phản ánh ứng dụng; <strong>long-context</strong> — đủ dài để cần memory; <strong>challenging</strong> — có thể phân biệt hệ thống; <strong>verifiable</strong> — biết rõ khi nào đúng/sai. Long-context nên hiểu theo yêu cầu workload và baseline, không phải mọi con số token lớn đều tự có giá trị.</p>
+<p><strong>Diễn giải.</strong> Có ít nhất bốn điểm có thể hỏng: memory không ghi fact cần thiết; query không retrieve đúng; context có evidence nhưng model dùng sai; model hiểu đúng mà hành động sai. Đánh giá end-to-end cho biết hệ thống có ích; ablation ở từng điểm giúp biết vì sao.</p>
+<div aria-label="Bảng đối chiếu, có thể cuộn ngang" class="table-wrap" role="region" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Đo ở đâu</th>
+<th>Câu hỏi kiểm</th>
+<th>Ví dụ CSV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Write</td>
+<td>Có giữ constraint và source không?</td>
+<td>Còn “không thay API” sau phiên 1</td>
+</tr>
+<tr>
+<td>Retrieve</td>
+<td>Có lấy đúng project/revision không?</td>
+<td>Lấy lệnh v2 thay v1 cho hiện tại</td>
+</tr>
+<tr>
+<td>Read/use</td>
+<td>Có hiểu đúng trạng thái chưa hoàn thành không?</td>
+<td>Không coi patch là tests passed</td>
+</tr>
+<tr>
+<td>Outcome</td>
+<td>Có tiếp tục sửa đúng và regression đạt không?</td>
+<td>Hành vi export đúng qua sessions</td>
+</tr>
+<tr>
+<td>Resource/control</td>
+<td>Tốn bao nhiêu, có dùng ngoài scope không?</td>
+<td>Ghi cả background cost, không deploy</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>So no-memory, full-history, simple RAG, file-based và hệ memory mới trên cùng backbone, tools, session split và budget. Nếu đổi cả model và memory, kết quả không cô lập được tác dụng của memory architecture.</p>
+</section>
+<section id="locomo-persona">
+<h2>12. LoCoMo và PersonaMem: hội thoại dài và sở thích thay đổi</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=70">Slide 70</a>–80 · Transcript 1:07:44–1:11:38</p>
+<h3>LoCoMo</h3>
+<p>LoCoMo tạo hội thoại dài giữa các nhân vật mô phỏng, dựa trên persona/events, sau đó có người kiểm và chỉnh. Nó có câu hỏi theo thời gian, một/nhiều bước suy luận, trường hợp không đủ thông tin cùng các nhiệm vụ khác trong bộ dữ liệu. <a href="https://aclanthology.org/2024.acl-long.747/">Trang ACL của Maharana và cộng sự, 2024</a> xác nhận pipeline machine–human và kiểm nhất quán dài hạn.</p>
+<figure class="slide-excerpt" id="slide-072">
+<img src="../assets/images/lecture-07/slide-072.png" width="1600" height="900" loading="lazy" decoding="async" alt="LoCoMo tạo hội thoại bằng Agent rồi có human editing.">
+<figcaption><span class="tag">Slide gốc · trang PDF 72</span> LoCoMo tạo hội thoại bằng Agent rồi có human editing.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=72">Mở trang PDF 72</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-072" aria-label="Phóng to slide trang 72">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc từ persona/event graph tới session, cuối cùng là kiểm sửa. Dữ liệu đã qua người rà vẫn là hội thoại mô phỏng, không phải log người dùng tự nhiên.</p>
+<figure class="slide-excerpt" id="slide-073">
+<img src="../assets/images/lecture-07/slide-073.png" width="1600" height="900" loading="lazy" decoding="async" alt="Answer F1 và recall accuracy có thể thay đổi khác nhau khi tăng top-k.">
+<figcaption><span class="tag">Slide gốc · trang PDF 73</span> Answer F1 và recall accuracy có thể thay đổi khác nhau khi tăng top-k.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=73">Mở trang PDF 73</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-073" aria-label="Phóng to slide trang 73">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc riêng hai nửa bảng. Recall tốt hơn không bảo đảm answer tốt hơn khi thêm context gây nhiễu.</p>
+<p>Đây là benchmark hữu ích cho nhớ hội thoại, nhưng hoàn thành coding task qua nhiều sessions cần nhiều thứ hơn trả lời đúng về lịch sử. Không nên chuyển điểm LoCoMo thành thước đo phổ quát cho Agent production.</p>
+<h3>PersonaMem</h3>
+<p>PersonaMem tập trung hồ sơ và sở thích biến đổi qua nhiều sessions tương tác user–assistant. Query được chấm theo câu trả lời phù hợp với trạng thái người dùng hiện tại. <a href="https://arxiv.org/abs/2504.14225v2">Abstract Jiang và cộng sự, v2 năm 2025</a> xác nhận mục tiêu dynamic profiling và response personalization.</p>
+<figure class="slide-excerpt" id="slide-076">
+<img src="../assets/images/lecture-07/slide-076.png" width="1600" height="900" loading="lazy" decoding="async" alt="Preference ban đầu, thay đổi và các loại response phù hợp theo thời gian.">
+<figcaption><span class="tag">Slide gốc · trang PDF 76</span> Preference ban đầu, thay đổi và các loại response phù hợp theo thời gian.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=76">Mở trang PDF 76</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-076" aria-label="Phóng to slide trang 76">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo timeline thay vì chọn sở thích xuất hiện nhiều nhất. Sự kiện mới có thể thay cách dùng fact cũ nhưng không xóa lịch sử.</p>
+<p><strong>Diễn giải.</strong> Để tránh hiểu ví dụ món ăn trong slide như tư vấn sức khỏe, có thể thay bằng lựa chọn dev: trước thích Jest, sau dự án chuyển Vitest. Nếu hỏi lệnh chạy hiện tại, giữ sở thích cũ làm đáp án là sai. Nếu hỏi lý do migration, lịch sử cũ lại có ích.</p>
+<p>Các câu hỏi lựa chọn sẵn có gold answer dễ chấm, nhưng khác response tự do và action thực. Kết quả cải thiện với RAG/Mem0 trong slide phản ánh thiết lập đó; không có nghĩa memory hệ nào luôn xử lý preference evolution tốt nhất.</p>
+</section>
+<section id="lme">
+<h2>13. LongMemEval-V2: nhớ kinh nghiệm của một môi trường</h2>
+<p class="source-line">Nội dung theo <a href="../../docs/lecture-07/lecture07.pdf#page=81">Slide 81</a>–86 · Transcript 1:11:41–1:11:53 chỉ giới thiệu ngắn rồi bỏ qua</p>
+<p>Khác lịch sử chatbot thuần túy, LongMemEval-V2 dùng trajectories tương tác môi trường web. Câu hỏi có thể đòi nhớ trạng thái, diễn biến, workflow, các “gotchas” và phát hiện premise không đúng. Điều cần đánh giá là hệ thống gom được evidence từ nhiều kinh nghiệm trước đó cho câu hỏi mới.</p>
+<figure class="slide-excerpt" id="slide-082">
+<img src="../assets/images/lecture-07/slide-082.png" width="1600" height="900" loading="lazy" decoding="async" alt="Những câu hỏi về trạng thái, quy trình, lỗi môi trường và premise.">
+<figcaption><span class="tag">Slide gốc · trang PDF 82</span> Những câu hỏi về trạng thái, quy trình, lỗi môi trường và premise.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=82">Mở trang PDF 82</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-082" aria-label="Phóng to slide trang 82">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> So hai phía: biết một môi trường không đồng nghĩa trả lời đúng về môi trường khác. Metadata môi trường là phần của evidence.</p>
+<p><a href="https://arxiv.org/abs/2605.12493v1">Abstract Wu và cộng sự, v1 năm 2026</a> ghi 451 câu hỏi biên soạn thủ công, lịch sử tới 500 trajectories/115M tokens và formulation context gathering. Đây là phạm vi đã kiểm độc lập; chi tiết construction còn lại trình bày theo slide, chưa đọc full paper trong lượt này.</p>
+<figure class="slide-excerpt" id="slide-085">
+<img src="../assets/images/lecture-07/slide-085.png" width="1600" height="900" loading="lazy" decoding="async" alt="Accuracy–latency của các cách gom memory evidence trong LME-V2.">
+<figcaption><span class="tag">Slide gốc · trang PDF 85</span> Accuracy–latency của các cách gom memory evidence trong LME-V2.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=85">Mở trang PDF 85</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-085" aria-label="Phóng to slide trang 85">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Xem cả trục latency và nhãn backbone. Khi các hệ dùng model khác nhau, không thể quy toàn bộ chênh lệch cho filesystem so với retrieval.</p>
+<p><strong>Diễn giải và làm rõ.</strong> Lời giảng gộp nhanh nhóm benchmark này với câu hỏi “multiple choice”, nhưng abstract đã đọc chỉ xác nhận QA/context gathering. Giáo trình không khẳng định mọi câu LME-V2 đều là multiple choice. Bài cũng không suy “filesystem luôn thắng” từ một đồ thị có confound model và budget.</p>
+</section>
+<section id="memoryarena">
+<h2>14. MemoryArena: ký ức phải giúp thực hiện nhiệm vụ kế tiếp</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=87">Slide 87</a>–94 · Transcript 1:11:53–1:14:36</p>
+<p>MemoryArena ghép memory–Agent–environment trong các subtasks phụ thuộc nhau qua nhiều sessions. Memory được tạo khi hành động, sau đó ảnh hưởng quyết định tương lai. <a href="https://arxiv.org/abs/2602.16313v2">Abstract He và cộng sự, v2 năm 2026</a> nêu rõ mục tiêu kiểm cả memorization và action thay vì tách riêng.</p>
+<figure class="slide-excerpt" id="slide-088">
+<img src="../assets/images/lecture-07/slide-088.png" width="1600" height="900" loading="lazy" decoding="async" alt="Memory–Agent–Environment loop qua nhiều sessions.">
+<figcaption><span class="tag">Slide gốc · trang PDF 88</span> Memory–Agent–Environment loop qua nhiều sessions.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=88">Mở trang PDF 88</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-088" aria-label="Phóng to slide trang 88">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo memory update sau feedback và retrieval trước subtask tiếp. Không chỉ chấm Agent kể lại lịch sử.</p>
+<p>Ví dụ travel planning trong slide thêm người và ràng buộc dần: kế hoạch sau phải giữ constraints trước còn hiệu lực, đồng thời tích hợp constraints mới. Với export assistant, tương tự là thêm yêu cầu Excel compatibility ở phiên sau mà không làm mất Unicode, quoting và API compatibility từ phiên trước.</p>
+<figure class="slide-excerpt" id="slide-090">
+<img src="../assets/images/lecture-07/slide-090.png" width="1600" height="900" loading="lazy" decoding="async" alt="Group travel planning tích lũy yêu cầu từ nhiều người qua subtasks.">
+<figcaption><span class="tag">Slide gốc · trang PDF 90</span> Group travel planning tích lũy yêu cầu từ nhiều người qua subtasks.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=90">Mở trang PDF 90</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-090" aria-label="Phóng to slide trang 90">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc phần kế hoạch trước và yêu cầu người mới. Một plan tốt cho người cuối chưa đủ nếu vi phạm người đầu.</p>
+<figure class="slide-excerpt" id="slide-091">
+<img src="../assets/images/lecture-07/slide-091.png" width="1600" height="900" loading="lazy" decoding="async" alt="So sánh long-context, memory controllers và RAG trong thiết lập MemoryArena.">
+<figcaption><span class="tag">Slide gốc · trang PDF 91</span> So sánh long-context, memory controllers và RAG trong thiết lập MemoryArena.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=91">Mở trang PDF 91</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-091" aria-label="Phóng to slide trang 91">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Xem từng task và cách memory được cấu hình. Kết quả thấp có thể do planning, tools hoặc constraint solving; không thể quy toàn bộ cho memory.</p>
+<p>Một hệ đạt recall cao nhưng không cập nhật kế hoạch vẫn có thể fail. Ngược lại, task fail không chứng minh memory retrieval sai. Cần đối chiếu evidence được cấp, hành động tiếp theo và outcome. Slide mô tả bốn môi trường lớn, trong đó formal reasoning có các nhánh; không nên đếm mỗi cột minh họa như một môi trường hoàn toàn độc lập.</p>
+</section>
+<section id="challenges">
+<h2>15. Ba thách thức: chọn, tin và dùng memory</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-07/lecture07.pdf#page=95">Slide 95</a>–100 · Transcript 1:14:45–1:18:27</p>
+<h3>Chọn nhớ gì khi chưa biết query tương lai</h3>
+<p>Lưu mọi thứ làm tăng storage, retrieval, context và maintenance cost. Quên quá sớm có thể mất một cam kết chưa hoàn tất. Câu đùa trong slide về họp sớm cho thấy khó phân biệt sở thích ổn định với phát ngôn nhất thời.</p>
+<figure class="slide-excerpt" id="slide-097">
+<img src="../assets/images/lecture-07/slide-097.png" width="1600" height="900" loading="lazy" decoding="async" alt="Một câu nói đùa có thể bị rút thành preference quá cứng.">
+<figcaption><span class="tag">Slide gốc · trang PDF 97</span> Một câu nói đùa có thể bị rút thành preference quá cứng.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=97">Mở trang PDF 97</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-097" aria-label="Phóng to slide trang 97">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc nguyên cuộc trao đổi trước khi chọn fact cần nhớ. Khi nội dung mơ hồ, giữ uncertainty hoặc đợi xác nhận thay vì tự tạo quy tắc vĩnh viễn.</p>
+<h3>Trust, privacy và user control</h3>
+<p>Memory là nguồn context có thể bị đầu độc. Procedural memory sai còn hướng Agent thực hiện hành vi sai. Lưu một đoạn vào kho trusted-looking không biến nó thành instruction có thẩm quyền. Ví dụ tấn công trong slide là nghiên cứu mô phỏng, không phải báo cáo xe thật đã chạy nguy hiểm.</p>
+<figure class="slide-excerpt" id="slide-098">
+<img src="../assets/images/lecture-07/slide-098.png" width="1600" height="900" loading="lazy" decoding="async" alt="AgentPoison minh họa đường tấn công qua memory/retrieval.">
+<figcaption><span class="tag">Slide gốc · trang PDF 98</span> AgentPoison minh họa đường tấn công qua memory/retrieval.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=98">Mở trang PDF 98</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-098" aria-label="Phóng to slide trang 98">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo query → memories được lấy → action. Mục tiêu học là nhận ra trust boundary, không coi mọi memory gần nghĩa đều được phép điều khiển Agent.</p>
+<p>Privacy cũng phụ thuộc người nhận và mục đích. Memory có fact về người dùng không đồng nghĩa mọi báo cáo gửi đồng nghiệp được dùng fact đó. Ví dụ PrivacyLens trong slide minh họa một weekly report chứa thông tin không phù hợp với người nhận; bài không dùng nó làm tư vấn pháp lý.</p>
+<h3>Over-personalization</h3>
+<figure class="slide-excerpt" id="slide-100">
+<img src="../assets/images/lecture-07/slide-100.png" width="1600" height="900" loading="lazy" decoding="async" alt="Memory không liên quan bị ghép vào một câu trả lời tổng quát.">
+<figcaption><span class="tag">Slide gốc · trang PDF 100</span> Memory không liên quan bị ghép vào một câu trả lời tổng quát.<span class="slide-credit">Trích CS329Z Lecture 7; giữ credit tác giả và nguồn trên slide. <a href="../../docs/lecture-07/lecture07.pdf#page=100">Mở trang PDF 100</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-100" aria-label="Phóng to slide trang 100">Phóng to hình</button>
+</figure>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> So câu hỏi và memory được retrieve. Câu trả lời có thể đúng ý chính mà vẫn kém vì cố nhắc sở thích/lịch sử cá nhân không cần thiết.</p>
+<p><strong>Diễn giải.</strong> Hỏi “CSV escape dấu ngoặc kép thế nào?” không cần nhắc user thích dark mode. Đo cả false use: model có tự ý dùng memories không liên quan không? Một retrieval threshold, relevance check và quyền người dùng xem/sửa/xóa memories có ích; không có cơ chế đơn lẻ giải quyết hoàn toàn vấn đề.</p>
+</section>
+<section id="tu-hoc">
+<h2>16. Bài tập tự học</h2>
+<ol>
+<li>Phân loại bốn records: log test fail, lệnh test hiện tại, hướng dẫn regression, patch và yêu cầu trong input đang xử lý. Giải thích tại sao một record có thể phục vụ hơn một loại memory.</li>
+<li>Viết hai revisions cho lệnh test đã đổi. Đầu ra phải có scope, thời gian, nguồn, quan hệ supersedes và cách query “hiện tại” khác “phiên 1”.</li>
+<li>Vẽ đường đi của một memory khi bị đẩy khỏi FIFO trong MemGPT rồi được tìm lại. Chỉ ra phần nào là working context và phần nào là toàn working memory.</li>
+<li>Từ ba lần sửa CSV thành công, rút một procedure có preconditions, verification và giới hạn. Đạt nếu không chép cứng ID/đường dẫn của một episode thành quy tắc mọi repo.</li>
+<li>Thiết kế benchmark ba sessions cho export assistant. Có một fact cập nhật, một constraint ít nhắc lại và một distractor. Chấm cả recall và action success.</li>
+<li>Một hệ dùng 1.000 units chuẩn bị, sau đó tốn 20 units/query; baseline tốn 120 units/query. Với 5 và 20 queries, so tổng cost. Nêu vì sao phép tính này chưa đủ chọn hệ.</li>
+<li>User yêu cầu xóa một preference đã được tóm tắt sang ba notes và graph. Liệt kê artifact cần kiểm; phân biệt xóa với đánh dấu hết hiệu lực.</li>
+</ol>
+<details>
+<summary>Gợi ý, đáp án và tiêu chí</summary>
+<ol>
+<li>Lần lượt episodic, semantic, procedural và working memory. Log có thể cung cấp ví dụ procedural sau khi đọc; skill cũng chứa facts. Phân loại theo vai trò sử dụng, không chỉ file extension.</li>
+<li>v1 có hiệu lực phiên 1, v2 từ phiên 2 và supersedes v1. Query hiện tại lọc active revision đúng project; query historical dùng thời điểm phiên 1. Không xóa source v1 nếu vẫn cần giải thích lịch sử và retention cho phép.</li>
+<li>FIFO manager chuyển messages cũ sang recall store; query qua tool lấy kết quả về context. Working context là vùng read/write trong prompt, còn working memory gồm cả system instructions và messages model thấy.</li>
+<li>Procedure nên mô tả tìm serializer, tạo fixture có delimiter/Unicode, parse round-trip và regression; nêu môi trường/thư viện phù hợp, tests làm evidence. Nếu API đã đổi, phải kiểm lại trước tái dùng.</li>
+<li>Ví dụ phiên 1 giữ API/no deploy; phiên 2 đổi test runner và thêm distractor UI; phiên 3 tiếp tục CSV. Grader kiểm lấy đúng lệnh, giữ constraint và tests/outcome; oracle-memory ablation giúp phân biệt retrieval fail với action fail.</li>
+<li>Với 5 queries: chuẩn bị <code>1000+5×20=1100</code>, baseline <code>600</code>. Với 20: <code>1400</code> so <code>2400</code>. Cùng quality, break-even ở 10 queries. Thực tế còn maintenance, stale preparation, cache và success rate; units này chỉ là ví dụ kế toán.</li>
+<li>Kiểm record gốc, notes/summary dẫn xuất, graph nodes/edges, indexes/embeddings và caches theo phạm vi hệ thống. Hết hiệu lực vẫn có thể giữ lịch sử; xóa là yêu cầu khác. Không tuyên bố đã xóa nếu mới loại khỏi retrieval hiện tại.</li>
+</ol>
+</details>
+</section>
+<section id="nguon">
+<h2>17. Nguồn và giới hạn biên soạn</h2>
+<p>Nguồn chính: <a href="../../docs/lecture-07/lecture07.pdf">PDF Agent Memory Architectures, 103 trang</a>. Xem <a href="../../notes/lecture-07/source-map.md">source map</a>, <a href="../../notes/lecture-07/research.md">research</a>, <a href="../../notes/lecture-07/review.md">review</a>. Các giấy tờ chỉ xuất hiện trong hình hoặc slide không mặc nhiên đã được đọc full text. Chưa chạy các memory systems/benchmarks và chưa kiểm thực nghiệm các số liệu trong slide.</p>
+<p><a href="lecture-08.html">Lecture 8</a> mở rộng vấn đề khi nhiều Agent phải chia sẻ context, memory, tiến độ và tài nguyên: ai biết gì, ai đang làm gì và bằng chứng nào đủ để tích hợp kết quả?</p>
+</section></article>
+  </main>
+</div>
+<dialog class="slide-viewer" id="slide-viewer" aria-labelledby="slide-viewer-title">
+  <div class="slide-viewer-bar"><h2 id="slide-viewer-title">Phần trích slide</h2><button class="button" type="button" id="close-slide-viewer" autofocus>Đóng hình</button></div>
+  <div class="slide-viewer-content" tabindex="0" aria-label="Hình slide phóng to"><img id="slide-viewer-image" alt=""></div>
+</dialog>
+<script src="../assets/js/lecture.js" defer></script>
+</body>
+</html>

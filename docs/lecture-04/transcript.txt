@@ -1,0 +1,681 @@
+
+Phân cảnh 1: Reviewing RAG and its issues
+0:000 giâyToday, our topic is going to be around tool use.
+0:099 giâyWith that, let's go to our content today.
+0:1313 giâyFirst, I'm going to wrap up a RAG that we covered last week in five minutes.
+0:1818 giâyAnd then we are going to move towards tool use, particularly around the why we need to consider tool use for agents, what are tools,
+0:2828 giâyand how to get models to learn what type of tool to use.
+0:3434 giâyAnd then how can we actually scale to many, many different types of tools we have?
+0:3939 giâyWe'll then shift from how to teach model to do it, to how to have a standard that people can use
+0:4646 giâydifferent type of tools, from a standard interface aspect, where we'll cover REST, function calling, and MCP.
+0:5555 giâyThe last part of this lecture will cover many different type of function call and tool use datasets and evaluations.
+1:031 phút, 3 giâySo hopefully, by the end of this lecture, you'll understand why we need the tools, how models learn to call them, and how tools are exposed
+1:121 phút, 12 giâythrough standard interface and how tool use as validated.
+1:171 phút, 17 giâySo with that, coming back to what we were talking about last week. So I talk about the RAG.
+1:251 phút, 25 giâyRAG is more from a design principle perspective, where in the process of answering a question or working on a task,
+1:351 phút, 35 giâywe can actually do retrieval and then use those retrieved content to better facilitate the current task. So that's RAG.
+1:431 phút, 43 giâyAnd in addition to many of the algorithms we have learned, I want you all to pay attention to issues with RAG, because this is where RAG actually fails.
+1:541 phút, 54 giâyOn the retrieval side, as we mentioned, maybe agents actually access some information which they should not have access to.
+2:042 phút, 4 giâySo that's called the permission leak.
+2:062 phút, 6 giâyOn the reader side, there is this phenomenon called lost in the middle, which I will cover in the next few pages.
+2:132 phút, 13 giâyDistraction-- agents get distracted by very similar but irrelevant content.
+2:192 phút, 19 giâyThe real world also has a lot of conflicting knowledge, so agents may fetch information that covers different aspects.
+2:292 phút, 29 giâyFor queries such as, "is drinking milk good for my health," you may get articles that talk about the benefits.
+2:362 phút, 36 giâyThere are also a lot of articles talk about drawbacks.
+2:402 phút, 40 giâySo how would an agent actually takes care of this conflicting evidence is actually a big challenge.
+2:472 phút, 47 giâyOn the loop side, so if you think about the RAG, it's like retrieve and then read and then generate.
+2:532 phút, 53 giâySo this is actually a compounding system.
+2:572 phút, 57 giâySome of the errors or mistakes agents made earlier may also lead to issues in the later stage.
+3:053 phút, 5 giâyAnd then more importantly, we will cover this detail later this quarter is around the prompt injection.
+3:123 phút, 12 giâyThat is, what if bad actors actually decided to inject something negative or malicious in the retrieved documents.
+3:223 phút, 22 giâyAnd this actually will destroy or influence your RAG system.
+3:273 phút, 27 giâySo I want to go deep into one part here called the lost in the middle, which is actually a very big issue RAG used to suffer from.
+3:383 phút, 38 giâySo let's get started. So this is a very simple setup.
+3:443 phút, 44 giâyIf you read this example, the prompt basically says that, let's write a high-quality answer for the given question using only the provided the search results.
+3:543 phút, 54 giâyAnd then what we are going to do is that we give you many document here-- Document 1, Document 2, Document 3.
+4:014 phút, 1 giâyAnd then the question is supposed to read all this content and then retrieve the right document and then do the question answering.
+4:104 phút, 10 giâySo here, you can see that Document 2 is correct, as I bolded them here.
+4:154 phút, 15 giâySo the question now is, if this is how we do it, why don't we just give a question answering system a lot of documents?
+4:254 phút, 25 giâyWe can literally give the internet here, if the context window permits.
+4:314 phút, 31 giâyAnd also what happens if we have instead of three, but many, many, many documents?
+4:374 phút, 37 giâyAnd also, what if the position of the correct document is not 2?
+4:424 phút, 42 giâyIt's actually 13, 43, or just like somewhere in the sequence? Would that change the RAG results?
+4:524 phút, 52 giâySo the answer is yes. And this is a very classic "lost in the middle" results.
+4:594 phút, 59 giâySo if you look at this trend, many of them is more this kind of U-shape, where
+5:065 phút, 6 giâyif the correct document is in the top or in the most recent or the last position of your sequence, models are very likely to use them well.
+5:175 phút, 17 giâyBut if the correct document is somewhere in the middle of the sequence, you actually get worse performance here.
+5:265 phút, 26 giâySo this is actually very surprising.
+5:285 phút, 28 giâyThis is also what we call a position bias when we think about RAG. In the bottom, I show you some numbers.
+5:355 phút, 35 giâySo basically, without the RAG, you just do closed book QA, GPT-3-Turbo here got a results like 56%.
+5:455 phút, 45 giâyAnd then if you could give them the relevant document, you can actually boost this number to 88%, which is pretty high. This is why RAG is useful.
+5:545 phút, 54 giâyBut then if you look at it in the middle part, we actually really just degrade to even without search.
+6:026 phút, 2 giâySo this is quite surprising.
+6:046 phút, 4 giâyAnd the correct answer is actually in the context, but models actually ignore it.
+6:146 phút, 14 giâySo this is the very classic "lost in the middle" phenomenon.
+6:216 phút, 21 giâySo the same paper, but I'm going to instead of thinking about the positions, let's look at how many documents we can retrieve and how does that affect the results.
+6:316 phút, 31 giâySo the yellow line here is the system the authors build, that is, how often the answer is somewhere in the retrieved set.
+6:416 phút, 41 giâyAnd you can see that it slowly grows to about 90% at around 50 documents here.
+6:496 phút, 49 giâyAnd I think the other lines here are reader accuracy.
+6:536 phút, 53 giâyMost of the reader actually saturates after 10 to 20 documents, and around like 50% to 60% here.
+7:017 phút, 1 giâyAnd some even go down here.
+7:047 phút, 4 giâySo the gap between the yellow and the rest the evidence that models actually cannot use.
+7:107 phút, 10 giâySo more retrieved documents do not mean better results.
+7:157 phút, 15 giâySo you need to pick this carefully and then rerank, et cetera.
+7:207 phút, 20 giâySo all of this is trying to share with you that even for an algorithm or design principle as simple as RAG,
+7:287 phút, 28 giâyit may suffer from certain issues, such as "lost in the middle" or such as they cannot actually use all the retrieved documents there.
+7:407 phút, 40 giâyIf we go this a little bit deeper, the reason why people like RAG is earlier days, as model hallucinates, we want the evidence, we want citations.
+7:527 phút, 52 giâyIf they tell us that coffee is not good for our health, they may need to give us the article that supports that.
+7:597 phút, 59 giâyThis is a mechanism called a citation.
+8:028 phút, 2 giâyAnd this is actually an earlier approach to deal with hallucination.
+8:068 phút, 6 giâyBut the interesting part here is that because citation is also generated by LLMs, citation itself can also be hallucinated.
+8:178 phút, 17 giâyThat is, you were supposed to get a citation to support your answer, but your citation itself is also wrong.
+8:268 phút, 26 giâyThis is why you probably have heard of the lawyer situation, where they use LLMs to write a court case where they
+8:348 phút, 34 giâywere presented with very convincing instance, but it turned out to be a hallucination.
+8:428 phút, 42 giâyIf you quantify this from a rigorous perspective, on my screen, those two tables actually are from the original "lost in the middle" paper.
+8:538 phút, 53 giâyAnd they actually look at the different search engines, Bing, Perplexity, and YouChat here, if you
+9:019 phút, 1 giâylook at the perceived utility from users, from a 1 to 5, it's actually pretty high-- 4.5, 4.48.
+9:099 phút, 9 giâySo users think of the results from RAG as of high quality and fluent.
+9:179 phút, 17 giâyIf you look at the citation correctness here, so the left side is the citation precision and the right side is citation recall.
+9:269 phút, 26 giâySo this is a number from 1 to 100.
+9:299 phút, 29 giâyYou can see that while the precision is only 75, which means that the other 25, other 1/4 is actually fake
+9:399 phút, 39 giâyor hallucinated content, which means that if you get four references there, one of them is wrong.
+9:469 phút, 46 giâyAnd same if you look at the recall. This is also pretty low here.
+9:529 phút, 52 giâyAnd I think that this actually reveals a big issue of a lot of the RAG that is even if we can get the right content,
+10:0010 phútthe generation may still indicates issues.
+10:0610 phút, 6 giâyThis is also a phenomena that I want to connect with research community.
+10:1010 phút, 10 giâySo LLM citations and hallucinations is actually a big topic.
+10:1610 phút, 16 giâyLast year, a team was looking at NeurIPS, which is a big machine learning conference.
+10:2210 phút, 22 giâyA lot of the papers getting accepted there, and they check how many of those papers actually contain hallucinated citations.
+10:3310 phút, 33 giâyAnd it turns out that there was at least 100 new hallucinations in Europe's proceedings.
+10:3910 phút, 39 giâyAnd this is the paper many of us read to get to know algorithms, to know a field. But we start to see this.
+10:4710 phút, 47 giâyNot only with research papers, we also start to see this hallucination of citations in student research project and the course project.
+10:5610 phút, 56 giâySo make sure whatever you submit represents your standard and quality.
+11:0211 phút, 2 giâyThis year, ICLR conference, which I served as a program chair, we also encounter a lot of hallucinated reference.
+11:1111 phút, 11 giâySo as a result, there was a conference-level action to do desk reject based on hallucinated reference.
+11:2011 phút, 20 giâySo all of this is just to let you know that those content may look very authoritative, may have a citation or link,
+11:2811 phút, 28 giâybut it's a little bit unclear whether they are correct.
+11:3411 phút, 34 giâySo the last piece of information I want to present here, because this is a really neat algorithm, it's called a "Needle in a Haystack" here.
+11:4311 phút, 43 giâySo if you look at this figure, the x-axis is actually the context length.
+11:4911 phút, 49 giâySo here, it ranges from 1 to 200K context. The model being tested here is a very earlier model, Claude 2.1.
+11:5911 phút, 59 giâyAnd then you can see on the y-axis, imagine we have one correct fact, just one correct fact in a long document.
+12:1012 phút, 10 giâyAnd then what if we are going to vary the document length along the x-axis, where the facts actually sits somewhere in the middle.
+12:1812 phút, 18 giâyAnd then we can ask for that from a QA perspective.
+12:2212 phút, 22 giâyA good RAG system is supposed to read all the documents and tell me the correct answer.
+12:2912 phút, 29 giâyAnd then I think the interesting thing happens is that as the context gets longer, you can see that, first from a color perspective, we seem to have more red color here.
+12:4012 phút, 40 giâyRed means the model got it wrong. Green means that the model gets the results.
+12:4512 phút, 45 giâyAnd then you can see that shorter context here are almost green. As the context gets long, red spreads.
+12:5312 phút, 53 giâyAnd most of those actually focus on the top or the middle here. The bottom seems to be pretty good.
+13:0013 phútThat is, as long as the correct answer is what I just read, then I can get it right.
+13:0613 phút, 6 giâyBut if it happens several documents away from me, I cannot get it right.
+13:1313 phút, 13 giâySo this is actually very surprising because for the first time, we see that despite that the model can handle a 200K
+13:2213 phút, 22 giâytoken context, it cannot reliably use it.
+13:2813 phút, 28 giâySo if we do the same kind of "needle in a haystack" test with GPT-4, this is actually a very performative model.
+13:3813 phút, 38 giâyAnd here the context window is 128K here.
+13:4213 phút, 42 giâySo first, we see that seems great because the color we see here is mostly green here.
+13:4913 phút, 49 giâyBut you also see that there are some kind degrade here, especially around 73K, we start to see some kind of red or yellow color here.
+14:0214 phút, 2 giâyAnd if you look at this box that we highlighted, I think most of those facts, they are around like 10% to 15% during that range.
+14:1314 phút, 13 giâyAnd same story as before, the facts at the top and the bottom survive.
+14:1914 phút, 19 giâyBut then the middle at the longer context is actually where this kind of RAG systems fail.
+14:2514 phút, 25 giâySo it is the same story-- lost in the middle. So this is a quick overview of many of the issues with RAG.
+14:3514 phút, 35 giâyDespite that, I think it's still a very cool design principle because it gives model the capability to use external knowledge that's not memorized by the model.
+Phân cảnh 2: The necessity of tools
+14:4614 phút, 46 giâySo still a very good principle for us to think about when building agents.
+14:5114 phút, 51 giâyAny quick questions before we move to tool use?
+14:5614 phút, 56 giâySorry, I might have missed it, but is there any intuition for why that happens?
+15:0215 phút, 2 giâyYes. So I think there are several reasons if you think about this.
+15:1215 phút, 12 giâyFirst is that, if you think about it from an attention
+15:1815 phút, 18 giâyperspective, especially when some information is
+15:2715 phút, 27 giâyin an earlier stage of the sequence, it's just a little bit harder to take care of this kind of long-range dependency.
+15:3415 phút, 34 giâySecond, I think, is that this seems to be an artifact or position bias that we have observed
+15:4115 phút, 41 giâythat maybe when there are a lot of information, just as shortcuts that humans may make, we tend to put a lot of attention
+15:5015 phút, 50 giâyon what happened yesterday, but tend to forget what happened earlier last week. So you seem to observe this.
+15:5815 phút, 58 giâyAnd I think that this is indeed an indication that models cannot actually reliably use the context.
+16:0516 phút, 5 giâyWe will see more and more of those when we go to the memory component as well. Yes?
+16:1316 phút, 13 giâyIf you want to retrieve external knowledge, is there any alternative route? Or you have to use RAG?
+16:2116 phút, 21 giâyI didn't hear your first sentence. If you have to?
+16:2416 phút, 24 giâyIf you have to use external knowledge, is there any alternative? Yes. So this is what I was trying to summarize.
+16:3216 phút, 32 giâySo I showed you an artifact or an issue with RAG. But that does not mean that a RAG is not good on its own.
+16:4016 phút, 40 giâySo I think as an overall general principle, especially if you have external knowledge doing a retrieval fact sheet, this is actually one type of tool use as well.
+16:4916 phút, 49 giâySo retrieval itself is also a tool use. So it's still a very powerful approach.
+16:5516 phút, 55 giâyAnd when you need external data, I would still recommend that to go ahead with RAG.
+17:0017 phútHowever, just as large language model being a very interesting technology, there are promise of it.
+17:0717 phút, 7 giâyThere are also issues that we need to pay attention to.
+17:1017 phút, 10 giâySo what I would recommend is that for your task, you go ahead with RAG, and then you do a lot of the ablations
+17:1617 phút, 16 giâyor just like validity check just to make sure that, OK, I do not suffer from this.
+17:2217 phút, 22 giâyAnd this seems to be not only correct, but also I'm not influenced by this kind of precision bias,
+17:2917 phút, 29 giâyor in the process all the retrieved content are secure, and there is no bad actors injection of bad content.
+17:4017 phút, 40 giâyOK, with that, let's continue. So we need to talk about tools.
+17:4617 phút, 46 giâyAnd as I just mentioned, retrieval is also one type of tool use. Before that, I want to give you more examples of earlier days.
+17:5617 phút, 56 giâyThis is, again, around the GPT-4 stage.
+17:5917 phút, 59 giâySo at that time, if you ask questions such as, "Who is the current president of United States?" the model will be like, I don't know.
+18:0918 phút, 9 giâyIf you ask them what's the day of the week, is it today?
+18:1318 phút, 13 giâyIt cannot help you answer that despite that, they can solve very hard math problems.
+18:1918 phút, 19 giâySomething interesting occurred, that is, as Professor Yejin Choi mentioned in her talk, when it comes to multiplication, so here,
+18:2918 phút, 29 giâylet's just ask GPT-4 a very simple question-- multiply 999 by 867.
+18:3618 phút, 36 giâyAnd then you get an answer here, but it's not correct.
+18:4218 phút, 42 giâySo overall, you start to notice that it's so interesting.
+18:4718 phút, 47 giâyIt's very capable technology, but then their accuracy for multiplication is only 59% accuracy.
+18:5518 phút, 55 giâyTheir performance on ME or other kind of score is probably much higher than this.
+19:0119 phút, 1 giâyIf you argue like, OK, maybe GPT-4 was not a very capable, this figure is using o1, which is a pretty strong reasoning model that's supposed to be much smarter and capable with math.
+19:1419 phút, 14 giâySo let's do the same task.
+19:1619 phút, 16 giâyBut then you also see this trend-- when we increase the number of digits in the multiplication, even when it's only like 4, you start to observe that things start to get red here.
+19:2919 phút, 29 giâyRed means failure.
+19:3219 phút, 32 giâySo you see that we start to have worse and worse performance in multiplication. Multiplication is not a hard task.
+19:4019 phút, 40 giâyAs long as you learn how to do A times B, usually humans can actually do the generalization to multiple digits easily.
+19:4919 phút, 49 giâyBut this seems to be an issue with earlier models. And this trend is actually very general.
+19:5719 phút, 57 giâyLike here on my screen, similar bag, you see that not only for multiplication, for puzzles,
+20:0520 phút, 5 giâylike solving puzzles or even doing dynamic programming, as the situation gets more complex, model performance starts to get worse.
+20:1520 phút, 15 giâyThat is, maybe models only know how to solve easy problems, not harder problems.
+20:2120 phút, 21 giâyThis is not a bug in one particular model.
+20:2420 phút, 24 giâyAnd I think the pattern here is that those models seem pretty good when the problem is small, and then
+20:3120 phút, 31 giâythe accuracy actually drop as the number of steps that needs to be used to actually grow here.
+20:3920 phút, 39 giâySo this is actually maybe a component that, what if we can actually delegate that to something else? Because the model seems still capable.
+20:4920 phút, 49 giâyThey just cannot handle very complicated task. This actually leads me to the introduction of tools here.
+Phân cảnh 3: What are tools and tool usage
+20:5920 phút, 59 giâySo here I summarize why LLMs on its own is actually not good enough, and why we actually need tool use.
+21:0721 phút, 7 giâyFirst, as I showed you, for this relatively longer sequence multiplication, models seem to struggle.
+21:1621 phút, 16 giâyAnd this is true with multi-step logic deduction, exact or very verifiable settings.
+21:2321 phút, 23 giâyThe other thing related to what's the weather today in Palo Alto, if the model didn't see that in the training corpus, it's really hard for them to get them right.
+21:3521 phút, 35 giâySo you can imagine that the long-tail effects or post-cutoff events or private, preparatory, or external data, models seem to struggle with it.
+21:4921 phút, 49 giâyThe other thing is that model seems to do well with text, code, math.
+21:5621 phút, 56 giâyBut we also have a lot of API database, like non-language interface. We also have the physical world.
+22:0422 phút, 4 giâyWe may also have some kind of live states that we want to get out of.
+22:1122 phút, 11 giâySo this is actually what agents can do for you.
+22:1422 phút, 14 giâyIf they cannot do like three digits by three digits, maybe we can give them a calculator here.
+22:2122 phút, 21 giâyIf they cannot write dynamic programming easily, maybe we can get them to write code instead.
+22:2822 phút, 28 giâyWe can also give them symbolic solvers, verifiers that we have from other research field.
+22:3422 phút, 34 giâyIn terms of content that they never see in the training corpus, we can give them retrieval, RAG, web search.
+22:4322 phút, 43 giâyWe can let them access news feed, today's news, live APIs.
+22:4822 phút, 48 giâyThey can also do some kind of RAG over a company-specific corpus. This is more like an internal corpus here.
+22:5622 phút, 56 giâyFor a lot of non-language interface, maybe we can enable agents to use function calls, APIs, MCPs.
+23:0523 phút, 5 giâyThey can use browsers. They can work with robots, et cetera.
+23:1023 phút, 10 giâySo this is why having tool use is going to really enable agents to do a lot on top of LLMs.
+23:1923 phút, 19 giâyI think in earlier days, there was a lot of debate on what really defines an agent, what is agenetic system and what is not.
+23:2723 phút, 27 giâyAnd one big factor is actually whether the system knows how to use tools.
+23:3323 phút, 33 giâyAnd this is actually a really big differentiator there. So what are tools?
+23:4023 phút, 40 giâyWe do not need a formal definition here, but just to separate this with a lot of the real-world tools we
+23:4923 phút, 49 giâyhave, such as a car, here we are talking about a large language model tool use.
+23:5623 phút, 56 giâyYou can view them as a function interface to a computer program that runs externally to the LLM,
+24:0424 phút, 4 giâywhere the LLM actually generates the function calls and inputs parameters, arguments, in order to use the tool.
+24:1224 phút, 12 giâyThis is probably a little bit abstract, and I want to mention two words here, first, "external."
+24:2024 phút, 20 giâyFor a lot of the tool use, the model does not need to do the task themselves.
+24:2524 phút, 25 giâyIt only needs to write down the tool use arguments, and then some external program will do it.
+24:3324 phút, 33 giâySo this is why it's external. We will see some of the examples later.
+24:3824 phút, 38 giâyThe second word that I want to highlight here is "function interface." So a lot of the tools we are going to see is not like, OK, here's a car.
+24:4724 phút, 47 giâyWhat we are going to see is that it's a text string with a name, with a signature, with some kind of parameters or arguments.
+24:5424 phút, 54 giâySo this is actually what we want the models to learn to use.
+24:5824 phút, 58 giâyIt's actually a very interesting setup because LLMs, in general, are trained to deal with text.
+25:0625 phút, 6 giâySo if we could put tool use also in a similar textual format, maybe it would work better.
+25:1225 phút, 12 giâySo on this figure, you can see that one of the tool uses, if we want to know what's the time right now,
+25:2025 phút, 20 giâythey can actually use get_time time to access the real world and figure out that it's 3:00 PM right now.
+25:2625 phút, 26 giâyAnd then similarly, they can do some calculations.
+25:3025 phút, 30 giâyInstead of doing this very complicated math that's going to fail, it gives it to an external calculator here and then it can get the correct result.
+25:4125 phút, 41 giâySo this table actually gives you a wider range of examples in terms of tool use.
+25:4725 phút, 47 giâyI already talked about knowledge access or computation activities.
+25:5225 phút, 52 giâyThey can also interact with the real world, such as get the weather, get the location, look at your calendar, and use your email.
+26:0426 phút, 4 giâyThey can deal with non-text modalities such as, maybe they will call image generation tool to generate a meme for your specific task.
+26:1626 phút, 16 giâyOtherwise, you are going to rely on the model themselves to do image generation.
+26:2126 phút, 21 giâyBut now you can actually delegate it to external image generation tool.
+26:2626 phút, 26 giâySo the last column here is actually something I think open tool use to a wider range of domains.
+26:3526 phút, 35 giâyNot only this kind of very ready-to-use tools such as calculator or get the weather API, we also have models that we have trained in the past.
+26:4726 phút, 47 giâyWe may have really good machine translation systems.
+26:5026 phút, 50 giâyMaybe there's a dictionary that someone maintains, and it's just awesome to explain the meaning of a word in your favorite language.
+26:5726 phút, 57 giâyAnd then a lot of those external tools or systems, models that we have built, they can also be used as a tool here.
+27:0527 phút, 5 giâySo the definition of tool is actually very broad.
+27:0927 phút, 9 giâyOK, so again, let's look at one last example here before I go deep into tool use.
+27:1527 phút, 15 giâySo our familiar multiplication example here. What is 17,423 times 892?
+27:2727 phút, 27 giâyI do not know the answer, but models also do not. However, they can actually write it down in this format.
+27:3527 phút, 35 giâySo the one that I highlighted here in yellow is actually a specific tool call here.
+27:4127 phút, 41 giâySo you can see that it's not like some other format. It's actually in text.
+27:4627 phút, 46 giâyIt uses this specific indicator to let the models know that here, you need to call a calculator here
+27:5527 phút, 55 giâyto calculate this kind of digits multiplication. And the same on the right.
+28:0228 phút, 2 giâySo you can see, "how is the weather today?" It's actually pretty hot.
+28:0628 phút, 6 giâyAnd then the model is going to call check_weather and then look at some external dashboard or database.
+28:1328 phút, 13 giâyAnd then tells us that, oh, it's sunny today. So this is how they do the tool call.
+28:1828 phút, 18 giâyAnd then internally, it's all these kind of arguments or a string here.
+28:2528 phút, 25 giâySo before we talk about how to really enable models to learn how to use tools, any questions so far?
+28:3628 phút, 36 giâySo maybe a decade ago, we had all these interface definition languages and all the distributed objects stuff all about type checking in order to make sure that we could get an interface call right.
+28:4828 phút, 48 giâyAnd it seems like all your examples were strings. So now we've blown away type checking.
+28:5528 phút, 55 giâyAnd now we're to semantic questions. So how do you deal with versioning of the semantics?
+29:0129 phút, 1 giâyIs that all just both sides have to make it right? It doesn't seem like it's caller makes right. Doesn't seem like it's callee makes right.
+29:0929 phút, 9 giâyHow do you deal with that? Yeah, great question.
+29:1229 phút, 12 giâySo we will briefly hint about that when we come to the standard interface as well. The short answer is that models suffer from that.
+29:2129 phút, 21 giâySo you can imagine, because you rely on AI to generate a string with that specified input, arguments, functions, things like that, it's
+29:3029 phút, 30 giâyvery likely since they can already hallucinate citations, they can also hallucinate that stream, which means that if you're going to do external type check and things like that, they fail.
+29:4029 phút, 40 giâySo this is actually a big failure of tool use, which we are going to cover later. Yeah?
+29:4629 phút, 46 giâySo when it calls a function, will also be possible that itself will write Python code and then creates this tool itself?
+29:5529 phút, 55 giâyOr how does it? Yeah, so good question.
+29:5929 phút, 59 giâyIn case I didn't hear you clearly, I think you are asking whether the models actually can come up with tools themselves on the fly. The answer is yes.
+30:0730 phút, 7 giâySo in addition to a lot of the widely used tools that I'm going to share, you can also imagine if the model is intelligent enough,
+30:1630 phút, 16 giâythey realize that in order to do this task, it will be much easier if I generate an interface so that I can just do everything on the interface.
+30:2430 phút, 24 giâyThen, that's actually generating the tool on the fly. This is actually very possible. And there has been research showing that.
+30:3130 phút, 31 giâyBut again, since it's going to be a new tool, you suffer from all the issues that I talk about, such as hallucinations.
+30:3930 phút, 39 giâyOr maybe this tool is actually not generated by the model, but the model memorized someone else's tool.
+30:4530 phút, 45 giâyAnd then as a result, it gives it here to you. OK, we are going to continue.
+30:5230 phút, 52 giâyIn the next 15 minutes, we are going to learn a little bit of math. So I want to give a warning first.
+Phân cảnh 4: Training LLMs to use tools
+30:5830 phút, 58 giâySo the question that I want to share here is, so far I tell you why we need the tools and then what a tool is-- so if you think about it from a model perspective, how does the model know when to use a tool?
+31:1331 phút, 13 giâyHow does the model know what kind of tool to use? It feels like a lot of decisions we need to make.
+31:1931 phút, 19 giâyAnd I think many of us that have learned machine learning, if you figure out that there is a question that we need to decide whether to do it, which tool to use,
+31:2931 phút, 29 giâythis is actually a very classic kind of machine learning question.
+31:3331 phút, 33 giâySo what I'm going to show next is, let's teach models to use tools.
+31:4031 phút, 40 giâySo the title here is literally what I have been saying, that is large language models, they can teach themselves to use tools.
+31:4931 phút, 49 giâySo let's be a little bit slow here.
+31:5231 phút, 52 giâyThe system I'm going to share with you is called a Toolformer, earlier from Matlab.
+31:5931 phút, 59 giâyIt basically trains large language model to decide which API tool to use, when to use them,
+32:0632 phút, 6 giâywhat arguments I'm going to generate to pass, and how to better incorporate those results.
+32:1332 phút, 13 giâySo we have four stages here.
+32:1632 phút, 16 giâyOn the right, this is actually what a tool call looked like in earlier days. So I'll just use the shorter example here.
+32:2532 phút, 25 giâySo out of the 14,000 participants, 400 passed the test.
+32:3432 phút, 34 giâySo here, in order for the model to know that the next token is 29%, they actually need to do some calculation.
+32:4432 phút, 44 giâySo what's happening in a hypothetical string is that we now insert this two-argument string here so that the model
+32:5432 phút, 54 giâyknows that here, I need to do a calculation of 400 divided by 1,400 here, which is 0.29.
+33:0333 phút, 3 giâyAnd then they use the 0.29 as the next token.
+33:0633 phút, 6 giâyAnd similarly here, if you look at the first one, The New England Journal of Medicine is a registered trademark of?
+33:1433 phút, 14 giâySo at this stage, it feels like good timing for models to use a QA system.
+33:2033 phút, 20 giâyThe QA system is going to ask, who is the publisher?
+33:2433 phút, 24 giâyAnd then you get Massachusetts Medical Society, and then the model generates the MMS here.
+33:3133 phút, 31 giâySo now let's figure out, when should I ask this question? Why is it here, not here?
+33:3933 phút, 39 giâyAnd then, why is the QA not a translation? So those are the questions we need the models to learn.
+33:4733 phút, 47 giâySo before I talk about what's going to happen, I'll show you that in Toolformer, the first system
+33:5333 phút, 53 giâythat the learn how to use tools, or maybe the first of many systems, actually only work with five tools.
+34:0134 phút, 1 giâyToday, our agents can actually use thousands of tools, but this is actually an earlier idea.
+34:0734 phút, 7 giâySo there was only five systems we provide-- a QA system, a calculator here, a search engine, a translation system, a calendar.
+34:1834 phút, 18 giâyAnd this is all what we have, only five tools. So now think about a method. So what would be a good training?
+34:2734 phút, 27 giâyI already showed you some of the examples earlier, such as this very slightly different format that are very different than natural language.
+34:3834 phút, 38 giâyBut it's also certain type of thing that's related to natural language. So what if we can actually create a dataset?
+34:4634 phút, 46 giâyThe dataset is going to be that kind of string that I showed you.
+34:5234 phút, 52 giâySo every real sentence will have some kind of augmented format with API calls.
+34:5934 phút, 59 giâyAnd then what if we can actually train a model on top of that?
+35:0335 phút, 3 giâyThen at inference stage, my model knows when to generate such tokens, how to parse the results.
+35:1235 phút, 12 giâySo we literally turn that into a learning problem here. On my screen, you probably saw that I showed you this.
+35:2035 phút, 20 giâyThis is a very earlier model called the GPT-J here. So we are going to fine-tune a small model.
+35:2735 phút, 27 giâyNow I'm going to show you how we actually decide how to really train this kind of system.
+35:3335 phút, 33 giâySo to take a step back, what I want to have is, I want to have a regular text string,
+35:4035 phút, 40 giâyand I want to insert a few tool calls in this string to make it look like the format I shared earlier.
+35:4735 phút, 47 giâyAnd then I'm going to train a model on top of that.
+35:5035 phút, 50 giâyIn the inference stage, whenever they saw this kind of prefix, they are going to generate a tool call at a certain position.
+35:5835 phút, 58 giâySo this is literally a learning problem. So as I mentioned, there are many steps.
+36:0536 phút, 5 giâySo let's now go a little bit deeper here.
+36:0936 phút, 9 giâyFirst is a sentence has so many words, like this sentence, "Pittsburgh is known as the Steel City."
+36:1636 phút, 16 giâySo if you need to insert an API call or if you know where to insert the API call, where is actually a design choice.
+36:2636 phút, 26 giâySo we are going to call this magic position i here.
+36:3136 phút, 31 giâySo for any kind of input, we first need to select that position i where, if we insert an API call there, that makes a lot of sense.
+36:4136 phút, 41 giâySo assume we know this. This is actually how we pick where to insert that API call.
+36:4836 phút, 48 giâyAnd where is actually determined by this probability here, that is pi equals everything so far.
+36:5536 phút, 55 giâyAnd then the probability of i inserted at API here.
+36:5936 phút, 59 giâySo we basically want to find those positions that can give us the highest probability of inserting an API call. So this is the first step.
+37:0837 phút, 8 giâyOnce I decided that, OK, this is the position I want to insert an API call, what should I do next?
+37:1537 phút, 15 giâyI'm going to just sample different API calls I can use here, because once I know the position 3, I could use a QA system.
+37:2437 phút, 24 giâyI could use math, I could use a search engine. I can use many, many choices here. So which call is going to be great?
+37:3237 phút, 32 giâySo here, we will have several candidates of API calls. And then we literally are going to execute those APIs calls.
+37:4137 phút, 41 giâyOn the figure here, you can see that one node that I need a QA call here, I got the answer that it's called a Steel City.
+37:4937 phút, 49 giâyAnd then I execute that and get the answer. So all the execution actually happen externally.
+37:5737 phút, 57 giâySo that's the execution part.
+38:0038 phútBut now imagine, I tried five different APIs, and they all give me some kind of execution outcome.
+38:0738 phút, 7 giâyWhich one should I use as my ground truths here? So this is what we call a filtering process.
+38:1438 phút, 14 giâyThe process is also very kind of straightforward.
+38:1738 phút, 17 giâySo we are going to make this as a learning problem, as I mentioned. First I'm going to show you the loss function here.
+38:2438 phút, 24 giâyThis is a very classic cross entropy loss on the tokens from position i and onwards.
+38:3238 phút, 32 giâySo basically j starts from i, so everything that I'm going to generate from the current token till the end.
+38:4038 phút, 40 giâyOne minor thing different from the classic cross entropy is that we also add this weight here.
+38:4938 phút, 49 giâyThis basically decays with distance. So tokens right after the call actually count more.
+38:5638 phút, 56 giâyBut tokens really further away actually does not count a lot.
+39:0239 phút, 2 giâySo then what this model does to filter this is literally a comparison. So we have Li plus.
+39:1039 phút, 10 giâyThis is that we are going to give not only the current prefix but also tool call and the execution output.
+39:1839 phút, 18 giâySo this is a complete package. This is our Li plus. All that manners is like two baselines.
+39:2539 phút, 25 giâyWhat if I just do not do API call? What's the loss function? What if I did the API call, but I do not have output?
+39:3339 phút, 33 giâyWhat's the loss function?
+39:3539 phút, 35 giâyAnd I take whichever is the better and then compare it with my finished tool call loss.
+39:4339 phút, 43 giâyIf this is bigger than a threshold, then I'm going to keep this specific API call.
+39:4939 phút, 49 giâySo this is actually what's happening here. Let's look at one example.
+39:5639 phút, 56 giâySo the loss function that I mentioned to you, that weighted decay cross entropy, so let's say we use it to calculate my example
+40:0440 phút, 4 giâyof "Pittsburgh is known by what?" And then the prefix is, "Pittsburgh is known by."
+40:1140 phút, 11 giâyAnd then let's see, we got "Steel City" from this kind of QA API call.
+40:1740 phút, 17 giâySo the condition A is that I'm not going to do any API call. I will just have this prefix. And then you get your loss, 2.5 here.
+40:2640 phút, 26 giâyIf I get the QA call but I didn't give them the answer, this is one of the stronger baseline there.
+40:3540 phút, 35 giâyYou can see that my loss is only 2.1.
+40:3940 phút, 39 giâyIf I execute this QA API call and also give them the answer, then this gives me a loss of 0.8.
+40:4740 phút, 47 giâyLoss, in general, is lower the better.
+40:4940 phút, 49 giâySo here, if I look at the usefulness of this API call for the current situation, it's actually 1.3.
+40:5740 phút, 57 giâyIt seems pretty good. So I'm going to keep QA call as a choice here.
+41:0341 phút, 3 giâyOf course, you can do this for many other API calls and select whichever give you the smallest loss.
+41:1241 phút, 12 giâyYou're being very clear, but why, so it's not just a textual comparison?
+41:1941 phút, 19 giâyYou're actually executing the call, getting the response.
+41:2241 phút, 22 giâySo if it was caching the answer to these questions, because you don't have any control over what
+41:2841 phút, 28 giâythe server is doing, I guess my question is, how robust will this be?
+41:3541 phút, 35 giâyBecause you could easily just get cached answers. Yes. So a few things.
+41:4141 phút, 41 giâyFirst, you are right that, here, everything would need to be executed by an external system.
+41:4741 phút, 47 giâyAnd then when they execute that, you fetch back the results. And then you see how good is this fetched-back result. This is what's happening here.
+41:5541 phút, 55 giâyAnd it's totally plausible that I called this QA server, but the QA server was down, do I get nothing back.
+42:0342 phút, 3 giâySo you just use whatever has been produced here.
+42:0642 phút, 6 giâyOr you give it, but then because your format is wrong or whatever, you didn't get anything.
+42:1342 phút, 13 giâyYou get an error or the number is wrong. And then that's also the cost that you would pay here.
+42:1842 phút, 18 giâySo this is why this learning-based approach may not be the best. And we will see the evolution of how things go.
+42:2642 phút, 26 giâyOK, I hope that part is clear, in terms of how they determine where to insert the API call and then how to determine which API call to use.
+42:3742 phút, 37 giâyAnd overall, if you just look at a more examples, so I gave you the usefulness score that is the loss comparison.
+42:4542 phút, 45 giâySo you can see that the first one, "The WL will be open on Friday, March 10." So actually, they can figure out this with the right API call.
+42:5742 phút, 57 giâyAnd then the usefulness score of this one versus the last one is not very useful. So you can see the score is pretty low.
+43:0343 phút, 3 giâySo this is actually how you are going to determine whether a particular API call is useful in a position or not.
+43:1243 phút, 12 giâySo Toolformers actually work pretty well when it was first introduced.
+43:1643 phút, 16 giâySo on my screen, you see five different types of tasks-- fact-checking, question answering, math, temporal, multilingual.
+43:2543 phút, 25 giâyYou can see that models are doing extremely well, especially like Toolformer is probably like many times smaller than GPT-3.
+43:3543 phút, 35 giâyYou can see Toolformer is actually trained on GPT-J here, so it's much smaller than GPT-3.
+43:4243 phút, 42 giâyYou can see that at least the Toolformer results on math is just so much better on temporal information, even on fact completion, on multilinguality.
+43:5443 phút, 54 giâySo it's just much better if the model actually knows how to use tools and they can actually outperform a very big model Is this actually how modern agents actually work?
+44:0744 phút, 7 giâyThat basically inside of an output token stream, the model decides to switch to a tool?
+44:1344 phút, 13 giâyOr is it more like after one agent turn, the agent decides, OK, I want to use these tools, and another agent turn, it does the output?
+44:2044 phút, 20 giâyDo you understand my question?
+44:2244 phút, 22 giâyYes, so here the fashion, again, I'm going to show you an evolution of how the agent tool use evolves.
+44:2944 phút, 29 giâyWhat I'm covering right now is actually like when you generate each token, one of the tokens may trigger the tool use, and then you put that as part of your generation.
+44:3944 phút, 39 giâySo this is the current fashion.
+44:4144 phút, 41 giâyLater when we go to the very agentic systems today, it's more like agents actually decided that OK, I need to use a tool for this particular question.
+44:4944 phút, 49 giâyAnd then they retrieve one tool.
+44:5144 phút, 51 giâyAnd maybe it didn't work, and then they go to another tool, et cetera. So you get trees of how agents use tools.
+44:5944 phút, 59 giâyOK, let's continue, since this is a very classical work and people are already eager to ask more questions.
+45:0745 phút, 7 giâySo even for a model like GPT-2 size, with and without Toolformers, the change is actually a lot.
+45:1645 phút, 16 giâySo the blue curve is actually when we have tool former, and then the red is without the tool former. And the dashed line here refers to GPT-3.
+45:2445 phút, 24 giâySo you can see that this is actually a very important design.
+45:3045 phút, 30 giâyGoing back to some of the earlier question that is, oh, this is a fashion where the model is generating the next token, and then suddenly we let them to do this kind of tool use.
+45:4145 phút, 41 giâyAnd apparently, since this has a lot of connection to words, tokens, there was a lot of work talking about, what if we just view tools as words?
+45:5245 phút, 52 giâyAnd then there's this study called Toolken GPT. So you basically view each tool as a token.
+45:5945 phút, 59 giâyAnd then you can actually learn an embedding for it.
+46:0246 phút, 2 giâySo whenever, in the generation process, a toolken-- not a token-- a toolken is triggered, large language model will complement the arguments, and then for the tool to execute.
+46:1446 phút, 14 giâySo now we actually really use it in a token-based fashion. So I'll give you a quick example.
+46:2146 phút, 21 giâyIt will be very fast here. So imagine you are solving kind of like a math problem here.
+46:2746 phút, 27 giâyAnd then at this point, the model needs to generate the answer for this math question. And then they decided that I need to use GCD function here.
+46:3746 phút, 37 giâyAnd then they trigger that. They use the embedding. That embedding get triggered. And then they do this kind of calculation.
+46:4446 phút, 44 giâySo as a result, you can see that there is this reasoning mode. There is this tool mode. There is this kind of plugging-back mode.
+46:5246 phút, 52 giâyWe have talked about word embeddings briefly.
+46:5846 phút, 58 giâySo word embedding, the key idea is that, OK, how can I get a dense representation for each word?
+47:0547 phút, 5 giâySo here, we also want to just view toolken as a regular token.
+47:1247 phút, 12 giâyThis is a process of how it got triggered. First, you predict a toolken here.
+47:1747 phút, 17 giâyAnd then once the model see that I need to use the tool, they stop the generation and they're going to switch to something else.
+47:2647 phút, 26 giâyThey look at the available tools and to decide which tool I want to use, what is the arguments, the parameter I need to give to my tool.
+47:3547 phút, 35 giâyAnd then they will give this tool to an external model like in-context learning or others.
+47:4147 phút, 41 giâyAnd then they get the results, execute that, and then bring the results back. And then it goes back to the original generation.
+47:4947 phút, 49 giâySo you can view this as whenever they realize they need to do a tool called, they pause, they do the tool calculation.
+47:5647 phút, 56 giâyOnce they get the results, then they continue. So this is the process of ToolkenGPT.
+48:0348 phút, 3 giâyVery briefly, they do a lot of synthetic data to construct this training corpus.
+48:1148 phút, 11 giâyAnd then they can actually train the specific toolken embeddings.
+48:1848 phút, 18 giâyThis kind of ToolkenGPT also works well.
+48:2348 phút, 23 giâyOne thing I do want you to notice is that you see here, I have one hop versus multi-hop here.
+48:3048 phút, 30 giâyMulti-hop means that the agent actually used a sequence of tools. It's not like enough if they only use one.
+48:3848 phút, 38 giâyAnd then if you look at the numbers, like one hop is 0.7, 0.5, it's pretty high.
+48:4348 phút, 43 giâyBut then if it's multi-hops, this is literally like 0.03, 0.09, it's pretty bad.
+48:5048 phút, 50 giâySo this is actually a big challenge earlier for tool use.
+48:5348 phút, 53 giâyThat is, if the agent needs to use a sequence of tools, this is actually much harder. OK, I'll stop here.
+Phân cảnh 5: Scaling to many tools
+49:0249 phút, 2 giâyYou all just finish the most math-heavy part of this class. Any questions?
+49:1049 phút, 10 giâyOK. Yes?
+49:1149 phút, 11 giâyWhy are multi-hops really bad?
+49:1949 phút, 19 giâyIs it on the inside side problem? Or is it the positional embedding problem?
+49:2449 phút, 24 giâyYeah, I think there are many reasons of why multi-hop is more challenging.
+49:2849 phút, 28 giâyFirst is that, if you just view this as each step is a degree of freedom, many steps, you just have so many choices there.
+49:3849 phút, 38 giâyThe combination of possible sequences is just huge. This is one.
+49:4349 phút, 43 giâySecond is that I think in a lot of, like when I was talking about how they train the model, they do have some kind of ground truth data.
+49:5049 phút, 50 giâyIf you look at ground truth data, a lot of them is actually just like a single tool call.
+49:5449 phút, 54 giâyThe reality is that as AI gets better and better, we expect them to do a lot.
+49:5949 phút, 59 giâyAnd that kind of sequence of tool use is just not a very well represented in the natural world. So that's another thing.
+50:0750 phút, 7 giâyBut I think the major reason is just like the search space is huge.
+50:1150 phút, 11 giâyYes? I wonder, everyday, there are new tools being created.
+50:1850 phút, 18 giâyHow does anyone know what are the new tools out there that's not worth training and which ones are better? OK, great question.
+50:2750 phút, 27 giâyWe will talk about that in 10 minutes. So I will continue.
+50:3150 phút, 31 giâySo what I shared here is really just how tool call gets introduced to us like two years ago. And then a lot of things have changed.
+50:4050 phút, 40 giâyFirst is that you probably noticed that in the Toolformer, they only use five tools. But we actually have a lot of tools.
+50:4850 phút, 48 giâyHow can we actually scale these to many, many tools here?
+50:5350 phút, 53 giâyThe first work that I want to share with you is actually called a ToolLLM. They actually enable AI to use over 16,000 APIs.
+51:0451 phút, 4 giâyThe way how they do it is actually very straightforward.
+51:0851 phút, 8 giâyYou can also view this as a modern fashion of self-supervised or synthetic data construction.
+51:1751 phút, 17 giâySo what it does is that it first just crawls a lot of APIs, because those are available online. And then they come to ChatGPT.
+51:2651 phút, 26 giâyThey ask ChatGPT like, OK, here's is the tool used.
+51:3051 phút, 30 giâyPretend that you are a user asking for something that would trigger this tool call. Give me the input and output.
+51:3651 phút, 36 giâySo they actually work with AI with LLMs to generate this kind of synthetic data.
+51:4251 phút, 42 giâyOnce they generate this kind of input request and which kind of tools to potentially use,
+51:4951 phút, 49 giâythey can then ask ChatGPT again, OK, now pretend you have this question, and you may want to use these kind of tools, just try to solve it.
+52:0052 phútThen the ChatGPT is going to use this tool to solve it. And if it didn't succeed, try a different tool, et cetera.
+52:0752 phút, 7 giâySo there is actually traces of how AI solve this kind of complicated user query.
+52:1452 phút, 14 giâyOK, so that's actually the dataset called the ToolBench.
+52:2052 phút, 20 giâyThis is literally a self or machine-constructed datasets where we use AI to simulate user queries.
+52:2852 phút, 28 giâyWe use AI to solve how to do it.
+52:3152 phút, 31 giâyNow you have a ChatGPT-ish solution trees of how to do tool use.
+52:3852 phút, 38 giâyWell, then we can do distillation.
+52:4052 phút, 40 giâyWe take Llama, which is an earlier model from Meta, and then we will just do SFT on these ChatGPT reasoning traces.
+52:4952 phút, 49 giâyWe can then have a pretty capable ToolLlama that knows how to do tool call.
+52:5652 phút, 56 giâyOK, so this is a key idea of ToolLLMs.
+53:0053 phútAnd then at inference stage, what the model does is that they get an instruction from the user, they look for different APIs, then
+53:1053 phút, 10 giâythey give it to the ToolLlama, and the ToolLlama will produce the final answer. So this is actually how it works.
+53:1753 phút, 17 giâyThis is a constructed dataset to give them over 16,000 APIs.
+53:2453 phút, 24 giâyYeah?
+53:2653 phút, 26 giâyIf you want to train a smaller model in my domain, where I give this to the frontier models like,
+53:3453 phút, 34 giâyOK, do this task, and then they give me an output, and I want to generate a training set. Yeah.
+53:4053 phút, 40 giâyNow they've currently disabled a thinking trace because of distillation.
+53:4453 phút, 44 giâyCan I make it such that the model generates all the tools that it's used so I can solve the problem and I can be able to use that to train my much more smaller model
+53:5353 phút, 53 giâythat will be not the same size, but on par with the ability of the much bigger model?
+54:0154 phút, 1 giâyWhat are your ideas on how to do this? OK, so this kind of distillation.
+54:0954 phút, 9 giâySo first I want to make a claim that this is not the classic, like Jeff Hinton-ish knowledge distillation.
+54:1554 phút, 15 giâyThis is a new wave of distillation, where we have a very capable model.
+54:2054 phút, 20 giâyAnd if we know their reasoning traces or if we know how they solve the problems, we can actually do SFT to enable a much smaller model to have similar capabilities here.
+54:3454 phút, 34 giâyIf you pay attention to news, you actually see a lot of discussions about distillation these days between different frontier model providers.
+54:4354 phút, 43 giâyGoing back here, so I know this may seem like, oh, wow, is this even possible?
+54:5154 phút, 51 giâyThe data seems not a very high quality or reliable or whatever.
+54:5754 phút, 57 giâyThe reality is that you can actually do this kind of synthetic data generation, where you pretend a user is going to ask some question that may involve this set of tools.
+55:0755 phút, 7 giâySo then ChatGPT can help you write such a question, because this is a very clear task.
+55:1355 phút, 13 giâyNow the tool ask them for their reasoning traces, but ask them to do a specific task.
+55:1855 phút, 18 giâyOnce they did that, and then you frame it as, OK, now this is a question, you may could use this set of tools, how would you solve it?
+55:2655 phút, 26 giâyAgain, the "how" is actually a process. They are going to describe I'm going to do this and do that.
+55:3255 phút, 32 giâyStill, we are not touching the internal reasoning traces, so slightly different here.
+55:3855 phút, 38 giâyAnd then once you have this kind of synthetic data your training set, you can train a much smaller model on top of that.
+55:4755 phút, 47 giâyYou don't just ask for the output, which they saw in a folder somewhere, but then also ask them for how they actually generate? Exactly.
+55:5555 phút, 55 giâySo you can use that in your query. OK.
+55:5755 phút, 57 giâyYeah, so you basically use them to do very specific user instruct task.
+56:0256 phút, 2 giâyAnd then maybe you need a multiple steps to construct a training set. OK, I'm going to continue. So this is about the ToolLLMs.
+Phân cảnh 6: Tool hallucination and Gorilla
+56:1156 phút, 11 giâyAnd then one thing actually occur in this process.
+56:1456 phút, 14 giâySo this is again even at the GPT-4, more recent Claude stage, if you want the model to help you with speech-to-text, they need to call certain type of models to do this.
+56:2656 phút, 26 giâyAnd then on the left side, you can see that here a particular model, they call from Torch Hub is actually ASR and the source equals local.
+56:3656 phút, 36 giâyThose two are actually wrong. It does not exist.
+56:3956 phút, 39 giâySo the model actually hallucinates certain type of parameters in the process. In the middle, Claude was also trying to do the same task.
+56:4956 phút, 49 giâyAnd then they said that, OK, you are going to use translation here.
+56:5256 phút, 52 giâyThe user want to speech-to-text, so it actually calls a translation module here, which is the wrong library. So the model actually used the wrong API here.
+57:0257 phút, 2 giâyEspecially when they are so similar to each other, this is where issues may occur.
+57:0657 phút, 6 giâyAnd then what you really want is actually speech-to-text going to Torch Hub and load this particular transcribe model here.
+57:1657 phút, 16 giâySo now, how could we really teach models to use a lot of those tools and especially have a way to quantify hallucination in the process?
+57:2557 phút, 25 giâySo far, we haven't talked anything about how to quantify hallucination in tool use. It's only correct or incorrect.
+57:3357 phút, 33 giâyBut is there a way for us to even do this?
+57:3657 phút, 36 giâySo Gorilla is actually a system from Berkeley where they are trying to connect LLMs with a lot of APIs.
+57:4457 phút, 44 giâyBy a lot, I mean 1,600 here, which is actually 10 times smaller than ToolLLM.
+57:5157 phút, 51 giâySo what they do is very similar to the construction I just mentioned. You are going to scan a lot of the APIs.
+58:0158 phút, 1 giâySo here, they actually focus on a lot of the modern AI tool use-- HuggingFace, The Model Hub, PyTorch Hub, or the TensorFlow Hub.
+58:1158 phút, 11 giâyAnd then they get a lot of API calls in JSON format.
+58:1558 phút, 15 giâyAnd then they use GPT-4 to generate a synthetic instruction data.
+58:2058 phút, 20 giâySo here's a query, here's what kind of tool you should use, et cetera.
+58:2558 phút, 25 giâyOn top of this synthetic data, just like how I mentioned with ToolLLMs, they are going to train a model.
+58:3258 phút, 32 giâyBut the training here may not always be trivial, because if you only train the model with correct docs in the prompt, then
+58:4158 phút, 41 giâythe model only learns to copy whatever it's given, and wrong doc actually will lead to the wrong call.
+58:4958 phút, 49 giâySo the way how they deal with it is to do this kind of retrieval aware training, where they introduce both correct and incorrect retrieval
+58:5858 phút, 58 giâyduring the instruction fine-tuning process, with the goal that this kind of setup will teach the model to first recognize what is correct,
+59:0759 phút, 7 giâywhat is incorrect retrieval, and then do a lot of the generation on top of that.
+59:1259 phút, 12 giâySo at the inference stage, like here, let's say you can do a zero-shot inference.
+59:1759 phút, 17 giâyIf the user says that, "I want to see some cats dancing," the model is going to look at all the available API database,
+59:2659 phút, 26 giâyand decide that, OK, I can actually call Stable Diffusion pipeline here.
+59:3159 phút, 31 giâyAnd then you call Stable Diffusion by giving them this query. And then you get a specific result. And then Gorilla actually return it.
+59:4059 phút, 40 giâyAnd then from a user side, what you see is only these execution results. Everything that I just described are just in the middle.
+59:4859 phút, 48 giâyToday, that "in the middle" just means a lot of tokens, a lot of costs are produced.
+59:5759 phút, 57 giâySo how would you evaluate an API call?
+1:00:001 tiếngIf you are going to do string matching, it's going to be very strict, very hard because those two calls, like here, it's actually very detailed.
+1:00:081 tiếng, 8 giâyLike 1.1 version is very different than 10.1, et cetera.
+1:00:141 tiếng, 14 giâySo what this work produced is that we can actually pass the generated call into a syntax tree.
+1:00:231 tiếng, 23 giâyFor many of us, when we learn programming earlier days, or compute a graph, you can actually turn many of them into a graph representation here.
+1:00:321 tiếng, 32 giâySo on the left, this is actually a syntax tree of what we have here for this particular API call.
+1:00:401 tiếng, 40 giâyAnd then we are going to check whether this is a subtree of the tree that we are going to build from a real API database.
+1:00:491 tiếng, 49 giâySo if it match, then at least it means that this is a valid API call.
+1:00:571 tiếng, 57 giâySo you also get some other numbers.
+1:01:001 tiếng, 1 phútFirst if, the subtree does not match, then you know that the model probably hallucinated the API that does not exist in my database.
+1:01:091 tiếng, 1 phút, 9 giâySo it gives you a very intuitive idea.
+1:01:111 tiếng, 1 phút, 11 giâyOr maybe it match, but it gives you a wrong node or something like that. Then that's an error.
+1:01:191 tiếng, 1 phút, 19 giâyYou know that this is an error, not a hallucination.
+1:01:241 tiếng, 1 phút, 24 giâyTo show you the results, first, definitely they are better than a lot of the baselines they compare. What I want you to see is actually this figure.
+1:01:331 tiếng, 1 phút, 33 giâySo the zero-shot here, you can see that if we quantify hallucination of API call versus accuracy on a parental analysis figure here,
+1:01:441 tiếng, 1 phút, 44 giâyGorilla, because of this AST-based setup, they're actually having a much lower hallucination
+1:01:531 tiếng, 1 phút, 53 giâyand a much higher accuracy compared to many of the other models.
+1:01:571 tiếng, 1 phút, 57 giâySo this is actually one way to teach models to use certain types of tools. So now I actually shared a lot.
+1:02:051 tiếng, 2 phút, 5 giâyThose are actually four classic learning frameworks to think about how to let models use tools.
+1:02:121 tiếng, 2 phút, 12 giâyAnd then again, take many steps back.
+1:02:161 tiếng, 2 phút, 16 giâyThis is again like a learning approach, which means that we want models to know what kind of API to use,
+1:02:231 tiếng, 2 phút, 23 giâywhere to use, what type of things to use, and they need to know how to fetch back the results.
+1:02:301 tiếng, 2 phút, 30 giâySo this is actually a very different thinking.
+1:02:351 tiếng, 2 phút, 35 giâyBut the issue here is that if, let's say, as some of the questions asked earlier, like today, different APIs and the tools come out every day.
+1:02:451 tiếng, 2 phút, 45 giâyWhenever someone introduces a new API, if you train the model before, now you need to retrain your model. This is actually very costly.
+1:02:521 tiếng, 2 phút, 52 giâyOr you need to retrain your word embedding, which is not going to be very flexible as well.
+1:02:581 tiếng, 2 phút, 58 giâySo what if instead of training the model, we are going to change how those tools are described so that any model can actually use them at runtime.
+1:03:121 tiếng, 3 phút, 12 giâyThat is, I'm not going to get my model to know what kind of things to use as an intrinsic capability.
+1:03:191 tiếng, 3 phút, 19 giâyI'm going to make sure those tools are specified in some kind of universal format,
+1:03:261 tiếng, 3 phút, 26 giâyso that as long as I can have a conversation with the tool, I know what kind of tool to use, what functions they have, et cetera.
+1:03:331 tiếng, 3 phút, 33 giâySo this is what I'm going to share next.
+1:03:361 tiếng, 3 phút, 36 giâyThat is it's actually not from a learning perspective, but more from an industry or an easy-to-use perspective.
+1:03:431 tiếng, 3 phút, 43 giâyThis is what we call standard interface.
+1:03:481 tiếng, 3 phút, 48 giâySo just to recap what I have said, why we need a standard interface.
+1:03:541 tiếng, 3 phút, 54 giâyWhat I have covered so far is, we are changing the model to fit the tools.
+1:04:011 tiếng, 4 phút, 1 giâyAnd then basically, every new API means that we need to do another training.
+1:04:051 tiếng, 4 phút, 5 giâyBut now what I want to share is that, in practice, what works better is that we are going
+1:04:111 tiếng, 4 phút, 11 giâyto change how the tools are described so that any model know how to use them. So this is going to be a mindset shift.
+1:04:201 tiếng, 4 phút, 20 giâyIt also means that no more math for the next 15 minutes. So I'm going to share you three generations that we have.
+Phân cảnh 7: Standardizing tool interfaces
+1:04:281 tiếng, 4 phút, 28 giâySo this is also where a lot of debates about tool use happen.
+1:04:331 tiếng, 4 phút, 33 giâyThere was also even a lot of debate on whether we should redesign the internet so that the internet is going to be agent friendly, because a lot of the APIs we have were human-facing.
+1:04:441 tiếng, 4 phút, 44 giâyOK, so the very left side, this is actually a human-facing tool called the REST API.
+1:04:511 tiếng, 4 phút, 51 giâyA lot of details that you can learn about that, I will have examples next page.
+1:04:571 tiếng, 4 phút, 57 giâyBut this is literally, you give the model some string, and then they are going to read it or execute that.
+1:05:081 tiếng, 5 phút, 8 giâyAnd then this is what's happening.
+1:05:121 tiếng, 5 phút, 12 giâyAnd then you can see that the process is also very human readable. So it's like GET, and then weather, city equals SF here.
+1:05:211 tiếng, 5 phút, 21 giâySo a function call is slightly different. It's designed for developers or designed for the model.
+1:05:281 tiếng, 5 phút, 28 giâySo each tool is going to get a JSON format.
+1:05:311 tiếng, 5 phút, 31 giâyAnd then the model every time just emits the name and arguments, and you can also have a harness around it to validate whether the call is specified correctly.
+1:05:431 tiếng, 5 phút, 43 giâyAnd here again, if the tool change, the function call needs to change as well.
+1:05:501 tiếng, 5 phút, 50 giâySo that's probably also not a very easy to use.
+1:05:551 tiếng, 5 phút, 55 giâySo what if we just have a lot of agents now, and they all want to use different type of tools.
+1:06:011 tiếng, 6 phút, 1 giâySo this is actually from an ecosystem-facing perspective of MCP. Model context protocol is designed for the ecosystem.
+1:06:111 tiếng, 6 phút, 11 giâyWe will have a server that exposes its tools. I'll show you the tool list discovery.
+1:06:171 tiếng, 6 phút, 17 giâyThen, others, or any client can actually discover that at runtime with tool lists or invoke them with tool use, tool call.
+1:06:271 tiếng, 6 phút, 27 giâyAnd then the server only needs to be written once and then reused across many different hosts.
+1:06:331 tiếng, 6 phút, 33 giâySo I guess a plain language summary here is that REST, those are more like English docs written for humans.
+1:06:411 tiếng, 6 phút, 41 giâyFunction calls are written in a JSON schema so that the models can read.
+1:06:471 tiếng, 6 phút, 47 giâyIn MCP, they are written in a protocol format that every model, every application can reuse.
+1:06:551 tiếng, 6 phút, 55 giâySo let's just look at some examples to make it very clear. So this is a very classic REST API.
+1:07:021 tiếng, 7 phút, 2 giâyA lot of them is actually over like HTTP requests.
+1:07:051 tiếng, 7 phút, 5 giâySo here, if I want to know the weather at Stanford today, you'll just use GET and then give them this kind of URL query.
+1:07:131 tiếng, 7 phút, 13 giâyAnd then you get a code 200, it means success. And then it gives you the specific temperature.
+1:07:221 tiếng, 7 phút, 22 giâyThis is actually what it looks like. There are four different actions or even more.
+1:07:311 tiếng, 7 phút, 31 giâyI think this is the whole vocabulary-- GET, POST, PUT, DELETE. So those are very limited actions you can do.
+1:07:381 tiếng, 7 phút, 38 giâySo the limitation for a lot of the REST APIs is that the model must know the URL parameter names and response shape.
+1:07:451 tiếng, 7 phút, 45 giâySo you need to get all of those information there.
+1:07:501 tiếng, 7 phút, 50 giâySecond generation, as I was talking about, is a function call.
+1:07:541 tiếng, 7 phút, 54 giâyThat is what if we actually could get those tools in this kind of very structured JSON schema?
+1:08:001 tiếng, 8 phútThis is actually a concept I think OpenAI introduced in around 2023, in the summer.
+1:08:071 tiếng, 8 phút, 7 giâyAnd then after that, many companies follow this tradition.
+1:08:111 tiếng, 8 phút, 11 giâySo the key idea here is that we give tools to the model as some kind of JSON schema, since JSON is just much easier to work with.
+1:08:201 tiếng, 8 phút, 20 giâyAnd then the model is going to answer with the tool name and type the arguments instead of some kind of free text here.
+1:08:281 tiếng, 8 phút, 28 giâyAnd then the code is going to run the code and then return the results.
+1:08:321 tiếng, 8 phút, 32 giâySo here for the same query, instead of a URL, we actually give them a schema.
+1:08:371 tiếng, 8 phút, 37 giâyAnd then the model is going to give us some kind of output, also in JSON format. This is just a much easier.
+1:08:441 tiếng, 8 phút, 44 giâyVery earlier days, actually, this kind of JSON schema is a great way to do prompt engineering because if you just ask the question, it's really hard to get it correct.
+1:08:531 tiếng, 8 phút, 53 giâyBut if you let them to return the output in a JSON format, you get a little bit more luck with it.
+1:09:011 tiếng, 9 phút, 1 giâySo again, the limitation here is that since this is a tool call, there is a tool schema, et cetera, if I have a new tool,
+1:09:091 tiếng, 9 phút, 9 giâythen the API or this kind of JSON schema needs to be rewritten, which is not very scalable.
+1:09:181 tiếng, 9 phút, 18 giâyThis is why the third generation, we are talking about, MCP, so it's one protocol between any AI applications and any tools or data source.
+1:09:291 tiếng, 9 phút, 29 giâySo on the left, you can see that we can have Chat, Claude Desktop, IDE, Cloud Code, or other AI applications here.
+1:09:371 tiếng, 9 phút, 37 giâyAnd then MCP sits in the middle. And then on the right, those are different data sources.
+1:09:431 tiếng, 9 phút, 43 giâyThis could be data and file systems, or even your Slack, or developer tools such as Git here.
+1:09:511 tiếng, 9 phút, 51 giâyAnd then this is just like a very interesting setup because with function calling, we need to do this kind of JSON schemas.
+1:10:011 tiếng, 10 phút, 1 giâyHere, it seems that we just need to figure out how to do this standardized protocol.
+1:10:071 tiếng, 10 phút, 7 giâySo if we go a little bit deeper here, there are a few terms that you will encounter.
+1:10:141 tiếng, 10 phút, 14 giâySo MCP host is the app that you tap into, such as Clause Desktop.
+1:10:211 tiếng, 10 phút, 21 giâyAnd then a server is like a tool provider.
+1:10:251 tiếng, 10 phút, 25 giâySo your local files, your database, remote service, and then a client is actually the connection object the host actually creates for each server.
+1:10:351 tiếng, 10 phút, 35 giâySo you will have one per server.
+1:10:371 tiếng, 10 phút, 37 giâyIt does the handshaking, deal with the tool lists, forward the calls, return results, et cetera.
+1:10:441 tiếng, 10 phút, 44 giâySo you can see that here we actually have four clients here.
+1:10:481 tiếng, 10 phút, 48 giâyIt means that there are four open connections we have, not four users, it's like four connections.
+1:10:551 tiếng, 10 phút, 55 giâyYou also see that server A serves file system, server B deal with database, and both client 3 and the client 4 actually link to this specific server C here.
+1:11:091 tiếng, 11 phút, 9 giâySo the host never learns anything about a specific file or database format.
+1:11:161 tiếng, 11 phút, 16 giâyIt only needs to know how to speak MCP language. And then they talk to it with this MCP protocol.
+1:11:251 tiếng, 11 phút, 25 giâySo you can view it as a one-layer abstraction.
+1:11:281 tiếng, 11 phút, 28 giâySo let's say you just established a connection between the server and the client. And then how do I know which tools to use?
+1:11:371 tiếng, 11 phút, 37 giâyIn the past, we need to get you to train a model to figure out which one gave the lowest loss.
+1:11:431 tiếng, 11 phút, 43 giâyHere, you are just going to ask, what tools do you have? And this is like tools/list.
+1:11:501 tiếng, 11 phút, 50 giâyThe server is going to return you a list.
+1:11:531 tiếng, 11 phút, 53 giâyAnd then each tool will have the name, description, a JSON input schema.
+1:11:581 tiếng, 11 phút, 58 giâyAnd then your job is to decide, based on the description, is this the tool I want to use or not?
+1:12:061 tiếng, 12 phút, 6 giâyThere is another tool execution that we keep talking about. And this is like the tool/call in MCP.
+1:12:141 tiếng, 12 phút, 14 giâyBasically, it tells a model that now I know which tool to use, run this tool with those arguments.
+1:12:221 tiếng, 12 phút, 22 giâyYou need to first pick a tool, using the name.
+1:12:251 tiếng, 12 phút, 25 giâyAnd the arguments, basically, just fulfill all the input schema. And then you get a certain kind of results. So this is actually the process.
+1:12:341 tiếng, 12 phút, 34 giâyOne minor thing, if you are just reading this or hearing this for the first time, you probably notice that, wow, this format is like insane.
+1:12:421 tiếng, 12 phút, 42 giâyLike, am I going to write this kind of code in my code? The answer is no.
+1:12:491 tiếng, 12 phút, 49 giâyWe are not going to write it.
+1:12:521 tiếng, 12 phút, 52 giâyAs I was talking about, MCP being a protocol, we want the models to actually generate those kind of detailed schema, stuff like that.
+1:13:021 tiếng, 13 phút, 2 giâyWe are only in charge of a high-level specification. So let's look at a real example.
+1:13:101 tiếng, 13 phút, 10 giâySo let's say our course actually has learning management system, and there's an API.
+1:13:171 tiếng, 13 phút, 17 giâyYou can have assignments, submissions, or deal with grades.
+1:13:231 tiếng, 13 phút, 23 giâySo in the MCP fashion, there is this a package called FastMCP.
+1:13:281 tiếng, 13 phút, 28 giâySo you can basically just tell them like, this is the specific API I want to visit, and then what is the specific specification I want to give.
+1:13:391 tiếng, 13 phút, 39 giâyAnd then you establish this.
+1:13:411 tiếng, 13 phút, 41 giâyThen the model is going to, let's say if some of your agent wants to access our course LMS, then they are going to see what are the tools do you support.
+1:13:541 tiếng, 13 phút, 54 giâyAnd then our course will tell you like, we support give you the list of assignments, get submissions, or even post the grade.
+1:14:021 tiếng, 14 phút, 2 giâyOK, this seems fine, right?
+1:14:041 tiếng, 14 phút, 4 giâyBut then think about, any of you can build agents to access our course website.
+1:14:101 tiếng, 14 phút, 10 giâyAnd then posted grade is probably not something that everyone will have access to.
+1:14:141 tiếng, 14 phút, 14 giâySo in addition to also enable the connection, we could also control who has access to what kind of tools.
+1:14:231 tiếng, 14 phút, 23 giâySo very simple, again, let's use this as an example.
+1:14:281 tiếng, 14 phút, 28 giâyYou can see that the course MCP server actually sits between your agent and then our REST API here.
+1:14:361 tiếng, 14 phút, 36 giâyAnd then there is going to be an inbound check whether you have access for a specific thing. And again, there is also an outbound here.
+1:14:451 tiếng, 14 phút, 45 giâyOne interesting thing is that agent never sees my MS token here. And likewise, API, you never see the agent token.
+1:14:551 tiếng, 14 phút, 55 giâySo everything is kind of separated.
+1:14:571 tiếng, 14 phút, 57 giâySo you are only allowed to use whatever tools you are allowed to do.
+1:15:021 tiếng, 15 phút, 2 giâyAnything beyond that, we will gate it with access or off here.
+1:15:081 tiếng, 15 phút, 8 giâySo this is actually what we have in terms of standard interface.
+1:15:121 tiếng, 15 phút, 12 giâyIt may look like a lot of content, but it's really just a protocol change. And people have been using them very often these days.
+1:15:211 tiếng, 15 phút, 21 giâyAnd so it's a very practical thing that you can play around.
+Phân cảnh 8: Tool use evaluation
+1:15:241 tiếng, 15 phút, 24 giâySo in the next three minutes I'm going to quickly mention a few tool use datasets just as an information for you to know where to look at.
+1:15:351 tiếng, 15 phút, 35 giâyThis is actually the live leaderboard from Berkeley called the Berkeley Function-Calling Leaderboard.
+1:15:401 tiếng, 15 phút, 40 giâySo if you care about the function call, this is actually a great resource to check out. They benchmark the different models in terms of the dataset.
+1:15:501 tiếng, 15 phút, 50 giâySo the evaluation here, we already briefly talk about that.
+1:15:541 tiếng, 15 phút, 54 giâySo you can do this abstract syntax tree matching to quantify hallucination.
+1:15:591 tiếng, 15 phút, 59 giâyYou can also look at the execution to see whether you get it right or wrong.
+1:16:041 tiếng, 16 phút, 4 giâyYou can also do a lot of state-based evaluation for multi-step or multi-term function call here.
+1:16:101 tiếng, 16 phút, 10 giâyTheir dataset is created by looking at a lot of real-world use cases established from different taxonomies.
+1:16:181 tiếng, 16 phút, 18 giâyThey also try to insert some situations where you can also check for a specific query.
+1:16:251 tiếng, 16 phút, 25 giâyIf the answer is no, there is not available tool, or no, I cannot deal with this, model knows how to set it back,
+1:16:331 tiếng, 16 phút, 33 giâynot only just to give you a fixed query or API.
+1:16:391 tiếng, 16 phút, 39 giâyIf you are interested in checking out the dataset, I think this is literally what a function call look like-- multiplication, parallel function, or even
+1:16:481 tiếng, 16 phút, 48 giâylike a relevance detection here, so a wide range of function call situations.
+1:16:551 tiếng, 16 phút, 55 giâyI already talked about the ToolBench, where they use this kind of synthetic data construction to come up with how ChatGPT solve a particular user query,
+1:17:051 tiếng, 17 phút, 5 giâyand then you can use it to quantify whether your systems can use tools correctly or not.
+1:17:131 tiếng, 17 phút, 13 giâyTau-bench is actually another widely used dataset. It basically introduces the role of customer.
+1:17:211 tiếng, 17 phút, 21 giâySo now you have an agent, and then the customer is interacting with the agent.
+1:17:261 tiếng, 17 phút, 26 giâyThe customer may want to cancel their flight or may want to change their flight.
+1:17:301 tiếng, 17 phút, 30 giâyAnd then the agent needs to know which correct tool call to use to make the action happen.
+1:17:361 tiếng, 17 phút, 36 giâySo it's actually this tool-agent user interaction dataset.
+1:17:421 tiếng, 17 phút, 42 giâyLast thing that I want to mention here is if you think about evaluation, for a lot of retrieval, we talk about the last class.
+1:17:501 tiếng, 17 phút, 50 giâyWe use pass at k.
+1:17:511 tiếng, 17 phút, 51 giâyThat is, if you try it k times, if you succeed once, then that's good.
+1:17:571 tiếng, 17 phút, 57 giâyHowever, when it comes to this kind of multi-turn interactions, we actually want reliability and consistency.
+1:18:051 tiếng, 18 phút, 5 giâyThe user is not going to try your systems eight times and then as long as one time work, they are happy.
+1:18:101 tiếng, 18 phút, 10 giâyAs long as the user tried it, it didn't work, user is going to be very angry. So this is why we need a new metric called pass hat k here.
+1:18:201 tiếng, 18 phút, 20 giâyIt literally means that if I tried k times out of n, I want all my k times to succeed.
+1:18:261 tiếng, 18 phút, 26 giâySo this is actually a much stronger metric. Tau-bench, the first version included retail, airline.
+1:18:341 tiếng, 18 phút, 34 giâyYou can see the numbers here.
+1:18:371 tiếng, 18 phút, 37 giâyWhat I can share with you, especially in the bottom, is that pass hat k and pass@k has a very different trend.
+1:18:441 tiếng, 18 phút, 44 giâySo this is why we need to be very careful in terms of what metrics we are going to use. Tau-bench also has evolved a lot.
+1:18:531 tiếng, 18 phút, 53 giâyThe one that I mentioned is from 2024.
+1:18:561 tiếng, 18 phút, 56 giâyYou can see that over the last two years, now we just have Tau-squared-bench, Tau-knowledge, tau-voice, a lot of those.
+1:19:041 tiếng, 19 phút, 4 giâySo with that, that's all what I want to cover today. And thank you. See you next class.
+1:19:101 tiếng, 19 phút, 10 giây
+
+Tất cả
+
+Trong loạt video
+
+Của Stanford Online

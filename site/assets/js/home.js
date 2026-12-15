@@ -1,5 +1,26 @@
 /* A finite, user-driven illustration; no network or persistent storage. */
 (() => {
+  const filter = document.querySelector('#lesson-filter');
+  const controls = document.querySelector('.catalog-filter');
+  const schedule = document.querySelector('#course-schedule');
+  const result = document.querySelector('#filter-result');
+  if (!filter || !controls || !schedule || !result) return;
+  const rows = [...schedule.querySelectorAll('[data-status]')];
+  const applyFilter = () => {
+    const readyOnly = filter.value === 'ready';
+    rows.forEach(row => { row.hidden = readyOnly && row.dataset.status !== 'ready'; });
+    const count = rows.filter(row => !row.hidden).length;
+    result.textContent = readyOnly
+      ? `Đang hiển thị ${count} bài đã biên soạn.`
+      : `Đang hiển thị tất cả ${count} bài học.`;
+  };
+  controls.hidden = false;
+  filter.addEventListener('change', applyFilter);
+  window.addEventListener('pageshow', applyFilter);
+  applyFilter();
+})();
+
+(() => {
   const nodes = [...document.querySelectorAll('[data-step]')];
   const description = document.querySelector('#step-description');
   const number = document.querySelector('#step-number');

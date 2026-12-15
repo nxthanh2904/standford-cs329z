@@ -17,11 +17,12 @@
 .schedule-intro{max-width:78ch;color:var(--muted);font-size:15px;margin:0 0 12px}
 .schedule-source{font-size:13px;color:var(--blue);margin:12px 0}
 .curriculum>.catalog-note{max-width:95ch;line-height:1.8}
-.week-jumps{display:flex;flex-wrap:wrap;gap:8px 12px;margin:27px 0 35px}
-.week-jumps a{display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;border:1px solid var(--line);border-radius:5px;font-size:13px;text-decoration:none}
-.week-jumps a:hover{background:var(--ice);color:var(--blue)}
-.schedule-week{scroll-margin-top:2rem;margin-top:35px}
-.week-heading{font-size:17px;color:var(--blue);margin:0 0 14px;font-weight:650}
+.catalog-filter{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:20px 0 16px}
+.catalog-filter[hidden],.course-schedule [hidden]{display:none!important}
+.catalog-filter label{font-size:13px;font-weight:600}
+.catalog-filter select{font:inherit;font-size:14px;min-height:44px;max-width:100%;padding:8px 34px 8px 12px;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--ink)}
+.catalog-filter select:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#filter-result{margin:0;font-size:12px;color:var(--muted)}
 .lesson{align-items:start}.lesson-number{padding-top:6px}.lesson-side{padding-top:6px}
 .lesson-meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:12px;margin:0 0 7px}
 .lesson-meta time{font-weight:600;color:var(--ink)}
@@ -34,8 +35,8 @@
 .raw-available{font-size:11px;color:var(--muted)}
 .schedule-event{padding:20px 5px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .schedule-event>div{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline}.schedule-event strong{font-weight:600;color:var(--ink)}.schedule-event p{margin:7px 0 0}
-@media(max-width:540px){.schedule-intro{font-size:14px}.schedule-source{font-size:12px}.schedule-week{margin-top:28px}.lesson-side{padding-top:0;flex-wrap:wrap;justify-content:flex-start;gap:8px 16px}.lesson-meta{font-size:11px;gap:3px 10px}.course-readings{font-size:12px}.catalog-count{flex-wrap:wrap}.course-source-links a{min-height:44px}.schedule-event>div{flex-direction:column;gap:3px}}
-@media print{.week-jumps{display:none}.course-readings::details-content{display:block!important;content-visibility:visible!important}.course-readings>*{display:block!important}.schedule-week{margin-top:20px}.week-heading{break-after:avoid}.lesson{break-inside:auto}.lesson-title{break-after:avoid}.schedule-event{break-inside:avoid}}
+@media(max-width:540px){.schedule-intro{font-size:14px}.schedule-source{font-size:12px}.catalog-filter{gap:8px 12px}#filter-result{flex-basis:100%}.lesson-side{padding-top:0;flex-wrap:wrap;justify-content:flex-start;gap:8px 16px}.lesson-meta{font-size:11px;gap:3px 10px}.course-readings{font-size:12px}.catalog-count{flex-wrap:wrap}.course-source-links a{min-height:44px}.schedule-event>div{flex-direction:column;gap:3px}}
+@media print{.catalog-filter label,.catalog-filter select{display:none}.course-readings::details-content{display:block!important;content-visibility:visible!important}.course-readings>*{display:block!important}.lesson{break-inside:auto}.lesson-title{break-after:avoid}.schedule-event{break-inside:avoid}}
 
 /* Compact overview: titles/status stay visible; details open within each row. */
 .curriculum .section-heading{margin-bottom:14px}
@@ -43,8 +44,6 @@
 .schedule-about{font-size:12px;color:var(--muted);max-width:82ch}
 .schedule-about>summary{cursor:pointer;min-height:36px;padding:6px 0;color:var(--blue)}
 .schedule-about summary:focus-visible,.lesson-details>summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.week-jumps{gap:6px 8px;margin:16px 0 20px}.week-jumps a{padding:3px 10px;font-size:12px}
-.schedule-week{margin-top:18px}.week-heading{font-size:14px;margin-bottom:6px}
 .course-schedule .lesson{position:relative;grid-template-columns:34px minmax(0,1fr) 136px;gap:14px;min-height:72px;padding:12px 0;align-items:start}
 .course-schedule .lesson-number{font-size:23px;letter-spacing:-1px;padding-top:3px}
 .course-schedule .lesson-title{font-size:16px;line-height:1.55;min-height:44px;display:inline-flex;align-items:center;letter-spacing:-.015em}
@@ -53,5 +52,5 @@
 .lesson-detail-content{padding:8px 0 5px}.lesson-detail-content .lesson-desc{margin-top:5px}
 .lesson-detail-content .lesson-meta{margin:0 0 5px}.lesson-detail-content .raw-available{margin:6px 0 0}
 .schedule-event{padding:10px 0;font-size:12px}.schedule-event p{margin:3px 0 0}
-@media(max-width:540px){.course-schedule .lesson{grid-template-columns:24px minmax(0,1fr) 103px;gap:9px;min-height:78px;padding:10px 0}.course-schedule .lesson-title{font-size:14px;min-height:48px;line-height:1.55}.course-schedule .lesson-number{font-size:21px;padding-top:5px}.course-schedule .lesson-side{grid-column:auto;align-items:flex-end;justify-content:flex-start;gap:0;padding-top:4px}.lesson-details>summary{top:37px;min-height:36px}.lesson-detail-content{margin-right:-112px;padding-top:12px}.schedule-week{margin-top:15px}.schedule-event>div{flex-direction:row;gap:6px 12px}.schedule-about{font-size:12px}}
+@media(max-width:540px){.course-schedule .lesson{grid-template-columns:24px minmax(0,1fr) 103px;gap:9px;min-height:78px;padding:10px 0}.course-schedule .lesson-title{font-size:14px;min-height:48px;line-height:1.55}.course-schedule .lesson-number{font-size:21px;padding-top:5px}.course-schedule .lesson-side{grid-column:auto;align-items:flex-end;justify-content:flex-start;gap:0;padding-top:4px}.lesson-details>summary{top:37px;min-height:36px}.lesson-detail-content{margin-right:-112px;padding-top:12px}.schedule-event>div{flex-direction:row;gap:6px 12px}.schedule-about{font-size:12px}}
 @media print{.lesson-details::details-content,.schedule-about::details-content{display:block!important;content-visibility:visible!important}.lesson-details>*:not(summary),.schedule-about>*:not(summary){display:block!important}.lesson-details>summary{display:none}.lesson-detail-content{margin-right:0}.course-schedule .lesson{grid-template-columns:30px minmax(0,1fr) 120px}.course-schedule .lesson-title{min-height:0}.course-schedule .lesson-number{font-size:20px}}

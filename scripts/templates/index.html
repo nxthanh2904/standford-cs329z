@@ -47,8 +47,15 @@
       <div class="section-heading"><div><p class="section-context">Khung khóa học · @@SESSION_COUNT@@ buổi</p><h2 id="curriculum-title">Từ nền tảng đến hệ thống Agent.</h2></div><p class="catalog-count"><span>@@READY_COUNT@@ bài đã biên soạn</span><br><span>@@PENDING_COUNT@@ buổi chưa biên soạn</span></p></div>
       <p class="schedule-hint">Chọn tên bài để học. Mở “Chi tiết” để xem nội dung và tài liệu gốc.</p>
       <details class="schedule-about"><summary>Lịch và nguồn khóa học</summary><p class="schedule-source">@@SCHEDULE_SOURCE@@</p><p class="schedule-intro">Lộ trình từ LLM, RAG và Tools đến Memory, Multi-agent, Data, Evals, Safety và các ứng dụng Agent. Ngày học thuộc lịch Stanford Fall 2026; bạn có thể học theo tiến độ riêng. Mô tả tiếng Việt được biên soạn từ schedule; readings là tài liệu khóa học đề xuất, phạm vi đã đối chiếu được ghi trong từng bài.</p></details>
-      <nav class="week-jumps" aria-label="Chọn tuần học">@@WEEK_LINKS@@</nav>
-      <div class="course-schedule">@@LESSONS@@</div>
+      <div class="catalog-filter" hidden>
+        <label for="lesson-filter">Hiển thị</label>
+        <select id="lesson-filter" aria-controls="course-schedule">
+          <option value="all">Tất cả bài học (@@SESSION_COUNT@@)</option>
+          <option value="ready">Đã biên soạn (@@READY_COUNT@@)</option>
+        </select>
+        <p id="filter-result" role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <div class="course-schedule" id="course-schedule">@@LESSONS@@</div>
       <p class="catalog-note"><span aria-hidden="true">↳</span> Chỉ bài đã biên soạn có liên kết vào giáo trình. Slide, video và readings gốc cần mạng; giáo trình và khung khóa học đọc được offline.</p>
     </section>
     <section class="study-section" id="cach-hoc" aria-labelledby="study-title">

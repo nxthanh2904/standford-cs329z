@@ -1,0 +1,53 @@
+{
+  "pdf": "docs/lecture-04/lecture04.pdf",
+  "pages": 68,
+  "segments": 665,
+  "first": "00:00",
+  "last": "01:19:04",
+  "chapters": [
+    {
+      "raw_line": 2,
+      "title": "Phân cảnh 1: Reviewing RAG and its issues"
+    },
+    {
+      "raw_line": 121,
+      "title": "Phân cảnh 2: The necessity of tools"
+    },
+    {
+      "raw_line": 174,
+      "title": "Phân cảnh 3: What are tools and tool usage"
+    },
+    {
+      "raw_line": 256,
+      "title": "Phân cảnh 4: Training LLMs to use tools"
+    },
+    {
+      "raw_line": 408,
+      "title": "Phân cảnh 5: Scaling to many tools"
+    },
+    {
+      "raw_line": 473,
+      "title": "Phân cảnh 6: Tool hallucination and Gorilla"
+    },
+    {
+      "raw_line": 544,
+      "title": "Phân cảnh 7: Standardizing tool interfaces"
+    },
+    {
+      "raw_line": 640,
+      "title": "Phân cảnh 8: Tool use evaluation"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/lecture-04/lecture04.pdf",
+      "bytes": 5996989,
+      "sha256": "96ddc3339edb615ff7a8623a88b89db10de1a0acdf0c9a5d3919d9f78a2e4716"
+    },
+    {
+      "path": "docs/lecture-04/transcript.txt",
+      "bytes": 81098,
+      "sha256": "b716781e583fbef5926c7504b6d251f9bfc3a6ade383c1f26fe86f274bbf5d80"
+    }
+  ]
+}

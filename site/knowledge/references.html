@@ -28,6 +28,7 @@
 <li><a href="#nguon-bo-sung-tu-lecture-2-mo-hinh-va-context">Nguồn bổ sung từ Lecture 2 — mô hình và context</a></li>
 <li><a href="#nguon-tu-lecture-3-tim-kiem-va-su-dung-tai-lieu">Nguồn từ Lecture 3 — tìm kiếm và sử dụng tài liệu</a></li>
 <li><a href="#code-tham-khao-cho-ba-lab-offline">Code tham khảo cho ba lab offline</a></li>
+<li><a href="#lectures-4-6-7-8-cong-cu-kien-truc-memory-va-phoi-hop">Lectures 4, 6, 7, 8 — công cụ, kiến trúc, memory và phối hợp</a></li>
 </ul>
 </li>
 </ul>
@@ -344,7 +345,156 @@
 </tr>
 </tbody>
 </table></div>
-<p>Không chạy assignment hoặc dùng ngưỡng test như benchmark đã tái lập. <a href="../../notes/github-course-review-2026-12-14.md">Bản đối chiếu nguồn</a> và <a href="../../notes/practice-labs-review-2026-12-14.md">review ba lab</a> ghi xuất xứ, thiết kế và giới hạn kiểm tra.</p></article>
+<p>Không chạy assignment hoặc dùng ngưỡng test như benchmark đã tái lập. <a href="../../notes/github-course-review-2026-12-14.md">Bản đối chiếu nguồn</a> và <a href="../../notes/practice-labs-review-2026-12-14.md">review ba lab</a> ghi xuất xứ, thiết kế và giới hạn kiểm tra.</p>
+<h2 id="lectures-4-6-7-8-cong-cu-kien-truc-memory-va-phoi-hop">Lectures 4, 6, 7, 8 — công cụ, kiến trúc, memory và phối hợp</h2>
+<p>Đối chiếu 14–15/12/2026. Phạm vi thực đọc phần lớn là abstract/metadata, không full papers. Cơ chế chi tiết trong giáo trình còn dựa vào PDF và transcript người dùng cung cấp. Xem research <a href="../../notes/lecture-04/research.md">bài 4</a>, <a href="../../notes/lecture-06/research.md">bài 6</a>, <a href="../../notes/lecture-07/research.md">bài 7</a>, <a href="../../notes/lecture-08/research.md">bài 8</a> để biết mismatch và giới hạn.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Nguồn</th>
+<th>Phiên bản / link</th>
+<th>Phạm vi đọc và dùng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Schick và cộng sự, Toolformer</td>
+<td><a href="https://arxiv.org/abs/2302.04761">v1, 2023</a></td>
+<td>Abstract/metadata; mục tiêu học tool calls với ít demonstrations.</td>
+</tr>
+<tr>
+<td>Patil và cộng sự, Gorilla</td>
+<td><a href="https://arxiv.org/abs/2305.15334">v1, 2023</a></td>
+<td>Abstract/metadata; kết hợp retrieval và generation API calls.</td>
+</tr>
+<tr>
+<td>Qin và cộng sự, ToolLLM</td>
+<td><a href="https://arxiv.org/abs/2307.16789v2">v2, 2023</a></td>
+<td>Abstract/metadata; ToolBench, ToolLLaMA, API retriever và 16.464 APIs.</td>
+</tr>
+<tr>
+<td>Yao và cộng sự, τ-bench</td>
+<td><a href="https://arxiv.org/abs/2406.12045">v1, 2024</a></td>
+<td>Abstract/metadata; final database state và pass^k.</td>
+</tr>
+<tr>
+<td>MCP contributors</td>
+<td><a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">Tools, spec 2025-11-25</a></td>
+<td>Capability, discovery, execution và errors; không tuyên bố latest version.</td>
+</tr>
+<tr>
+<td>OpenAPI Initiative</td>
+<td><a href="https://spec.openapis.org/oas/v3.1.1.html">OAS 3.1.1, 2024</a></td>
+<td>Giới thiệu machine-readable interface cho HTTP APIs, không toàn specification.</td>
+</tr>
+<tr>
+<td>Anthropic, Building effective agents</td>
+<td><a href="https://www.anthropic.com/research/building-effective-agents">2024, trang có cập nhật</a></td>
+<td>Định nghĩa/principles; năm patterns còn đối chiếu qua slide.</td>
+</tr>
+<tr>
+<td>Shao và cộng sự, STORM</td>
+<td><a href="https://arxiv.org/abs/2402.14207v2">v2, 2024</a></td>
+<td>Abstract/metadata; multi-perspective research và outline.</td>
+</tr>
+<tr>
+<td>Saad-Falcon và cộng sự, Archon</td>
+<td><a href="https://arxiv.org/abs/2409.15254v6">v6, 2025</a></td>
+<td>Abstract/metadata; model/architecture search trong compute budget.</td>
+</tr>
+<tr>
+<td>Lindenbauer và cộng sự, The Complexity Trap</td>
+<td><a href="https://arxiv.org/abs/2508.21433v3">v3, 2025</a></td>
+<td>Abstract/metadata; observation masking trong SE agent evaluation.</td>
+</tr>
+<tr>
+<td>Pi project</td>
+<td><a href="https://pi.dev/">Homepage</a></td>
+<td>Mô tả minimal harness, session tree, skills, compaction; không audit source code phiên bản cụ thể.</td>
+</tr>
+<tr>
+<td>Sumers và cộng sự, CoALA</td>
+<td><a href="https://arxiv.org/abs/2309.02427v3">v3, 2024</a></td>
+<td>Abstract/metadata; memory, actions, decision process.</td>
+</tr>
+<tr>
+<td>Packer và cộng sự, MemGPT</td>
+<td><a href="https://arxiv.org/abs/2310.08560v2">v2, 2024</a></td>
+<td>Abstract/metadata; virtual context và tiers.</td>
+</tr>
+<tr>
+<td>Wang và cộng sự, AWM</td>
+<td><a href="https://arxiv.org/abs/2409.07429">v1, 2024</a></td>
+<td>Abstract/metadata; offline/online workflow induction.</td>
+</tr>
+<tr>
+<td>Chhikara và cộng sự, Mem0</td>
+<td><a href="https://arxiv.org/abs/2504.19413">v1, 2025</a></td>
+<td>Abstract/metadata; base so với graph variant.</td>
+</tr>
+<tr>
+<td>Maharana và cộng sự, LoCoMo</td>
+<td><a href="https://aclanthology.org/2024.acl-long.747/">ACL 2024</a></td>
+<td>Abstract/metadata; simulated long dialogues với human editing.</td>
+</tr>
+<tr>
+<td>Jiang và cộng sự, PersonaMem</td>
+<td><a href="https://arxiv.org/abs/2504.14225v2">v2, 2025</a></td>
+<td>Abstract/metadata; preference/profile evolution.</td>
+</tr>
+<tr>
+<td>Wu và cộng sự, LongMemEval-V2</td>
+<td><a href="https://arxiv.org/abs/2605.12493v1">v1, 2026</a></td>
+<td>Abstract/metadata; context gathering từ agent trajectories; work in progress.</td>
+</tr>
+<tr>
+<td>He và cộng sự, MemoryArena</td>
+<td><a href="https://arxiv.org/abs/2602.16313v2">v2, 2026</a></td>
+<td>Abstract/metadata; memory–action loop và subtasks phụ thuộc.</td>
+</tr>
+<tr>
+<td>Kim và cộng sự, Scaling Agent Systems</td>
+<td><a href="https://arxiv.org/abs/2512.08296v3">v3, 2026</a></td>
+<td>Abstract/metadata; task–architecture alignment.</td>
+</tr>
+<tr>
+<td>Khatua và cộng sự, CooperBench</td>
+<td><a href="https://arxiv.org/abs/2601.13295v2">v2, 2026</a></td>
+<td>Abstract/metadata; collaborative coding và coordination failures.</td>
+</tr>
+<tr>
+<td>Cemri và cộng sự, Why Do Multi-Agent LLM Systems Fail?</td>
+<td><a href="https://arxiv.org/abs/2503.13657v3">v3, 2025</a></td>
+<td>Abstract/metadata; MAST taxonomy, không mọi tỷ lệ áp chung.</td>
+</tr>
+<tr>
+<td>A2A contributors</td>
+<td><a href="https://a2a-protocol.org/latest/topics/what-is-a2a/">What is A2A, latest lúc đọc</a></td>
+<td>Principles/stack/A2A-MCP; không code contract pinned version.</td>
+</tr>
+<tr>
+<td>METR, Hugging Face investigation</td>
+<td><a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">26/08/2026</a></td>
+<td>Introduction, scope và core takeaways; không toàn điều tra.</td>
+</tr>
+<tr>
+<td>Anthropic Frontier Red Team, Patterns and problems</td>
+<td><a href="https://www.anthropic.com/research/multiagent-systems">13/08/2026</a></td>
+<td>Metadata, phần mở đầu; behavioral plots đọc ở slide, chưa đọc hết báo cáo.</td>
+</tr>
+<tr>
+<td>Nicholas Carlini, Building a C compiler</td>
+<td><a href="https://www.anthropic.com/research/building-c-compiler">05/02/2026</a></td>
+<td>Introduction và harness loop; coordination/lessons chi tiết đọc từ slide.</td>
+</tr>
+<tr>
+<td>OpenAI, Navier–Stokes announcement</td>
+<td><a href="https://openai.com/index/navier-stokes-solution/">08/09/2026</a></td>
+<td>Mở đầu/thông báo, chưa thẩm định proof hoặc prize status.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Không chạy lại frameworks, benchmark hoặc thử nghiệm thời sự trong lượt này. Có nguồn được mở nhưng lần đọc tiếp bị network error/403; research ghi đúng giới hạn, không nâng phạm vi thành full-text review.</p></article>
   </main>
 </div>
 </body>

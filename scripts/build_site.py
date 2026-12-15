@@ -161,11 +161,11 @@ def course_catalog(catalog):
     """Combine the saved official schedule with the lessons actually built locally."""
     outline = json.loads((ROOT / "knowledge/course-outline.json").read_text(encoding="utf-8"))
     completed = {key for key, _ in catalog}
-    sessions = outline["sessions"]
+    sessions = [item for item in outline["sessions"] if item["lecture_id"]]
     ids = [item["lecture_id"] for item in sessions if item["lecture_id"]]
     if len(ids) != len(set(ids)) or not completed.issubset(ids):
         raise ValueError("Course outline has duplicate IDs or misses a published lesson")
-    groups = {}
+    rows = []
     weekdays = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"]
     def source_link(url, label):
         return f'<a href="{escape(url, quote=True)}">{escape(label)}</a>'
@@ -174,57 +174,44 @@ def course_catalog(catalog):
         label = f'{weekdays[day.weekday()]}, {day:%d/%m}'
         time = f'<time datetime="{day.isoformat()}">{label}</time>'
         key = item["lecture_id"]
-        if not key:
-            event_title = "Nghỉ Thanksgiving" if item["kind"] == "break" else "Final Project Demo Day"
-            row = (f'<li class="schedule-event"><div>{time}<strong>{event_title}</strong></div>'
-                   + (f'<p>{escape(item["summary_vi"])}</p>' if item["kind"] == "demo" else '') + '</li>')
-        else:
-            ready = key in completed
-            number = key.removeprefix("lecture-")
-            kind = {"lecture": "Bài giảng", "guest": "Buổi khách mời", "chat": "Trò chuyện"}[item["kind"]]
-            title = escape(item["title"])
-            title = (f'<a class="lesson-title lesson-open" href="lectures/{key}.html">{title}</a>' if ready
-                     else f'<strong class="lesson-title">{title}</strong>')
-            links = " ".join(source_link(item[field], label) for field, label in (
-                ("slides_url", "Slide gốc"), ("video_url", "Video gốc"), ("code_url", "Code bài giảng")) if item.get(field))
-            readings = ""
-            count = len(item.get("readings", [])) + len(item.get("additional", []))
-            if count:
-                parts = []
-                for field, heading in (("readings", "Readings chính"), ("additional", "Đọc thêm")):
-                    if item.get(field):
-                        sources = "".join('<li>' + source_link(ref["url"], ref["text"]) + '</li>' for ref in item[field])
-                        parts.append(f'<p>{heading}</p><ul>{sources}</ul>')
-                readings = (f'<details class="course-readings"><summary>Readings · {count} nguồn</summary>'
-                            + "".join(parts) + '</details>')
-            status = "Đã biên soạn" if ready else "Chưa biên soạn"
-            raw_note = ''
-            has_raw = (ROOT / "docs" / key).is_dir() and any((ROOT / "docs" / key).iterdir())
-            if has_raw and not ready:
-                raw_note = '<p class="raw-available">Có tài liệu trong repo; giáo trình chưa được biên soạn.</p>'
-            theme = f'<span>{escape(item["theme"])}</span>' if item.get("theme") else ''
-            row = f'''<li class="lesson{' lesson-pending' if not ready else ''}" id="outline-{key}">
-              <span class="lesson-number" aria-label="Buổi {number}">{number}</span>
-              <div class="lesson-body">{title}<details class="lesson-details"><summary aria-label="Chi tiết buổi {number}: {escape(item['title'], quote=True)}">Chi tiết</summary>
-              <div class="lesson-detail-content"><p class="lesson-meta">{time}<span>{kind}</span>{theme}</p>
-              <p class="lesson-desc">{escape(item['summary_vi'])}</p>{raw_note}
-              <div class="course-source-links">{links}</div>{readings}</div></details></div>
-              <div class="lesson-side"><span class="status">{status}</span></div>
-            </li>'''
-        groups.setdefault(item["week"], []).append(row)
-    html = []
-    for week, rows in groups.items():
-        heading = f'Tuần {week}' if isinstance(week, int) else 'Cuối khóa'
-        week_id = f'week-{week}' if isinstance(week, int) else 'week-finals'
-        html.append(f'<div class="schedule-week" id="{week_id}"><h3 class="week-heading">{heading}</h3>'
-                    + '<ol class="lesson-list">' + '\n'.join(rows) + '</ol></div>')
-    jump_links = "".join(f'<a href="#week-{week}">Tuần {week}</a>' for week in groups if isinstance(week, int))
-    jump_links += '<a href="#week-finals">Cuối khóa</a>'
+        ready = key in completed
+        number = key.removeprefix("lecture-")
+        kind = {"lecture": "Bài giảng", "guest": "Buổi khách mời", "chat": "Trò chuyện"}[item["kind"]]
+        title = escape(item["title"])
+        title = (f'<a class="lesson-title lesson-open" href="lectures/{key}.html">{title}</a>' if ready
+                 else f'<strong class="lesson-title">{title}</strong>')
+        links = " ".join(source_link(item[field], label) for field, label in (
+            ("slides_url", "Slide gốc"), ("video_url", "Video gốc"), ("code_url", "Code bài giảng")) if item.get(field))
+        readings = ""
+        count = len(item.get("readings", [])) + len(item.get("additional", []))
+        if count:
+            parts = []
+            for field, heading in (("readings", "Readings chính"), ("additional", "Đọc thêm")):
+                if item.get(field):
+                    sources = "".join('<li>' + source_link(ref["url"], ref["text"]) + '</li>' for ref in item[field])
+                    parts.append(f'<p>{heading}</p><ul>{sources}</ul>')
+            readings = (f'<details class="course-readings"><summary>Readings · {count} nguồn</summary>'
+                        + "".join(parts) + '</details>')
+        status = "Đã biên soạn" if ready else "Chưa biên soạn"
+        raw_note = ''
+        has_raw = (ROOT / "docs" / key).is_dir() and any((ROOT / "docs" / key).iterdir())
+        if has_raw and not ready:
+            raw_note = '<p class="raw-available">Có tài liệu trong repo; giáo trình chưa được biên soạn.</p>'
+        theme = f'<span>{escape(item["theme"])}</span>' if item.get("theme") else ''
+        row = f'''<li class="lesson{' lesson-pending' if not ready else ''}" id="outline-{key}" data-status="{'ready' if ready else 'pending'}">
+          <span class="lesson-number" aria-label="Buổi {number}">{number}</span>
+          <div class="lesson-body">{title}<details class="lesson-details"><summary aria-label="Chi tiết buổi {number}: {escape(item['title'], quote=True)}">Chi tiết</summary>
+          <div class="lesson-detail-content"><p class="lesson-meta">{time}<span>{kind}</span>{theme}</p>
+          <p class="lesson-desc">{escape(item['summary_vi'])}</p>{raw_note}
+          <div class="course-source-links">{links}</div>{readings}</div></details></div>
+          <div class="lesson-side"><span class="status">{status}</span></div>
+        </li>'''
+        rows.append(row)
     access = date.fromisoformat(outline["accessed_on"]).strftime("%d/%m/%Y")
     source = source_link(outline["source_url"], "Lịch CS329Z chính thức")
-    return {"LESSONS": "\n".join(html), "READY_COUNT": str(len(completed)),
+    return {"LESSONS": '<ol class="lesson-list">' + '\n'.join(rows) + '</ol>', "READY_COUNT": str(len(completed)),
             "PENDING_COUNT": str(len(ids) - len(completed)), "SESSION_COUNT": str(len(ids)),
-            "WEEK_LINKS": jump_links, "SCHEDULE_SOURCE": f'{source} · Fall 2026 · đối chiếu {access}'}
+            "SCHEDULE_SOURCE": f'{source} · Fall 2026 · đối chiếu {access}'}
 
 
 def build():

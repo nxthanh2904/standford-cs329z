@@ -26,6 +26,8 @@
 <li><a href="#he-thong-agent-ai-quyet-inh-buoc-tiep-theo">Hệ thống Agent: ai quyết định bước tiếp theo?</a></li>
 <li><a href="#llm-core-va-context-engineering-lecture-2">LLM Core và Context Engineering — Lecture 2</a></li>
 <li><a href="#rag-va-tim-kiem-tai-lieu-lecture-3">RAG và tìm kiếm tài liệu — Lecture 3</a></li>
+<li><a href="#tool-use-va-kien-truc-lectures-4-6">Tool use và kiến trúc — Lectures 4, 6</a></li>
+<li><a href="#memory-va-phoi-hop-lectures-7-8">Memory và phối hợp — Lectures 7, 8</a></li>
 </ul>
 </li>
 </ul>
@@ -408,7 +410,123 @@
 </tr>
 </tbody>
 </table></div>
-<p>Đọc ví dụ tính tay và giới hạn ở <a href="../lectures/lecture-03.html">Lecture 3</a>, <a href="../../notes/lecture-03/research.md">ghi chú nghiên cứu bài 3</a>. Điểm tìm kiếm cao chưa bảo đảm câu trả lời cuối đúng: còn phải kiểm tra cách mô hình sử dụng tài liệu.</p></article>
+<p>Đọc ví dụ tính tay và giới hạn ở <a href="../lectures/lecture-03.html">Lecture 3</a>, <a href="../../notes/lecture-03/research.md">ghi chú nghiên cứu bài 3</a>. Điểm tìm kiếm cao chưa bảo đảm câu trả lời cuối đúng: còn phải kiểm tra cách mô hình sử dụng tài liệu.</p>
+<h2 id="tool-use-va-kien-truc-lectures-4-6">Tool use và kiến trúc — Lectures 4, 6</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Thuật ngữ</th>
+<th>Giải thích và giới hạn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Executor / Tool observation</td>
+<td>Executor chạy chương trình bên ngoài; observation là kết quả thực trả về. Model viết lời gọi chưa chứng minh tool đã chạy.</td>
+</tr>
+<tr>
+<td>Toolformer / Toolken</td>
+<td>Toolformer tạo dữ liệu calls và lọc bằng loss để fine-tune; ToolkenGPT học token embeddings đại diện tool rồi điền arguments. Chi tiết ở <a href="../lectures/lecture-04.html#toolformer">Lecture 4</a>.</td>
+</tr>
+<tr>
+<td>AST matching</td>
+<td>So cấu trúc tên hàm/arguments trong cây cú pháp, giảm phụ thuộc định dạng text. Cây hợp lệ chưa chứng minh đúng mục đích hoặc đủ quyền.</td>
+</tr>
+<tr>
+<td>Function calling / MCP / OpenAPI</td>
+<td>Function calling giúp model đề xuất name/args có schema; MCP chuẩn hóa kết nối tools/context; OpenAPI mô tả HTTP APIs cho cả người và máy. Chúng có thể cùng nằm trong một stack.</td>
+</tr>
+<tr>
+<td>Authentication / Authorization</td>
+<td>Authentication xác định caller; authorization quyết định caller được làm gì với resource nào. Token hợp lệ không tự cấp mọi quyền.</td>
+</tr>
+<tr>
+<td>pass^k</td>
+<td>Đánh giá tất cả k trials thành công; khác pass@k hỏi ít nhất một thành công. Trong 5 trials có 3 thành công, pass@2=0,9 còn pass^2=0,3 theo estimator tổ hợp.</td>
+</tr>
+<tr>
+<td>Prompt chaining / Routing</td>
+<td>Chaining nối các bước có input/output riêng; routing chọn nhánh/model/prompt theo yêu cầu. Cần kiểm cả gate/router và kết quả toàn task.</td>
+</tr>
+<tr>
+<td>Sectioning / Voting</td>
+<td>Sectioning chia các phần khác nhau có thể làm riêng; voting xử lý cùng input nhiều lần rồi tổng hợp. Lỗi tương quan làm voting kém hiệu quả.</td>
+</tr>
+<tr>
+<td>Evaluator–optimizer</td>
+<td>Vòng tạo → đánh giá → sửa. Hữu ích khi feedback có tiêu chí, evaluator đánh được và generator dùng được; cần budget/điều kiện dừng.</td>
+</tr>
+<tr>
+<td>CodeAct / Plan-then-execute</td>
+<td>CodeAct dùng code làm action; plan-then-execute tạo steps/dependencies trước rồi chạy. Ít model turns không đồng nghĩa ít tool operations.</td>
+</tr>
+<tr>
+<td>Event log / Observation masking</td>
+<td>Log lưu sự kiện; context là bản dựng từ log. Masking rút/bỏ observations cũ trong input, có thể giữ log đầy đủ để kiểm lại.</td>
+</tr>
+<tr>
+<td>Context isolation / Progressive disclosure</td>
+<td>Isolation tách context theo subtask; progressive disclosure chỉ tải chi tiết khi cần. Cả hai cần giữ evidence và nơi truy lại thông tin.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Xem <a href="../lectures/lecture-04.html">Lecture 4</a>, <a href="../lectures/lecture-06.html">Lecture 6</a>, cùng research tương ứng để biết phần lấy từ slide và phần được đối chiếu nguồn ngoài.</p>
+<h2 id="memory-va-phoi-hop-lectures-7-8">Memory và phối hợp — Lectures 7, 8</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Thuật ngữ</th>
+<th>Giải thích và giới hạn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Working memory / Working context</td>
+<td>Working memory là thông tin model đang thấy trong cách dùng của bài. MemGPT working context là một vùng read/write bên trong input đó; không dùng thay nhau.</td>
+</tr>
+<tr>
+<td>Parametric / Context memory</td>
+<td>Thông tin mã hóa trong weights so với thông tin đưa vào context khi inference. Đây là trục khác với semantic/episodic/procedural.</td>
+</tr>
+<tr>
+<td>Memory consolidation</td>
+<td>Tổ chức/rút bài học từ trải nghiệm. Kết luận dẫn xuất cần nguồn và uncertainty; nhiều bản sao reflection không thành nhiều evidence độc lập.</td>
+</tr>
+<tr>
+<td>Supersedes / Temporal validity</td>
+<td>Revision mới thay hiệu lực revision cũ từ một thời điểm; lịch sử cũ vẫn có thể đúng khi hỏi quá khứ. Thời điểm được biết và thời điểm có hiệu lực có thể khác.</td>
+</tr>
+<tr>
+<td>Memory maintenance</td>
+<td>Cập nhật, khử trùng, giải quyết conflict, tổ chức index và quên theo chính sách. Vector search riêng lẻ chưa làm đủ những việc này.</td>
+</tr>
+<tr>
+<td>Orchestration / Communication / Coordination</td>
+<td>Lần lượt: ai chạy và control flow; thông tin trao đổi ra sao; quản lý ownership/dependencies/resources. Có group chat chưa đủ coordination.</td>
+</tr>
+<tr>
+<td>Handoff / Agent-as-tool</td>
+<td>Handoff chuyển control cho Agent nhận; gọi Agent như tool giữ control ở caller và nhận lại kết quả subtask. Context chia sẻ do implementation quyết định.</td>
+</tr>
+<tr>
+<td>Task ledger / Progress ledger</td>
+<td>Ghi mục tiêu/plan/facts và theo dõi assignments/progress/blockers. Done cần gắn artifacts và evidence, không chỉ lời worker nói.</td>
+</tr>
+<tr>
+<td>Worktree isolation</td>
+<td>Workspace riêng cho các branches giúp giảm đụng file khi làm song song. Merge sạch không chứng minh bản tích hợp đúng semantics hoặc mọi tài nguyên đã tách.</td>
+</tr>
+<tr>
+<td>Agent Card / A2A</td>
+<td>Card mô tả khả năng/interface remote Agent; A2A chuẩn hóa giao tiếp/task/artifacts giữa Agents. Protocol không tự giải quyết mâu thuẫn goals.</td>
+</tr>
+<tr>
+<td>Commitment / Expectation</td>
+<td>Commitment là lời đã đồng ý thực hiện; expectation là cách Agent hiểu trạng thái/kế hoạch của Agent khác. Cần phân biệt proposed, accepted, implemented và verified.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Đọc <a href="../lectures/lecture-07.html">Lecture 7</a>, <a href="../lectures/lecture-08.html">Lecture 8</a>. Các định nghĩa trên phục vụ thiết kế kỹ thuật; không khẳng định Agent có trí nhớ hoặc ý định giống con người.</p></article>
   </main>
 </div>
 </body>
