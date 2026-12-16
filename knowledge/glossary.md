@@ -164,3 +164,26 @@ Xem [Lecture 4](../content/lecture-04.md), [Lecture 6](../content/lecture-06.md)
 | Baseline / Integration test | Baseline là cấu hình dùng làm mốc so sánh. Integration test kiểm tra hành vi khi các phần đã được ghép lại. |
 
 Xem ví dụ và nguồn trong [Lecture 8](../content/lecture-08.md).
+
+## Coding & Software Agents ở bài 18 {#coding-agents-bai-18}
+
+| Thuật ngữ | Nghĩa trong thiết kế hệ thống |
+| --- | --- |
+| Coding Agent | Model chọn việc cần làm, ví dụ đọc file hoặc chạy test. Hệ thống thực thi rồi đưa kết quả về để model chọn bước tiếp theo. Bài 18 dùng môi trường terminal. |
+| Harness / ACI | Harness là phần mềm điều phối các bước chạy Agent. Agent-Computer Interface (ACI) là phần giao diện quy định lệnh được gọi và cách trả phản hồi về cho model. |
+| Context / Rollout / Trace | Context là thông tin model nhận ở lượt hiện tại. Rollout là một lần làm nhiệm vụ từ đầu đến khi dừng. Trace là bản ghi các hành động và phản hồi để xem lại. |
+| Baseline / Benchmark | Baseline là cấu hình làm mốc để so. Benchmark là bộ nhiệm vụ có quy tắc chấm. Cùng một benchmark có thể dùng để so nhiều baseline và các cấu hình cải tiến. |
+| Program synthesis | Tạo chương trình dựa trên đặc tả. Inductive synthesis thường khớp các ví dụ input/output. Deductive synthesis suy ra chương trình thỏa đặc tả hình thức trong phạm vi giả định. |
+| Fill-in-the-middle (FIM) | Sinh đoạn code cần điền khi model đã thấy ngữ cảnh trước và sau đoạn đó. |
+| Execution-based evaluation | Chạy lời giải và kiểm tra hành vi, ví dụ đọc lại tệp CSV vừa xuất để xem có đủ cột và giữ đúng tiếng Việt hay không. |
+| Pass@k / Selector | Pass@k ước lượng cơ hội có ít nhất một lời giải qua test trong `k` mẫu. Selector là bước chọn lời giải thực sự nộp từ các mẫu đó. |
+| Localization | Thu hẹp vị trí đáng xem hoặc đáng sửa từ cả repo xuống tệp, hàm hoặc vùng dòng. |
+| FAIL_TO_PASS / PASS_TO_PASS | Hai nhóm test của SWE-bench. Nhóm đầu phải chuyển từ fail sang pass sau sửa. Nhóm sau kiểm tra hành vi đang đúng tiếp tục pass. |
+| Ablation | Bỏ hoặc thay một thành phần khi giữ cấu hình còn lại để đo tác động trong thiết lập cụ thể. |
+| Outcome reward / Process reward | Outcome reward đánh giá kết quả. Process reward đánh giá các bước hoặc tính chất của đường đi. |
+| Test-time compute | Tài nguyên dùng khi giải một task, ví dụ số lượt tương tác trong một rollout, số ứng viên hoặc số nhánh tìm kiếm. |
+| Inference time / Pre-training / Post-training | Inference time là lúc model đã huấn luyện nhận yêu cầu và làm việc. Pre-training tạo model nền. Post-training huấn luyện thêm model đã có để điều chỉnh khả năng hoặc hành vi. |
+| Data contamination | Bài kiểm hoặc lời giải của nó lọt vào dữ liệu huấn luyện. Điểm trên bài đó có thể phản ánh việc model từng thấy bài. |
+| Proactive evaluation | Đánh giá khả năng tự xác định vấn đề cần xử lý và chất lượng của phần việc Agent làm sau khi phát hiện. |
+
+Xem vòng lặp, ví dụ pass@k và bảng ablation trong [Lecture 18](../content/lecture-18.md).

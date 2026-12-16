@@ -238,14 +238,17 @@ def build():
                 raise ValueError(f"Expected one source PDF for {source.stem}")
             pdf = pdfs[0]
         has_mas_demo = 'data-mas-demo=' in article
+        has_coding_visual = 'data-coding-visual' in article
         substitutions = {"TITLE": escape(title), "DESCRIPTION": escape("Tài liệu tự học tiếng Việt CS329Z: " + title), "ARTICLE": article, "NAV": "\n".join(nav),
                          "PDF": quote(Path(os.path.relpath(pdf, output.parent)).as_posix()),
-                         "LESSON_STYLE": ('\n  <link rel="stylesheet" href="../assets/css/lecture-08.css">' if has_mas_demo else ""),
+                         "LESSON_STYLE": ('\n  <link rel="stylesheet" href="../assets/css/lecture-08.css">' if has_mas_demo else "")
+                         + ('\n  <link rel="stylesheet" href="../assets/css/lecture-18.css">' if has_coding_visual else ""),
                          "DEMOS": ('\n<script src="../assets/js/lecture-02-demos.js" defer></script>'
                          if 'id="decoding-playground"' in article or 'id="kv-calculator"' in article else "")
                          + ('\n<script src="../assets/js/practice-labs.js" defer></script>'
                          if 'data-practice=' in article else "")
-                         + ('\n<script src="../assets/js/lecture-08.js" defer></script>' if has_mas_demo else "")}
+                         + ('\n<script src="../assets/js/lecture-08.js" defer></script>' if has_mas_demo else "")
+                         + ('\n<script src="../assets/js/lecture-18.js" defer></script>' if has_coding_visual else "")}
         page = template
         for key, value in substitutions.items():
             page = page.replace("@@" + key + "@@", value)

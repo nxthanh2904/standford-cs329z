@@ -1,0 +1,49 @@
+{
+  "commands": [
+    {
+      "args": [],
+      "exit_code": 1,
+      "stdout": [
+        "Built 8 lessons, 3 knowledge pages and course index",
+        "PASS: 12 HTML pages; tags, IDs, local links, anchors and assets"
+      ],
+      "stderr": [
+        "ERROR: Integrity mismatch: docs/lecture-03/lecture03.pdf"
+      ]
+    },
+    {
+      "args": [
+        "--check"
+      ],
+      "exit_code": 1,
+      "stdout": [
+        "PASS: 12 HTML pages; tags, IDs, local links, anchors and assets"
+      ],
+      "stderr": [
+        "ERROR: Integrity mismatch: docs/lecture-03/lecture03.pdf"
+      ]
+    },
+    {
+      "args": [],
+      "exit_code": 1,
+      "stdout": [
+        "Built 8 lessons, 3 knowledge pages and course index",
+        "PASS: 12 HTML pages; tags, IDs, local links, anchors and assets"
+      ],
+      "stderr": [
+        "ERROR: Integrity mismatch: docs/lecture-03/lecture03.pdf"
+      ]
+    }
+  ],
+  "html_pages": 12,
+  "byte_identical_rebuild": true,
+  "integrity_entries": 311,
+  "passed": 310,
+  "mismatches": [
+    "docs/lecture-03/lecture03.pdf"
+  ],
+  "lecture_18_integrity_pass": 29,
+  "illustrative_arithmetic_pass": true,
+  "transcript_source_lines_checked": 691,
+  "extracted_pdf_pages": 84
+}

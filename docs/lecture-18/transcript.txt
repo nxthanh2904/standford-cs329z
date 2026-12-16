@@ -1,0 +1,705 @@
+
+Phân cảnh 1: Introduction to coding agents
+0:000 giâyHi, everybody. I hope you had a fantastic Thanksgiving break.
+0:099 giâyThanks for joining. I know it's like a little bit of a rainier day. This is the last lecture, I'll give for this class. So thanks for sticking around for this segment.
+0:1818 giâyHopefully, it was very interesting.
+0:2020 giâyBut for today, we're going to end on-- or at least, my last lecture will be about coding agents.
+0:2626 giâyI'm very excited about this section because A, this is where my personal research has focused a lot.
+0:3434 giâyAnd B, in the past couple weeks, we've talked about data
+0:4242 giâyand how to properly create data, and then how to properly create evaluations, and how one flows into the other one.
+0:4949 giâyAnd with this class, there's going to be a great opportunity to see how all of these separate components that we've talked
+0:5757 giâyabout, including the agent stuff from the beginning of class really weaves together.
+1:031 phút, 3 giâyAnd you'll see how this theme of agents, data, and evaluation pops up in different ways and at different moments
+1:121 phút, 12 giâyin the arc of creating coding AI, that there's emphasis on these different phases.
+1:181 phút, 18 giâySo a lot of this content in here, I think you'll be like quite familiar with it's not like you won't have heard of HumanEval and SWE-bench and terminal bench by virtue of doing the homework.
+1:311 phút, 31 giâyYou're definitely quite familiar with those benchmarks at this point.
+1:351 phút, 35 giâySo I think the way to digest this lecture is don't think of it as, oh, there's plenty of novel material
+1:431 phút, 43 giâyhere, but it's almost just revealing the overarching research thesis and how that thesis evolved over time and changed.
+1:531 phút, 53 giâyWhat actually led to people then doing Termnal-Bench after SWE-bench?
+1:581 phút, 58 giâyOr when we did harnesses, you're working with harnesses that are pretty simple now.
+2:042 phút, 4 giâyLike mini-suite agent, does that mean we just never did complex harnesses? No. We explored a lot of different variations to this.
+2:122 phút, 12 giâyWe agent tooling, but the arrival upon the more simplistic harness that you're using today is very intentional.
+2:202 phút, 20 giâySo anyway, we're going to do this general outline today.
+Phân cảnh 2: Defining coding agents
+2:252 phút, 25 giâySo I'll just briefly talk about how are we going to define coding agent.
+2:302 phút, 30 giâyI think you guys have probably seen coding agent or software engineering agent pop up in a lot of contexts. There's a lot of different definitions.
+2:382 phút, 38 giâyWe'll just decide on one that we'll use today. And then we'll talk a little bit about where it comes from.
+2:442 phút, 44 giâyI think these machines that code thing like this is. Using AI to code is not a recent desire that people have had.
+2:542 phút, 54 giâyWe've explored this question a lot, especially in the programming languages and software engineering community. So we'll look at where it came from.
+3:023 phút, 2 giâyIf anything, the content is very independent of language models and agents. But I think it's good to know the build up.
+3:083 phút, 8 giâyAnd then we'll talk about the first spurt of evaluations that led to the modernization of AI coding as we know it.
+3:193 phút, 19 giâyThe evolution of those agents that come from this evaluation.
+3:233 phút, 23 giâyAnd then finally, people have been creating super challenging evals. When we say super challenging, what has that meant?
+3:323 phút, 32 giâyAnd then maybe from those, you will have some takeaway of what it means for the future.
+3:373 phút, 37 giâyWhat do the evals of 2027, and 2028, and maybe 10 years from now, do we even need coding evals?
+3:453 phút, 45 giâyAnd if so, what would that look like. Cool. So starting with the basics. There's plenty of billboards.
+3:523 phút, 52 giâyIf any of you have driven up to SF, I'm sure you've seen like 101 scattered with all these different advertisements.
+4:014 phút, 1 giâyI'm certain some of you have maybe even probably used Claude Code and Codex.
+4:074 phút, 7 giâyAnd there's a new coding harness every month for a bit. There was one every day.
+4:134 phút, 13 giâyWhat do we mean by this huge potpourri of different kinds of products and agents available out there?
+4:224 phút, 22 giâySo you'll probably get variations of this answer, but I'll just go with the most core stripped down MVP version definition.
+4:334 phút, 33 giâyYou guys remember ReAct at this point. It's been drilled in pretty heavily within this class. And so with ReAct, it's more general.
+4:434 phút, 43 giâyHere's this prompting paradigm.
+4:444 phút, 44 giâyYou tell the model to provide an action and then it receives an observation.
+4:494 phút, 49 giâyThe ReAct paradigm is a conceptual framework in that sense.
+4:534 phút, 53 giâyIt doesn't actually dictate what the environment, the action, or the observations need to be.
+4:594 phút, 59 giâyCoding agent, I would define as basically a ReAct setup, but instantiated for the terminal.
+5:055 phút, 5 giâySo if you guys remember, from the Termnal-Bench guest lecture, or the SWE-bench guest lecture, this concept of the environment is a CLI and the model issues
+5:165 phút, 16 giâybash actions and it receives standard output as observations.
+5:215 phút, 21 giâyOr it can go and poke around the environment and look for what files changed. This is what we generally define as a coding agent.
+5:305 phút, 30 giâyIt's just ReAct instantiated for the terminal. And so we evaluate coding agents on these kinds of tasks.
+5:385 phút, 38 giâyAnd we'll get to it a little bit more.
+5:415 phút, 41 giâyBut complementary to the definition of the scaffold itself, there's also the tasks that we ask it to do.
+5:475 phút, 47 giâyAnd these tasks started out more focused on function completion or software engineering for the sake of software engineering.
+5:585 phút, 58 giâyBut as we've mentioned in prior lectures, and Alex and Ryan mentioned in their Termnal-Bench lecture,
+6:046 phút, 4 giâyturns out, this setting is very amenable to putting all sorts of different types of tasks in here.
+6:106 phút, 10 giâySo you'll see early on with the evaluations, the scope of those evals are a little bit more narrow.
+6:186 phút, 18 giâyThey're more focused on traditional software engineering. Traditional meaning, oh, writing code to fix unit tests.
+6:276 phút, 27 giâyAnd then it just balloons into a lot more domains. So this is the close up.
+6:346 phút, 34 giâyI'll skip this, but just to drill this through. You've seen this a bunch of times in class already. So action and you get some observation.
+6:426 phút, 42 giâyAnd then you do this across a series of interactions.
+6:466 phút, 46 giâySo the trajectory that we went through right here is from ProgramBench, which is this eval where models are asked
+6:536 phút, 53 giâyto write a code base that mimics the behavior of some target executable. It's like reproducing FFmpeg or something like that.
+7:017 phút, 1 giâySo at the very beginning of the task, it's looking around and seeing what's available.
+7:067 phút, 6 giâyIt's starting to read things, and then it starts playing with the executable and invoking different actions. Anyway, this is more just like a refresher.
+7:147 phút, 14 giâyI'm sure folks like are pretty dialed in at this point. Any questions about this? No.
+7:227 phút, 22 giâySo I think understanding the history of this is quite compelling.
+Phân cảnh 3: History of program synthesis
+7:277 phút, 27 giâyAnd if you do decide to examine AI coding more closely, I think it is always good to understand the prior literature
+7:367 phút, 36 giâyand understand, even for the more seminal language models that code works, where all of that was inspired from.
+7:437 phút, 43 giâySo roughly speaking, I think using AI to code or--
+7:517 phút, 51 giâyin the past, not even AI, just using heuristics or a lot of formal methods to generate code is an idea that goes back a long, long time.
+8:028 phút, 2 giâyBasically, since we've had programming languages, this is something people that have thought about. And so we'll talk about a couple of these.
+8:108 phút, 10 giâyBut generally, the past-- from 1960s to now-- I guess past 80 years, the build up
+8:178 phút, 17 giâyto this has been people looking at systems that can generate code more procedurally, given the specification
+8:268 phút, 26 giâybeing l a bunch of input output pairs, or a formal specification, or constraints.
+8:338 phút, 33 giâyYou define the space of coding solutions that you want with respect to the problem.
+8:408 phút, 40 giâyAnd then you usually have a method that goes through that search space and identifies a good candidate.
+8:478 phút, 47 giâyMore and more so, we went from these more symbolic methods to more neural methods, meaning you train a neural network and you actually ask a dense model to generate code.
+9:009 phútSo to really ground it, if you think about it, compilers are a really early version of this.
+9:079 phút, 7 giâyI take high level code that is a friendlier abstraction to the human developer, that is easier for folks
+9:169 phút, 16 giâyto wrangle, and to understand, and you can add comments and whatever.
+9:209 phút, 20 giâyAnd I compile it into a lower level representation that is actually ingestible by the CPU, by the processor, and then it runs the program.
+9:319 phút, 31 giâySo from just the jump from assembly, and instruction--
+9:389 phút, 38 giâycomputer instructions from ISAs, to Fortran, and then later C, and all these programming languages,
+9:459 phút, 45 giâyI think in a very rough, overly generalized way, you could almost think of programming languages as building abstractions for a layer below it.
+9:569 phút, 56 giâyAnd so I think the concept of, how do you take a general phrase
+10:0310 phút, 3 giâyand then turn it into an executable program has long existed.
+10:0710 phút, 7 giâyIt's just that before, we operated at a much lower level, and we're nowhere close to natural language at that point.
+10:1310 phút, 13 giâyNow people have thought about this where it's like, oh, wouldn't it be really cool if you could take natural language or a higher level specification and have the program be developed automatically.
+10:2510 phút, 25 giâySo I think people from the beginning were thinking, how do you just not have to deal with the implementation and just focus on defining the problem, and then have the implementation be automatically derived?
+10:3810 phút, 38 giâySo there's two kinds of program synthesis, but generally, at a high level, you would just automatically generate a program from a specification.
+10:4910 phút, 49 giâyThese two classes, they vary by what the specification is. So for deductive, it's given a formal specification.
+10:5710 phút, 57 giâyRoughly, you can think, imagine you're writing a proof, and you're writing in lean.
+11:0411 phút, 4 giâyAnd sometimes in math proofs, you're going to establish the constraints of the problem.
+11:1011 phút, 10 giâyI don't know if you've done any sort of convex optimization in math and stuff like that. You establish a set-- you define a set of constraints.
+11:1911 phút, 19 giâyAnd then deductive program synthesis is this repetition of like, can you actually find a program and then prove that it satisfies the constraints?
+11:2911 phút, 29 giâyInductive is a little bit less strict in some sense. It's what we're more used to.
+11:3811 phút, 38 giâyEarly LeetCode.
+11:3911 phút, 39 giâyGiven these input output pairs, can you actually write a program that covers and satisfies them properly?
+11:4811 phút, 48 giâyLet's not go through these two in depth, but inductive synthesis, like programming from examples, there's a whole series of works here.
+11:5511 phút, 55 giâyBut you can typically-- I think the general idea is that you take the input/output pairs and you model them as some sort of graph or tree structure.
+12:0712 phút, 7 giâyAnd then by virtue of navigating the tree, you can arrive upon the program. This is pretty old school methods.
+12:1412 phút, 14 giâyIf people have heard of genetic programming or stuff like this, where you can evolve the program to satisfy more constraints.
+12:2012 phút, 20 giâySo there's this more iterative approach of like, you have 10 input/output pairs.
+12:2712 phút, 27 giâyLet's first just get a program that satisfies the first input/output pair.
+12:3312 phút, 33 giâyAnd then we'll then introduce the second input/output pair, and we'll see how we can modify that program to account for that one.
+12:4012 phút, 40 giâyAnd then you just rinse and repeat until you've covered all of the input/output pairs that you care about. And so you can model this as a search space.
+12:4912 phút, 49 giâyDeductive synthesis is something that honestly still sticks around within the regime of like mathematics and things that are more formal.
+13:0013 phútThere's plenty of programming that exists where if you're doing very high precision things, like you're sending a satellite to the moon
+13:0713 phút, 7 giâyor something like that, you can't really afford to write a bunch of input/output pairs that don't exhaustively cover what you want your program to do.
+13:1613 phút, 16 giâyYou want it to be provably correct.
+13:1813 phút, 18 giâySo I think the word provably refers to this whole field of formal methods and PL that we won't cover today.
+13:2713 phút, 27 giâyBut generally, you can understand it as, how do you show that?
+13:3213 phút, 32 giâyWithin this input/output space, there's no inputs that this program doesn't solve properly.
+13:4013 phút, 40 giâyNow, a little bit of a pivot.
+Phân cảnh 4: Neural methods in code generation
+13:4413 phút, 44 giâyI think this paper, at least for me, and at least for a couple people I know in the space, was a pretty fun idea where
+13:5313 phút, 53 giâybefore language models and right around when neural methods were taking off, but not really for language, more for computer
+14:0214 phút, 2 giâyvision and stuff like that, there was this concept of, OK, the naturalness of software.
+14:0814 phút, 8 giâyIn the past 50 years, up until like the 2010s, you see more and more programming languages get introduced.
+14:1714 phút, 17 giâyWe go from things that are more amenable to the machine that you have to code in, to things that are more amenable to people to code in.
+14:2514 phút, 25 giâyAnd you have software best practices, you have documentation, you have Python and JavaScript that were designed very much for readability.
+14:3314 phút, 33 giâyAnd in Python removes the boilerplate that Java had.
+14:3814 phút, 38 giâyAnd the observation that was made in this particular paper was this general argument that, actually, maybe we're not that far off from natural language being a specification.
+14:4814 phút, 48 giâyMaybe the last layer where the software engineer exists, which is to translate these natural language
+14:5514 phút, 55 giâyspecifications into some sort of functional program, can we close that gap? And so that's where this paper stood out.
+15:0415 phút, 4 giâyAnd then things started to kick off a bit.
+15:0715 phút, 7 giâySo these papers are still in the 2010s, but this is when people were like, all right, we've been exploring a bunch of these programming language
+15:1615 phút, 16 giâymethods where you build a context grammar, or a tree of the program, or an AST of the program, and then you do symbolic stuff there.
+15:2615 phút, 26 giâyYou can code a bunch of rules or do some meta learning about what the rules are to mutate your programs.
+15:3315 phút, 33 giâyThat's a whole class of methods. People are getting excited about this. Deep learning neural net stuff. Well, why don't we try that? And so I think this is-- the early coding papers.
+15:4315 phút, 43 giâyIf you look, the models are more specific.
+15:4715 phút, 47 giâyMaybe they'll take a classification model and they'll apply it towards classifying
+15:5315 phút, 53 giâya code as different languages or classifying predicting, OK, this next entity in the code, is it supposed to be a type definition?
+16:0416 phút, 4 giâyIs it supposed to be a variable name and assignment?
+16:0616 phút, 6 giâyStill in the programming space, but using neural methods to start to benchmark them as to whether they're better than the heuristics.
+16:1516 phút, 15 giâySo these are really early papers.
+16:1916 phút, 19 giâyAnd then when the BERT and ELMo in 2017 and 2018 came around, and in the NLP space when people were like,
+16:2816 phút, 28 giâyoh, we have pretty good methods to turn models into vectors and then do stuff against those vectors.
+16:3616 phút, 36 giâyThen a natural question that arised was like, code is also represented in text. What if we ran the same set of objectives against code?
+16:4616 phút, 46 giâyDoes this produce a model that can make code retrieval easier or something like that?
+16:5316 phút, 53 giâySo from these figures, like what you see code2vec from Uri Alon, who's done a lot of really good coding work at CMU and Google.
+17:0417 phút, 4 giâyThis is very taking from the word2vec stuff that you guys might have heard about.
+17:1017 phút, 10 giâyAnd then from there, you also have NL2Bash, which when Termnal-Bench, which is--
+17:1917 phút, 19 giâyif you guys know the history, this was initially proposed by Ludwig, who's a professor at Stanford. And when he was talking about it, I thought, oh, OK.
+17:2817 phút, 28 giâyHow is it different from NL2Bash? Turns out, it's way better and way more different.
+17:3317 phút, 33 giâyBut even in 2018 from Victoria Lynn, I think this was a paper out of UW, or Salesforce, or something like that.
+17:4117 phút, 41 giâyIt was like, all right, let's not just take embeddings and try to do something with them. Let's go end to end.
+17:4917 phút, 49 giâyLet's just take a natural language specification, see if models can generate a Bash command for it.
+17:5417 phút, 54 giâySo right now as a reminder, we're still nowhere close to the agentic phase.
+18:0018 phútNow, we're still in this very seek to seek era.
+18:0418 phút, 4 giâyIn NL2Bash, which is meant to be a benchmark, there's no sense of the model iteratively trying against an environment.
+18:1218 phút, 12 giâyIt's just given the natural language command here.
+18:1618 phút, 16 giâyAnd then the authors derive, here's a bunch of bash commands that would satisfy this.
+18:2118 phút, 21 giâyAnd then you ask the model to generate, and you grade by doing some sort of fuzzy text matching between the two to check correctness.
+18:3218 phút, 32 giâyBut there's a whole wave of things.
+18:3418 phút, 34 giâySo then now you have encoder models, and then you have decoder models.
+18:3818 phút, 38 giâySo with encoder models, we try to take code, we try to represent them as a bunch of vectors.
+18:4418 phút, 44 giâyAnd then a bunch of papers talk about, can we make code retrieval better?
+18:4818 phút, 48 giâyIf we try to retrieve code, or if we try to query code by turning natural language encode into embedding space and then doing similarity
+18:5718 phút, 57 giâyat the embedding level rather than at the text level, does that give you better matches? And generally, the papers show, yes in this era.
+19:0519 phút, 5 giâyWith decoder or encoder to decoder models, you start to have more exploration of,
+19:1119 phút, 11 giâyif I give you a program that has a fill in the blank, can you actually fill in the program with the correct answer?
+19:2019 phút, 20 giâySo if that sounds interesting to you, there's a paper from Daniel Fried when he was at Meta, where he talked about fill-in-the-middle as an objective.
+19:2919 phút, 29 giâySo if you look at a lot of language modeling, the way it's typically taught is causal language modeling. You're predicting the next token.
+19:3719 phút, 37 giâyBut fill-in-the-middle is more this objective of, you have the code that comes before the target fill in the blank and code that comes after.
+19:4519 phút, 45 giâySo you take in the context from both and you try to decide what to put in there.
+19:4919 phút, 49 giâyAnd code ended up being a really good space to try and show that fill-in-the-middle as an objective was pretty solid.
+19:5819 phút, 58 giâyAnd then of course, in this class, we emphasize verification and evaluation a lot. So at the time again, CodeBLEU.
+20:0720 phút, 7 giâyWe took like BLEU score, and a lot of these text similarity things, and then people figured out, this is how you have to adapt it for code.
+20:1820 phút, 18 giâyIn the same way that BLEU score is kind of like a weighted score of a bunch of different ways
+20:2320 phút, 23 giâyto quantify similarity, they also did the same adjustment for code BLEU.
+20:2920 phút, 29 giâyAnd then you just prove that the metric is good by showing that it scores high on pairs that are supposed to be well-aligned according
+20:3720 phút, 37 giâyto some human Oracle or according to execution, and that they score low on pairs that aren't supposed to do the same thing.
+20:4620 phút, 46 giâyCool. Any questions about that section? Good. All right.
+20:5220 phút, 52 giâySo let's move into the evaluation section, which is where things start to get fun. So as a reminder, again, you're going to see all these papers.
+Phân cảnh 5: Early evaluation in AI coding
+21:0021 phútYou're going to be like, oh, man, we've drilled into these so much at this point. That's true.
+21:0521 phút, 5 giâyI will try to emphasize, and on your end, try to pay attention to more of why these things led to each other.
+21:1321 phút, 13 giâyAnd I think with the goal of if you're interested in code, then after this class, you can try to publish your own coding benchmark.
+21:2021 phút, 20 giâyAnd I think that'd be really cool.
+21:2321 phút, 23 giâySo right around the late 2010s, early 2020s, we have a bunch of these neural methods.
+21:3021 phút, 30 giâyWe can turn code into embeddings and we have some semblance of being able to operationalize those embeddings for retrieval and for generation.
+21:3921 phút, 39 giâyNow, the way that we usually measure performance is not by execution. It's by surface form semantics.
+21:4721 phút, 47 giâySo these two things are about to change. One is the methods themselves and what we use them for.
+21:5421 phút, 54 giâyAnd then the other one, which is the bigger knob, is the evaluation.
+21:5821 phút, 58 giâyAnd so basically, we're going to start-- so we're going to go through the series of the papers.
+22:0422 phút, 4 giâyIt's going to really just map to what you've done in the homework.
+22:0922 phút, 9 giâySo the first observation is that code similarity doesn't really matter. I think this is probably quite obvious to everyone in the room.
+22:1622 phút, 16 giâyBut this was a fairly meaningful pivot about five to six years ago, which is that, similar code is not necessarily correct code.
+22:2622 phút, 26 giâyThe code can be very similar. but if it's missing a semicolon in Python, it's just as good as broken.
+22:3222 phút, 32 giâyAnd so this objective is not something that A is representative, or B, was that truly hill climbable?
+22:3922 phút, 39 giâyThere were papers that later tried to see, well, if you just judge by the surface form, does that potentially proxy execution as a reward?
+22:4922 phút, 49 giâyAnd I think the answers are quite varied, but generally, the conclusion is not really. And so this is an example put out there.
+22:5922 phút, 59 giâyYou can have candidate B which looks really, really close to the reference solution.
+23:0623 phút, 6 giâyAnd this is the implementation of factorial.
+23:0823 phút, 8 giâyAnd so if you use CodeBLEU or something like that between the reference and candidate B, you could get a really high score.
+23:1623 phút, 16 giâyBut the reality is, that this is incorrect.
+23:1923 phút, 19 giâyIf you were doing a coding interview, the interviewer would say, oh, man, this is off. You missed a very meaningful edge case.
+23:2723 phút, 27 giâyCandidate A is obviously way better in a correct implementation, but CodeBLEU wise, it doesn't pick up on that.
+23:3323 phút, 33 giâyAnd so I think something that is worth even thinking about here, because this idea probably seems quite obvious and basic to you guys.
+23:4123 phút, 41 giâyAnd it is.
+23:4323 phút, 43 giâyBut I think what it also speaks to is that when you do think about coding models, the importance of the model coding like a human versus the model coding a task correctly.
+23:5323 phút, 53 giâyWhen you use Claude Code and Codex, it's worth revisiting that thought from time to time.
+23:5923 phút, 59 giâyWhen you build methods, do you actually care about the code aligning with how a human developer does it, or do you care about it solving the problem?
+24:0824 phút, 8 giâyThere's not necessarily a really correct situation here.
+24:1124 phút, 11 giâyIf people use Claude Code, a year ago, one of the complaints then was that Claude was just putting way too many tricep statements into the code.
+24:2124 phút, 21 giâyAnd what happens-- or the hypothesis is that, the folks were doing post training of these models,
+24:3024 phút, 30 giâyand the model was very incentivized in RL setting to not make mistakes and to not surface errors.
+24:3624 phút, 36 giâyNow the problem with that is that, it's not actually solving the problem, it's just suppressing the errors.
+24:4224 phút, 42 giâySo that's an example of, the model's not actually coding like a human, but it is accomplishing the task.
+24:4824 phút, 48 giâyBut then as we mentioned in the past, if your reward signal is misaligned, or not representative, or allows for some weird edge case or reward hack, you might see some weird behavior.
+25:0025 phútSo I think there's this always this pendulum swing of, to what degree do you care about aligning with human code style? Do you want to optimize for readability?
+25:0825 phút, 8 giâyAnd to what degree do you care about the model just solving the problem?
+25:1225 phút, 12 giâyAnd I think there's correct answers in favor of both, but I think this is something that even early on is surfaced here.
+25:1925 phút, 19 giâySo anyway, the big paper that put this out there.
+25:2425 phút, 24 giâyAnd this is just for timeline purposes in 2021 from a bunch of OpenAI folks with Mark Chen.
+25:3125 phút, 31 giâyAnd you can probably see some Anthropic folks on there too.
+25:3425 phút, 34 giâyThey say, all right, we got to just-- we need a new benchmark for coding.
+25:3925 phút, 39 giâyIf you know your language model history, before Codex was a coding harness, which, that's what it is right now in 2021, Codex actually referred to a coding model that OpenAI had put out.
+25:5125 phút, 51 giâyAnd so HumanEval was the benchmark that came with the release of Codex or GPT 3 at that time.
+26:0026 phútAnd the idea was that it looks very much like LeetCode. These problems are all quite simple. There's not that many of them.
+26:0826 phút, 8 giâyBut the big pivot was, OK, we're not going to do CodeBLEU.
+26:1126 phút, 11 giâyWe're not going to do BLEU score, we're going to do execution. Execution meaning input output pairs.
+26:1726 phút, 17 giâyThis is what a typical problem looks like. You guys can probably do this.
+26:2526 phút, 25 giâyAnd then beyond just using execution based evaluation,
+26:3226 phút, 32 giâyanother big thing that they formalized for the coding setting was the parsec metric, which we talked about two to three weeks ago.
+26:3926 phút, 39 giâySo you've seen this in your homework assignment.
+26:4226 phút, 42 giâyThere's a reason why we ask you to run the model on the problem multiple times as opposed to one time.
+26:5126 phút, 51 giâyAnd it's not even because it's an agent. This is more something that just comes from language modeling.
+26:5726 phút, 57 giâySo this is observed very early on because of neural methods. So you don't really get this with symbolic methods.
+27:0527 phút, 5 giâyIt's pretty deterministic.
+27:0727 phút, 7 giâyBut with these neural methods, they notice, oh, if we run a model and have it generate solutions one time, there's just way too much variance.
+27:1727 phút, 17 giâySo we generate 100 solutions, and then we have this nice calculation for pass@k, that gets rid of the effect of ordering on calculating this metric.
+27:2927 phút, 29 giâyAnd we give you a nice order agnostic metric of what's the likelihood, given k rollouts that a model will solve this task correctly?
+27:3727 phút, 37 giâyThis is where the stat came from.
+27:3927 phút, 39 giâyAnd now, if you read coding ancient papers, you'll see this come up a lot. They report a bunch of performances.
+27:4527 phút, 45 giâyThis is just five years ago, which I don't know if you guys find it crazy, but I think it's mind blowing that we went from 30%
+Phân cảnh 6: Interactive agent environments
+27:5627 phút, 56 giâyon LeetCode problems that were pretty easy, to now, it's solving like crazy coding things from scratch kind of stuff.
+28:0428 phút, 4 giâySo anyway, that's HumanEval.
+28:0728 phút, 7 giâyThe next thing that happened is coding, it should be interactive, So the next observation
+28:1428 phút, 14 giâythat follows this one is HumanEval is still putting the model in this seek to seek setting. Given the problem, just directly generate the solution.
+28:2328 phút, 23 giâyDon't worry too much about anything else. This is where the inspiration of like, well, we don't do that.
+28:3128 phút, 31 giâyWe write the program, and then we run it, and then we see a bunch of errors or segfaults.
+28:3728 phút, 37 giâyThat's the inspiration that led to, well, what happens-- along with ReAct and more agentic
+28:4528 phút, 45 giâyLMS agent stuff emerging-- what happens if we put the model in a loop and give it the right equipment, meaning the tools and the environment and stuff like that, to actually iterate on the code and refine it?
+28:5628 phút, 56 giâySo it's a pretty basic idea.
+28:5728 phút, 57 giâyBut to make it very, very obvious, HumanEval, APPS, MBPP, it's all this setting.
+29:0429 phút, 4 giâyYou just problem in, code out, run it against a bunch of tests. No interaction.
+29:1129 phút, 11 giâyThe paper-- this is a little bit of like a self advertisement-- but following ReAct, InterCode was
+29:1829 phút, 18 giâya paper where we ended up taking a bunch of these static or non-multiturn environments.
+29:2729 phút, 27 giâySo it includes MBPP, includes HumanEval, includes NL2Bash.
+29:3329 phút, 33 giâyAnd at the time, there was also a very popular coding benchmark called BIRD-SQL.
+29:3729 phút, 37 giâyIt was just a large-- given the natural language request, can you generate a SQL command that satisfies that command?
+29:4629 phút, 46 giâySo the idea behind InterCode was, we're looking at and we're grading models in this very seek to seek setting.
+29:5629 phút, 56 giâyWhy don't we slap a terminal-- give it a terminal and have it do this ReAct loop on top of it?
+30:0130 phút, 1 giâySo before SWE-bench was SWE-bench, and before Terminal-bench was Terminal-bench, there was InterCode.
+30:0730 phút, 7 giâyAnd so pretty straightforward setup. You single turn, you have the initial query. And then this is what we're doing right now.
+30:1730 phút, 17 giâyWhat happens if we put all of this stuff together?
+30:2030 phút, 20 giâySpeaking from this personal experience, the trickiness about this project was more about literally just setting up the wiring.
+30:2930 phút, 29 giâyI think Harbor and Dockerfile stuff is pretty straightforward and obvious now.
+30:3530 phút, 35 giâyBut back in the day, literally, you're just trying to figure out how to pipe a GPT call into terminal was not as straightforward as it was today.
+30:4330 phút, 43 giâyBut I think a lot of the building blocks really got introduced here, which is like you have a ReAct loop, you define the Dockerfile, spin up a Docker container as an environment.
+30:5130 phút, 51 giâyYeah.
+30:5330 phút, 53 giâyI would be very interested to know how do you actually reward people for conversation.
+31:0031 phútHow do you design this function let's say, for a customer recording or recording one on one.
+31:0931 phút, 9 giâyYeah.
+31:1031 phút, 10 giâyTo repeat the question, how would you reward a multi-turn conversation? What's the reward signal for this interactive loop?
+31:1831 phút, 18 giâyIt's a good question.
+31:1931 phút, 19 giâySo I think coding today-- this hearkens back to our discussion about the evals and stuff.
+31:2531 phút, 25 giâyThis is a question about process rewards versus outcome rewards.
+31:2931 phút, 29 giâySo outcome rewards would purely just deal with, I don't really care how you develop the solution, as long as your solution is good, then you get reward signal from it.
+31:4031 phút, 40 giâyProcess reward would be more grounded in this idea of, don't just do it correctly.
+31:4531 phút, 45 giâyDon't just get to the correct result, also do it the right way, and you might like grade the trajectory and stuff like that.
+31:5131 phút, 51 giâyWithin the regime of coding, so far, outcome rewards have just been more popular.
+31:5831 phút, 58 giâyTypically, what happens is when people try to inject some sort of process reward, then if you put it under some sort of RL pressure, maybe some weird behaviors start happening.
+32:0932 phút, 9 giâyIf you say, oh, you should document the code and you give a reward for how many lines of documentation
+32:1632 phút, 16 giâythere are under sufficient RL pressure, the model will decide, I'm just going to write you a paragraph and get a lot of reward.
+32:2432 phút, 24 giâySo I think it's still a pretty enticing idea for those that believe the model should not only get the right answer,
+32:3432 phút, 34 giâybut do it like a human, which is fair in the sense that the code that it writes is more readable and stuff than process rewards could help.
+32:4332 phút, 43 giâyBut TLDR, I think it's mostly outcome rewards now. Yeah, sure. Sure. Yes.
+32:4932 phút, 49 giâyCustomer support agents, I would be very interested to know.
+32:5432 phút, 54 giây[INAUDIBLE] Let's say you are responses to questions [INAUDIBLE].
+33:0433 phút, 4 giâyAnd then how would you design rewards for that?
+33:0733 phút, 7 giâyIf you want to, I think there's a good paper called Tau-Bench-- t-a-u dash bench, that literally is this setting. For that one, they still use outcome rewards.
+33:1533 phút, 15 giâySo the idea there is that you just check whether this request was satisfied.
+33:2133 phút, 21 giâyAnd what that means concretely is you look at the databases that the model is supposed to operate against.
+33:2733 phút, 27 giâyLet's just say a customer wants to cancel an order or something like that, then you check whether the database representing all the orders reflects that that order ID has a status of canceled.
+33:3633 phút, 36 giâySo you can use unit tests to represent a lot of those things.
+33:4433 phút, 44 giâyBut I think Tau-Bench specifically doesn't introduce any sort of, oh, you have to do it within 10 turns, or oh, you have to be nice to the customer, or stuff like that.
+33:5433 phút, 54 giâyI haven't seen that in more popular benchmarks, just because I think people don't like it when the benchmark is too prescriptive of how to get it done.
+34:0534 phút, 5 giâyBut that would be an example. Cool.
+34:0734 phút, 7 giâyOf course.
+34:1034 phút, 10 giâySo going back to it, for InterCode, it established a lot of these fundamentals.
+34:1734 phút, 17 giâyAnd the takeaway from here is that we took a bunch of models at the time, and then we compared
+34:2334 phút, 23 giâythe multi-turn setting to the single turn/directly generate setting on a bunch of benchmarks.
+34:3134 phút, 31 giâySo this is just for InterCode-Bash, which is a bootstrap of like Nl2Bash.
+34:3934 phút, 39 giâyAnd then we compared all of these models and their performance in the single turn setting where it doesn't have access to the terminal.
+34:4734 phút, 47 giâyAnd then try again is just a-- in hindsight, poorly named version of the ReAct setting, which is, hey, we give it an environment where it can iterate on it.
+34:5934 phút, 59 giâyThe reason we called it, try again, as opposed to ReAct was that in this setting, we would give it some hint of like, oh, we're not going to tell you how your code failed,
+35:0935 phút, 9 giâybut we're just going to tell you your solution is incorrect and you need to keep working on it.
+35:1435 phút, 14 giâyAnd so certainly, if you read the paper closely and you want to be a good reviewer too, the problem with this is certainly, that represents a little bit of information leakage.
+35:2535 phút, 25 giâyThat's unfair.
+35:2735 phút, 27 giâyBut the numbers speak for themselves in that-- this iteration seemed to help.
+35:3335 phút, 33 giâyThe really cool thing about this is that, I think at the time, this also revealed, given the gains weren't that significant, between 40% to 60%.
+35:4235 phút, 42 giâyIt's a lot, but it's not 100%.
+35:4435 phút, 44 giâyAnd so one of the takeaways from this paper was that the models at this time were actually not completely ready for this interactive setting.
+35:5335 phút, 53 giâyThis is what Carlos was kind of saying the other day about how for SWE-bench, we found that when building the SWE-agent harness, you had to do
+36:0236 phút, 2 giâya lot of this massaging of the prompts and massaging of the observations to make something that was a terminal observation look
+36:1136 phút, 11 giâymore conversational because the models were trained as chat models. So that was a little weird phase.
+36:1636 phút, 16 giâyBut these kind of benchmarks started to expose it and then motivated a lot of the folks at the frontier labs
+36:2436 phút, 24 giâyto say, OK, beyond chat dialogue, we should probably train for these kinds of settings too. And then that problem went away.
+Phân cảnh 7: Real-world software challenges
+36:3236 phút, 32 giâyAnd then this is to show, this chart is pretty early. I think you'll get different examples of this.
+36:4036 phút, 40 giâyBut I think this is effectively, a very early test time compute chart.
+36:4436 phút, 44 giâyThe more turns you give a model, or the more compute, the more time, the more test time the model spends on the problem, how much better does performance get?
+36:5636 phút, 56 giâyAnd so for these early models, what we found was that for the weaker models, they all flatline at some point.
+37:0237 phút, 2 giâyBut GPT 4, that trend was like particularly exciting.
+37:0737 phút, 7 giâyThis paper came out before GRPO and a lot of this DPO and RL stuff really took off.
+37:1537 phút, 15 giâyBut when you then read those papers, a lot of the why GRPO even works and why these people got excited about those
+37:2437 phút, 24 giâyalgorithms in the first place was very much because people looked at these curves and said, it's weird if you roll it out 100 times.
+37:3237 phút, 32 giâyAnd sometimes it solves it, but sometimes it doesn't.
+37:3537 phút, 35 giâyGiven that there's this discrepancy, could you potentially shift the model weights over time to lean more towards the correct solution?
+37:4237 phút, 42 giâySo I think this curve was a very, very early on inspiration for these kinds of things.
+37:4937 phút, 49 giâyAnd then last but not least, so we talked in observation 1 about the grading not being realistic.
+37:5637 phút, 56 giâyIn observation 2, we talked about the setting not being that realistic.
+38:0138 phút, 1 giâyAnd with observation three, now we're talking about the problems not being that realistic.
+38:0638 phút, 6 giâySo this is the joke that, you don't actually use LeetCode day to day.
+38:1538 phút, 15 giâyYou just pass your merch store exam, and then you have good vibes with the interviewers, and then you get the job. I still wish well that that goes that way for you guys.
+38:2538 phút, 25 giâyBut certainly, after you do merge sort once, God forbid you have to do it again, because then that probably means you're interviewing again.
+38:3338 phút, 33 giâySo this is-- we won't spend too much time on SWE-bench at this point, but this is the lead in for it.
+38:4038 phút, 40 giâyWe're still looking at LeetCode code completion. It's certainly quite useful and it's quite impressive. But what's the next big jump?
+38:4938 phút, 49 giâyAnd I think this general research question of, the models can do this now, but what about this, really characterizes like how coding evals evolved over time.
+39:0039 phútSo it's a simple but pretty powerful question. And so again, for SWE-bench, you guys know exactly what it is.
+39:0739 phút, 7 giâyBut the segue from HumanEval into SWE-bench was that, what is a realistic setting?
+39:1339 phút, 13 giâyAt the time, you can imagine, as Ryan and Alex talked about, creating Terminal-bench problems by hand is really difficult.
+39:2039 phút, 20 giâyAnd if anything, that's what motivated all the data vendors that exist now.
+39:2439 phút, 24 giâyBut while AI for code and especially language models for code existed still more in the academic realm,
+39:3239 phút, 32 giâypeople still cared about the ability to scale up these tasks as well.
+39:3739 phút, 37 giâySo in terms of SWE-bench is a problem, you're familiar with it, but in terms of the motivation, I think I'm just going to reemphasize how
+39:4539 phút, 45 giâywith a lot of these problems, if you can find a natural test bed that's amenable to your setting, that's really advantageous.
+39:5239 phút, 52 giâySo beyond, oh, we need to make coding tasks more realistic.
+39:5739 phút, 57 giâyI think a very meaningful aspect of SWE-bench was, hey, we could either just sit there and have 15 people write a problem a day, and that would probably work.
+40:0740 phút, 7 giâyThere's nothing wrong with that. That is Terminal-bench. But at the time, it was OK.
+40:1240 phút, 12 giâyMMLU, and SuperGLUE, and all these things are like hundreds to thousands of tasks.
+40:1840 phút, 18 giâyIf we want to sit there and write 1,000 tasks, it's going to take a really, really long time.
+40:2340 phút, 23 giâyHow can we observe this or find a problem that's not only realistic and difficult, but also scales really, really well.
+40:3140 phút, 31 giâyAnd that was SWE-bench.
+40:3240 phút, 32 giâyThat was like looking and saying, oh, actually, there's a lot of these issue PR pairs that exist naturally.
+40:3840 phút, 38 giâyAnd we can build an environment for these things, and we can make the model solve a GitHub issue.
+40:4340 phút, 43 giâyAnd so the scalability, I think is something that gets a little bit lost these days just because we've already scaled our model so much.
+40:5040 phút, 50 giâyBut at the time when models were only millions of parameters, I think this was still a pretty important idea. But anyway, we'll go through this part really quickly.
+Phân cảnh 8: Harness design and interventions
+40:5940 phút, 59 giâyYou've seen these diagrams. I won't go through them again.
+41:0241 phút, 2 giâyBut just as a quick reminder, this is typically what the problem looks like.
+41:0741 phút, 7 giâyIt is still using that terminal setting from that InterCode put forth.
+41:1341 phút, 13 giâyBut compared to these-- compared to these function completion tasks, where usually the models just given one Python file, or one
+41:2341 phút, 23 giâyJava file, or something like that, now, you have a whole code base.
+41:2741 phút, 27 giâyAnd so something that was fun to see early on here is that, the models look at the code base and they spend 90% of the turn--
+41:3541 phút, 35 giây90% of an ancient trajectory aimlessly looking around and not finding at all what's necessary.
+41:4241 phút, 42 giâyAnd so I think this idea of, here's a code base.
+41:4741 phút, 47 giâyYou have to not only solve the bug, but you have to actually localize and find the right files to begin with in the first place.
+41:5341 phút, 53 giâyThis was a subproblem that wasn't really a thing in the function completion setting.
+41:5841 phút, 58 giâySo this is like echoing, like, oh, sweet benches, a long context evaluation that Carlos talked about when they came for the guest lecture.
+42:0942 phút, 9 giâyBut cool. Anyway, yeah, you guys have seen these charts at this point.
+42:1342 phút, 13 giâyThe performance was really bad in-- this is September 2023.
+42:1842 phút, 18 giâyAnd then people stopped using SWE-bench verified as of like 2025 when the performance became insanely good.
+42:2442 phút, 24 giâyBut for a while, it was a really good for tracking performance improvements.
+42:3042 phút, 30 giâyNow, we're at this point where we went from function completions without interaction, the models just generating.
+42:3942 phút, 39 giâyIt's literally like if I asked you here and now, without touching your laptop, write merch store on the board. And you just get one go at it.
+42:4742 phút, 47 giâyAnd that was the setting.
+42:4842 phút, 48 giâyAnd now we've gone from, give the model a laptop, have it actually try to interact.
+42:5642 phút, 56 giâyVery, very primitive forms of interaction and have it try to edit the code base and do some more realistic tasks.
+43:0343 phút, 3 giâySo evals, the settings, and the problem itself all got more interactive, more realistic, and more difficult.
+43:1143 phút, 11 giâyAre there any questions about this before I move on?
+43:1743 phút, 17 giâySo next in this ancient section, we're going to hone in a little bit more on that segue
+43:2443 phút, 24 giâythere, which is, OK, yes, we have these settings that are interactive, but clearly, the models are not that good at it so far.
+43:3243 phút, 32 giâyWe saw from InterCode, even from these simple models with these simple problems, most of these models
+43:4143 phút, 41 giâyare not actually improving in terms of performance given more iterations. So how do we deal with this?
+43:4943 phút, 49 giâyAnd so around this year is when a lot of investigation into harnesses started.
+43:5743 phút, 57 giâyAnd so 2024 is the year of the coding agent harness-- it's birth.
+44:0344 phút, 3 giâyAnd then 2025, if you look at Darwin Godel machine and Meta-Harness from Stanford, this
+44:1244 phút, 12 giâyis when people were like, OK, in 2024, we explored a lot about what a harness should look like and what tools it should have.
+44:2144 phút, 21 giây2025, it's, what if we point the harness at itself?
+44:2444 phút, 24 giây2025 was also like, let's generate a lot of traces and then see if the models can learn how to do these problems armed with this harness.
+44:3344 phút, 33 giâySo in terms of 2026, now that we're at the year's end and people are very trigger happy about the word RSI,
+44:4244 phút, 42 giâyI think a way to potentially think about RSI because a lot of it is based on coding agents.
+44:4744 phút, 47 giâyIf you don't have a coding agent, you can't really make an argument for RSI.
+44:5344 phút, 53 giâyIf you really want to trace back where RSI came from, it started from a lot of this harness development
+45:0045 phútstuff of like, OK, starting at the layer that's closest to the evaluation, closest to inference time, can we like recursively make the harness better?
+45:1045 phút, 10 giâyAnd once there was some evidence and confidence in that, then the question was like, OK, can we back propagate? Can we go even before that?
+45:1945 phút, 19 giâyCan we intervene at the post train level?
+45:2145 phút, 21 giâyAnd then you see post train bench evaluations for this, data for this starts to emerge.
+45:2645 phút, 26 giâyCertainly, it's pretty much pushed all the way back to pre-train right now.
+45:3145 phút, 31 giâyIf you take deep learning alchemy with Tatsu or if you take 336 with Percy and Tatsu, now the question is, well, can AI do AI research?
+45:4245 phút, 42 giâyAnd that literally just means encoding agent trying to make the harness better, trying to make the post training better, or trying to make the pre-train better.
+45:4845 phút, 48 giâySo this is collapsed everything into a three-minute spiel.
+45:5345 phút, 53 giâyBut this is understanding the significance of coding agent harnesses.
+46:0046 phútSo to retell the story properly with SWE-bench as we mentioned a lot, the initial baselines in the paper were not agentic.
+46:1146 phút, 11 giâySo we did use the infrastructure from InterCode, but we actually didn't go full InterCode.
+46:1646 phút, 16 giâyIt was just still a retrieval augmented generation, like a RAG setup. So take the code base.
+46:2346 phút, 23 giâyThis is what you guys did in homework 1, of building an index and then having the model use that index as a tool
+46:3146 phút, 31 giâyto then search over emails, or search over memory, or stuff like that, and then come up with a solution.
+46:3846 phút, 38 giâyThe thing that's different is that in homework 1, the agent-- it's still an agent. In this case, it's RAG, which is just retrieve.
+46:4746 phút, 47 giâyAnd then the model doesn't actually get to iterate.
+46:4946 phút, 49 giâyIt's just like, OK, the retrieval is just to identify which files are buggy. And then the generation is to paint the models.
+46:5846 phút, 58 giâyGiven these files that BM25 identified as being the most relevant to this particular GitHub issue, and the model edits it and produces a patch.
+47:1047 phút, 10 giâySo this is a super, super-- it's a very, very simple, straightforward, but very, very weak baseline in hindsight.
+47:2047 phút, 20 giâyAnd so the question at the time was like, all right, well you have InterCode, you have SWE-bench, why don't you just put two and two together and it will work.
+Phân cảnh 9: Improving agent performance
+47:2847 phút, 28 giâyInterCode showed that it worked.
+47:3047 phút, 30 giâyAnd so the problem that came up for why it didn't work was that, we took InterCode as a setting, but then we put a much more difficult problem into it.
+47:4247 phút, 42 giâyAnd it wasn't just iterating on a file. It's iterating on a whole code base. What are the failure modes that pop up?
+47:4847 phút, 48 giâyAnd this is when you start to see, OK, language models do silly things.
+47:5247 phút, 52 giâyIf you do rm-rf, technically, that doesn't give you any standard output in the terminal, but the model-- but if you just pass
+47:5947 phút, 59 giâythat back without saying anything, the model is going to think it's like a chat dialog, and that the user didn't say anything.
+48:0548 phút, 5 giâyI remember one trace from this that I thought was funny was like, this is like ChatGPT 3.5, and the model removed a file.
+48:1648 phút, 16 giâyAnd then the initial version of the agent was just to pipe in the empty output directly.
+48:2248 phút, 22 giâyAnd we saw the model go, oh, the user must be upset at me because they're not saying anything.
+48:2948 phút, 29 giâyI should probably make sure I remove it properly this time.
+48:3348 phút, 33 giâyAnd it's just like gaslighting itself into thinking it's not doing a good job.
+48:3748 phút, 37 giây10 turns later, it's like, oh, my God, I've tried to remove this file 10 times and the user still not saying anything. I've done a terrible job.
+48:4548 phút, 45 giâySo it's funny, but I think this is one of those examples.
+48:5248 phút, 52 giâyIt precursors this idea of, OK, you try the language model in a new setting, you find out it's like not good for some set of reasons.
+49:0149 phút, 1 giâyUsually, it's because it doesn't have the right actions or it's not ingesting the observation properly. The harness is almost the first level of defense against this.
+49:1149 phút, 11 giâyYou use the harness to apply interventions.
+49:1349 phút, 13 giâyIn that particular case, we realized, OK, we need to make it a little bit more conversational.
+49:1849 phút, 18 giâyWe need to just say, if the standard output is empty in parentheses, no standard output or something like that.
+49:2649 phút, 26 giâyNow, the harness-- so SWE agent as a paper is more about harness.
+49:3249 phút, 32 giâyHow can you do harness level interventions that enable a model to perform very, very well?
+49:3849 phút, 38 giâyAnd these are things like, OK.
+49:4149 phút, 41 giâyThink about it, if you're using terminal at the time to edit a file, the model doesn't have access to a VS Code.
+49:4949 phút, 49 giâySo canonically, if you just use the terminal to edit a file, you're going to have to use this command called s-e-d or sed.
+49:5749 phút, 57 giâyIt's a find and replace command. And it's very, very finicky when it comes to spacing.
+50:0250 phút, 2 giâyAnd so if you just have the terminal setting, it's very difficult for a model to-- A, it's not good at Bash.
+50:0850 phút, 8 giâyAnd B, it's also-- hasn't been trained enough to actually look at long context files, isolate the correct part, and then edit it.
+50:1650 phút, 16 giâyAnd so one of the things that came up was, OK, you need to build a file editor and stuff like that.
+50:2150 phút, 21 giâySo again, there's two diagrams that are case studies here.
+50:2750 phút, 27 giâySo in this one, it's just showing that beyond needing to provide an edit function-- because if you
+50:3650 phút, 36 giâylook at this sed command, basically, you need to use these backslashes to delineate the space. You can't just put a space if you want to replace a space.
+50:4550 phút, 45 giâyYou have to use a delimiter to identify that. And this syntax was very, very difficult.
+50:5150 phút, 51 giâySo the first change was, actually, we need to write this editing tool that's
+50:5950 phút, 59 giâymore amenable to how models converse with humans, where it's like, OK, you specify the beginning line and the end
+51:0551 phút, 5 giâyline, replace lines 1055 to 1058 with whatever I'm going to put here.
+51:1351 phút, 13 giâyThe problem that we found with this is that the model is more successful at making edits just because the generation can be
+51:1951 phút, 19 giâyformatted more actual lines, but then models get confused about, 1058 to 1058, is this inclusive or exclusive?
+51:3051 phút, 30 giâyIs this you're replacing 1058 also? Or it's up to 1058, what happens with the lines afterwards?
+51:3951 phút, 39 giâyOne was an understanding problem.
+51:4151 phút, 41 giâyTwo, with the understanding problem you have models then potentially introduce new bugs into the code.
+51:4951 phút, 49 giâyAnd so something on top of this was, OK, we can't just write an edit function.
+51:5351 phút, 53 giâyWe have to arm the edit function with this automatic Python linter check that is fired off on the file that was just edited.
+52:0552 phút, 5 giâyAnd so this kind of thing would say, OK, if you edited a file and because you were confused about the inclusive exclusivity
+52:1352 phút, 13 giâyof the bounds, and you accidentally introduce an extra curly brace or something like that, instead of letting the model edit go through, run the linter
+52:2252 phút, 22 giâyand then tell the model, hey, I actually blocked your edit because you would have introduced a bug.
+52:2752 phút, 27 giâyThe failure mode in this, which is pretty funny, was there's another one of these instances where, if you looked at the trace,
+52:3452 phút, 34 giâyI think there was one trajectory I remember with 17 of these closing braces in a row, and it just kept making the same mistake over and over again.
+52:4452 phút, 44 giâyAnd there's some additional examples of this, but for sake of time, I won't go through it.
+52:4952 phút, 49 giâyAnd then another thing that was introduced was memory management.
+52:5452 phút, 54 giâySo if you have failures and stuff like that, do you take it out of the trajectory?
+53:0053 phútIf the model did an incorrect action, and then let's just say, it recovered from that action, do you
+53:0653 phút, 6 giâykeep the mistake and the recovery in context or do you remove it? I think there's arguments to both.
+53:1253 phút, 12 giâyMaybe you want to keep these corrections in context because then the model can refer back to it. And oh, I made a mistake there.
+53:2153 phút, 21 giâyThe counterargument to it is, oh, the model sees this mistake and it's maybe overfitting a bit on, oh, this is the right way to do it.
+53:2953 phút, 29 giâyI need to first make a mistake and then correct it. So I think models have gotten way better. This is certainly not an issue anymore.
+53:3753 phút, 37 giâyBut you guys have played with memory, and you're thinking about multi-agent systems and memory, and memory has gotten a lot more complicated.
+53:4553 phút, 45 giâyI think a lot of these design choices come from-- are baked into the harness.
+53:5153 phút, 51 giâySWE-agent makes the performance a lot better.
+53:5453 phút, 54 giâyThe same model improves from just solving 1.31% of problems-- this is out of 2294 problems-- to 12.47%.
+54:0954 phút, 9 giâyAnd this is a pretty exciting time. This is early 2024. And then Devin came out right before this.
+54:1654 phút, 16 giâyAnd this is when coding agents really, really took off.
+54:1854 phút, 18 giâySo I think obviously, the actual case studies themselves, used to be way simpler, but just going forwards,
+54:2654 phút, 26 giâywhen you guys do your own harnesses or if you want to put out some sort of coding agent competitor,
+54:3354 phút, 33 giâyat the end of the day, a lot of these harness design decisions that really make or break how good your harness is.
+54:4254 phút, 42 giâyAnd so here, we do a bunch of ablations that show, oh, if you vary the tooling or if you vary certain different parameters in the tooling,
+54:5054 phút, 50 giâyoh, with the edit tool, the performance is a lot better on some subset of the full task.
+54:5754 phút, 57 giâyWith the file viewer, oh, if you show different amounts of the file, then performance will increase or decrease.
+55:0655 phút, 6 giâySo for example for file viewer, I think this is interesting in that, it turns out at the time, there was some sort of Goldilocks number for this.
+55:1655 phút, 16 giâyYou can't show too little of the file context when you have a cat command or a file viewer command.
+55:2255 phút, 22 giâyBut let's just say you have 1,000 line file and the model just cats the whole file, it's going to overwhelm itself. So I think something interesting.
+55:3055 phút, 30 giâyIf you control O and look at your Codex traces, you'll even see a lot of these decisions within the model commands themselves.
+55:3855 phút, 38 giâySure, it doesn't use these kind of overcomplicated harnesses anymore, but if you even look at how today's models inspect a file, you'll typically see they're not going to cat the whole thing out.
+55:4855 phút, 48 giâySome models will be like, oh, let me look at how many lines are in this file first, by doing WC.
+55:5455 phút, 54 giâyOr some models will be like, OK, cat file, pipe head, 100 tail 50, or something like that to examine a specific chunk.
+56:0556 phút, 5 giâyAnd so that is also alluding to this idea that you have a lot of these harness level interventions.
+56:1456 phút, 14 giâyBut at some point when the model gets really good, even a lot of these design decisions end up in the model's behavior itself when you post train on the harness.
+56:2556 phút, 25 giâyI'm writing the paper. The experiment first and then evolution.
+56:3156 phút, 31 giâyThen when you have a score, no edits for 0.7.
+Phân cảnh 10: Analyzing agent trajectories
+56:3656 phút, 36 giâyWhat is the score that to verify if your experiment is good enough?
+56:4256 phút, 42 giâyAnd when the evaluation test need to be not interpreted to your own experiment. Yeah. For sure.
+56:5056 phút, 50 giâyFor sure.
+56:5156 phút, 51 giâyI guess this question is generally just about how do you execute the main results and the ablations properly. No, it's a very good question.
+56:5756 phút, 57 giâySo if you guys do papers in the future, definitely do your main results first. That's the main paper.
+57:0457 phút, 4 giâyFor agent stuff, I would say, you want to run it three to five times to have confidence bounds. It doesn't have to be super small, but people want to know.
+57:1257 phút, 12 giâyIf I rerun your thing, how much is it going to vary?
+57:1657 phút, 16 giâyAnd then with this particular ablation, we did a smaller subset of the eval set.
+57:2357 phút, 23 giâySo in this case, it's literally just because it was too expensive.
+57:2657 phút, 26 giâyBut you could probably do this now where it's like, you run your ablations where you vary
+57:3357 phút, 33 giâyyour main results table set up in meaningful ways, but you run against a part of-- or the entire test set.
+57:4157 phút, 41 giâySo in this case, it would be, the reason these ablations we carried out them-- we carried them out the way we did
+57:4957 phút, 49 giâywas to show the positive effects of all of these harness design decisions that we made.
+57:5657 phút, 56 giâyBut then also we ran it five times on a subset of 300 tasks to show that the gains are real and they're not just to chance.
+58:0858 phút, 8 giâyGreat question. Cool.
+58:0958 phút, 9 giâyAnd then of course, the beginnings of agent analysis and harness analysis.
+58:1658 phút, 16 giâyYou guys are about to do your homework 2 quizzes this week, and for your final projects, if you're doing benchmarks and stuff like that.
+58:2458 phút, 24 giâyI think trajectory analysis is quite cool.
+58:2858 phút, 28 giâyAnd especially these days with people caring not just about capabilities but also safety,
+58:3558 phút, 35 giâysomething that is quite interesting to think about is how do you do like trajectory monitoring at scale. Here, this is pretty tractable.
+58:4558 phút, 45 giâyYou just have 2000 JSON files, and you can compile Matplotlib things.
+58:4958 phút, 49 giâyBut if you have evals or RL and you're doing like millions of rollouts a day, how do you think about building systems that can actually monitor those things properly?
+59:0259 phút, 2 giâySo anyway, it's a little bit of a digression.
+59:0459 phút, 4 giâyBut this page is just meant to communicate that a good way to validate that your task is interesting is to really go deep and analyze the trajectory.
+59:1359 phút, 13 giâyAnd if you have more tasks and more rollouts, all the better.
+59:1659 phút, 16 giâyYou can take a look at all of them and see what the aggregated trends are.
+59:2059 phút, 20 giâyAnd so something nice about this paper was, the model is not just doing random stuff all the time.
+59:2659 phút, 26 giâyYou can see early on, typically, in the very first turn, it's doing one of two things.
+59:3359 phút, 33 giâyEither it's running a search query of OK, given the GitHub issue, I'm going to try to find exactly what the problem is,
+59:4159 phút, 41 giâyor it's going to do a create-- create is just a shorthand that we did for touch, which is to create a file.
+59:4759 phút, 47 giâyThe reason that it did that is that some of the GitHub issues include reproduction code.
+59:5359 phút, 53 giâyAnd so the model takes the code, present it in the GitHub issue, puts it in a new Python file, and tries to run that code to reproduce the problem.
+1:00:031 tiếng, 3 giâySo the great thing about trajectories and doing this kind of analysis, I strongly encourage it, is to show that your model is not just doing random things and shooting in the dark.
+1:00:131 tiếng, 13 giâyThere's actually something structured, something meaningful going on.
+1:00:191 tiếng, 19 giâyAnd then after that, if you look at least I think SWE-bench verified, especially between 2023 and 2026
+Phân cảnh 11: Modern agent systems and trends
+1:00:301 tiếng, 30 giâywhen it was used, does a pretty good job at tracking both the models and the harness innovations that came at this time.
+1:00:371 tiếng, 37 giâySo basically, this is a little bit of a speed run through the next couple, but you have both these SWE-agent styled
+1:00:471 tiếng, 47 giâythings, which if you remember, this is-- SWE-agent is a setting where it's very much left to the models devices.
+1:00:531 tiếng, 53 giâyThe model is not told to first reproduce, then do this, then do this. There's no prescribed workflows. It's just like, here's the terminal. Figure it out yourself.
+1:01:011 tiếng, 1 phút, 1 giâyIf you want to reproduce the bug first, you can reproduce the bug. If you want to run a search query first, you can. There's no restriction there.
+1:01:101 tiếng, 1 phút, 10 giâyThe opposite of this is a workflow based system.
+1:01:131 tiếng, 1 phút, 13 giâyOh, you are having the model solve this task, but you're telling it, phase one, you should be figuring out what files are problematic.
+1:01:221 tiếng, 1 phút, 22 giâyPhase two, whatever.
+1:01:241 tiếng, 1 phút, 24 giâyThere is a little bit of a debate at the time of which one to proceed towards.
+1:01:291 tiếng, 1 phút, 29 giâyI think as the models get better, the agent based systems have become much more popular than the workflow based systems, but they're still interesting to compare.
+1:01:371 tiếng, 1 phút, 37 giâySo AutocodeRover was basically the one that came right after SWE-agent, and this was more a workflow based system.
+1:01:451 tiếng, 1 phút, 45 giâySo as you can see, the models were-- their approach was OK.
+1:01:491 tiếng, 1 phút, 49 giâyThe models aren't super capable to decide for themselves what the overarching plan is, but they can do more specific things if I give it the right information.
+1:01:581 tiếng, 1 phút, 58 giâySo there's this whole graph of like, oh, we're going to do context retrieval.
+1:02:041 tiếng, 2 phút, 4 giâyAnd then this is basically, taking the SWE-bench baseline-- the RAG baseline, but making the retrieval a lot better,
+1:02:131 tiếng, 2 phút, 13 giâya lot stronger, and then also making the generation a bit more informed, and having a bit of a loop here.
+1:02:201 tiếng, 2 phút, 20 giâySo with SWE-bench in the original paper, one detail that you might have caught
+1:02:281 tiếng, 2 phút, 28 giâywas that the model's not actually asked to modify the code base, it's actually asked to generate a patch directly.
+1:02:351 tiếng, 2 phút, 35 giâyAnd if you just go in your GitHub repo and you have some uncommitted changes and you do git-diff, and you see all those lines of plus plus,
+1:02:421 tiếng, 2 phút, 42 giâyminus minus, whatever, that's what it's asked to generate, which is a pretty tricky format. So they applied some interventions there.
+1:02:501 tiếng, 2 phút, 50 giâyOf course, the SWE agent, the model's not generating a patch like we just do git-diff for. Or you just take the whole code base.
+1:02:591 tiếng, 2 phút, 59 giâySo that's one workflow oriented approach. OpenHand soon came out after and was very, very SWE-agent-esque.
+1:03:071 tiếng, 3 phút, 7 giâyI think a lot of the stuff that OpenHands did very well was to show that there's a whole infrastructure ecosystem that you can build out.
+1:03:151 tiếng, 3 phút, 15 giâySWE-agent is like, all right, we're just keeping it simple. Here's a harness. This is just the ReAct loop operationalized in the terminal.
+1:03:241 tiếng, 3 phút, 24 giâyOpenHands did a lot of plumbing to say, oh, actually, you can plug-in this tool, plug-in a web browsing tool, plug-in an image inspection tool.
+1:03:351 tiếng, 3 phút, 35 giâyAnd then this is a symbiosis between the harnesses being given different tools or oh, you find out
+1:03:421 tiếng, 3 phút, 42 giâyif you give this kind of tool, the model actually can do this kind of thing.
+1:03:461 tiếng, 3 phút, 46 giâyOh, the model can actually inspect images if you give it like an image view or a tool.
+1:03:501 tiếng, 3 phút, 50 giâyAnd then a lot of these capabilities went very hand in hand with then motivating benchmarks that go beyond the scope of original SWE-bench.
+1:03:581 tiếng, 3 phút, 58 giâySo SWE-bench multimodal was like the GitHub issue actually is just an image or a video.
+1:04:041 tiếng, 4 phút, 4 giâyAssuming the model has the right tooling to actually then look at those visual components. Can it actually understand and solve visual bugs?
+1:04:111 tiếng, 4 phút, 11 giâyAnd so OpenHands did a good job of building out the harness really showing what you can do at this layer.
+1:04:201 tiếng, 4 phút, 20 giâyAnd then also, by virtue of that, starting to show that coding agents are actually just generalist agents.
+1:04:271 tiếng, 4 phút, 27 giâyThey're not just for SWE-bench.
+1:04:291 tiếng, 4 phút, 29 giâyYou can accomplish-- you can bootstrap a lot of different kinds of benchmarks into the terminal setting.
+1:04:371 tiếng, 4 phút, 37 giâyAnd you can accomplish those tasks with this coding agent framework.
+1:04:411 tiếng, 4 phút, 41 giâySo this hinted at this idea that, it's not just solving LeetCode problems or GitHub issues.
+1:04:491 tiếng, 4 phút, 49 giâyThe implications here are a lot more vast.
+1:04:521 tiếng, 4 phút, 52 giâyAnd I think that idea has very much played out over the last two years. And then Agentless is another pretty neat one.
+1:05:001 tiếng, 5 phútI think, if you had to rewind about a workflow based approach, I would choose Agentless. I think they do a lot of cool stuff.
+1:05:081 tiếng, 5 phút, 8 giâyThis is from a group at UIUC led by Professor like Lingming Zhang, and they do-- they've done a lot of PL work in the past.
+1:05:161 tiếng, 5 phút, 16 giâySo with this paper, beyond the workflow stuff, it's very interesting to see how they incorporated more traditional PL and SWE techniques.
+1:05:271 tiếng, 5 phút, 27 giâyIn here, it's like, OK, it's not just retrieval with a sparse BM25 retriever-- like a dense retriever, what if you leveraged a code base graph.
+1:05:371 tiếng, 5 phút, 37 giâyOr what if you leveraged like an AST.
+1:05:401 tiếng, 5 phút, 40 giâyFor example, what if you ran a language server and you were able to build a whole graph of your code base and understand the relationships between all
+1:05:481 tiếng, 5 phút, 48 giâythe classes, and the functions, and which things call which things, and callee and caller relationships, does that graph as context allow the model to solve the problem more easily?
+1:05:591 tiếng, 5 phút, 59 giâyThe answer is, yes. I think Agentless gets really good performance.
+1:06:021 tiếng, 6 phút, 2 giâyFor a long time, when OpenAI was doing their reasoning models, they wouldn't use SWE agent or these more agentic harnesses.
+1:06:101 tiếng, 6 phút, 10 giâyThey would actually use these workflow-oriented approaches that constrained the problem solving space to be a little bit more defined.
+1:06:191 tiếng, 6 phút, 19 giâyAgain, in general, I think it's a little bit faded away in favor of more hands off harnesses like SWE agent.
+1:06:271 tiếng, 6 phút, 27 giâyBut there's a lot of really, really cool ideas that they inject in that paper. And then beyond this, then SWE search.
+1:06:361 tiếng, 6 phút, 36 giâyAnd then if you look at a paper from Azalia, and some of the folks at Stanford like Jordan Juravsky, and Bradley Brown, they talk about code monkeys.
+1:06:461 tiếng, 6 phút, 46 giâyAnd this idea of, well, pass@k shows us that if we do 100 rollouts, then the model will solve one of them.
+1:06:551 tiếng, 6 phút, 55 giâyWell, why don't we just do this at inference time where the model literally just like does 100 rollouts at inference time and then picks between them.
+1:07:031 tiếng, 7 phút, 3 giâySo it's like, OK, the models solve it at least once.
+1:07:071 tiếng, 7 phút, 7 giâyLet's just see if we can add a step or a phase to our agent harness where it generates all 100 rollouts,
+1:07:141 tiếng, 7 phút, 14 giâyand then it picks the correct solution between the two to improve performance. Does that make sense? Did I lose anybody?
+1:07:221 tiếng, 7 phút, 22 giâyAnd so SWE-search and CodeMonkeys. If you read those papers, it's more like this.
+1:07:271 tiếng, 7 phút, 27 giâyAnd then these papers really show that, oh, you can get the more test time compute and the more tokens you throw at the problem, the better the performance gets.
+1:07:371 tiếng, 7 phút, 37 giâyThat leans very well into, hey, why don't we try to do post-training on these kinds of things.
+1:07:441 tiếng, 7 phút, 44 giâyAnd then last but not least, to end this section with two more slides before we do a final run of evals
+1:07:521 tiếng, 7 phút, 52 giâytoday is that there is a little bit of like return to turn to simplicity in the past one or two years.
+1:07:581 tiếng, 7 phút, 58 giâySo I think this happened because you have a lot of these complicated harnesses and they expose different tools.
+1:08:051 tiếng, 8 phút, 5 giâyAnd a lot of the concern at the time was, oh, if you have this harness with this set of tools,
+1:08:121 tiếng, 8 phút, 12 giâyand this set of prompts, and this type of customization, is it potentially too overfit or over-catered for a Claude model versus a GPT model?
+1:08:231 tiếng, 8 phút, 23 giâyNow, this is more on the application facing side.
+1:08:261 tiếng, 8 phút, 26 giâyUnderneath the hood, I think what happened is that within a lot of these frontier labs, they decided, oh, hey, at the end of the day,
+1:08:351 tiếng, 8 phút, 35 giâywe probably just need a model that's robust and works well with anybody's harnesses.
+1:08:411 tiếng, 8 phút, 41 giâyIf you look at the business model today, a lot of these things are, bring your own harness.
+1:08:461 tiếng, 8 phút, 46 giâyOur model can do well whether you connect it to OpenCode, or Pi, or Claude Code, or Gemini CLI, or Quan CLI, it doesn't matter.
+1:08:551 tiếng, 8 phút, 55 giâyThe model can do very, very well.
+1:08:571 tiếng, 8 phút, 57 giâyAnd so the trend that happened was then you see these models and they're doing rollouts on SWE-bench problems, and they're throwing it into a post-training loop where it's like solving the problem.
+1:09:081 tiếng, 9 phút, 8 giâyBut then on top of that, they're also post training the model to solve that problem using a bunch of different harnesses.
+1:09:151 tiếng, 9 phút, 15 giâySo it's not just OpenAI as fine tuning just on Codex, it's OpenAI is fine-tuning, or RLing, using Codex as a harness,
+1:09:261 tiếng, 9 phút, 26 giâyusing SWE-agent as a harness, using open code, using any popular-- I don't know-- Devin or Cognition as a harness.
+1:09:341 tiếng, 9 phút, 34 giâyAnd so there's a lot of coverage that you get.
+1:09:371 tiếng, 9 phút, 37 giâyAnd then if you think about it, at a more conceptual level, you can make the argument that, yeah, by the model solving the same problem with different sets of tooling, it just becomes better at solving that problem too.
+1:09:481 tiếng, 9 phút, 48 giâyI think the effect of this is then the model is almost like consuming the harness.
+1:09:531 tiếng, 9 phút, 53 giâyAnd I think this is a theme that you might see continues to appear over time, which is the harness is almost a stopgap for something that the model doesn't do well.
+1:10:051 tiếng, 10 phút, 5 giâyBut then when you do enough post-training, all of those sort of stopgaps and issue, you can back-prop them into then the model being very good at it.
+1:10:141 tiếng, 10 phút, 14 giâySo now, the model doesn't have SED issues. It doesn't have, doing silly cat issues. It's not really reliant on the harness anymore.
+1:10:211 tiếng, 10 phút, 21 giâyThen the Dionysian swing is that, you went from very complicated harnesses that are really babying and really guard railing the models, to now, the models are very robust to these simple errors.
+1:10:341 tiếng, 10 phút, 34 giâyYou can actually afford to just make the harnesses simpler now.
+1:10:371 tiếng, 10 phút, 37 giâySo if you poke under the hood, or like Claude Code earlier this year, there is-- I won't say whether I encourage this or not.
+1:10:461 tiếng, 10 phút, 46 giâyBut technically, it was Open-Source due to some sort of vulnerability. I don't know if Open-Source is the right word. The software was leaked or something like that.
+1:10:551 tiếng, 10 phút, 55 giâyIf you actually go and dive into that code, you'll see the ReAct loop for Claude Code is actually really, really simple.
+1:11:021 tiếng, 11 phút, 2 giâyMost of that code base is more like the plugins, and the rewind action, and all like the slash, whatever things that the user would want to do.
+1:11:121 tiếng, 11 phút, 12 giâyIf you actually look at the harness, meaning, the tools, and the looping, and the memory management, or whatever, with the exception of some compaction, it's actually quite simple.
+1:11:211 tiếng, 11 phút, 21 giâyAnd so I think what this communicates is that at least within the regime of coding agents, you see this return to, no more crazy toolkit of 50 different tools that we need.
+1:11:331 tiếng, 11 phút, 33 giâyAs long as the model can write bash actions and have access to the internet, that's pretty much all it needs to operate.
+1:11:411 tiếng, 11 phút, 41 giâySo mini-SWE-agent, which is a direct descendant of SWE-agent represents this.
+1:11:481 tiếng, 11 phút, 48 giâySWE-agent at some point was hundreds of thousands of lines of code. Mini-SWE-agent says, OK, we're not doing this anymore.
+1:11:551 tiếng, 11 phút, 55 giâyLet's just do a harness that's super simple, super customizable.
+1:11:591 tiếng, 11 phút, 59 giâyBut really, the selling point is that it's literally just 100 lines.
+1:12:041 tiếng, 12 phút, 4 giâyAnd so if you look mini-SWE-agent is used by a lot of benchmarks these days.
+1:12:091 tiếng, 12 phút, 9 giâyBut this just communicates harnesses maybe don't need to be that complicated anymore.
+1:12:141 tiếng, 12 phút, 14 giâyAnd to that point, a live-SWE-agent which builds on mini-SWE-agent basically uses mini-SWE-agent
+1:12:211 tiếng, 12 phút, 21 giâyand runs a model on SWE-bench with this additional line in the prompt saying that, hey, if you find that while you're
+1:12:311 tiếng, 12 phút, 31 giâysolving the problem, you would benefit from any sort of tools-- tools, meaning, hey, you're repeating like a lot of actions, why don't you just write a script that
+1:12:391 tiếng, 12 phút, 39 giâydoes like five turns worth of work in one turn-- then you should create it. That's what's called live-SWE-agent.
+1:12:461 tiếng, 12 phút, 46 giâyAnd it's synthesizing its own tools on the fly. And the performance is even better than mini-SWE-agent.
+1:12:521 tiếng, 12 phút, 52 giâySo this is suggesting that not only do you get away with having a pretty simplistic harness, maybe
+1:12:591 tiếng, 12 phút, 59 giâyyou don't really need human inductive bias in terms of building out your tools, or building out your harnesses.
+1:13:071 tiếng, 13 phút, 7 giâyYou can just let the model do it in a way that is-- the model can take care of it.
+1:13:121 tiếng, 13 phút, 12 giâyAnd of course, live-SWE-agent-- we won't mention it here-- but this also led nicely to the Meta-Harness stuff, and the recursive improvement stuff at the harness level.
+1:13:251 tiếng, 13 phút, 25 giâyThis is like-- and then the outcome of all of this was that a bunch of companies released a lot of-- coding agent companies came out of the woodworks.
+1:13:341 tiếng, 13 phút, 34 giâySWE-bench went from 2%, to 90%-- 98% as of the Opus 5.5 model card.
+1:13:431 tiếng, 13 phút, 43 giâyAnd the basic GitHub issue as a task setting is borderline solved at this point.
+1:13:531 tiếng, 13 phút, 53 giâyAnd then the agent systems are super impressive.
+Phân cảnh 12: Future of coding evaluations
+1:13:581 tiếng, 13 phút, 58 giâySo with the last five minutes, I'll do like a pretty quick round robin of, this is more using examples, but just to end on the note of,
+1:14:071 tiếng, 14 phút, 7 giâyyou might be thinking to yourself, OK, well, this seems pretty cool.
+1:14:111 tiếng, 14 phút, 11 giâyIs there even any space to do a coding evaluation at this point, or an evaluation for coding agents? And the answer I would say is, yes.
+1:14:201 tiếng, 14 phút, 20 giâyI do think the problems are much more difficult to come up with now just because they're superhuman in many ways.
+1:14:261 tiếng, 14 phút, 26 giâyBut there's plenty of empirical evidence to show that people are thinking about these things and putting out good works.
+1:14:341 tiếng, 14 phút, 34 giâySo this diagram, I like, because it just shows you the timeline of different evals, and when they were reported on model cards.
+1:14:431 tiếng, 14 phút, 43 giâyAnd the point of this is to show that building a good eval is important.
+1:14:471 tiếng, 14 phút, 47 giâyAnd so if you're really trying to break into working on AI and being very, very close to the frontier on these things, building an eval is a really, really good place to start.
+1:14:591 tiếng, 14 phút, 59 giâyAnd so as you can see, even now, this doesn't even include Termnal-Bench 4, it doesn't include DeepSuite,
+1:15:061 tiếng, 15 phút, 6 giâydoesn't include all these things that got reported this year and still get reported. So SWE-bench led to a whole lineage of things.
+1:15:151 tiếng, 15 phút, 15 giâyDifferent languages, different multimodal.
+1:15:181 tiếng, 15 phút, 18 giâyPeople looked at SWE-bench science, a live version contamination free version of SWE-bench where you like only take the problems
+1:15:261 tiếng, 15 phút, 26 giâyfrom the last month that definitely aren't in the models pre-trained data.
+1:15:311 tiếng, 15 phút, 31 giâyAnd then Terminal-bench is obviously, excellent as a benchmark.
+1:15:361 tiếng, 15 phút, 36 giâyI think Terminal-bench did a really excellent job of versioning.
+1:15:391 tiếng, 15 phút, 39 giâyIntroducing this concept of benchmarks are living and you need to plug up the holes of different reward hacks or different problems with these tasks.
+1:15:511 tiếng, 15 phút, 51 giâyTerminal-bench of course, takes like a very hand-curated approach.
+1:15:541 tiếng, 15 phút, 54 giâyAnd so in the past year and a half that it's been around, I think it actually has been quite viable.
+1:16:011 tiếng, 16 phút, 1 giâyIt's maybe a little bit debatable to what degree handwriting problems is still the future.
+1:16:061 tiếng, 16 phút, 6 giâyBut I think even Terminal-bench nowadays, it's more about co-designing tasks with AI rather than just humans writing them from the ground up.
+1:16:181 tiếng, 16 phút, 18 giâySo that's worth thinking about. I think something also very cool.
+1:16:231 tiếng, 16 phút, 23 giâyI would encourage you to look at 1, and then 2.1, and 4.0, and look at the lineage of the problems. Because the problems are very different.
+1:16:321 tiếng, 16 phút, 32 giâyOne started off as-- if you look at the original paper in 1, they have a nice table. It's 60% of the problems are software engineering problems.
+1:16:421 tiếng, 16 phút, 42 giâySo there's a big SWE-bench subset in there.
+1:16:441 tiếng, 16 phút, 44 giâyIf you look at 2 and then 4, what happens is that these problems are becoming less about just like software for the sake of better software, and more about, can models wrangle really big artifacts?
+1:16:561 tiếng, 16 phút, 56 giâySo I think an observation of 4, which I think is potentially a good thesis to chew on is, don't think about evals as still in the regime of like, oh, my code is broken.
+1:17:081 tiếng, 17 phút, 8 giâyCan the model make it not break and resolve unit tests?
+1:17:131 tiếng, 17 phút, 13 giâyI think it's much more interesting to think, hey, is there a route from code to an artifact? Like for example, could you code a movie?
+1:17:211 tiếng, 17 phút, 21 giâyI think you could can use Blender, and Three.js, and you could have a model write a movie from scratch. You could have a model paint from scratch.
+1:17:301 tiếng, 17 phút, 30 giâyYou could have a model create a Mac App from scratch.
+1:17:331 tiếng, 17 phút, 33 giâyAnd so there's a lot of-- any artifact that exists digitally, as long as you can hook it up to code at some point, then you potentially have an eval there.
+1:17:421 tiếng, 17 phút, 42 giâyThe code is simply just the action space to accomplish that task.
+1:17:461 tiếng, 17 phút, 46 giâySo the reason I make this point is if you look at Terminal-bench 4 compared to 1, there's basically no more like, oh, software for the sake of better software.
+1:17:571 tiếng, 17 phút, 57 giâyIt's all about, can the model create crazy artifacts, really cool stuff. Can it do a big post train run and edit things in between?
+1:18:051 tiếng, 18 phút, 5 giâyCan it take this-- can it write Ruby from scratch or something like that?
+1:18:121 tiếng, 18 phút, 12 giâyCan it build this game from this large PRD and then run like a tournament of different models against it?
+1:18:191 tiếng, 18 phút, 19 giâyAnd so this lineage, it's tracked very well, how the nature of problems have changed.
+1:18:281 tiếng, 18 phút, 28 giâyIt went from code for the sake of better code to anything that can be accomplished with code as a task.
+1:18:361 tiếng, 18 phút, 36 giâyTo close things up, you have MLE-bench, PaperBench, PostTrainBench.
+1:18:411 tiếng, 18 phút, 41 giâyReally, I think in some ways, RSI is just getting models to do AI research tasks.
+1:18:491 tiếng, 18 phút, 49 giâySo if the word kind of sounds very scary and fluffy, it's really just, can models do a pre-training run properly?
+1:18:551 tiếng, 18 phút, 55 giâyCan they do algorithm or data edits that lead to lower loss?
+1:18:591 tiếng, 18 phút, 59 giâyOr for post training, can it improve Qwen on MATH-500 or something like that.
+1:19:051 tiếng, 19 phút, 5 giâySo this is another regime, if you want to think about that and you have access to some GPUs. I personally really like the coding from scratch regime.
+1:19:151 tiếng, 19 phút, 15 giâyThere's this whole lineage of projects now like Commit0 in 2024, NL2Repo in 2025, ProgramBench in 2026,
+1:19:231 tiếng, 19 phút, 23 giâywhere the idea is at increasing levels of difficulty, can a model write a code base from scratch? The original motivation is, can we benchmark Vibe coding?
+1:19:321 tiếng, 19 phút, 32 giâyI think now, it's got into the point where it's like, hey, ProgramBench insinuates that models can maybe just create big artifacts.
+1:19:441 tiếng, 19 phút, 44 giâyIt's not just, oh, can it reimplement SymPy or something anymore?
+1:19:501 tiếng, 19 phút, 50 giâyCan it code this thing as long as it's representable in code.
+1:19:551 tiếng, 19 phút, 55 giâyThe more far fetched ideas like videos, or movies, or scripts, or something like that.
+1:20:041 tiếng, 20 phút, 4 giâySo coding from scratch, cybersecurity ties in very well with safety if you want to play with cybersecurity.
+1:20:121 tiếng, 20 phút, 12 giâyI think the thing I like about cybersecurity is that there is this competitive component to it.
+1:20:181 tiếng, 20 phút, 18 giâySo as opposed to these unit test metrics, you could have a cybersecurity eval where it's more about models red teaming.
+1:20:251 tiếng, 20 phút, 25 giâyLike someone's maintaining a website, the aggressor is trying to DDoS the website or something like that, and you have the models go at it.
+1:20:331 tiếng, 20 phút, 33 giâyAnd I think the competitive evals, as we talked about a couple weeks ago, at this point, a nice quality of competitive evals is that they saturate much, much less quickly.
+1:20:451 tiếng, 20 phút, 45 giâyAnd I think cybersecurity has some elements there.
+1:20:481 tiếng, 20 phút, 48 giâyAnd then last but not least, I think one thing that my colleague did-- this is still Killian's paper-- which is SWE-sweep
+1:20:551 tiếng, 20 phút, 55 giâyis this idea of proactivity, which I think is-- so for SWE-sweep, it's basically SWE-bench, but the problems have been vetted such
+1:21:041 tiếng, 21 phút, 4 giâythat you could meaningfully expect a model to be able to identify the problem without being given the problem statement.
+1:21:111 tiếng, 21 phút, 11 giâySo the model has to go and look for the problems in the code base.
+1:21:151 tiếng, 21 phút, 15 giâySo I think, we're still in this regime of people having to prompt the model, hey, do this, do this, do this.
+1:21:231 tiếng, 21 phút, 23 giâyAnd it's like you're nudging a thing forward.
+1:21:271 tiếng, 21 phút, 27 giâyIt's like a workhorse, but you have to keep track of the workhorse, and make sure it keeps moving forward.
+1:21:321 tiếng, 21 phút, 32 giâyI think an interesting question is, can you build meaningfully motivated, proactive evaluations, where the model, as part of the problem formulation, also has to decide on what to fix in the first place?
+1:21:451 tiếng, 21 phút, 45 giâyJust to summarize today's lecture,
+1:21:531 tiếng, 21 phút, 53 giâya lot has happened in the past like 70 years, with a huge inflection point within the past four to five years.
+1:22:021 tiếng, 22 phút, 2 giâyAnd so at this point now, hopefully, you have a good understanding of where we've come from and what the latest things are.
+1:22:091 tiếng, 22 phút, 9 giâyI think there's a lot of general concern about, what is there left for us to do? But I'll end on a more optimistic note.
+1:22:171 tiếng, 22 phút, 17 giâyI think in terms of evals, and agents, and building models, there's still things to do in the near term. Cool. Thanks, everybody.
+1:22:261 tiếng, 22 phút, 26 giây

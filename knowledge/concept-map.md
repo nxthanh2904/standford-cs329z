@@ -145,3 +145,15 @@ Một observation ghi “test fail” là episodic evidence; procedure “kiểm
 **Tự kiểm tra:** khi bản tích hợp fail, hãy hỏi lần lượt tool có chạy đúng không, context có mất constraint không, memory có cũ không và các workers có thống nhất cùng contract không. Tách các giả thuyết này trước khi đổi model hoặc thêm Agent.
 
 Đọc theo thứ tự: [Tool Use](../content/lecture-04.md) → [Design Patterns](../content/lecture-06.md) → [Memory](../content/lecture-07.md) → [Multi-Agent Systems](../content/lecture-08.md).
+
+## Lecture 18 — đánh giá Agent viết code
+
+| Câu hỏi | Cơ chế từ bài trước | Bằng chứng cần ở bài 18 |
+| --- | --- | --- |
+| Agent tìm chỗ sửa bằng gì? | RAG/BM25 ở bài 3 và tool contract ở bài 4 | Đo tệp hoặc hàm tìm được, số lượt search và phần context thật sự hữu ích. |
+| Ai chọn bước tiếp theo? | Workflow và ReAct ở bài 6 | So workflow có pha định sẵn với Agent có thể quay lại localization. |
+| Model thấy gì sau khi edit? | Observation ở bài 4 và compaction ở bài 7 | Kiểm exit code, lint, tệp thực tế và những observation còn giữ trong context. |
+| Kết quả dùng được chưa? | Evals của bài 1 và kiểm tích hợp ở bài 8 | Áp patch lên snapshot, chấm FAIL_TO_PASS và PASS_TO_PASS, đọc diff. |
+| Tăng compute có ích ở đâu? | Repeated sampling ở bài 2 | So thêm lượt, thêm rollout và thêm nhánh. Báo riêng pass@k và tỷ lệ patch được chọn qua test. |
+
+Đọc [Lecture 18](../content/lecture-18.md) từ ví dụ CSV qua HumanEval, InterCode, SWE-bench rồi đến SWE-agent. Dùng bảng ablation để nối một thay đổi ở harness với một kết quả có thể đo.

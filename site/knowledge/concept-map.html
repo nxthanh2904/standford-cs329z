@@ -26,6 +26,7 @@
 <li><a href="#lecture-2-mo-hinh-sinh-cau-tra-loi-va-ung-dung-chuan-bi-context">Lecture 2 — mô hình sinh câu trả lời và ứng dụng chuẩn bị context</a></li>
 <li><a href="#lecture-3-tu-nguon-en-evidence-trong-vong-lap">Lecture 3 — từ nguồn đến evidence trong vòng lặp</a></li>
 <li><a href="#tu-tool-toi-he-nhieu-agent-lectures-4-6-7-8">Từ tool tới hệ nhiều Agent — Lectures 4, 6, 7, 8</a></li>
+<li><a href="#lecture-18-anh-gia-agent-viet-code">Lecture 18 — đánh giá Agent viết code</a></li>
 </ul>
 </li>
 </ul>
@@ -72,7 +73,45 @@
 
 <p>Một observation ghi “test fail” là episodic evidence; procedure “kiểm prefix balance khi parse ngoặc” là bài học rút ra. Khi chia task cho nhiều Agent, phải giữ liên kết từ bài học về evidence và từ lời báo hoàn tất về đúng artifact/commit. Nhiều Agents đồng ý chưa thay thế kiểm kết quả cuối.</p>
 <p><strong>Tự kiểm tra:</strong> khi bản tích hợp fail, hãy hỏi lần lượt tool có chạy đúng không, context có mất constraint không, memory có cũ không và các workers có thống nhất cùng contract không. Tách các giả thuyết này trước khi đổi model hoặc thêm Agent.</p>
-<p>Đọc theo thứ tự: <a href="../lectures/lecture-04.html">Tool Use</a> → <a href="../lectures/lecture-06.html">Design Patterns</a> → <a href="../lectures/lecture-07.html">Memory</a> → <a href="../lectures/lecture-08.html">Multi-Agent Systems</a>.</p></article>
+<p>Đọc theo thứ tự: <a href="../lectures/lecture-04.html">Tool Use</a> → <a href="../lectures/lecture-06.html">Design Patterns</a> → <a href="../lectures/lecture-07.html">Memory</a> → <a href="../lectures/lecture-08.html">Multi-Agent Systems</a>.</p>
+<h2 id="lecture-18-anh-gia-agent-viet-code">Lecture 18 — đánh giá Agent viết code</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Câu hỏi</th>
+<th>Cơ chế từ bài trước</th>
+<th>Bằng chứng cần ở bài 18</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent tìm chỗ sửa bằng gì?</td>
+<td>RAG/BM25 ở bài 3 và tool contract ở bài 4</td>
+<td>Đo tệp hoặc hàm tìm được, số lượt search và phần context thật sự hữu ích.</td>
+</tr>
+<tr>
+<td>Ai chọn bước tiếp theo?</td>
+<td>Workflow và ReAct ở bài 6</td>
+<td>So workflow có pha định sẵn với Agent có thể quay lại localization.</td>
+</tr>
+<tr>
+<td>Model thấy gì sau khi edit?</td>
+<td>Observation ở bài 4 và compaction ở bài 7</td>
+<td>Kiểm exit code, lint, tệp thực tế và những observation còn giữ trong context.</td>
+</tr>
+<tr>
+<td>Kết quả dùng được chưa?</td>
+<td>Evals của bài 1 và kiểm tích hợp ở bài 8</td>
+<td>Áp patch lên snapshot, chấm FAIL_TO_PASS và PASS_TO_PASS, đọc diff.</td>
+</tr>
+<tr>
+<td>Tăng compute có ích ở đâu?</td>
+<td>Repeated sampling ở bài 2</td>
+<td>So thêm lượt, thêm rollout và thêm nhánh. Báo riêng pass@k và tỷ lệ patch được chọn qua test.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Đọc <a href="../lectures/lecture-18.html">Lecture 18</a> từ ví dụ CSV qua HumanEval, InterCode, SWE-bench rồi đến SWE-agent. Dùng bảng ablation để nối một thay đổi ở harness với một kết quả có thể đo.</p></article>
   </main>
 </div>
 </body>

@@ -29,6 +29,7 @@
 <li><a href="#tool-use-va-kien-truc-lectures-4-6">Tool use và kiến trúc — Lectures 4, 6</a></li>
 <li><a href="#memory-va-phoi-hop-lectures-7-8">Memory và phối hợp — Lectures 7, 8</a></li>
 <li><a href="#multi-agent-systems-bai-8">Multi-Agent Systems ở bài 8</a></li>
+<li><a href="#coding-agents-bai-18">Coding &amp; Software Agents ở bài 18</a></li>
 </ul>
 </li>
 </ul>
@@ -566,7 +567,83 @@
 </tr>
 </tbody>
 </table></div>
-<p>Xem ví dụ và nguồn trong <a href="../lectures/lecture-08.html">Lecture 8</a>.</p></article>
+<p>Xem ví dụ và nguồn trong <a href="../lectures/lecture-08.html">Lecture 8</a>.</p>
+<h2 id="coding-agents-bai-18">Coding &amp; Software Agents ở bài 18</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Thuật ngữ</th>
+<th>Nghĩa trong thiết kế hệ thống</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coding Agent</td>
+<td>Model chọn việc cần làm, ví dụ đọc file hoặc chạy test. Hệ thống thực thi rồi đưa kết quả về để model chọn bước tiếp theo. Bài 18 dùng môi trường terminal.</td>
+</tr>
+<tr>
+<td>Harness / ACI</td>
+<td>Harness là phần mềm điều phối các bước chạy Agent. Agent-Computer Interface (ACI) là phần giao diện quy định lệnh được gọi và cách trả phản hồi về cho model.</td>
+</tr>
+<tr>
+<td>Context / Rollout / Trace</td>
+<td>Context là thông tin model nhận ở lượt hiện tại. Rollout là một lần làm nhiệm vụ từ đầu đến khi dừng. Trace là bản ghi các hành động và phản hồi để xem lại.</td>
+</tr>
+<tr>
+<td>Baseline / Benchmark</td>
+<td>Baseline là cấu hình làm mốc để so. Benchmark là bộ nhiệm vụ có quy tắc chấm. Cùng một benchmark có thể dùng để so nhiều baseline và các cấu hình cải tiến.</td>
+</tr>
+<tr>
+<td>Program synthesis</td>
+<td>Tạo chương trình dựa trên đặc tả. Inductive synthesis thường khớp các ví dụ input/output. Deductive synthesis suy ra chương trình thỏa đặc tả hình thức trong phạm vi giả định.</td>
+</tr>
+<tr>
+<td>Fill-in-the-middle (FIM)</td>
+<td>Sinh đoạn code cần điền khi model đã thấy ngữ cảnh trước và sau đoạn đó.</td>
+</tr>
+<tr>
+<td>Execution-based evaluation</td>
+<td>Chạy lời giải và kiểm tra hành vi, ví dụ đọc lại tệp CSV vừa xuất để xem có đủ cột và giữ đúng tiếng Việt hay không.</td>
+</tr>
+<tr>
+<td>Pass@k / Selector</td>
+<td>Pass@k ước lượng cơ hội có ít nhất một lời giải qua test trong <code>k</code> mẫu. Selector là bước chọn lời giải thực sự nộp từ các mẫu đó.</td>
+</tr>
+<tr>
+<td>Localization</td>
+<td>Thu hẹp vị trí đáng xem hoặc đáng sửa từ cả repo xuống tệp, hàm hoặc vùng dòng.</td>
+</tr>
+<tr>
+<td>FAIL_TO_PASS / PASS_TO_PASS</td>
+<td>Hai nhóm test của SWE-bench. Nhóm đầu phải chuyển từ fail sang pass sau sửa. Nhóm sau kiểm tra hành vi đang đúng tiếp tục pass.</td>
+</tr>
+<tr>
+<td>Ablation</td>
+<td>Bỏ hoặc thay một thành phần khi giữ cấu hình còn lại để đo tác động trong thiết lập cụ thể.</td>
+</tr>
+<tr>
+<td>Outcome reward / Process reward</td>
+<td>Outcome reward đánh giá kết quả. Process reward đánh giá các bước hoặc tính chất của đường đi.</td>
+</tr>
+<tr>
+<td>Test-time compute</td>
+<td>Tài nguyên dùng khi giải một task, ví dụ số lượt tương tác trong một rollout, số ứng viên hoặc số nhánh tìm kiếm.</td>
+</tr>
+<tr>
+<td>Inference time / Pre-training / Post-training</td>
+<td>Inference time là lúc model đã huấn luyện nhận yêu cầu và làm việc. Pre-training tạo model nền. Post-training huấn luyện thêm model đã có để điều chỉnh khả năng hoặc hành vi.</td>
+</tr>
+<tr>
+<td>Data contamination</td>
+<td>Bài kiểm hoặc lời giải của nó lọt vào dữ liệu huấn luyện. Điểm trên bài đó có thể phản ánh việc model từng thấy bài.</td>
+</tr>
+<tr>
+<td>Proactive evaluation</td>
+<td>Đánh giá khả năng tự xác định vấn đề cần xử lý và chất lượng của phần việc Agent làm sau khi phát hiện.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Xem vòng lặp, ví dụ pass@k và bảng ablation trong <a href="../lectures/lecture-18.html">Lecture 18</a>.</p></article>
   </main>
 </div>
 </body>

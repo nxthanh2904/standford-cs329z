@@ -1,0 +1,20 @@
+{
+  "browser": "Microsoft Edge headless, file://",
+  "figure_count": 27,
+  "exercise_count": 6,
+  "all_figures_opened_by_keyboard": true,
+  "closed_by_escape_and_button": true,
+  "focus_returned": true,
+  "answers_keyboard": true,
+  "mobile_nav_keyboard": true,
+  "widths_no_overflow": [
+    360,
+    390,
+    768,
+    1440
+  ],
+  "print_events_and_css": true,
+  "no_js_content_and_answer": true,
+  "home_catalog_and_ready_filter": true,
+  "javascript_errors": []
+}

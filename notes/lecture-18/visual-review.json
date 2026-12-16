@@ -1,0 +1,21 @@
+{
+  "trace": "six steps, previous and next, forward and return motion, repo state, playback, pause and replay",
+  "pass_at_k": {
+    "1": "2/5, 40%",
+    "2": "7/10, 70%",
+    "3": "9/10, 90%"
+  },
+  "patch_check": "base, patch A resolved, patch B regression",
+  "keyboard": "buttons and native radio groups",
+  "viewport_widths": [
+    360,
+    390,
+    768,
+    1440
+  ],
+  "reduced_motion": true,
+  "print_css_with_static_examples": true,
+  "no_js_static_examples": true,
+  "external_requests_and_js_errors": false,
+  "isolated_to_lecture_18": true
+}

@@ -1,0 +1,75 @@
+{
+  "pdf": "docs/lecture-18/lecture18.pdf",
+  "pages": 84,
+  "segments": 691,
+  "first": "00:00:00",
+  "last": "01:22:17",
+  "chapters": [
+    {
+      "raw_line": 2,
+      "title": "Phân cảnh 1: Introduction to coding agents"
+    },
+    {
+      "raw_line": 23,
+      "title": "Phân cảnh 2: Defining coding agents"
+    },
+    {
+      "raw_line": 67,
+      "title": "Phân cảnh 3: History of program synthesis"
+    },
+    {
+      "raw_line": 116,
+      "title": "Phân cảnh 4: Neural methods in code generation"
+    },
+    {
+      "raw_line": 177,
+      "title": "Phân cảnh 5: Early evaluation in AI coding"
+    },
+    {
+      "raw_line": 239,
+      "title": "Phân cảnh 6: Interactive agent environments"
+    },
+    {
+      "raw_line": 314,
+      "title": "Phân cảnh 7: Real-world software challenges"
+    },
+    {
+      "raw_line": 354,
+      "title": "Phân cảnh 8: Harness design and interventions"
+    },
+    {
+      "raw_line": 411,
+      "title": "Phân cảnh 9: Improving agent performance"
+    },
+    {
+      "raw_line": 489,
+      "title": "Phân cảnh 10: Analyzing agent trajectories"
+    },
+    {
+      "raw_line": 525,
+      "title": "Phân cảnh 11: Modern agent systems and trends"
+    },
+    {
+      "raw_line": 635,
+      "title": "Phân cảnh 12: Future of coding evaluations"
+    }
+  ],
+  "empty_timestamps": [
+    [
+      "01:22:26",
+      705
+    ]
+  ],
+  "files": [
+    {
+      "path": "docs/lecture-18/lecture18.pdf",
+      "bytes": 13089609,
+      "sha256": "a9ab8fb0915bd28afa986714d54eed3801257b92ded755383a4cb01acd235334"
+    },
+    {
+      "path": "docs/lecture-18/transcript.txt",
+      "bytes": 91099,
+      "sha256": "dda269491a1b71a69edcb8993923bcf1350071296a90049423adf7553cde60ad"
+    }
+  ]
+}
