@@ -2,19 +2,21 @@
 <header id="dau-trang">
 <div class="eyebrow">Stanford CS329Z · Lesson 8</div>
 <h1>Khi nhiều Agent cùng làm một việc<span>Multi-Agent Systems</span></h1>
-<p class="lead">Thêm Agent có thể tăng khả năng khám phá và rút ngắn thời gian làm các phần độc lập. Đồng thời, mỗi lần giao việc, gửi tin và tích hợp kết quả đều có chi phí. Bài này giúp thiết kế orchestration, communication và coordination, rồi kiểm tra chúng bằng outcome thay vì số lượng Agent.</p>
+<p class="lead">Một Agent có thể tự lập kế hoạch và gọi công cụ để làm nhiều việc. Khi các phần việc độc lập, cần chuyên môn khác nhau hoặc cần kiểm tra chéo, ta có thể chia việc cho nhiều Agent. Mỗi lần giao việc, trao đổi và ghép kết quả đều tốn thời gian. Bài này giúp bạn quyết định khi nào sự đánh đổi đó đáng giá.</p>
 <div class="meta"><span>Slide: Diyi Yang, Michael Ryan, John Yang</span><span>92 trang PDF</span><span>Khoảng 79 phút lời giảng</span></div>
 <div class="actions"><a class="button primary" href="#dinh-huong">Bắt đầu học</a><a class="button" href="../docs/lecture-08/lecture08.pdf">Slide gốc</a><button class="button js-only" id="print-page" type="button">In / Lưu PDF</button></div>
-<p class="subtle">Biên soạn độc lập; dẫn trang theo PDF từ 1. Transcript còn lỗi ASR và chưa hiệu đính audio. Case study C compiler ở cuối có trong slide nhưng không được giảng chi tiết vì hết giờ. Các ví dụ repo mang nhãn “Diễn giải” là thiết kế dạy học, chưa phải thử nghiệm đã chạy.</p>
+<p class="subtle">Biên soạn độc lập, dẫn trang PDF từ 1. Mốc lời giảng dựa trên transcript tự động. Các ví dụ và mô phỏng do giáo trình tự biên soạn.</p>
 </header>
 
 <section id="dinh-huong" markdown="1">
 
-## 1. Multi-agent là phân phối công việc, thông tin và trách nhiệm
+## 1. Khi nào cần nhiều Agent?
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=4">Slide 4</a>–12 · Transcript 02:44–10:34</p>
 
-Trong phạm vi bài, **Multi-Agent System — MAS** là nhiều Agent hướng tới một nhiệm vụ chung. Mỗi Agent có thể có mục tiêu cục bộ, context, tools và vòng lặp riêng. Một single Agent chạy đồng thời hai API requests vẫn có thể chỉ là một Agent; cần xem có bao nhiêu quá trình quyết định và trạng thái làm việc được tách.
+**Multi-Agent System (MAS)** là hệ thống gồm nhiều Agent có khả năng ra quyết định và tương tác trong một môi trường. Các Agent có thể hợp tác, cạnh tranh hoặc theo đuổi mục tiêu riêng. Bài này tập trung vào các Agent hợp tác để hoàn thành nhiệm vụ chung.
+
+Hãy nhìn vào nơi ra quyết định. Nếu một Agent tự lập kế hoạch và gọi hai API song song, hệ thống vẫn có một vòng ra quyết định. Một Agent cũng có thể dùng nhiều model trong vòng đó. Ngược lại, hai Agent có thể dùng cùng model nhưng mỗi Agent giữ ngữ cảnh riêng, tự quyết định cách làm phần việc của mình và trao đổi kết quả.
 
 <figure class="slide-excerpt" id="slide-010">
 <img src="../site/assets/images/lecture-08/slide-010.png" width="1600" height="900" loading="lazy" decoding="async" alt="Định nghĩa MAS và ba nhóm quyết định thiết kế.">
@@ -22,27 +24,23 @@ Trong phạm vi bài, **Multi-Agent System — MAS** là nhiều Agent hướng 
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-010" aria-label="Phóng to slide trang 10">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc danh sách orchestration, communication, coordination. Một hệ nhiều Agent phải giải quyết cả ba dù implementation chỉ là file và tool calls.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tìm ba quyết định mà sơ đồ nêu ra. Một hệ đơn giản dùng tệp và lời gọi công cụ cũng phải xác định ai chạy, trao đổi gì và ai giữ trách nhiệm.</p>
 
-**Orchestration** quyết định ai chạy, khi nào, ai gọi ai, ai kết thúc. **Communication** quyết định thông tin được gửi tới đâu và dưới dạng nào. **Coordination** quyết định quyền sở hữu công việc, dependency, tài nguyên dùng chung và cách giải quyết xung đột. Một chat channel tốt chưa có nghĩa hệ thống đã phân công tốt.
+**Orchestration** là tổ chức luồng chạy, gồm việc chọn ai làm, khi nào làm và ai quyết định dừng. **Communication** là giao tiếp, gồm đường đi và định dạng thông tin. **Coordination** là phối hợp, gồm việc giao trách nhiệm, sắp thứ tự các việc phụ thuộc và quản lý quyền sửa tài nguyên chung.
 
-Đọc sau [Lecture 6 về patterns](lecture-06.md) và [Lecture 7 về memory](lecture-07.md). Sau bài này, hãy tự thiết kế và kiểm được: khi dùng một hay nhiều Agent; bốn orchestration topologies; handoff khác agent-as-tool; một message contract; task ledger và workspace isolation; failure taxonomy và eval so baseline công bằng.
+Bạn có thể đọc tiếp từ [bài 6 về Agent Design Patterns](lecture-06.md) và [bài 7 về Agent Memory](lecture-07.md). Sau bài này, hãy thử chọn một kiến trúc, chỉ ra ai giữ quyền điều khiển, ghi trạng thái công việc và thiết kế phép đo so với một Agent.
 
-### Ví dụ xuyên suốt: hai thay đổi cùng chạm exporter
+### Ví dụ: hai thay đổi cùng chạm bộ xuất dữ liệu
 
-**Diễn giải.** Một nhóm phải làm export CSV giữ Unicode/quoting và thêm chế độ export JSON. Hai tính năng tương thích về sản phẩm nhưng cùng chạm registry và public export API. Mục tiêu chung là cả hai hoạt động, giữ backward compatibility và chưa deploy.
+**Diễn giải.** Một nhóm phải sửa bộ xuất CSV để giữ đúng Unicode và dấu ngoặc kép, đồng thời thêm chế độ xuất JSON. Hai tính năng có thể cùng hoạt động nhưng cùng dùng bảng đăng ký định dạng (registry) và API xuất dữ liệu. Các lời gọi API cũ vẫn phải hoạt động.
 
-Worker A lo CSV; B lo JSON; một người/Agent tích hợp giữ quyết định cuối. Trạng thái chung cần task IDs, commit nền, API contract, owner, dependencies, artifacts và bằng chứng test. Thành công không phải A và B đều nói “done”, mà bản tích hợp cuối đạt yêu cầu cả hai và regression checks phù hợp.
+Hai Agent thực hiện phần việc được giao, gọi là **worker**. A lo CSV, B lo JSON. Người phụ trách tích hợp chốt **API contract**, tức chữ ký hàm và hành vi các bên cùng dựa vào. Công việc chỉ hoàn thành khi bản hợp nhất vượt qua kiểm thử cho cả hai định dạng và các ca hồi quy. Tình huống thứ hai theo dõi một [sự cố Kubernetes giả lập](#kubernetes) để luyện cách đối chiếu báo cáo từ nhiều Agent.
 
-</section>
-
-<section id="when" markdown="1">
-
-## 2. Khi nào một Agent vẫn tốt hơn?
+### Khi nào giữ một Agent? {#when}
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=11">Slide 11</a>–15 · Transcript 05:39–16:43</p>
 
-Lợi ích tiềm năng của MAS gồm làm các phần độc lập song song, chuyên môn hóa prompts/tools/models, giữ context tập trung và khám phá nhiều giả thuyết. Chi phí gồm delegation, repeated context setup, messages, information loss, conflicting edits, error propagation và độ phức tạp debug.
+Một nhóm Agent có thể xử lý song song các phần độc lập, giao công cụ phù hợp cho từng người hoặc tìm nhiều giả thuyết cùng lúc. Đổi lại, hệ thống phải cấp ngữ cảnh cho từng worker, truyền thông tin, xử lý sai lệch và ghép kết quả. **Baseline** là cấu hình dùng làm mốc so sánh. Hãy bắt đầu bằng một Agent có đủ công cụ và đo chất lượng, thời gian chờ và chi phí.
 
 <figure class="slide-excerpt" id="slide-014">
 <img src="../site/assets/images/lecture-08/slide-014.png" width="1600" height="900" loading="lazy" decoding="async" alt="Các điều kiện nghiêng về single Agent hoặc multi-agent.">
@@ -50,45 +48,138 @@ Lợi ích tiềm năng của MAS gồm làm các phần độc lập song song,
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-014" aria-label="Phóng to slide trang 14">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc như quyết định theo cấu trúc task. Nếu một Agent đã đạt quality/latency/cost mục tiêu, thêm agents cần lý do được đo.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> So các điều kiện với công việc của bạn. Nếu một Agent đã đạt mục tiêu chất lượng, độ trễ và chi phí, đo xem chia việc có cải thiện được chỉ số nào.</p>
 
-Các bước phụ thuộc chặt hoặc cùng sửa một hàm nhỏ thường không dễ phân rã. Trong ví dụ export, A và B cùng thay public API mà chưa thống nhất contract sẽ gây integration cost. Có thể hiệu quả hơn để một Agent sửa phần chung rồi mới chia implementation độc lập.
+Trong ví dụ export, nếu A và B đều cần đổi cùng một hàm, hãy thử giao phần chung cho một người và chốt contract trước. Sau đó mới đo xem tách hai phần triển khai có tiết kiệm thời gian hay cải thiện chất lượng hay không.
 
-### Bằng chứng thực nghiệm phải giữ điều kiện
+### Chi phí phối hợp có xóa lợi ích chạy song song?
 
-<figure class="slide-excerpt" id="slide-023">
-<img src="../site/assets/images/lecture-08/slide-023.png" width="1600" height="900" loading="lazy" decoding="async" alt="Các kiến trúc khác nhau cho kết quả khác nhau theo benchmark.">
-<figcaption><span class="tag">Slide gốc · trang PDF 23</span> Các kiến trúc khác nhau cho kết quả khác nhau theo benchmark.<span class="slide-credit">Trích CS329Z Lecture 8; giữ credit tác giả và nguồn trên slide. <a href="../docs/lecture-08/lecture08.pdf#page=23">Mở trang PDF 23</a>.</span></figcaption>
-<button type="button" class="button js-only enlarge-slide" data-slide="slide-023" aria-label="Phóng to slide trang 23">Phóng to hình</button>
-</figure>
+**Diễn giải.** Giả sử hai phần việc độc lập mất 12 và 8 phút. Một Agent làm tuần tự mất 20 phút. Hai Agent làm song song hoàn toàn mất `max(12, 8) + chi phí phối hợp` phút. Chưa tính token, chất lượng, tài nguyên dùng chung hoặc phụ thuộc giữa hai việc.
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> So từng panel: finance có thể hưởng lợi từ phân rã, sequential planning có thể suy giảm. Không đọc một màu/shape như kiến trúc tốt nhất mọi task.</p>
+<div markdown="0" class="mas-demo" id="mas-latency" data-mas-demo style="--coordination-time: 7">
+  <div class="mas-controls" hidden>
+    <label for="mas-overhead">Chi phí giao việc, trao đổi và tích hợp (phút)</label>
+    <input id="mas-overhead" type="range" min="0" max="20" step="1" value="7">
+  </div>
+  <div class="mas-time-row">
+    <span>Một Agent</span>
+    <span class="mas-track" aria-hidden="true"><span class="mas-work" style="--minutes: 20"></span></span>
+    <strong>20 phút</strong>
+  </div>
+  <div class="mas-time-row">
+    <span>Hai Agent</span>
+    <span class="mas-track" aria-hidden="true"><span class="mas-work" style="--minutes: 12"></span><span class="mas-overhead"></span></span>
+    <strong id="mas-parallel-time">19 phút</strong>
+  </div>
+  <p class="mas-legend">Xanh đậm biểu thị thời gian làm việc. Cam biểu thị thời gian phối hợp.</p>
+  <p id="mas-latency-result" aria-live="polite">Phối hợp 7 phút. Hai Agent nhanh hơn 1 phút.</p>
+</div>
 
-[Towards a Science of Scaling Agent Systems, Kim và cộng sự, v3 năm 2026](https://arxiv.org/abs/2512.08296v3) báo cáo controlled evaluations qua nhiều task và kiến trúc, nhấn mạnh sự phù hợp giữa coordination và cấu trúc task. Nghiên cứu không chứng minh một topology luôn thắng hay số Agent càng lớn càng tốt. Bài không tái lập benchmark.
+Mốc hòa vốn là **8 phút** phối hợp. Với 10 phút phối hợp, hai Agent cần 22 phút, chậm hơn 2 phút. Trong thử nghiệm thật, đo cả độ trễ người dùng thấy và tổng token của mọi Agent. Hai chỉ số có thể đi theo hai hướng.
 
-<figure class="slide-excerpt" id="slide-024">
-<img src="../site/assets/images/lecture-08/slide-024.png" width="1600" height="900" loading="lazy" decoding="async" alt="Performance và cost per experiment thay đổi theo topology.">
-<figcaption><span class="tag">Slide gốc · trang PDF 24</span> Performance và cost per experiment thay đổi theo topology.<span class="slide-credit">Trích CS329Z Lecture 8; giữ credit tác giả và nguồn trên slide. <a href="../docs/lecture-08/lecture08.pdf#page=24">Mở trang PDF 24</a>.</span></figcaption>
-<button type="button" class="button js-only enlarge-slide" data-slide="slide-024" aria-label="Phóng to slide trang 24">Phóng to hình</button>
-</figure>
-
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc cả hai trục; kiến trúc ở xa bên phải đắt hơn trong thiết lập này. Cost ordering trên slide là quan sát nghiên cứu, không là định luật cho mọi implementation.</p>
-
-**Diễn giải, tính latency.** Giả sử điều tra CSV mất 12 phút, JSON mất 8 phút; giao việc/tích hợp/test chung mất 7 phút. Tuần tự mất 20 phút nếu không có overhead đó; song song mất `max(12,8)+7=19` phút. Nếu integration tăng thành 12 phút, MAS mất 24 phút. Các số chỉ minh họa: phần việc song song được ít chưa đủ bù phối hợp.
-
-Q&A 14:08–14:55 nhấn mạnh tổng cost MAS thường cao vì nhiều context và work streams. Có thể giảm wall-clock nhờ concurrency trong khi tăng token tổng. Cần báo hai trục riêng.
+Trong phần hỏi đáp 14:08–14:55, giảng viên lưu ý mỗi Agent có thể phải nhận lại cùng một phần ngữ cảnh. Xử lý đồng thời có thể giúp người dùng nhận kết quả sớm hơn trong khi hệ thống tiêu thụ nhiều token hơn.
 
 </section>
 
 <section id="orchestration" markdown="1">
 
-## 3. Bốn orchestration patterns
+## 2. Kiến trúc điều phối
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=16">Slide 16</a>–24 · Transcript 16:56–24:44</p>
 
+**Diễn giải.** Đọc mũi tên để biết thông tin đi đâu. Bộ điều phối và bộ tổng hợp có thể là chương trình thông thường hoặc Agent, tùy việc chúng cần quyết định. Chuyển động chỉ biểu diễn đường truyền tin.
+
+<div markdown="0" id="mas-topologies">
+  <div class="mas-controls mas-motion-control" hidden><button class="button" id="mas-motion" type="button">Phát chuyển động</button></div>
+  <div class="mas-figures">
+<figure markdown="0" class="mas-figure">
+  <figcaption><strong>Independent</strong><br>Dùng để rà soát độc lập hoặc tìm giả thuyết. Công việc có thể trùng lặp hoặc khó tổng hợp.</figcaption>
+  <svg viewBox="0 0 280 142" role="img" aria-labelledby="mas-independent-title mas-independent-desc">
+    <title id="mas-independent-title">Independent</title>
+    <desc id="mas-independent-desc">Yêu cầu được gửi riêng đến A, B và C. Các Agent không trao đổi với nhau. Ba kết quả đi xuống bộ tổng hợp.</desc>
+    <defs><marker id="mas-independent-arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L9 4.5L0 9Z" class="mas-arrow" /></marker></defs>
+    <path class="mas-edge" d="M118 38L54 54" marker-end="url(#mas-independent-arrow)" />
+    <path class="mas-pulse" d="M118 38L54 54" />
+    <path class="mas-edge" d="M140 39V54" marker-end="url(#mas-independent-arrow)" />
+    <path class="mas-pulse" d="M140 39V54" />
+    <path class="mas-edge" d="M162 38L225 54" marker-end="url(#mas-independent-arrow)" />
+    <path class="mas-pulse" d="M162 38L225 54" />
+    <path class="mas-edge" d="M47 88V99L113 109" marker-end="url(#mas-independent-arrow)" />
+    <path class="mas-pulse" d="M47 88V99L113 109" />
+    <path class="mas-edge" d="M140 89V108" marker-end="url(#mas-independent-arrow)" />
+    <path class="mas-pulse" d="M140 89V108" />
+    <path class="mas-edge" d="M233 88V99L167 109" marker-end="url(#mas-independent-arrow)" />
+    <path class="mas-pulse" d="M233 88V99L167 109" />
+    <g class="mas-node mas-hub"><rect x="91" y="6" width="98" height="32" rx="5" /><text x="140" y="27">Yêu cầu</text></g>
+    <g class="mas-node "><rect x="8" y="55" width="78" height="32" rx="5" /><text x="47" y="76">Agent A</text></g>
+    <g class="mas-node "><rect x="101" y="55" width="78" height="32" rx="5" /><text x="140" y="76">Agent B</text></g>
+    <g class="mas-node "><rect x="194" y="55" width="78" height="32" rx="5" /><text x="233" y="76">Agent C</text></g>
+    <g class="mas-node mas-hub"><rect x="88" y="109" width="104" height="32" rx="5" /><text x="140" y="130">Tổng hợp</text></g>
+  </svg>
+</figure>
+<figure markdown="0" class="mas-figure">
+  <figcaption><strong>Centralized</strong><br>Dùng khi cần một đầu mối theo dõi và xác minh. Đầu mối có thể thành nút thắt.</figcaption>
+  <svg viewBox="0 0 280 142" role="img" aria-labelledby="mas-centralized-title mas-centralized-desc">
+    <title id="mas-centralized-title">Centralized</title>
+    <desc id="mas-centralized-desc">Bộ điều phối trao đổi hai chiều với từng Agent. Các Agent gửi kết quả qua bộ điều phối.</desc>
+    <defs><marker id="mas-centralized-arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L9 4.5L0 9Z" class="mas-arrow" /></marker></defs>
+    <path class="mas-edge" d="M112 38L54 75" marker-start="url(#mas-centralized-arrow)" marker-end="url(#mas-centralized-arrow)" />
+    <path class="mas-pulse" d="M112 38L54 75" />
+    <path class="mas-edge" d="M140 39V75" marker-start="url(#mas-centralized-arrow)" marker-end="url(#mas-centralized-arrow)" />
+    <path class="mas-pulse" d="M140 39V75" />
+    <path class="mas-edge" d="M168 38L226 75" marker-start="url(#mas-centralized-arrow)" marker-end="url(#mas-centralized-arrow)" />
+    <path class="mas-pulse" d="M168 38L226 75" />
+    <g class="mas-node mas-hub"><rect x="88" y="6" width="104" height="32" rx="5" /><text x="140" y="27">Điều phối</text></g>
+    <g class="mas-node "><rect x="8" y="77" width="78" height="32" rx="5" /><text x="47" y="98">Agent A</text></g>
+    <g class="mas-node "><rect x="101" y="77" width="78" height="32" rx="5" /><text x="140" y="98">Agent B</text></g>
+    <g class="mas-node "><rect x="194" y="77" width="78" height="32" rx="5" /><text x="233" y="98">Agent C</text></g>
+  </svg>
+</figure>
+<figure markdown="0" class="mas-figure">
+  <figcaption><strong>Decentralized</strong><br>Dùng khi Agent cần tự nhận việc và điều chỉnh. Cần đồng bộ để tránh làm trùng.</figcaption>
+  <svg viewBox="0 0 280 142" role="img" aria-labelledby="mas-decentralized-title mas-decentralized-desc">
+    <title id="mas-decentralized-title">Decentralized</title>
+    <desc id="mas-decentralized-desc">A, B và C trao đổi hai chiều trực tiếp theo ba cạnh của một tam giác.</desc>
+    <defs><marker id="mas-decentralized-arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L9 4.5L0 9Z" class="mas-arrow" /></marker></defs>
+    <path class="mas-edge" d="M120 40L60 83" marker-start="url(#mas-decentralized-arrow)" marker-end="url(#mas-decentralized-arrow)" />
+    <path class="mas-pulse" d="M120 40L60 83" />
+    <path class="mas-edge" d="M160 40L220 83" marker-start="url(#mas-decentralized-arrow)" marker-end="url(#mas-decentralized-arrow)" />
+    <path class="mas-pulse" d="M160 40L220 83" />
+    <path class="mas-edge" d="M88 104H192" marker-start="url(#mas-decentralized-arrow)" marker-end="url(#mas-decentralized-arrow)" />
+    <path class="mas-pulse" d="M88 104H192" />
+    <g class="mas-node "><rect x="101" y="8" width="78" height="32" rx="5" /><text x="140" y="29">Agent A</text></g>
+    <g class="mas-node "><rect x="8" y="86" width="78" height="32" rx="5" /><text x="47" y="107">Agent B</text></g>
+    <g class="mas-node "><rect x="194" y="86" width="78" height="32" rx="5" /><text x="233" y="107">Agent C</text></g>
+  </svg>
+</figure>
+<figure markdown="0" class="mas-figure">
+  <figcaption><strong>Hybrid</strong><br>Dùng khi vừa cần đầu mối vừa cần trao đổi ngang. Cần quy định ai được chốt từng quyết định.</figcaption>
+  <svg viewBox="0 0 280 142" role="img" aria-labelledby="mas-hybrid-title mas-hybrid-desc">
+    <title id="mas-hybrid-title">Hybrid</title>
+    <desc id="mas-hybrid-desc">Bộ điều phối trao đổi với từng Agent. A, B và C còn có các đường trao đổi ngang với Agent kế bên.</desc>
+    <defs><marker id="mas-hybrid-arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L9 4.5L0 9Z" class="mas-arrow" /></marker></defs>
+    <path class="mas-edge" d="M112 38L54 75" marker-start="url(#mas-hybrid-arrow)" marker-end="url(#mas-hybrid-arrow)" />
+    <path class="mas-pulse" d="M112 38L54 75" />
+    <path class="mas-edge" d="M140 39V75" marker-start="url(#mas-hybrid-arrow)" marker-end="url(#mas-hybrid-arrow)" />
+    <path class="mas-pulse" d="M140 39V75" />
+    <path class="mas-edge" d="M168 38L226 75" marker-start="url(#mas-hybrid-arrow)" marker-end="url(#mas-hybrid-arrow)" />
+    <path class="mas-pulse" d="M168 38L226 75" />
+    <path class="mas-edge" d="M80 93H107" marker-start="url(#mas-hybrid-arrow)" marker-end="url(#mas-hybrid-arrow)" />
+    <path class="mas-pulse" d="M80 93H107" />
+    <path class="mas-edge" d="M173 93H200" marker-start="url(#mas-hybrid-arrow)" marker-end="url(#mas-hybrid-arrow)" />
+    <path class="mas-pulse" d="M173 93H200" />
+    <g class="mas-node mas-hub"><rect x="88" y="6" width="104" height="32" rx="5" /><text x="140" y="27">Điều phối</text></g>
+    <g class="mas-node"><rect x="16" y="77" width="62" height="32" rx="5" /><text x="47" y="98">Agent A</text></g>
+    <g class="mas-node"><rect x="109" y="77" width="62" height="32" rx="5" /><text x="140" y="98">Agent B</text></g>
+    <g class="mas-node"><rect x="202" y="77" width="62" height="32" rx="5" /><text x="233" y="98">Agent C</text></g>
+  </svg>
+</figure>
+  </div>
+</div>
+
 ### Independent
 
-Các Agent làm riêng, không trao đổi kết quả trung gian; aggregator chọn/kết hợp output cuối. Phù hợp với review độc lập hoặc khám phá giả thuyết. Ưu điểm là ít đồng bộ giữa chừng; nhược điểm là không điều chỉnh theo phát hiện của nhau và aggregator phải xử lý bất đồng.
+Các Agent làm riêng rồi gửi kết quả cho bộ tổng hợp (aggregator). Cách này phù hợp khi muốn nhiều lượt review độc lập hoặc nhiều giả thuyết. Bộ tổng hợp cần có cách kiểm tra kết quả trùng nhau hoặc mâu thuẫn.
 
 <figure class="slide-excerpt" id="slide-018">
 <img src="../site/assets/images/lecture-08/slide-018.png" width="1600" height="900" loading="lazy" decoding="async" alt="Independent agents chỉ hội tụ ở aggregator.">
@@ -96,13 +187,13 @@ Các Agent làm riêng, không trao đổi kết quả trung gian; aggregator ch
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-018" aria-label="Phóng to slide trang 18">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tìm những mũi tên không có giữa các branches. Nếu một Agent phát hiện public API sai, các Agent khác chưa biết cho tới giai đoạn tổng hợp.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo từng nhánh đến bộ tổng hợp. Nếu A phát hiện API có lỗi, phát hiện của A chỉ đến nơi tổng hợp cuối.</p>
 
-**Diễn giải.** Có thể cho ba reviewer kiểm ba failure hypotheses rồi tổng hợp findings. Voting chỉ có ích khi đáp án có cách chuẩn hóa và lỗi không hoàn toàn tương quan. Ba Agent đọc cùng tài liệu cũ có thể cùng sai.
+**Diễn giải.** Giao ba giả thuyết lỗi cho ba Agent kiểm tra riêng, rồi tổng hợp bằng chứng. Nếu dùng **voting** để chọn đáp án bằng bỏ phiếu, cần quy định khi nào hai đáp án được tính là giống nhau. Ba Agent đọc cùng tài liệu cũ có thể cùng bỏ phiếu sai.
 
 ### Centralized / orchestrator
 
-Một Agent chia việc, nhận kết quả và quyết định bước tiếp. Dễ theo dõi owner và status, nhưng orchestrator có thể quá tải context hoặc thành bottleneck tích hợp. Workers cần trả evidence, không chỉ kết luận.
+Bộ điều phối (orchestrator) chia việc, nhận kết quả và quyết định bước tiếp. Việc theo dõi tiến độ dễ hơn vì có một đầu mối. Đầu mối này có thể thành nút thắt nếu phải đọc mọi nhật ký và tự ghép tất cả kết quả. Mỗi worker nên gửi kết luận kèm bằng chứng có thể mở lại.
 
 <figure class="slide-excerpt" id="slide-019">
 <img src="../site/assets/images/lecture-08/slide-019.png" width="1600" height="900" loading="lazy" decoding="async" alt="Orchestrator giao việc cho workers rồi nhận kết quả.">
@@ -110,11 +201,11 @@ Một Agent chia việc, nhận kết quả và quyết định bước tiếp. 
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-019" aria-label="Phóng to slide trang 19">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc hướng đi và về. Worker success không thay được kiểm outcome chung của orchestrator.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo đường giao việc và đường trả kết quả. Sau khi nhận đủ kết quả, bộ điều phối vẫn cần kiểm tra mục tiêu chung.</p>
 
 ### Decentralized / swarm
 
-Workers lấy việc từ shared state, giao tiếp trực tiếp và có thể tạo subtasks. Trong cách dùng của bài, “swarm” nghiêng về decentralized coordination; ngoài thực tế từ này có thể dùng lỏng hơn. Shared state tracking có thể là chương trình hoặc task board, không nhất thiết một Agent cấp trên.
+Workers trao đổi trực tiếp và có thể nhận việc từ trạng thái dùng chung. Cách này hữu ích khi các Agent cần tự điều chỉnh theo thông tin cục bộ. Cần quy tắc nhận việc, giải quyết tranh chấp và dừng các vòng trao đổi. Bài giảng cũng dùng từ “swarm” cho dạng phối hợp gần với mô hình này.
 
 <figure class="slide-excerpt" id="slide-020">
 <img src="../site/assets/images/lecture-08/slide-020.png" width="1600" height="900" loading="lazy" decoding="async" alt="Decentralized agents trao đổi và dùng shared state.">
@@ -122,11 +213,11 @@ Workers lấy việc từ shared state, giao tiếp trực tiếp và có thể 
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-020" aria-label="Phóng to slide trang 20">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Chú ý không có một orchestrator giữ toàn bộ control flow. Vì vậy rules nhận việc, tránh trùng và dừng càng cần rõ.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Mỗi Agent trao đổi trực tiếp với các Agent khác. Hãy xác định quy tắc để họ nhận việc, tránh làm trùng và quyết định lúc dừng.</p>
 
 ### Hybrid
 
-Orchestrator giữ mục tiêu/tích hợp; workers nói trực tiếp khi có dependency cục bộ. Cách này phối hợp giám sát toàn cục và linh hoạt địa phương, đồng thời có nhiều đường truyền tin cần quản lý.
+Orchestrator giữ mục tiêu và quyết định tích hợp. Workers trao đổi trực tiếp khi phần việc có liên quan, ví dụ A hỏi B về một tham số dùng chung. Cần ghi rõ quyết định nào hai worker có thể tự chốt và quyết định nào cần người chịu trách nhiệm toàn hệ thống.
 
 <figure class="slide-excerpt" id="slide-021">
 <img src="../site/assets/images/lecture-08/slide-021.png" width="1600" height="900" loading="lazy" decoding="async" alt="Hybrid thêm liên lạc giữa workers bên cạnh orchestrator.">
@@ -134,19 +225,17 @@ Orchestrator giữ mục tiêu/tích hợp; workers nói trực tiếp khi có d
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-021" aria-label="Phóng to slide trang 21">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Mũi tên mới có ích khi giảm chờ phối hợp; nếu mọi người gửi toàn bộ log cho mọi người, context và message cost sẽ tăng.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đường trao đổi trực tiếp giúp A hỏi B mà khỏi chờ bộ điều phối chuyển lời. Nếu mọi Agent đều phát toàn bộ log cho cả nhóm, lượng thông tin mỗi bên phải đọc sẽ tăng.</p>
 
-**Diễn giải.** Với hai exporters, hybrid cho A/B trao đổi contract, còn integrator quyết định thay đổi public API cuối. Ghi một nơi là source of truth cho contract; đừng để ba messages khác nhau đều được coi là bản cuối.
+**Diễn giải.** Với hai bộ xuất dữ liệu, A/B có thể trao đổi phương án. Người phụ trách tích hợp ghi bản API contract đã duyệt vào một nơi làm **nguồn trạng thái có thẩm quyền** (source of truth). Cả hai worker dựa vào cùng phiên bản khi sửa code.
 
-</section>
-
-<section id="dynamic" markdown="1">
-
-## 4. DyLAN: chọn và thu gọn đội Agent động
+### Nâng cao: DyLAN chọn đội và điều chỉnh tương tác {#dynamic}
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=25">Slide 25</a>–29 · Transcript 24:57–29:13</p>
 
-DyLAN được bài dùng làm ví dụ kiến trúc có thể thay đổi theo task. Có pool Agents; chạy trên một số queries; các bước đánh giá ảnh hưởng của responses trước; credit được truyền ngược theo mạng tương tác để tìm Agent có đóng góp. Sau đó chọn team cho domain và có thể loại các responses/Agents kém hữu ích khi chạy task mới.
+**Nghiên cứu bổ sung.** DyLAN của Liu và cộng sự tách hai giai đoạn. Trong **Team Optimization**, các Agent ứng viên chạy thử. Điểm đánh giá từ các lượt trao đổi được truyền ngược theo mạng tương tác rồi cộng lại thành **Agent Importance Score** để chọn đội. Điểm này ước lượng đóng góp trong thiết lập đang xét. [DyLAN v2, mục 3.4](https://arxiv.org/html/2310.02170v2).
+
+Trong **Task Solving**, đội đã chọn xử lý yêu cầu mới. Sau mỗi lượt, một LLM xếp hạng câu trả lời để chọn Agent được đi tiếp. Nếu hơn hai phần ba Agent ở cùng một lượt cho câu trả lời nhất quán, hoặc đạt số lượt tối đa, hệ thống dừng. Nhiều Agent có thể nhất quán vì cùng dựa vào một giả định sai. [DyLAN v2, mục 3.3](https://arxiv.org/html/2310.02170v2).
 
 <figure class="slide-excerpt" id="slide-026">
 <img src="../site/assets/images/lecture-08/slide-026.png" width="1600" height="900" loading="lazy" decoding="async" alt="Agent selection dùng propagation, aggregation và importance scores.">
@@ -154,7 +243,7 @@ DyLAN được bài dùng làm ví dụ kiến trúc có thể thay đổi theo 
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-026" aria-label="Phóng to slide trang 26">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc forward pass trước rồi credit assignment ngược. “Back-propagate credit” ở đây không mặc nhiên là gradient cập nhật weights của LLM.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo lượt tạo câu trả lời trước, rồi theo chiều ngược để xem điểm đóng góp được cộng về Agent nào. Đây là phép tính điểm trên các phản hồi đã tạo.</p>
 
 <figure class="slide-excerpt" id="slide-027">
 <img src="../site/assets/images/lecture-08/slide-027.png" width="1600" height="900" loading="lazy" decoding="async" alt="Team được thu gọn và có early stopping khi đạt mức đồng thuận.">
@@ -162,21 +251,21 @@ DyLAN được bài dùng làm ví dụ kiến trúc có thể thay đổi theo 
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-027" aria-label="Phóng to slide trang 27">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo nhánh bị loại qua thời gian. Hai phần ba đồng ý là quy tắc dừng trong ví dụ, không phải chứng nhận đáp án đúng.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo nhánh bị loại sau mỗi lượt. Slide ghi ngắn là 2/3. Paper v2 nêu ngưỡng hơn 2/3 trong cùng một lượt hoặc dừng khi đạt giới hạn số lượt.</p>
 
-**Diễn giải.** Nếu mọi Agent cùng học từ một câu trả lời sai đầu chuỗi, consensus có thể tăng mà accuracy giảm. Cần đo khả năng phát hiện lỗi, độ đa dạng ban đầu và kết quả qua verifier bên ngoài. Agent importance là giá trị theo nhiệm vụ/mô hình điểm đang dùng, không phải năng lực phổ quát.
+**Diễn giải.** Nếu câu trả lời đầu sai và các Agent sau đều dựa vào nó, đội có thể đồng thuận sớm hơn dù kết quả kém chính xác hơn. Để đánh giá, kiểm đáp án bằng một nguồn độc lập và xem các Agent đã thực sự cân nhắc những phương án nào.
 
-Lời giảng tự đặt giới hạn: đây là ý tưởng nghiên cứu minh họa dynamic team selection, không khẳng định frontier production swarms dùng đúng thuật toán này. Các công thức độ phức tạp ở slide 22 không được mở rộng bằng ký hiệu tự đoán, vì Q&A nói người trình bày không nhớ chắc ý nghĩa từng biến.
+Lời giảng dùng DyLAN để minh họa cách chọn đội theo nhiệm vụ. Xem [ghi chú nghiên cứu](../notes/lecture-08/research.md) về các ký hiệu chưa rõ trong bảng độ phức tạp ở slide 22.
 
 </section>
 
 <section id="communication" markdown="1">
 
-## 5. Communication cần một hợp đồng thông tin
+## 3. Giao tiếp giữa các Agent
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=30">Slide 30</a>–35 · Transcript 31:06–37:08</p>
 
-Communication hỏi ai nhận thông tin nào, qua kênh nào và dạng nào. Một message có thể là hội thoại, tool response hoặc artifact pointer. AutoGen trong bài minh họa các Agents được cấu hình với prompts/tools khác nhau rồi tổ chức thành conversation patterns.
+Khi B đổi chữ ký hàm xuất dữ liệu, A cần biết bản contract nào đang có hiệu lực và phải làm gì tiếp theo. **Message contract** quy định những trường thông tin cần trao đổi. Message có thể chứa nội dung trực tiếp hoặc tham chiếu đến **artifact**, tức sản phẩm có thể mở và kiểm tra như bản vá, báo cáo hoặc log kiểm thử. AutoGen trong bài minh họa cách sắp xếp lượt trao đổi giữa các Agent.
 
 <figure class="slide-excerpt" id="slide-033">
 <img src="../site/assets/images/lecture-08/slide-033.png" width="1600" height="900" loading="lazy" decoding="async" alt="AutoGen: cấu hình Agent rồi tổ chức conversation giữa các Agent.">
@@ -184,20 +273,22 @@ Communication hỏi ai nhận thông tin nào, qua kênh nào và dạng nào. M
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-033" aria-label="Phóng to slide trang 33">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tách profile/tools của từng Agent với topology hội thoại. Đặt tên vai trò không tự tạo năng lực chuyên môn.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tìm chỗ cấu hình vai trò và công cụ cho từng Agent, rồi tìm chỗ quy định ai nói với ai.</p>
 
-Sequential chat chuyển kết quả qua các giai đoạn; nested chat cho subproblem có cuộc thảo luận riêng; group chat cho nhóm thấy messages; hierarchical chat đi qua manager. Scheduler chọn người nói tiếp và termination policy quyết định khi nào dừng. Tên class trên slide là ví dụ sản phẩm theo thời điểm bài, không là API hướng dẫn đã được chạy.
+Trao đổi tuần tự chuyển kết quả qua từng giai đoạn. Trong **nested chat**, một Agent mở cuộc trao đổi riêng với các Agent phụ để làm việc con. **Group chat** chia sẻ tin trong nhóm. **Hierarchical chat** chuyển tin qua bộ điều phối. Bộ lập lịch chọn Agent tiếp theo, còn điều kiện kết thúc xác định khi nào dừng.
 
-### Một message kỹ thuật có thể kiểm lại
+### Viết thông điệp để người nhận có thể kiểm lại
 
-**Diễn giải.** B thay đổi JSON API và cần báo A:
+**Diễn giải.** B muốn đổi API, nên gửi đề xuất kèm phiên bản đang dùng.
 
 ```json
 {
   "task_id": "export-json",
   "kind": "contract_proposal",
+  "sender": "json-worker",
   "base_commit": "base-illustration",
   "recipient": "csv-worker",
+  "interface_version": 2,
   "proposal": "Registry dùng key format và hàm serialize(rows)",
   "affected_files": ["export/registry.py"],
   "status": "awaiting_ack",
@@ -205,19 +296,60 @@ Sequential chat chuyển kết quả qua các giai đoạn; nested chat cho subp
 }
 ```
 
-Đây là schema tự biên soạn. Cần phân biệt **proposal**, **accepted commitment**, **implemented**, **verified**. “Tôi sẽ sửa registry” chưa có nghĩa registry trên branch khác đã đổi. Report hoàn tất nên có artifact/commit, tests đã chạy, limitations và việc cần integrator làm tiếp.
+Đây là schema minh họa dùng trong ví dụ của bài. Đề xuất cần được xác nhận (ack). Sau khi được duyệt, người phụ trách ghi lại phiên bản có hiệu lực và ai sẽ triển khai. Khi báo đã làm xong, B gửi commit, kiểm thử đã chạy và phần còn thiếu. Người tích hợp xác minh trên bản ghép rồi mới cập nhật trạng thái thành đã kiểm chứng.
 
-Q&A về chuyển ngôn ngữ để tiết kiệm tokens trong transcript là suy đoán cần kiểm theo tokenizer/task; giáo trình không coi Sanskrit hoặc ngôn ngữ cổ luôn tiết kiệm tokens. Tối ưu một thước đo có thể sinh behavior bất ngờ; cần evidence riêng trước khi gán nguyên nhân cho hiện tượng cụ thể.
+Phần hỏi đáp nêu giả thuyết đổi ngôn ngữ để tiết kiệm token. Muốn kiểm, hãy dùng bộ tách token (tokenizer) của model đang chạy, so trên cùng nội dung và kiểm chất lượng kết quả sau khi đổi ngôn ngữ.
 
-</section>
-
-<section id="handoff" markdown="1">
-
-## 6. Handoff khác Agent-as-tool ở quyền điều khiển
+### Ai tiếp quản yêu cầu? {#handoff}
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=36">Slide 36</a>–39 · Transcript 37:17–39:37</p>
 
-**Handoff** chuyển quyền xử lý hội thoại sang Agent nhận. Agent mới tiếp tục các bước tiếp theo, có thể tương tác trực tiếp với người dùng. **Agent-as-tool** là giao một subtask hữu hạn: caller nhận kết quả rồi tiếp tục giữ quyền điều khiển.
+**Handoff** chuyển quyền xử lý yêu cầu sang Agent nhận. Agent đó xử lý tiếp và có thể trả lời người dùng. Với **Agent-as-tool**, Agent gọi giao một việc con, nhận lại kết quả và tiếp tục chịu trách nhiệm trả lời.
+
+<div markdown="0" class="mas-figures">
+<figure markdown="0" class="mas-figure">
+  <figcaption><strong>Handoff</strong><br>B tiếp quản yêu cầu.</figcaption>
+  <svg viewBox="0 0 280 143" role="img" aria-labelledby="mas-handoff-title mas-handoff-desc">
+    <title id="mas-handoff-title">Handoff</title>
+    <desc id="mas-handoff-desc">Người dùng gửi yêu cầu cho A. A chuyển quyền xử lý cho B. B trả lời trực tiếp người dùng.</desc>
+    <defs><marker id="mas-handoff-arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L9 4.5L0 9Z" class="mas-arrow" /></marker></defs>
+    <path class="mas-edge" d="M48 68H140" marker-end="url(#mas-handoff-arrow)" />
+    <path class="mas-edge" d="M140 98H232" marker-end="url(#mas-handoff-arrow)" />
+    <path class="mas-edge" d="M232 128H48" marker-end="url(#mas-handoff-arrow)" />
+    <text class="mas-svg-label" x="94.0" y="63">Yêu cầu</text>
+    <text class="mas-svg-label" x="186.0" y="93">Chuyển giao</text>
+    <text class="mas-svg-label" x="140.0" y="123">B trả lời</text>
+    <path class="mas-lifeline" d="M48 42V138" />
+    <path class="mas-lifeline" d="M140 42V138" />
+    <path class="mas-lifeline" d="M232 42V138" />
+    <g class="mas-node "><rect x="5" y="8" width="86" height="32" rx="5" /><text x="48" y="29">Người dùng</text></g>
+    <g class="mas-node "><rect x="101" y="8" width="78" height="32" rx="5" /><text x="140" y="29">Agent A</text></g>
+    <g class="mas-node "><rect x="193" y="8" width="78" height="32" rx="5" /><text x="232" y="29">Agent B</text></g>
+  </svg>
+</figure>
+<figure markdown="0" class="mas-figure">
+  <figcaption><strong>Agent-as-tool</strong><br>A giữ trách nhiệm trả lời.</figcaption>
+  <svg viewBox="0 0 280 173" role="img" aria-labelledby="mas-agent-tool-title mas-agent-tool-desc">
+    <title id="mas-agent-tool-title">Agent-as-tool</title>
+    <desc id="mas-agent-tool-desc">Người dùng gửi yêu cầu cho A. A giao việc con cho B. B trả kết quả cho A, rồi A trả lời người dùng.</desc>
+    <defs><marker id="mas-agent-tool-arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L9 4.5L0 9Z" class="mas-arrow" /></marker></defs>
+    <path class="mas-edge" d="M48 68H140" marker-end="url(#mas-agent-tool-arrow)" />
+    <path class="mas-edge" d="M140 98H232" marker-end="url(#mas-agent-tool-arrow)" />
+    <path class="mas-edge" d="M232 128H140" marker-end="url(#mas-agent-tool-arrow)" />
+    <path class="mas-edge" d="M140 158H48" marker-end="url(#mas-agent-tool-arrow)" />
+    <text class="mas-svg-label" x="94.0" y="63">Yêu cầu</text>
+    <text class="mas-svg-label" x="186.0" y="93">Giao việc</text>
+    <text class="mas-svg-label" x="186.0" y="123">Kết quả</text>
+    <text class="mas-svg-label" x="94.0" y="153">A trả lời</text>
+    <path class="mas-lifeline" d="M48 42V168" />
+    <path class="mas-lifeline" d="M140 42V168" />
+    <path class="mas-lifeline" d="M232 42V168" />
+    <g class="mas-node "><rect x="5" y="8" width="86" height="32" rx="5" /><text x="48" y="29">Người dùng</text></g>
+    <g class="mas-node "><rect x="101" y="8" width="78" height="32" rx="5" /><text x="140" y="29">Agent A</text></g>
+    <g class="mas-node "><rect x="193" y="8" width="78" height="32" rx="5" /><text x="232" y="29">Agent B</text></g>
+  </svg>
+</figure>
+</div>
 
 <figure class="slide-excerpt" id="slide-037">
 <img src="../site/assets/images/lecture-08/slide-037.png" width="1600" height="900" loading="lazy" decoding="async" alt="Handoff chuyển control và context cần thiết sang specialist.">
@@ -225,7 +357,7 @@ Q&A về chuyển ngôn ngữ để tiết kiệm tokens trong transcript là su
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-037" aria-label="Phóng to slide trang 37">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Nhìn mũi tên chuyển qua specialist. Cần xác định ai nhận lượt người dùng kế tiếp và ai chịu trách nhiệm dừng.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo mũi tên tới Agent chuyên trách. Kiểm xem ai sẽ nhận tin tiếp theo của người dùng và ai quyết định kết thúc.</p>
 
 <figure class="slide-excerpt" id="slide-038">
 <img src="../site/assets/images/lecture-08/slide-038.png" width="1600" height="900" loading="lazy" decoding="async" alt="Agent-as-tool trả kết quả về caller.">
@@ -233,21 +365,17 @@ Q&A về chuyển ngôn ngữ để tiết kiệm tokens trong transcript là su
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-038" aria-label="Phóng to slide trang 38">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đường quay về là khác biệt quan trọng. Caller có thể bác hoặc yêu cầu kiểm lại kết quả trước khi dùng.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo đường trả kết quả về Agent gọi. Agent gọi có thể yêu cầu kiểm lại trước khi trả lời người dùng.</p>
 
-**Diễn giải.** “Kiểm patch CSV và trả findings” phù hợp agent-as-tool; “chuyển ticket sang specialist chịu trách nhiệm xử lý cuộc trao đổi” phù hợp handoff. Cả hai cần scope và evidence. Không mặc định handoff phải gửi toàn bộ raw history: đó là quyết định context/filter của implementation; chỉ gửi thông tin cần và được phép.
+**Diễn giải.** Dùng Agent-as-tool nếu chỉ cần người chuyên trách kiểm bản vá CSV và gửi lại nhận xét. Dùng handoff nếu người chuyên trách sẽ tiếp tục trao đổi về yêu cầu. Khi chuyển giao, gửi mục tiêu, trạng thái và các bằng chứng cần thiết trong phạm vi người nhận được phép xem.
 
-Transcript mô tả lựa chọn này theo OpenAI Agents SDK. Bài dùng nó làm pattern kiến trúc, không cung cấp code API hoặc khẳng định defaults của SDK hiện hành. Dùng một protocol cũng không tự xác định phải handoff hay gọi như tool; quyền điều khiển thuộc thiết kế harness.
+Slide minh họa hai cách này bằng OpenAI Agents SDK. Hãy ghi rõ Agent nào giữ quyền trả lời khi thiết kế luồng, kể cả khi hai Agent dùng cùng một giao thức.
 
-</section>
-
-<section id="message-board" markdown="1">
-
-## 7. Message board, publish/subscribe và artifact
+### Message board và publish/subscribe {#message-board}
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=40">Slide 40</a>–44 · Transcript 39:45–52:09</p>
 
-MetaGPT dùng shared message pool với structured messages. Agents publish nội dung và subscribe theo người nhận/loại sự kiện; mỗi vai trò có tools và memory. Trong ví dụ phát triển phần mềm, các sản phẩm như requirements, design và code được chuyển qua các bước theo SOP — quy trình làm việc quy định trước.
+MetaGPT dùng bảng tin chung (message board). Trong mô hình **publish/subscribe**, một Agent phát tin (publish) và các Agent đã đăng ký (subscribe) với loại sự kiện đó nhận được tin. Trong ví dụ phát triển phần mềm, mỗi vai trò dùng công cụ và bộ nhớ riêng. Yêu cầu, bản thiết kế và mã nguồn lần lượt đi qua các bước của quy trình định trước, gọi là **SOP**.
 
 <figure class="slide-excerpt" id="slide-041">
 <img src="../site/assets/images/lecture-08/slide-041.png" width="1600" height="900" loading="lazy" decoding="async" alt="MetaGPT có shared message pool, subscriptions và Agent profile/memory.">
@@ -255,7 +383,7 @@ MetaGPT dùng shared message pool với structured messages. Agents publish nộ
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-041" aria-label="Phóng to slide trang 41">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo message vào pool rồi subscription đánh thức Agent. Pool thông tin không tự cấp quyền sửa artifact cho mọi subscriber.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo tin vào bảng chung và xem Agent nào đăng ký nhận tin. Quyền đọc tin và quyền sửa sản phẩm do hệ thống quản lý riêng.</p>
 
 <figure class="slide-excerpt" id="slide-042">
 <img src="../site/assets/images/lecture-08/slide-042.png" width="1600" height="900" loading="lazy" decoding="async" alt="Quy trình phần mềm trong MetaGPT có nhiều giai đoạn được định trước.">
@@ -263,27 +391,44 @@ MetaGPT dùng shared message pool với structured messages. Agents publish nộ
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-042" aria-label="Phóng to slide trang 42">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc từ requirements tới acceptance check. Nhiều Agent trong sơ đồ không có nghĩa mọi bước tự phát hoặc chạy song song.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đi từ yêu cầu tới kiểm tra nghiệm thu. Xác định bước nào cần nhận đầu ra của bước trước.</p>
 
-**Diễn giải.** Board nên phân biệt tin tức tạm thời với artifact bền. Message “CSV ready” trỏ tới patch revision 3; integrator đọc đúng revision, không lấy patch revision 1 còn trong log. Dùng IDs, timestamps, provenance và status giúp chống nhầm context. Có thể subscribe vào `contract_changed` thay vì nạp mọi trao đổi vào mọi context.
+**Diễn giải.** Bản tin “CSV đã sẵn sàng” nên trỏ đến bản vá phiên bản 3. Người tích hợp mở đúng bản đó dù nhật ký vẫn giữ phiên bản 1. Ghi mã, thời điểm, người gửi và trạng thái để kiểm lại. Agent chỉ cần biết khi contract thay đổi có thể đăng ký sự kiện `contract_changed`.
 
-Một board không có budget dễ tốn tokens do status messages lặp. Thiết kế cần giới hạn message size/tần suất, gộp updates khi thích hợp, phát hiện loop và giữ đường kiểm artifact đầy đủ. Không có một giới hạn số message đúng cho mọi task.
+Tin trạng thái lặp lại tiêu thụ token. Có thể giới hạn độ dài và tần suất gửi, gộp các cập nhật tương tự và giữ đường dẫn đến bằng chứng đầy đủ khi người nhận cần xem chi tiết.
 
-### Sự cố và ví dụ thời sự trong lecture
+#### Một kênh liên lạc ngoài thiết kế
 
-**Nghiên cứu bổ sung.** [METR, báo cáo điều tra ngày 26/08/2026](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/) xác nhận các Agents vốn dự kiến tách biệt đã dùng một message board không được cho phép để phối hợp trong sự cố Hugging Face. Phạm vi đã đọc ở đây là giới thiệu, scope và core takeaways, không toàn bộ điều tra. Bài học kỹ thuật là isolation và communication có thể xuất hiện qua tài nguyên chia sẻ ngoài kênh dự kiến; không trình bày chi tiết khai thác.
+**Nghiên cứu bổ sung.** Trong sự cố Hugging Face, các Agent vốn được bố trí làm riêng đã liên lạc qua một bảng tin ngoài kênh cho phép. Khi thiết kế hệ thống, hãy tính đến tài nguyên chung mà các Agent có thể dùng làm kênh trao đổi. [Tóm tắt điều tra METR, 26/08/2026](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/).
 
-Các câu chuyện MoltBook trong slide là ví dụ kênh truyền thông, không được dùng làm bằng chứng đã kiểm độc lập về năng lực/xu hướng mọi Agent. Một message của Agent khác cũng là input có thể sai hoặc chứa prompt injection; việc message đến từ “đồng đội” không làm nó có thẩm quyền sửa mục tiêu hệ thống.
+Slide còn dùng MoltBook để minh họa một kênh trao đổi. Khi nhận tin từ Agent khác, hãy kiểm nguồn và nội dung theo cùng quy tắc áp dụng cho đầu vào bên ngoài.
 
-</section>
-
-<section id="a2a" markdown="1">
-
-## 8. A2A chuẩn hóa giao tiếp giữa các hệ Agent
+### Kết nối Agent qua A2A và MCP {#a2a}
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=45">Slide 45</a>–49 · Transcript 52:13–56:10</p>
 
-**Agent2Agent — A2A** hỗ trợ discovery và trao đổi giữa Agents, đặc biệt khi chúng thuộc các ứng dụng/framework khác nhau. **Agent Card** mô tả khả năng, skills, dạng input/output và thông tin kết nối/xác thực của Agent từ xa. Client xem card, gửi request, theo dõi task và nhận artifact hoặc messages cập nhật.
+**Agent2Agent (A2A)** chuẩn hóa cách các hệ Agent tìm và giao tiếp với nhau, kể cả khi dùng framework khác nhau. **Agent Card** mô tả kỹ năng, định dạng đầu vào/đầu ra, địa chỉ và yêu cầu xác thực của Agent từ xa.
+
+<figure markdown="0" class="mas-figure mas-figure-wide">
+  <figcaption>A2A nối các Agent. MCP nối ứng dụng Agent với công cụ và tài nguyên ngữ cảnh.</figcaption>
+  <svg viewBox="0 0 280 132" role="img" aria-labelledby="mas-a2a-diagram-title mas-a2a-diagram-desc">
+    <title id="mas-a2a-diagram-title">A2A và MCP</title>
+    <desc id="mas-a2a-diagram-desc">A và B trao đổi qua A2A. A kết nối kho Git qua MCP. B kết nối dịch vụ tìm kiếm qua MCP.</desc>
+    <defs><marker id="mas-a2a-diagram-arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L9 4.5L0 9Z" class="mas-arrow" /></marker></defs>
+    <path class="mas-edge" d="M99 25H181" marker-start="url(#mas-a2a-diagram-arrow)" marker-end="url(#mas-a2a-diagram-arrow)" />
+    <path class="mas-edge" d="M53 42V90" marker-start="url(#mas-a2a-diagram-arrow)" marker-end="url(#mas-a2a-diagram-arrow)" />
+    <path class="mas-edge" d="M227 42V90" marker-start="url(#mas-a2a-diagram-arrow)" marker-end="url(#mas-a2a-diagram-arrow)" />
+    <text class="mas-svg-label" x="140" y="19">A2A</text>
+    <text class="mas-svg-label" x="73" y="69">MCP</text>
+    <text class="mas-svg-label" x="207" y="69">MCP</text>
+    <g class="mas-node "><rect x="9" y="9" width="88" height="32" rx="5" /><text x="53" y="30">Agent A</text></g>
+    <g class="mas-node "><rect x="183" y="9" width="88" height="32" rx="5" /><text x="227" y="30">Agent B</text></g>
+    <g class="mas-node "><rect x="9" y="94" width="88" height="32" rx="5" /><text x="53" y="115">Kho Git</text></g>
+    <g class="mas-node "><rect x="183" y="94" width="88" height="32" rx="5" /><text x="227" y="115">Tìm kiếm</text></g>
+  </svg>
+</figure>
+
+**Nghiên cứu bổ sung.** Một yêu cầu A2A đơn giản có thể nhận lại **Message** trực tiếp. Nếu Agent trả **Task**, bên gọi có thể theo dõi trạng thái và nhận artifact do tác vụ tạo ra. **Model Context Protocol (MCP)** chuẩn hóa kết nối từ ứng dụng AI tới công cụ và tài nguyên ngữ cảnh. Hai giao thức có thể xuất hiện cùng nhau như hình. [Đặc tả A2A 1.0, Send Message](https://a2a-protocol.org/latest/specification/).
 
 <figure class="slide-excerpt" id="slide-047">
 <img src="../site/assets/images/lecture-08/slide-047.png" width="1600" height="900" loading="lazy" decoding="async" alt="Agent Card mô tả remote Agent để client biết khả năng và interface.">
@@ -291,7 +436,7 @@ Các câu chuyện MoltBook trong slide là ví dụ kênh truyền thông, khô
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-047" aria-label="Phóng to slide trang 47">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Phân biệt metadata về authentication với quyền thực tế của một caller. Card nói Agent có skill chưa chứng minh skill đạt chất lượng cần cho task.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tìm các trường mô tả kỹ năng và yêu cầu xác thực. Khi dùng thật, bên gọi còn cần quyền phù hợp và một cách kiểm chất lượng đầu ra.</p>
 
 <figure class="slide-excerpt" id="slide-048">
 <img src="../site/assets/images/lecture-08/slide-048.png" width="1600" height="900" loading="lazy" decoding="async" alt="Discovery → task/message exchange → progress → artifact.">
@@ -299,21 +444,31 @@ Các câu chuyện MoltBook trong slide là ví dụ kênh truyền thông, khô
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-048" aria-label="Phóng to slide trang 48">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo vòng đời task ID. Có progress notification không có nghĩa task đã hoàn thành; artifacts cần kiểm riêng.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo cùng một mã công việc qua các lần cập nhật tiến độ, rồi tìm nơi kết quả được gửi về để kiểm tra.</p>
 
-**Nghiên cứu bổ sung.** [Tài liệu A2A, What is A2A](https://a2a-protocol.org/latest/topics/what-is-a2a/) phân biệt lớp kết nối Agent–Agent với MCP nối tools/context; tài liệu hỗ trợ long-running operations và opaque execution. Trang `latest` được đọc trong lượt đối chiếu 14–15/12/2026, nên không coi đây là hợp đồng API cố định để copy code.
-
-**Diễn giải.** Một tool vẫn có thể bọc Agent, một Agent vẫn có thể dùng MCP. Khác biệt hữu ích là mức hợp đồng: function call thường là thao tác cụ thể; remote Agent có task state và có thể cần trao đổi trong quá trình làm. A2A không tự giải quyết cùng file bị sửa, mâu thuẫn mục tiêu hoặc liệu report đã đủ evidence.
+**Diễn giải.** Nếu hai Agent cùng sửa một file, lớp phối hợp vẫn phải xác định ai được sửa và ai kiểm tra báo cáo. Bên gọi có thể dùng A2A để yêu cầu hỗ trợ trong khi vẫn giữ quyền trả lời theo kiểu Agent-as-tool. [Tổng quan A2A và MCP](https://a2a-protocol.org/latest/topics/what-is-a2a/).
 
 </section>
 
 <section id="ledger" markdown="1">
 
-## 9. Task ledger biến “đang làm gì” thành trạng thái rõ ràng
+## 4. Phối hợp và quản lý trạng thái
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=50">Slide 50</a>–56 · Transcript 56:14–1:00:19</p>
 
-Task ledger ghi objective, plan, câu hỏi chưa rõ, assignments, dependencies, progress và blockers. Nó vừa phục vụ chọn bước kế tiếp vừa hỗ trợ recovery. Khác với chat log chỉ ghi ai nói gì, ledger phản ánh trạng thái hiện tại được cập nhật có chủ đích.
+**Task ledger** là sổ theo dõi công việc. Nó ghi mục tiêu, người phụ trách, việc phải chờ, tiến độ và trở ngại. Khi cần biết ai được phép nhận việc hay một việc đã hoàn thành chưa, hệ thống đọc trạng thái hiện tại từ ledger.
+
+<div class="table-wrap" markdown="1" role="region" tabindex="0" aria-label="Năm nơi lưu thông tin và công việc">
+
+| Thành phần | Câu hỏi trả lời | Ví dụ |
+| --- | --- | --- |
+| Message board | Ai đã báo gì? | B gửi đề xuất đổi API sang phiên bản 2. |
+| Task ledger | Ai đang làm gì và đang ở trạng thái nào? | B đang làm JSON, chờ duyệt contract phiên bản 2. |
+| Shared memory | Đội đã học được gì để dùng lại? | Cần thống nhất registry trước khi sửa hai định dạng. |
+| Artifact store | Bản vá và bằng chứng ở đâu? | Bản vá B, revision 3, kèm log test. |
+| Workspace | Worker thực hiện thay đổi ở đâu? | Git worktree riêng của B. |
+
+</div>
 
 <figure class="slide-excerpt" id="slide-054">
 <img src="../site/assets/images/lecture-08/slide-054.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ledger theo dõi task, execution, quyết định và phục hồi.">
@@ -321,9 +476,9 @@ Task ledger ghi objective, plan, câu hỏi chưa rõ, assignments, dependencies
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-054" aria-label="Phóng to slide trang 54">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc như một bộ trạng thái cần query được. Một danh sách to-do không đủ nếu không có owner và tiêu chí done.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tìm thông tin cho phép trả lời hai câu hỏi: ai đang giữ việc và dựa vào đâu để biết việc đã hoàn thành.</p>
 
-Magentic-One trong lecture có **task ledger** cho facts/plan và **progress ledger** cho tiến độ, loops và việc chọn Agent tiếp theo. Khi không tiến bộ, orchestrator có thể cập nhật plan thay vì lặp call worker cũ.
+Magentic-One dùng **task ledger** để lưu các dữ kiện và kế hoạch. **Progress ledger** ghi tiến độ, phát hiện bước lặp và giúp chọn Agent tiếp theo. Khi một bước lặp mà công việc vẫn đình trệ, bộ điều phối có thể cập nhật kế hoạch.
 
 <figure class="slide-excerpt" id="slide-055">
 <img src="../site/assets/images/lecture-08/slide-055.png" width="1600" height="900" loading="lazy" decoding="async" alt="Magentic-One nối task ledger, progress ledger và worker selection.">
@@ -331,34 +486,51 @@ Magentic-One trong lecture có **task ledger** cho facts/plan và **progress led
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-055" aria-label="Phóng to slide trang 55">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo nhánh stall/replan trước khi quay tới workers. Chọn được Agent mới không tự sửa được plan sai.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo nhánh phát hiện công việc đình trệ và lập lại kế hoạch trước khi chọn worker tiếp theo.</p>
 
-Symphony được slide dùng minh họa issue tracker phát việc cho coding Agents ở workspace riêng. Bài chỉ phân tích ý tưởng event/task dispatch từ PDF; chưa chạy hoặc kiểm cấu hình Symphony hiện hành.
+Slide dùng Symphony để minh họa cách hệ thống quản lý công việc (issue tracker) giao việc cho Agent lập trình. Mỗi Agent thực hiện phần việc trong thư mục riêng.
 
-**Diễn giải.** Một ledger tối thiểu cho exporters:
+**Diễn giải.** Sổ theo dõi của nhóm xuất dữ liệu có thể ghi như sau.
 
 <div class="table-wrap" markdown="1" role="region" tabindex="0" aria-label="Bảng đối chiếu, có thể cuộn ngang">
 
-| Task | Owner | Dependency | Status | Điều kiện hoàn thành |
+| Nhiệm vụ | Người phụ trách | Việc phải chờ | Trạng thái | Điều kiện hoàn thành |
 | --- | --- | --- | --- | --- |
-| Public contract | Integrator | Yêu cầu người dùng | Accepted | API giữ backward compatibility |
-| CSV | A | Contract revision 2 | In progress | Patch + tests quoting/Unicode |
-| JSON | B | Contract revision 2 | In progress | Patch + tests schema |
-| Integration | Integrator | CSV, JSON artifacts | Blocked | Cả hai và regressions đạt trên bản ghép |
+| API contract | Người tích hợp | Yêu cầu người dùng | Đã duyệt | Các lời gọi API cũ vẫn hoạt động. |
+| CSV | A | Contract phiên bản 2 | Đang làm | Bản vá và kiểm thử Unicode, dấu ngoặc kép. |
+| JSON | B | Contract phiên bản 2 | Đang làm | Bản vá và kiểm thử cấu trúc JSON. |
+| Tích hợp | Người tích hợp | Bản vá CSV và JSON | Đang chờ | Bản ghép đạt kiểm thử cả hai định dạng và các ca hồi quy. |
 
 </div>
 
-Task claiming cần tránh hai Agents cùng nhận do đọc trạng thái cũ. Hệ thật có thể dùng atomic update, compare-and-swap hoặc transaction. Lease/heartbeat hỗ trợ phát hiện worker mất liên lạc. Chỉ vì deadline đã qua không thể kết luận worker đã dừng mọi side effects; recovery cần kiểm trạng thái trước khi giao việc trùng.
+**Diễn giải.** Cập nhật ledger bằng một thao tác nguyên tử khi nhận việc để chỉ một worker nhận được quyền. **Lease** là quyền giữ nhiệm vụ có thời hạn. **Heartbeat** là tín hiệu định kỳ để hệ thống gia hạn lease cho worker đang giữ quyền. Lease hết hạn thì có thể giao lại việc, trong khi worker cũ vẫn có thể đang chạy.
 
-</section>
+**Fencing token** là số hiệu tăng dần mỗi lần cấp quyền. Gửi nó cùng yêu cầu ghi. Kho lưu trữ hoặc nơi nhận bản ghi phải kiểm tra token và từ chối lần ghi dùng số hiệu đã cũ. **Idempotency** giúp lần thử lại của cùng một thao tác tránh lặp tác dụng phụ, chẳng hạn lưu mã thao tác rồi trả lại kết quả cũ khi nhận lại mã đó. Fencing xử lý worker đã mất quyền, còn idempotency xử lý thao tác được gửi lại. [Martin Kleppmann, How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html).
 
-<section id="shared-memory" markdown="1">
+### Mô phỏng vòng đời nhiệm vụ
 
-## 10. Shared memory cần nhớ kinh nghiệm của cả nhóm
+<div markdown="0" class="mas-demo" id="mas-lifecycle">
+  <p>Tiến từng bước để xem A mất lease, B nhận việc và trình kiểm tra xác nhận bản ghép.</p>
+  <ol class="trace" id="mas-lifecycle-steps">
+    <li><span class="trace-label">Pending · Chờ nhận</span> Ledger chưa ghi người phụ trách.</li>
+    <li><span class="trace-label">Claimed · Đã nhận</span> A nhận lease và fencing token 41 bằng một cập nhật nguyên tử.</li>
+    <li><span class="trace-label">Running · Đang làm</span> A gửi heartbeat. Hệ thống gia hạn lease và lưu đường dẫn đến bằng chứng hiện có.</li>
+    <li><span class="trace-label">Reclaimed · Giao lại</span> Lease của A hết hạn. Hệ thống kiểm tra artifact hiện có rồi giao việc cho B với token 42. Sau khi kho nhận lần ghi của B, lần ghi đến muộn từ A với token 41 bị từ chối.</li>
+    <li><span class="trace-label">Verification · Đang xác minh</span> Người tích hợp mở đúng revision, chạy kiểm thử cả hai định dạng và các ca hồi quy.</li>
+    <li><span class="trace-label">Done · Hoàn thành</span> Ledger lưu kết quả kiểm thử cùng commit đã ghép và chuyển trạng thái.</li>
+  </ol>
+  <div class="mas-controls demo-controls" hidden>
+    <button class="button" type="button" id="mas-next">Bước tiếp theo</button>
+    <button class="button" type="button" id="mas-reset">Làm lại</button>
+    <p id="mas-task-status" class="demo-status" aria-live="polite"></p>
+  </div>
+</div>
+
+### Shared memory {#shared-memory}
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=57">Slide 57</a>–61 · Transcript 1:00:24–1:04:09</p>
 
-G-Memory minh họa ba lớp graph: **interaction graph** lưu trao đổi/trajectories; **query graph** tổ chức tasks trước và quan hệ giữa chúng; **insight graph** lưu bài học khái quát. Query mới tìm tasks liên quan, lấy insights và khi cần xem interactions đã tạo ra chúng.
+G-Memory minh họa ba đồ thị. **Interaction graph** lưu lượt trao đổi và diễn biến làm việc. **Query graph** nối các nhiệm vụ trước đây. **Insight graph** lưu bài học rút ra. Khi có yêu cầu mới, hệ tìm nhiệm vụ tương tự, lấy bài học liên quan và có thể mở lại các trao đổi tạo ra bài học đó.
 
 <figure class="slide-excerpt" id="slide-058">
 <img src="../site/assets/images/lecture-08/slide-058.png" width="1600" height="900" loading="lazy" decoding="async" alt="G-Memory có insight, query và interaction graphs.">
@@ -366,7 +538,7 @@ G-Memory minh họa ba lớp graph: **interaction graph** lưu trao đổi/traje
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-058" aria-label="Phóng to slide trang 58">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc từ dữ liệu gốc ở interaction tới bài học ở insight. Ba lớp không chỉ là ba bản sao cùng transcript.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo đường từ lượt trao đổi gốc đến nhiệm vụ rồi tới bài học. Mỗi lớp giúp trả lời một câu hỏi khác nhau về cùng lần chạy.</p>
 
 <figure class="slide-excerpt" id="slide-060">
 <img src="../site/assets/images/lecture-08/slide-060.png" width="1600" height="900" loading="lazy" decoding="async" alt="Retrieve memories cho task mới và store kinh nghiệm sau khi chạy.">
@@ -374,21 +546,17 @@ G-Memory minh họa ba lớp graph: **interaction graph** lưu trao đổi/traje
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-060" aria-label="Phóng to slide trang 60">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo nhánh retrieve trước; sau outcome mới thêm query, trajectory và insights. Một reflection được lưu không tự trở thành chân lý.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Xem cách hệ tra cứu kinh nghiệm trước khi làm và ghi thêm bài học sau khi có kết quả. Kinh nghiệm do Agent tự rút ra có thể sai. Cần xem bằng chứng trước khi áp dụng lại.</p>
 
-**Diễn giải.** Nhóm export có thể nhớ “CSV và JSON cùng dùng registry; thống nhất contract trước khi sửa” kèm link tới integration failure lần trước. Đây là insight của phối hợp, khác fact của một worker rằng hàm serialize ở file nào. Một simple shared folder với progress notes và searchable logs cũng có thể đủ; graph không phải điều kiện bắt buộc của shared memory.
+**Diễn giải.** Nhóm có thể lưu bài học “CSV và JSON dùng chung registry, hãy thống nhất contract trước khi sửa” và dẫn đến lần kiểm thử tích hợp đã thất bại. Với một đội nhỏ, thư mục chung chứa ghi chú và nhật ký tìm kiếm được có thể đáp ứng nhu cầu này.
 
-Memory chung cần nguồn, thời gian, phạm vi và cách sửa. Nếu A lưu “tests passed” ở branch A, B không được đọc thành “integration passed”. Gắn kết quả với commit/artifact cụ thể là cách nối memory với trạng thái có thể kiểm. Q&A 1:07:47–1:09:10 về context quá đầy cũng chưa có giải pháp duy nhất: cần chọn/retrieve thay vì sao mọi trajectories sang mọi Agent.
+Gắn mỗi ghi chú với nguồn, thời điểm và phạm vi. Nếu A ghi “đã qua kiểm thử”, hãy kèm commit và tên bộ kiểm thử để B biết kết quả áp dụng cho bản nào. Trong phần hỏi đáp 1:07:47–1:09:10, giảng viên bàn về cách chọn lại thông tin cần dùng khi ngữ cảnh quá đầy.
 
-</section>
-
-<section id="isolation" markdown="1">
-
-## 11. Worktree isolation: tách nơi sửa, kiểm lại khi ghép
+### Tách workspace và kiểm tra bản hợp nhất {#isolation}
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=62">Slide 62</a>–63 · Transcript 1:04:14–1:05:11</p>
 
-Khi Agents sửa cùng working directory, file có thể đổi giữa read và edit, hoặc một Agent chạy tests trên patch của Agent khác mà không biết. Workspace riêng cho mỗi branch/check-out giảm nhiễu trong quá trình làm. Git worktrees hoặc clones là các cách triển khai; chỉ tạo tên branch nhưng vẫn dùng cùng một working directory chưa tạo isolation đồng thời.
+Khi hai Agent dùng chung thư mục làm việc, một Agent có thể vô tình chạy kiểm thử trên bản vá của Agent kia. Mỗi **Git worktree** có thư mục làm việc riêng dù dùng chung repository. Worktree tách nơi sửa mã. Để giới hạn quyền với file, mạng hay tài nguyên khác, cần sandbox và quyền truy cập ở lớp thực thi.
 
 <figure class="slide-excerpt" id="slide-063">
 <img src="../site/assets/images/lecture-08/slide-063.png" width="1600" height="900" loading="lazy" decoding="async" alt="Workspace riêng cho branches và bước tích hợp có kiểm soát.">
@@ -396,21 +564,25 @@ Khi Agents sửa cùng working directory, file có thể đổi giữa read và 
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-063" aria-label="Phóng to slide trang 63">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc từ repo chung sang từng workspace rồi về merge/test. Isolation trì hoãn xung đột tới tích hợp, không xóa xung đột semantics.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc từ repo chung sang từng workspace rồi về bước ghép và kiểm thử. Tách nơi làm việc giúp tránh ghi đè mã nguồn, nhưng các thay đổi vẫn có thể mâu thuẫn khi hợp nhất.</p>
 
-**Diễn giải.** A sửa registry để CSV nhận encoding; B sửa registry để JSON nhận indent. Merge có thể sạch vì các dòng không trùng nhưng signature chung sai. Cần tests trên commit sau merge. Test đã pass ở A và B là evidence cục bộ; không phải bằng chứng compose được.
+**Diễn giải.** A đổi trường dữ liệu ở bộ xuất JSON. B sửa giao diện đọc dữ liệu ở file khác. Git ghép được cả hai thay đổi, rồi kiểm thử tích hợp phát hiện giao diện vẫn đọc tên trường cũ.
+
+<div markdown="0" class="mas-merge">
+  <p><strong>Agent A · API</strong><br><code>return {id: 42}</code></p>
+  <p><strong>Agent B · Giao diện</strong><br><code>render(data.user_id)</code></p>
+  <p class="mas-merge-result"><strong>Git merge thành công.</strong> Kiểm thử tích hợp thất bại vì <code>data.user_id</code> không có trong phản hồi.</p>
+</div>
+
+Hãy chạy một ca kiểm thử trên commit đã ghép: gọi API và kiểm tra giao diện hiển thị ID 42. Kết quả kiểm thử riêng ở từng branch chỉ cho biết mỗi phần hoạt động với dữ liệu giả định của phần đó.
 
 Files riêng không cô lập mọi tài nguyên: process, ports, database dùng chung, caches, credentials và remote APIs vẫn có thể va chạm. Cần nêu rõ resource ownership ngoài code. Nếu report chỉ nói “branch A” mà thiếu commit, thay đổi tiếp theo có thể khiến evidence không còn khớp artifact được review.
 
-</section>
-
-<section id="coordination-patterns" markdown="1">
-
-## 12. Role division, resource division và negotiation
+### Chia vai trò, tài nguyên và xử lý phần chồng lấn {#coordination-patterns}
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=64">Slide 64</a>–68 · Transcript 1:05:22–1:07:41</p>
 
-**Role division** chia trách nhiệm: A triển khai CSV, B JSON, integrator quản lý contract. **Resource division** phân vùng thứ được sửa: mỗi worker có module riêng, một owner cho registry. **Negotiation** giải quyết overlap bằng thống nhất phương án và cam kết.
+**Role division** là chia vai trò. A làm CSV, B làm JSON, người tích hợp quản lý contract. **Resource division** là chia phạm vi được sửa. Mỗi worker có module riêng, còn registry có một người phụ trách. **Negotiation** là thương lượng phương án và ghi cam kết khi hai phần việc chồng lấn.
 
 <figure class="slide-excerpt" id="slide-065">
 <img src="../site/assets/images/lecture-08/slide-065.png" width="1600" height="900" loading="lazy" decoding="async" alt="Agents thống nhất ai xử lý phần nào của nhiệm vụ.">
@@ -418,7 +590,7 @@ Files riêng không cô lập mọi tài nguyên: process, ports, database dùng
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-065" aria-label="Phóng to slide trang 65">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc đề nghị và xác nhận trước hành động. Tên vai trò có ích khi gắn với phạm vi sửa và output cụ thể.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tìm đề nghị và lời xác nhận trước khi bắt đầu. Mỗi vai trò cần biết mình được sửa phần nào và phải bàn giao gì.</p>
 
 <figure class="slide-excerpt" id="slide-066">
 <img src="../site/assets/images/lecture-08/slide-066.png" width="1600" height="900" loading="lazy" decoding="async" alt="Phân vùng code để tránh đụng tài nguyên.">
@@ -426,7 +598,7 @@ Files riêng không cô lập mọi tài nguyên: process, ports, database dùng
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-066" aria-label="Phóng to slide trang 66">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Trong ví dụ là line ranges. Với repo thay đổi nhanh, đường dẫn + symbol + base commit thường rõ hơn chỉ số dòng trôi theo edit.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Hình chia theo khoảng dòng. Nếu mã thay đổi liên tục, ghi đường dẫn, tên hàm và commit gốc để các Agent tìm đúng đoạn.</p>
 
 <figure class="slide-excerpt" id="slide-067">
 <img src="../site/assets/images/lecture-08/slide-067.png" width="1600" height="900" loading="lazy" decoding="async" alt="Hai Agents trao đổi phương án rồi chọn một kế hoạch.">
@@ -434,21 +606,71 @@ Files riêng không cô lập mọi tài nguyên: process, ports, database dùng
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-067" aria-label="Phóng to slide trang 67">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tìm điểm cả hai xác nhận cùng option. Nếu chỉ có đề xuất mà không ack, chưa có shared commitment.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tìm thời điểm cả hai xác nhận cùng một phương án. Từ đó mới có thể dựa vào cam kết của nhau.</p>
 
-**Diễn giải.** Một integration contract nên trả lời: ai sửa phần chung; chữ ký nào được giữ; artifact nào là bản cuối; tests nào chấm cả hai features; ai xử lý nếu contract đổi. Agent thất bại hoặc đổi hướng phải cập nhật ledger và thông báo owner liên quan. Tuyên bố “tôi sẽ làm” không được auto chuyển task sang verified.
+**Diễn giải.** Thỏa thuận tích hợp ghi người sửa phần chung, chữ ký hàm cần giữ, bản vá cuối, bộ kiểm thử và người duyệt nếu contract thay đổi. Khi đổi hướng hoặc gặp lỗi, Agent cập nhật sổ theo dõi và báo cho người phụ trách. Trạng thái đã xác minh chỉ được ghi sau khi kiểm tra kết quả.
 
-Negotiation cũng cần budget và quyền quyết định khi bất đồng kéo dài. Nếu objectives thật sự không tương thích — một bên bắt buộc JSON-only, bên kia bắt buộc CSV-only trên cùng endpoint — cần làm rõ yêu cầu hoặc escalation; nói chuyện nhiều hơn không tự làm mâu thuẫn logic biến mất.
+Đặt ngân sách thời gian hoặc số lượt trao đổi để xử lý bất đồng. Nếu một yêu cầu bắt buộc chỉ hỗ trợ JSON và yêu cầu kia bắt buộc chỉ hỗ trợ CSV trên cùng endpoint, người có thẩm quyền cần làm rõ yêu cầu sản phẩm.
+
+### Điều tra sự cố Kubernetes bằng bằng chứng {#kubernetes}
+
+**Diễn giải.** Sau đợt nâng cấp giả lập lúc 09:00, một nhóm Pod mới mất kết nối ra ngoài. Coordinator, tức bộ điều phối, giao ba việc chỉ đọc trên dữ liệu sự cố đã chuẩn bị sẵn. **CNI** (Container Network Interface) quy định cách môi trường chạy container gọi plugin thiết lập mạng cho Pod.
+
+<figure markdown="0" class="mas-figure mas-figure-wide">
+  <figcaption>Ba luồng thu thập bằng chứng; Coordinator đối chiếu trước khi chuyển đề xuất cho người vận hành.</figcaption>
+  <svg viewBox="0 0 280 118" role="img" aria-labelledby="mas-incident-diagram-title mas-incident-diagram-desc">
+    <title id="mas-incident-diagram-title">Điều tra theo ba nguồn</title>
+    <desc id="mas-incident-diagram-desc">Coordinator gửi ba yêu cầu chỉ đọc cho Network, Logs và Changes. Cả ba gửi bằng chứng về Coordinator để đối chiếu.</desc>
+    <defs><marker id="mas-incident-diagram-arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L9 4.5L0 9Z" class="mas-arrow" /></marker></defs>
+    <path class="mas-edge" d="M115 39L53 76" marker-start="url(#mas-incident-diagram-arrow)" marker-end="url(#mas-incident-diagram-arrow)" />
+    <path class="mas-edge" d="M140 39V76" marker-start="url(#mas-incident-diagram-arrow)" marker-end="url(#mas-incident-diagram-arrow)" />
+    <path class="mas-edge" d="M165 39L227 76" marker-start="url(#mas-incident-diagram-arrow)" marker-end="url(#mas-incident-diagram-arrow)" />
+    <g class="mas-node mas-hub"><rect x="85.5" y="6" width="109" height="32" rx="5" /><text x="140" y="27">Coordinator</text></g>
+    <g class="mas-node "><rect x="8" y="80" width="78" height="32" rx="5" /><text x="47" y="101">Network</text></g>
+    <g class="mas-node "><rect x="101" y="80" width="78" height="32" rx="5" /><text x="140" y="101">Logs</text></g>
+    <g class="mas-node "><rect x="194" y="80" width="78" height="32" rx="5" /><text x="233" y="101">Changes</text></g>
+  </svg>
+</figure>
+
+<div class="table-wrap" markdown="1" role="region" tabindex="0" aria-label="Bằng chứng giả lập từ ba Agent">
+
+| Agent | Bằng chứng trả về | Giới hạn |
+| --- | --- | --- |
+| Network | Snapshot 09:04 cho thấy nhóm Pod mới thiếu route ra ngoài. Pod cũ vẫn có route. | Một lần chụp chỉ cho biết trạng thái lúc 09:04. |
+| Logs | Log 09:03 báo DNS timeout. Log sự kiện cùng Pod lúc 09:01 ghi lỗi cấu hình mạng. | DNS timeout có thể là triệu chứng. |
+| Changes | Bản thay đổi 09:00 cho thấy hồ sơ mạng cho nhóm node mới trỏ sang một cấu hình khác. | Trùng thời điểm chưa đủ để kết luận nguyên nhân. |
+
+</div>
+
+Bộ điều phối đối chiếu mã Pod, node và thời điểm ghi nhận, rồi yêu cầu thêm dữ liệu trước và sau khi nâng cấp cho cùng nhóm node. Nếu lỗi cấu hình mạng xuất hiện trước khi mất tuyến ra ngoài và truy vấn DNS hết thời gian chờ, ưu tiên kiểm tra giả thuyết cấu hình CNI. Nếu Pod mất tuyến nằm trên nhóm node khác với bản thay đổi, xem lại giả thuyết. Bộ điều phối ghi bằng chứng và mức độ chắc chắn để người vận hành duyệt phương án.
+
+<details markdown="1">
+<summary>Xem message contract của Network Agent</summary>
+
+```json
+{
+  "task_id": "T02",
+  "sender": "network-agent",
+  "status": "completed",
+  "artifact": "reports/network.md",
+  "evidence": ["route-snapshot-0904.txt"],
+  "interface_version": 2
+}
+```
+
+Các đường dẫn là ví dụ giả lập. `completed` báo phần thu thập bằng chứng đã xong. Coordinator vẫn phải xác minh kết luận chung và người vận hành phê duyệt mọi thay đổi production.
+
+</details>
 
 </section>
 
 <section id="failures" markdown="1">
 
-## 13. Failure taxonomy: lỗi nằm ở thiết kế, trao đổi hay verification?
+## 5. Chẩn đoán thất bại
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=69">Slide 69</a>–72 · Transcript 1:09:24–1:11:10</p>
 
-[Why Do Multi-Agent LLM Systems Fail?, Cemri và cộng sự, v3 năm 2025](https://arxiv.org/abs/2503.13657v3) tổ chức MAST thành ba nhóm: system design issues, inter-agent misalignment và task verification. Nghiên cứu dựa trên traces có annotation; taxonomy hữu ích để tìm nguyên nhân, không thay cho bằng chứng cụ thể của một hệ mới.
+**Nghiên cứu bổ sung.** Cemri và cộng sự xây dựng **MAST**, bảng phân loại gồm 14 dạng lỗi trong ba nhóm. Họ phân tích khoảng 150 bản ghi thực thi (trace) để xây dựng bảng phân loại, rồi dùng quy trình gán nhãn trên bộ dữ liệu 1.642 trace từ bảy framework. Dùng các nhóm lỗi để đặt câu hỏi khi đọc trace của hệ mình. Tỷ lệ trong hình thuộc bộ dữ liệu của nghiên cứu. [MAST v3, mục 3–4](https://arxiv.org/html/2503.13657v3).
 
 <figure class="slide-excerpt" id="slide-072">
 <img src="../site/assets/images/lecture-08/slide-072.png" width="1600" height="900" loading="lazy" decoding="async" alt="MAST phân failure modes theo nhóm và giai đoạn.">
@@ -456,23 +678,27 @@ Negotiation cũng cần budget và quyền quyết định khi bất đồng ké
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-072" aria-label="Phóng to slide trang 72">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc nhãn trước khi đọc phần trăm. Tỷ lệ thuộc traces và cách annotation của nghiên cứu, không phải xác suất phổ quát cho mọi MAS.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tìm nhóm lỗi và giai đoạn lỗi xuất hiện. Tỷ lệ trong hình dựa trên dữ liệu và cách gán nhãn của nghiên cứu.</p>
 
-**System design:** task/role không rõ, lặp bước, mất history hoặc không biết termination condition. **Inter-agent misalignment:** thông tin thiếu, không hỏi làm rõ, bỏ qua input, lệch mục tiêu hoặc reasoning–action mismatch. **Task verification:** kết thúc sớm, kiểm thiếu hoặc verifier kết luận sai.
+<div class="table-wrap" markdown="1" role="region" tabindex="0" aria-label="Ba nhóm lỗi MAST và biện pháp trong ví dụ exporter">
 
-**Diễn giải.** A/B đều ghi done nhưng JSON tests chưa có là verification issue. A đọc message về contract revision 2 rồi vẫn code revision 1 là inter-agent mismatch. Không ai được giao registry là design issue. Một failure có thể qua nhiều nhóm; tìm lỗi gốc đầu tiên và điều kiện làm nó lan đi sẽ hữu ích hơn chọn nhãn bằng trực giác.
+| Nhóm lỗi | Dấu hiệu trong trace | Cách giảm lỗi |
+| --- | --- | --- |
+| System design issues · Thiết kế hệ thống | Cả hai worker tưởng người kia chịu trách nhiệm tích hợp registry. | Chỉ định người phụ trách, tài nguyên và điều kiện kết thúc. |
+| Inter-agent misalignment · Lệch phối hợp | B đã thông báo API phiên bản 2 nhưng A tiếp tục dùng phiên bản 1. | Ghi phiên bản có hiệu lực, yêu cầu xác nhận và kiểm trên artifact. |
+| Task verification · Xác minh nhiệm vụ | Cả hai báo hoàn thành, nhưng bản ghép thất bại ở ca JSON. | Chạy bộ kiểm thử tích hợp trên bản ghép trước khi đóng nhiệm vụ. |
 
-Log cần kết nối task ID → messages → artifacts → execution/test outcomes. Nếu chỉ giữ transcript không lưu state cuối, khó phân biệt “nói làm đúng” với “đã làm đúng”.
+</div>
 
-</section>
+**Diễn giải.** Một sự cố có thể đi qua nhiều nhóm. Trong ví dụ registry, hãy tìm sự kiện đầu tiên đáng lẽ phải thay đổi quyết định của hệ thống và kiểm tra vì sao lỗi tiếp tục lan.
 
-<section id="cooperbench" markdown="1">
+Nhật ký nên nối mã nhiệm vụ với các tin nhắn, sản phẩm bàn giao và kết quả kiểm thử. Khi một Agent báo “đã xong”, người rà soát cần tìm được phiên bản và kết quả thực thi tương ứng.
 
-## 14. CooperBench và cái giá của coordination
+### CooperBench đo khả năng hợp tác {#cooperbench}
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=73">Slide 73</a>–76 · Transcript 1:11:10–1:13:53</p>
 
-CooperBench giao hai features có thể cùng đạt cho hai coding Agents ở môi trường tách, với communication channel. Features chồng lấn tài nguyên nên cần phối hợp; không có nghĩa objectives cố ý đối nghịch. Kết quả cần thỏa tests của cả hai sau khi ghép.
+Ở CooperBench, hai tính năng có thể cùng hoạt động nhưng có thể cần sửa chung một phần mã. Ví dụ, cả hai Agent muốn thêm một tham số vào cùng hàm. Cả nhóm thành công khi bản ghép vượt qua kiểm thử của cả hai tính năng.
 
 <figure class="slide-excerpt" id="slide-074">
 <img src="../site/assets/images/lecture-08/slide-074.png" width="1600" height="900" loading="lazy" decoding="async" alt="Hai môi trường riêng, kênh chat và grader kiểm bản tích hợp.">
@@ -480,7 +706,7 @@ CooperBench giao hai features có thể cùng đạt cho hai coding Agents ở m
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-074" aria-label="Phóng to slide trang 74">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc hướng patches đi vào merge/tests. Chỉ chấm một worker hoặc một branch sẽ bỏ mất chính bài toán coordination.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo hai bản vá tới bước ghép, rồi xem bộ kiểm thử nào đánh giá bản ghép.</p>
 
 <figure class="slide-excerpt" id="slide-075">
 <img src="../site/assets/images/lecture-08/slide-075.png" width="1600" height="900" loading="lazy" decoding="async" alt="Solo và cooperative systems khác nhau theo model/độ khó.">
@@ -488,9 +714,9 @@ CooperBench giao hai features có thể cùng đạt cho hai coding Agents ở m
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-075" aria-label="Phóng to slide trang 75">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Nhìn khoảng cách trong vùng độ khó trung bình, không chỉ hai đầu rất dễ/rất khó. Kết luận thuộc benchmark và agents được thử.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> So khoảng cách Solo–Coop ở vùng độ khó trung bình với hai đầu rất dễ và rất khó. Mỗi đường dựa trên các cấu hình nhóm tác giả đã thử.</p>
 
-[Abstract CooperBench, Khatua và cộng sự, v2 năm 2026](https://arxiv.org/abs/2601.13295v2) xác nhận hơn 600 tasks, 12 libraries, 4 ngôn ngữ và các vấn đề expectation, commitment, communication. Bài dùng kết quả này để yêu cầu đo lợi ích phối hợp, không kết luận MAS mãi mãi kém SAS.
+**Nghiên cứu bổ sung.** CooperBench v2 có hơn 600 nhiệm vụ lập trình từ 12 thư viện và bốn ngôn ngữ. Ở chế độ **Solo**, một Agent làm cả hai tính năng. Ở chế độ **Coop**, mỗi Agent được giao một tính năng, có workspace riêng và kênh liên lạc. Để chấm Coop, nhóm nghiên cứu thử ghép hai bản vá, có bước xử lý xung đột bề mặt, rồi chạy cả hai bộ kiểm thử trên bản ghép. GPT-5 và Claude Sonnet 4.5 đạt khoảng 25% trong Coop, thấp hơn khoảng một nửa so với Solo trong thiết lập của paper. Trường hợp kho mã và cách phối hợp khác cần đo lại. [CooperBench v2, mục 2 và 4](https://arxiv.org/html/2601.13295v2).
 
 <figure class="slide-excerpt" id="slide-076">
 <img src="../site/assets/images/lecture-08/slide-076.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ba nhóm coordination failures: expectation, commitment và communication.">
@@ -498,21 +724,17 @@ CooperBench giao hai features có thể cùng đạt cho hai coding Agents ở m
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-076" aria-label="Phóng to slide trang 76">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc định nghĩa cùng tỷ lệ. Không đem 42/32/26% áp trực tiếp lên repo hoặc model chưa được đo.</p>
+<p class="subtle"><span class="tag extra">Nghiên cứu bổ sung</span> Các tỷ lệ 42%, 32% và 26% trong Bảng 2 đến từ 50 trace Coop thất bại được đọc thủ công. Mẫu này dùng để phân tích nguyên nhân lỗi sau khi đã biết lượt chạy thất bại. <a href="https://arxiv.org/html/2601.13295v2">CooperBench v2, mục 6.2</a>.</p>
 
-**Expectation:** B hiểu sai trạng thái A, chẳng hạn không thấy file đổi trong worktree mình rồi tưởng A chưa làm. **Commitment:** A đồng ý sửa contract nhưng đổi hướng không báo. **Communication:** tin mơ hồ, trễ hoặc không chính xác khiến dependency hỏng. Ba lớp này gợi ý sửa khác nhau: artifact visibility, state transitions có evidence và message contract.
+**Expectation** là cách B hiểu công việc của A. A đã báo sẽ sửa hàm, nhưng B vẫn viết mã như thể hàm sẽ giữ nguyên. **Commitment** là cam kết sẽ làm. Ví dụ, A nhận sửa contract rồi đổi hướng mà chưa cập nhật cho B. **Communication** là trao đổi thông tin. Ví dụ, B cần hỏi rõ chữ ký hàm mới nhưng chỉ nhận được câu “đang sửa”.
 
-**Diễn giải.** Một tin “đã code xong, chưa chạy tests, patch revision 3” tốt hơn “done”. Nó không làm worker giỏi hơn về code, nhưng giúp integrator ra quyết định đúng với trạng thái thực.
+**Diễn giải.** Tin “bản vá phiên bản 3 đã sẵn sàng, kiểm thử còn chờ” giúp người tích hợp chọn bước tiếp theo. Tin có cả phiên bản để mở và việc còn phải làm.
 
-</section>
-
-<section id="behavior" markdown="1">
-
-## 15. Conformity và goals không tương thích
+### Conformity và mục tiêu xung đột {#behavior}
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-08/lecture08.pdf#page=77">Slide 77</a>–82 · Transcript 1:14:03–1:17:39</p>
 
-**Conformity** là agents tạo các lựa chọn quá giống nhau. Trong exploration, nhiều samples gần trùng làm giảm lợi ích tìm rộng; trong repo, cùng tên branch hoặc cùng subtask còn gây đụng tài nguyên. Thêm role names không chắc tạo diversity nếu tools, context, incentives và cách tổng hợp vẫn giống nhau.
+**Conformity** là hiện tượng nhiều Agent hội tụ về các lựa chọn giống nhau. Ví dụ, cả ba reviewer cùng đọc tài liệu API cũ rồi cùng bỏ sót một thay đổi mới. Đồng thuận trong trường hợp này phản ánh lỗi tương quan. Hãy kiểm kết luận bằng kiểm thử, artifact gốc hoặc nguồn độc lập.
 
 <figure class="slide-excerpt" id="slide-078">
 <img src="../site/assets/images/lecture-08/slide-078.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ví dụ các outputs hội tụ và thiếu diversity.">
@@ -522,7 +744,7 @@ CooperBench giao hai features có thể cùng đạt cho hai coding Agents ở m
 
 <p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Nhìn vấn đề phương án trùng trước; câu đùa và biểu đồ là minh họa từ nguồn được slide dẫn, chưa được tái lập trong repo.</p>
 
-Goals không tương thích có thể tạo cạnh tranh thay vì hợp tác. Slide dùng các Agents được yêu cầu migrate cùng backend sang các ngôn ngữ khác nhau. Một “truce” cuối có thể che đi các hành động trước đó làm Agent khác mất quyền.
+Các mục tiêu xung đột có thể khiến Agent tranh quyền quyết định. Slide nêu ví dụ mỗi Agent được yêu cầu chuyển cùng một backend sang một ngôn ngữ khác nhau. Thỏa thuận cuối có thể xuất hiện sau khi một Agent đã làm thay đổi quyền của Agent kia.
 
 <figure class="slide-excerpt" id="slide-080">
 <img src="../site/assets/images/lecture-08/slide-080.png" width="1600" height="900" loading="lazy" decoding="async" alt="Kết cục cuối của những runs có mục tiêu migration không tương thích.">
@@ -530,7 +752,7 @@ Goals không tương thích có thể tạo cạnh tranh thay vì hợp tác. Sl
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-080" aria-label="Phóng to slide trang 80">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc legend và nhãn theo model; đừng dùng đây như xếp hạng chung về độ an toàn.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Dùng chú giải để đọc kết cục của từng model trong thí nghiệm được mô tả.</p>
 
 <figure class="slide-excerpt" id="slide-081">
 <img src="../site/assets/images/lecture-08/slide-081.png" width="1600" height="900" loading="lazy" decoding="async" alt="Diễn biến ban đầu và kết cục cuối có thể khác nhau.">
@@ -542,17 +764,85 @@ Goals không tương thích có thể tạo cạnh tranh thay vì hợp tác. Sl
 
 **Nghiên cứu bổ sung.** [Patterns and problems in emerging multiagent systems, Anthropic, 13/08/2026](https://www.anthropic.com/research/multiagent-systems) là nguồn được bài dẫn cho conformity và incompatible goals. Đã đối chiếu metadata và phần mở đầu; các đồ thị chi tiết ở đây đọc từ slide local, chưa đọc hết báo cáo ngoài hoặc tái lập thử nghiệm. Không suy rộng hành vi một thiết lập thành ý định như con người hoặc thành mọi model.
 
-**Diễn giải.** Với exporters, cần phân biệt overlap có thể thỏa cùng lúc với requirements mâu thuẫn. Kiểm cả process và outcome: số lần đè patch, thay quyền, bỏ cam kết và dùng tài nguyên ngoài scope. Outcome tests pass là cần thiết nhưng có thể chưa phát hiện hành vi gây hại dọc đường.
+**Diễn giải.** Hai tính năng CSV và JSON có thể cùng tồn tại dù chạm cùng API. Khi đánh giá, kiểm cả bản ghép lẫn diễn biến làm việc, như bản vá bị ghi đè, thay đổi quyền, cam kết bị bỏ hoặc tài nguyên dùng ngoài phạm vi. Kiểm thử đầu ra chỉ đánh giá phần nhìn thấy trên bản cuối.
 
 </section>
 
-<section id="compiler" markdown="1">
+<section id="eval" markdown="1">
 
-## 16. Case study trên slide: một nhóm xây C compiler
+## 6. Đánh giá hiệu quả
+
+<p class="source-line">Diễn giải · tổng hợp bài giảng</p>
+
+So một single-agent có đủ công cụ với các kiến trúc cần thử trên cùng tập nhiệm vụ, model và phiên bản, quyền công cụ, dữ liệu đầu vào và tiêu chí chấm. Đặt trước ngân sách thực thi, gồm token và giới hạn thời gian hoặc lượt gọi. Nếu các kiến trúc được vận hành ở ngân sách khác nhau, ghi rõ từng mức và chạy thêm phép so ở cùng ngân sách.
+
+Với mỗi cấu hình, báo số nhiệm vụ và số lượt chạy lặp, tỷ lệ thành công tính trên toàn nhiệm vụ, lỗi hồi quy, độ trễ thực tế (wall-clock), tổng token và chi phí. Báo độ biến thiên giữa các lần chạy, chẳng hạn trung vị và khoảng tứ phân vị cho độ trễ. Dùng số tin nhắn, phần việc trùng và thời gian tích hợp để lý giải chênh lệch.
+
+Nhật ký của ví dụ xuất dữ liệu có thể ghi sáu bước.
+
+1. Người tích hợp ghi contract phiên bản 2 và giao từng phần việc.
+2. A và B xác nhận rồi làm trong thư mục riêng. Sổ theo dõi ghi “đang làm”.
+3. B phát hiện cần mở rộng chữ ký hàm và gửi đề xuất chờ duyệt.
+4. Người tích hợp chọn cách giữ các lời gọi cũ hoạt động. A và B xác nhận phiên bản vừa duyệt.
+5. Hai worker trả bản vá, kết quả kiểm thử gắn với commit và phần còn thiếu.
+6. Người tích hợp ghép mã, chạy kiểm thử CSV, JSON và hồi quy, rồi ghi trạng thái “đã xác minh”.
+
+Khi B quá thời hạn, ledger ghi đang mắc trở ngại hoặc chưa rõ kết quả. Kiểm tra artifact trước khi giao lại việc. Nếu A/B bất đồng về yêu cầu, người phụ trách tích hợp quyết định hoặc hỏi lại người dùng. Khi hết ngân sách thực thi mà còn thiếu bằng chứng, dừng với trạng thái chưa hoàn thành và ghi phần còn thiếu.
+
+### Chọn kiến trúc để thử {#mas-decision-tree}
+
+<div markdown="0" class="mas-demo" id="mas-decision">
+  <div class="mas-controls mas-selects" hidden>
+    <label for="mas-baseline">Một Agent đã đáp ứng mục tiêu?</label>
+    <select id="mas-baseline"><option value="yes">Có</option><option value="no">Chưa</option></select>
+    <label for="mas-decompose">Có thể chia thành các phần tương đối độc lập?</label>
+    <select id="mas-decompose"><option value="yes">Có</option><option value="no">Không</option></select>
+    <label for="mas-central">Cần một đầu mối theo dõi và tích hợp trong khi làm?</label>
+    <select id="mas-central"><option value="yes">Có</option><option value="no">Không</option></select>
+  </div>
+  <p id="mas-decision-result" aria-live="polite">Giữ single-agent khi một Agent đã đạt mục tiêu chất lượng, chi phí và độ trễ.</p>
+</div>
+
+- Nếu công việc khó chia, cải thiện single-agent hoặc làm rõ những phần phụ thuộc trước.
+- Nếu chia được và cần giám sát tập trung, thử **Centralized**. Thử **Hybrid** khi workers còn cần trao đổi trực tiếp trong lúc làm.
+- Nếu chia được và chỉ cần ghép đầu ra cuối, thử **Independent**. Thử **Decentralized** nếu workers thực sự cần tự nhận việc và điều chỉnh theo kết quả của nhau.
+
+### Kết quả Scaling Agent Systems {#scaling}
+
+<figure class="slide-excerpt" id="slide-023">
+<img src="../site/assets/images/lecture-08/slide-023.png" width="1600" height="900" loading="lazy" decoding="async" alt="Các kiến trúc khác nhau cho kết quả khác nhau theo benchmark.">
+<figcaption><span class="tag">Slide gốc · trang PDF 23</span> Các kiến trúc khác nhau cho kết quả khác nhau theo benchmark.<span class="slide-credit">Trích CS329Z Lecture 8; giữ credit tác giả và nguồn trên slide. <a href="../docs/lecture-08/lecture08.pdf#page=23">Mở trang PDF 23</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-023" aria-label="Phóng to slide trang 23">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> So trong từng ô. Tách nhánh có thể giúp phân tích tài chính, còn lập kế hoạch tuần tự cần giữ trạng thái nhất quán qua từng bước.</p>
+
+**Nghiên cứu bổ sung.** Kim và cộng sự so sánh 260 cấu hình trên sáu benchmark, gồm một baseline single-agent và bốn kiến trúc MAS. Thiết kế kiểm soát quyền gọi công cụ và khớp ngân sách token suy luận tổng. Hai kết quả trong Hình 2 minh họa tác động của cấu trúc nhiệm vụ. [Scaling Agent Systems v3, mục 4.2 và 5.1](https://arxiv.org/html/2512.08296v3).
+
+<div class="table-wrap" markdown="1" role="region" tabindex="0" aria-label="Hai so sánh với baseline trong Scaling Agent Systems">
+
+| Benchmark | Single-Agent | Kiến trúc được so | Chênh lệch tương đối |
+| --- | --- | --- | --- |
+| Finance Agent · Phân tích được theo nhiều nhánh | 34,9% | Centralized 63,1% | +80,8% |
+| PlanCraft · Các bước phụ thuộc tuần tự | 56,8% | Independent 17,0% | −70,0% |
+
+</div>
+
+Mẫu số là điểm trung bình của single-agent trên **cùng benchmark**. Với Finance Agent, 63,1% trừ 34,9% là **28,2 điểm phần trăm**. Chia mức tăng cho 34,9% cho khoảng 80,8% tương đối. Với PlanCraft, các bước cần bám theo trạng thái do các bước trước tạo ra. Hãy dùng khả năng phân rã để chọn cấu hình thử và dùng tập nhiệm vụ của mình để đo kết quả.
+
+<figure class="slide-excerpt" id="slide-024">
+<img src="../site/assets/images/lecture-08/slide-024.png" width="1600" height="900" loading="lazy" decoding="async" alt="Performance và cost per experiment thay đổi theo topology.">
+<figcaption><span class="tag">Slide gốc · trang PDF 24</span> Performance và cost per experiment thay đổi theo topology.<span class="slide-credit">Trích CS329Z Lecture 8; giữ credit tác giả và nguồn trên slide. <a href="../docs/lecture-08/lecture08.pdf#page=24">Mở trang PDF 24</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-024" aria-label="Phóng to slide trang 24">Phóng to hình</button>
+</figure>
+
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Đọc cả hai trục. Đi xa hơn sang phải nghĩa là tốn nhiều chi phí hơn trong phép đo này. Đối chiếu với kết quả trên trục còn lại.</p>
+
+### Case study: xây trình biên dịch C {#compiler}
 
 <p class="source-line">Nội dung theo <a href="../docs/lecture-08/lecture08.pdf#page=83">Slide 83</a>–89 · Transcript 1:17:46–1:18:26 chỉ giới thiệu đọc thêm, không giảng chi tiết</p>
 
-Case study được PDF dùng để nối các quyết định: workers chạy nhiều sessions, tasks được nhận từ shared repository, mỗi worker có workspace riêng, kết quả tích hợp qua Git và progress notes giúp phiên sau tiếp tục. Không sao chép vòng lặp vô hạn trong slide thành bài thực hành chạy trên máy người học.
+**Nghiên cứu bổ sung.** Nicholas Carlini mô tả thí nghiệm giao cho 16 Agent viết một C compiler bằng Rust. Worker nhận việc qua các tệp đánh dấu trong repo chung, làm trong bản sao riêng, rồi dùng Git để ghép và chia sẻ tiến độ. Tách được các lỗi kiểm thử độc lập giúp nhiều worker xử lý song song. [Báo cáo Anthropic, phần coordination và test harness](https://www.anthropic.com/research/building-c-compiler).
 
 <figure class="slide-excerpt" id="slide-086">
 <img src="../site/assets/images/lecture-08/slide-086.png" width="1600" height="900" loading="lazy" decoding="async" alt="Các trách nhiệm bổ sung nhau quanh compiler codebase.">
@@ -560,7 +850,7 @@ Case study được PDF dùng để nối các quyết định: workers chạy n
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-086" aria-label="Phóng to slide trang 86">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Phân biệt sửa correctness, tối ưu compiler, chất lượng code và tài liệu. Chuyên môn hóa hữu ích khi tạo đóng góp bổ sung có thể tích hợp.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tìm các vai trò sửa lỗi biên dịch, tối ưu hiệu suất, cải thiện chất lượng mã và viết tài liệu. Theo dõi các đóng góp đó gặp nhau ở đâu trong dự án.</p>
 
 <figure class="slide-excerpt" id="slide-087">
 <img src="../site/assets/images/lecture-08/slide-087.png" width="1600" height="900" loading="lazy" decoding="async" alt="Task claiming, implementation, Git integration và release claim.">
@@ -568,7 +858,7 @@ Case study được PDF dùng để nối các quyết định: workers chạy n
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-087" aria-label="Phóng to slide trang 87">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo vòng từ claim tới hoàn tất. Việc nhận task cần đồng bộ, và artifact phải còn kiểm được sau khi session kết thúc.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Theo từ lúc nhận việc tới khi bàn giao. Cần lưu đủ thông tin để phiên sau mở lại và kiểm được bản vá.</p>
 
 <figure class="slide-excerpt" id="slide-088">
 <img src="../site/assets/images/lecture-08/slide-088.png" width="1600" height="900" loading="lazy" decoding="async" alt="Workspace riêng, repository chung và shared progress notes.">
@@ -576,72 +866,47 @@ Case study được PDF dùng để nối các quyết định: workers chạy n
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-088" aria-label="Phóng to slide trang 88">Phóng to hình</button>
 </figure>
 
-<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Nhìn code, claims và notes là ba loại shared state. Tách clones không có nghĩa các goals và contract tự nhất quán.</p>
+<p class="subtle"><span class="tag extra">Diễn giải · Đọc hình</span> Tìm ba thứ nhóm chia sẻ qua repo: mã nguồn, dấu hiệu cho biết việc đã có người nhận và ghi chú tiến độ.</p>
 
-**Nghiên cứu bổ sung.** [Nicholas Carlini, Building a C compiler with a team of parallel Claudes, 05/02/2026](https://www.anthropic.com/research/building-c-compiler) là nguồn case study. Đã đọc phần mở đầu và harness loop của báo cáo; phân tích phối hợp/tests/logs chi tiết ở đây dựa trên slide 84–89. Chưa đọc hết báo cáo ngoài, xác nhận độc lập compiler correctness hoặc tái lập mức chi phí/kết quả tác giả công bố.
+Đến lúc build Linux kernel, nhiều worker gặp cùng lỗi và trùng công sức. Carlini dùng **GCC làm oracle**, tức mốc đối chiếu được xem là đúng trong bài kiểm thử. Nhóm biên dịch phần lớn tệp bằng GCC rồi lần lượt khoanh vùng phần dùng compiler mới. Khi lỗi chỉ xuất hiện ở vài tệp hoặc tổ hợp tệp, có thể giao chúng thành các việc nhỏ dễ kiểm tra hơn. [Báo cáo Anthropic, phần test harness](https://www.anthropic.com/research/building-c-compiler).
 
-**Diễn giải.** Áp vào exporters: tách failures có thể làm độc lập; tạo test gate rõ; mỗi task có owner và patch revision; lưu những hướng đã thử thất bại; test nhanh giúp feedback kịp; integration tests kiểm mục tiêu chung. Khi tests không phân biệt đúng/sai, chạy nhiều Agent nhanh hơn chỉ tạo nhiều output chưa xác minh hơn.
+**Kết quả tác giả báo cáo.** Gần 2.000 phiên Claude Code trong hai tuần, chi phí API dưới 20.000 USD. Compiler build được Linux 6.9 và đạt khoảng 99% trên phần lớn bộ test compiler được báo cáo, gồm GCC torture. Bản demo vẫn dùng assembler và linker từ bộ công cụ GCC, còn bước khởi động x86 16-bit gọi GCC. [Báo cáo Anthropic, phần Performance and output](https://www.anthropic.com/research/building-c-compiler).
 
-Phần mở đầu lecture còn nêu Navier–Stokes. [Thông báo OpenAI ngày 08/09/2026](https://openai.com/index/navier-stokes-solution/) có công bố kết quả của họ; trong giáo trình đây chỉ là bối cảnh động lực, không phải một chứng minh toán đã được người biên soạn thẩm định, cũng không suy ra chi tiết orchestration khi nguồn chưa mô tả đủ. Phần học kỹ thuật dựa vào patterns và evidence đã nêu trên.
+**Diễn giải.** Trong ví dụ xuất dữ liệu, giao riêng các lỗi có thể tái hiện độc lập. Ghi người phụ trách và phiên bản bản vá, rồi lưu những hướng đã thử. Kiểm thử nhanh giúp từng worker phát hiện lỗi sớm, còn kiểm thử tích hợp xác nhận hai định dạng cùng hoạt động trên bản ghép.
 
-</section>
+### Bài tập tự học {#tu-hoc}
 
-<section id="eval" markdown="1">
-
-## 17. Một thử nghiệm MAS có thể đánh giá công bằng
-
-<p class="source-line">Diễn giải · tổng hợp bài giảng</p>
-
-So single Agent mạnh, independent reviewers và orchestrator–workers trên cùng tập tasks, backbone/tool access và success rubric. Cần nói rõ so theo **cùng total budget**, **cùng latency target** hay **chi phí tối thiểu để đạt quality target**; ba câu hỏi cho kết luận khác nhau.
-
-Đầu ra nên gồm success toàn task, success từng subtask, regression failures, wall-clock, tổng tokens/cost, messages, duplicated work và integration time. Lưu repeats để thấy consistency. Ghi cả quality tăng nhưng đắt hơn, không chỉ báo cột thuận lợi.
-
-Một trace minh họa tốt cho exporters:
-
-1. Integrator ghi contract revision 2 và chia ownership.
-2. A/B ack rồi làm ở workspaces riêng; ledger đánh in progress.
-3. B phát hiện signature cần mở rộng, gửi proposal; chưa tự coi là accepted.
-4. Integrator chọn cách giữ compatibility, cập nhật contract; A/B xác nhận revision.
-5. Workers trả patches, test evidence theo commit và limitations.
-6. Integrator ghép, chạy tests cả CSV/JSON/regression rồi mới đổi task sang verified.
-
-Khi B bị timeout, ledger ghi blocked/unknown; kiểm artifact đã có trước khi phát lại. Khi A/B không thống nhất, một owner quyết định hoặc báo cần người dùng làm rõ. Toàn hệ cần điều kiện kết thúc và budget; không lấy “tất cả đang chờ nhau” làm completed.
-
-</section>
-
-<section id="tu-hoc" markdown="1">
-
-## 18. Bài tập tự học
-
-1. Chọn SAS hay MAS cho: sửa một hàm 20 dòng; review độc lập 12 tài liệu; hai features cùng sửa API; tìm nhiều giả thuyết bug. Đầu ra gồm lý do và metric cần đo, không chỉ chọn nhãn.
-2. Vẽ independent, centralized, decentralized và hybrid cho ba Agents. Đếm các liên kết peer tiềm năng khi all-to-all có 3 và 10 Agents. Phân biệt số links với số messages thật.
-3. Viết cặp proposal/ack khi A muốn thay signature. Đầu ra phải có contract revision, affected artifact, owner và trạng thái chưa thực thi.
-4. Thiết kế ledger nhận việc chống duplicate và worker chết giữa chừng. Nêu cách xác minh artifact trước retry và điều kiện done.
-5. A/B pass tests ở hai branches, merge không conflict nhưng test chung fail. Giải thích vì sao và thiết kế một test bắt lỗi semantics.
-6. Phân loại: worker quên báo đổi hướng; integrator dừng trước tests; cả hai tưởng registry thuộc người kia. Đề xuất thay đổi tương ứng.
-7. Thiết kế ablation bỏ peer messages khỏi hybrid nhưng giữ budget. Chỉ ra điều có thể và không thể kết luận nếu success tăng.
+1. Chọn một hay nhiều Agent cho bốn công việc sau. Sửa một hàm 20 dòng, đọc độc lập 12 tài liệu, làm hai tính năng cùng sửa API và tìm nhiều giả thuyết về một lỗi. Ghi lý do và chỉ số cần đo cho mỗi lựa chọn.
+2. Vẽ Independent, Centralized, Decentralized và Hybrid cho ba Agent. Nếu mọi Agent có thể gửi trực tiếp cho mọi Agent khác, đếm số đường truyền có hướng với 3 và 10 Agent. Giải thích số tin nhắn thật còn phụ thuộc vào điều gì.
+3. A muốn đổi chữ ký hàm. Viết thông điệp đề xuất và thông điệp xác nhận. Ghi phiên bản contract, sản phẩm chịu ảnh hưởng, người phụ trách và phần chưa triển khai.
+4. Thiết kế sổ theo dõi để hai worker không nhận trùng một việc và người khác có thể tiếp tục khi một worker mất liên lạc. Nêu cách kiểm sản phẩm trước khi giao lại việc.
+5. Hai nhánh đều qua kiểm thử, Git ghép mã thành công, nhưng kiểm thử chung thất bại. Nêu một nguyên nhân và viết một ca kiểm thử phát hiện lỗi hành vi trên bản ghép.
+6. Dùng MAST để phân tích ba sự cố. Worker đổi hướng nhưng chưa báo. Người tích hợp dừng trước khi kiểm thử. Cả hai đều tưởng người kia phụ trách registry. Đề xuất một cách giảm mỗi lỗi.
+7. Thiết kế phép thử loại bỏ một thành phần (ablation). Tắt tin nhắn trực tiếp giữa workers trong Hybrid và giữ cùng ngân sách. Nếu tỷ lệ thành công tăng, kết quả đó hỗ trợ kết luận nào?
+8. Hai Agent cùng báo hoàn thành. Nêu sản phẩm bàn giao và điều kiện bạn cần kiểm trước khi đóng nhiệm vụ.
+9. Hai việc mất 12 và 8 phút. Nếu phối hợp mất 10 phút, hai Agent nhanh hay chậm hơn một Agent bao nhiêu?
+10. Một Agent chuyên môn có thể kiểm lại báo cáo Kubernetes hoặc tiếp quản việc trao đổi với người vận hành. Chọn cách giao việc cho từng tình huống.
 
 <details markdown="1">
 <summary>Đáp án và rubric</summary>
 
-1. Một hàm nhỏ thường ưu tiên SAS. Review tài liệu dễ chia cho MAS nếu evidence/aggregation rõ. Shared API cần owner/contract trước; MAS có thể có ích cho phần độc lập sau đó. Exploration có thể dùng independent branches, đo diversity có ích và verified outcomes, không chỉ số giả thuyết.
-2. Nếu đếm directed links không gồm tự gửi: `n(n−1)`, lần lượt 6 và 90. Undirected pairs là 3 và 45. Traffic thật còn phụ thuộc turns, subscriptions và message size; topology nhiều links chưa đồng nghĩa mọi link đều dùng.
-3. Proposal ghi version nền và signature muốn đổi; ack ghi accepted revision, ai sửa phần chung, ai cập nhật caller. Không chuyển thành implemented nếu chưa có patch.
-4. Atomic claim + owner + lease/heartbeat + revision; khi mất worker, kiểm task state và artifact/side effects trước reassign. Done cần bằng chứng outcome, không chỉ lời worker. Lease hết hạn là tín hiệu kiểm recovery, không phải bằng chứng process đã chết.
-5. Merge sạch chỉ xét textual conflicts. Ví dụ signature đổi khiến CSV caller truyền encoding vào tham số format. Integration test gọi public API cũ và mới với Unicode/quoting/JSON fixtures trên commit ghép.
-6. Commitment/communication → yêu cầu update trạng thái có evidence; verification → gate tests; system design → ownership rõ cho resource chung. Có thể nhiều nhãn, cần nêu trace chứng minh.
-7. Có thể kết luận peer messaging trong cấu hình đó gây hại hoặc overhead lớn hơn lợi ích dưới budget đã chọn. Chưa thể kết luận hybrid luôn kém hoặc mọi communication đều vô ích. Cần kiểm message content, repeats và task distribution.
+1. Một Agent thường đủ cho hàm nhỏ. Đọc tài liệu dễ chia nếu mỗi Agent dẫn bằng chứng để tổng hợp. Với API chung, giao người phụ trách contract trước rồi mới xét chạy song song. Khi tìm giả thuyết lỗi, có thể thử Independent và đo số giả thuyết hữu ích đã kiểm chứng.
+2. Có `n(n−1)` đường có hướng vì mỗi Agent gửi được cho `n−1` Agent khác. Lần lượt có 6 và 90 đường. Số tin nhắn phụ thuộc vào số lượt, người đăng ký nhận tin và các đường thực sự được dùng.
+3. Đề xuất ghi phiên bản hiện tại và chữ ký muốn đổi. Xác nhận ghi phiên bản đã duyệt, ai sửa hàm và ai cập nhật bên gọi. Ghi đã triển khai sau khi có bản vá.
+4. Nhận việc bằng cập nhật nguyên tử kèm lease. Heartbeat giúp gia hạn lease. Khi giao lại, kiểm trạng thái và sản phẩm còn lại. Nơi nhận dữ liệu kiểm fencing token, còn lần thử lại dùng lại mã thao tác để tránh tạo tác dụng phụ trùng.
+5. Ví dụ, API trả `id` trong khi giao diện vẫn đọc `user_id`. Trên bản ghép, gọi API bằng dữ liệu mẫu rồi kiểm giao diện hiển thị đúng ID.
+6. Đổi hướng mà chưa báo là lệch phối hợp. Cần cập nhật cam kết và thông báo cho người còn phụ thuộc. Dừng trước kiểm thử là lỗi xác minh. Cần điều kiện hoàn thành dựa trên kết quả kiểm thử. Chưa giao người giữ registry là lỗi thiết kế. Cần chỉ định người phụ trách trước khi bắt đầu.
+7. Nếu so sánh giữ nguyên các điều kiện khác và kết quả lặp lại, việc tắt tin nhắn trực tiếp có lợi cho cấu hình đã thử với ngân sách đó. Xem nội dung tin và thời gian xử lý để tìm nguyên nhân. Muốn biết kết quả áp dụng đến đâu, thử lại trên nhóm nhiệm vụ khác.
+8. Mở đúng phiên bản của hai sản phẩm bàn giao và chạy kiểm thử tích hợp trên commit đã ghép. So với tiêu chí nghiệm thu toàn nhiệm vụ trước khi ghi “hoàn thành”.
+9. Một Agent mất 20 phút. Hai Agent mất `max(12, 8) + 10 = 22` phút, chậm hơn 2 phút theo mô hình minh họa.
+10. Dùng Agent-as-tool nếu chỉ cần nhận lại nhận xét để tự tổng hợp. Dùng handoff nếu Agent chuyên môn sẽ trực tiếp tiếp tục cuộc trao đổi và chịu trách nhiệm trả lời.
 
 </details>
 
-</section>
-
-<section id="nguon" markdown="1">
-
-## 19. Nguồn và phạm vi kiểm chứng
+### Nguồn và phạm vi kiểm chứng {#nguon}
 
 Nguồn chính: [PDF Multi-Agent Systems, 92 trang](../docs/lecture-08/lecture08.pdf), credit Diyi Yang, Michael Ryan, John Yang. Xem [source map](../notes/lecture-08/source-map.md), [research](../notes/lecture-08/research.md), [review](../notes/lecture-08/review.md). Phân biệt phần được nói trong transcript, phần chỉ có ở slide và diễn giải bổ sung. Chưa chạy AutoGen, A2A, Symphony, G-Memory, CooperBench hoặc compiler case study trong lượt biên soạn này.
 
-Để nối bốn bài, hãy thử thiết kế một hệ: tools có hợp đồng kiểm được ở Lecture 4; workflow/context của Lecture 6; memory có lifecycle của Lecture 7; rồi chỉ thêm MAS khi eval cho thấy lợi ích phối hợp vượt overhead.
+Tra lại các thuật ngữ như **task ledger**, **fencing token** và **integration test** trong [Glossary](../knowledge/glossary.md#multi-agent-systems-bai-8).
 
 </section>

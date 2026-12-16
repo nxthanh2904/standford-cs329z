@@ -28,6 +28,7 @@
 <li><a href="#rag-va-tim-kiem-tai-lieu-lecture-3">RAG và tìm kiếm tài liệu — Lecture 3</a></li>
 <li><a href="#tool-use-va-kien-truc-lectures-4-6">Tool use và kiến trúc — Lectures 4, 6</a></li>
 <li><a href="#memory-va-phoi-hop-lectures-7-8">Memory và phối hợp — Lectures 7, 8</a></li>
+<li><a href="#multi-agent-systems-bai-8">Multi-Agent Systems ở bài 8</a></li>
 </ul>
 </li>
 </ul>
@@ -501,32 +502,71 @@
 <td>Cập nhật, khử trùng, giải quyết conflict, tổ chức index và quên theo chính sách. Vector search riêng lẻ chưa làm đủ những việc này.</td>
 </tr>
 <tr>
-<td>Orchestration / Communication / Coordination</td>
-<td>Lần lượt: ai chạy và control flow; thông tin trao đổi ra sao; quản lý ownership/dependencies/resources. Có group chat chưa đủ coordination.</td>
-</tr>
-<tr>
-<td>Handoff / Agent-as-tool</td>
-<td>Handoff chuyển control cho Agent nhận; gọi Agent như tool giữ control ở caller và nhận lại kết quả subtask. Context chia sẻ do implementation quyết định.</td>
-</tr>
-<tr>
-<td>Task ledger / Progress ledger</td>
-<td>Ghi mục tiêu/plan/facts và theo dõi assignments/progress/blockers. Done cần gắn artifacts và evidence, không chỉ lời worker nói.</td>
-</tr>
-<tr>
-<td>Worktree isolation</td>
-<td>Workspace riêng cho các branches giúp giảm đụng file khi làm song song. Merge sạch không chứng minh bản tích hợp đúng semantics hoặc mọi tài nguyên đã tách.</td>
-</tr>
-<tr>
-<td>Agent Card / A2A</td>
-<td>Card mô tả khả năng/interface remote Agent; A2A chuẩn hóa giao tiếp/task/artifacts giữa Agents. Protocol không tự giải quyết mâu thuẫn goals.</td>
-</tr>
-<tr>
-<td>Commitment / Expectation</td>
-<td>Commitment là lời đã đồng ý thực hiện; expectation là cách Agent hiểu trạng thái/kế hoạch của Agent khác. Cần phân biệt proposed, accepted, implemented và verified.</td>
+<td>Đọc <a href="../lectures/lecture-07.html">Lecture 7</a> để xem ví dụ về ngữ cảnh và vòng đời memory.</td>
+<td></td>
 </tr>
 </tbody>
 </table></div>
-<p>Đọc <a href="../lectures/lecture-07.html">Lecture 7</a>, <a href="../lectures/lecture-08.html">Lecture 8</a>. Các định nghĩa trên phục vụ thiết kế kỹ thuật; không khẳng định Agent có trí nhớ hoặc ý định giống con người.</p></article>
+<h2 id="multi-agent-systems-bai-8">Multi-Agent Systems ở bài 8</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Thuật ngữ</th>
+<th>Nghĩa trong thiết kế hệ thống</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Multi-Agent System (MAS)</td>
+<td>Nhiều Agent có thể ra quyết định và tương tác trong một môi trường. Bài 8 tập trung vào các Agent hợp tác cho nhiệm vụ chung.</td>
+</tr>
+<tr>
+<td>Orchestration / Communication / Coordination</td>
+<td>Lần lượt là tổ chức luồng chạy, trao đổi thông tin và phối hợp người phụ trách, thứ tự công việc, tài nguyên chung.</td>
+</tr>
+<tr>
+<td>Handoff / Agent-as-tool</td>
+<td>Handoff chuyển quyền xử lý tiếp cho Agent nhận. Agent-as-tool giao việc con rồi trả kết quả cho Agent đã gọi.</td>
+</tr>
+<tr>
+<td>Message board / Task ledger</td>
+<td>Message board ghi nội dung đã trao đổi. Ledger ghi trạng thái có hiệu lực, người phụ trách và trở ngại của từng việc.</td>
+</tr>
+<tr>
+<td>Shared memory / Artifact store</td>
+<td>Shared memory lưu kinh nghiệm có thể dùng lại. Artifact store giữ sản phẩm và bằng chứng theo phiên bản.</td>
+</tr>
+<tr>
+<td>Worktree</td>
+<td>Thư mục làm việc riêng liên kết với cùng Git repository. Giới hạn quyền file và mạng do môi trường thực thi cung cấp.</td>
+</tr>
+<tr>
+<td>Lease / Heartbeat</td>
+<td>Lease là quyền giữ nhiệm vụ có thời hạn. Heartbeat định kỳ giúp hệ thống duy trì quyền đang có của worker.</td>
+</tr>
+<tr>
+<td>Fencing token / Idempotency</td>
+<td>Token tăng dần cho phép nơi nhận dữ liệu từ chối lần ghi dùng quyền cũ. Idempotency giúp lần thử lại của cùng thao tác tránh lặp tác dụng phụ.</td>
+</tr>
+<tr>
+<td>Agent Card / A2A</td>
+<td>Agent Card mô tả kỹ năng và cách kết nối Agent từ xa. A2A quy định cách các ứng dụng Agent trao đổi Message, Task và artifact.</td>
+</tr>
+<tr>
+<td>Commitment / Expectation</td>
+<td>Commitment là việc một Agent đã cam kết. Expectation là cách Agent hiểu việc hoặc trạng thái của bên kia.</td>
+</tr>
+<tr>
+<td>Conformity</td>
+<td>Nhiều Agent hội tụ về lựa chọn giống nhau. Trong review, họ có thể cùng bỏ sót lỗi nếu cùng dựa vào dữ liệu cũ.</td>
+</tr>
+<tr>
+<td>Baseline / Integration test</td>
+<td>Baseline là cấu hình dùng làm mốc so sánh. Integration test kiểm tra hành vi khi các phần đã được ghép lại.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Xem ví dụ và nguồn trong <a href="../lectures/lecture-08.html">Lecture 8</a>.</p></article>
   </main>
 </div>
 </body>

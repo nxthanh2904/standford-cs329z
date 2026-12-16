@@ -119,13 +119,15 @@ Không chạy assignment hoặc dùng ngưỡng test như benchmark đã tái l�
 | Jiang và cộng sự, PersonaMem | [v2, 2025](https://arxiv.org/abs/2504.14225v2) | Abstract/metadata; preference/profile evolution. |
 | Wu và cộng sự, LongMemEval-V2 | [v1, 2026](https://arxiv.org/abs/2605.12493v1) | Abstract/metadata; context gathering từ agent trajectories; work in progress. |
 | He và cộng sự, MemoryArena | [v2, 2026](https://arxiv.org/abs/2602.16313v2) | Abstract/metadata; memory–action loop và subtasks phụ thuộc. |
-| Kim và cộng sự, Scaling Agent Systems | [v3, 2026](https://arxiv.org/abs/2512.08296v3) | Abstract/metadata; task–architecture alignment. |
-| Khatua và cộng sự, CooperBench | [v2, 2026](https://arxiv.org/abs/2601.13295v2) | Abstract/metadata; collaborative coding và coordination failures. |
-| Cemri và cộng sự, Why Do Multi-Agent LLM Systems Fail? | [v3, 2025](https://arxiv.org/abs/2503.13657v3) | Abstract/metadata; MAST taxonomy, không mọi tỷ lệ áp chung. |
-| A2A contributors | [What is A2A, latest lúc đọc](https://a2a-protocol.org/latest/topics/what-is-a2a/) | Principles/stack/A2A-MCP; không code contract pinned version. |
+| Kim và cộng sự, Scaling Agent Systems | [v3, 2026](https://arxiv.org/html/2512.08296v3) | Thiết kế, Hình 2 và kết quả Finance Agent/PlanCraft. |
+| Khatua và cộng sự, CooperBench | [v2, 2026](https://arxiv.org/html/2601.13295v2) | Cách chấm hợp tác, Solo/Coop và mẫu 50 trace thất bại. |
+| Cemri và cộng sự, Why Do Multi-Agent LLM Systems Fail? | [v3, 2025](https://arxiv.org/html/2503.13657v3) | Mục 3–4 về dữ liệu, cách xây dựng MAST và 14 dạng lỗi. |
+| Liu và cộng sự, DyLAN | [v2](https://arxiv.org/html/2310.02170v2) | Mục 3.3–3.4 về chọn đội, xếp hạng khi thực thi và dừng. |
+| A2A contributors | [A2A 1.0](https://a2a-protocol.org/latest/specification/) | Send Message, phản hồi trực tiếp hoặc qua Task, đối chiếu ngày 15/12/2026. |
+| Martin Kleppmann, How to do distributed locking | [08/02/2016](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html) | Ví dụ lease hết hạn và nơi ghi kiểm tra fencing token. |
 | METR, Hugging Face investigation | [26/08/2026](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/) | Introduction, scope và core takeaways; không toàn điều tra. |
 | Anthropic Frontier Red Team, Patterns and problems | [13/08/2026](https://www.anthropic.com/research/multiagent-systems) | Metadata, phần mở đầu; behavioral plots đọc ở slide, chưa đọc hết báo cáo. |
-| Nicholas Carlini, Building a C compiler | [05/02/2026](https://www.anthropic.com/research/building-c-compiler) | Introduction và harness loop; coordination/lessons chi tiết đọc từ slide. |
+| Nicholas Carlini, Building a C compiler | [05/02/2026](https://www.anthropic.com/research/building-c-compiler) | Giao việc, test harness, GCC oracle, chi phí và giới hạn do tác giả báo cáo. |
 | OpenAI, Navier–Stokes announcement | [08/09/2026](https://openai.com/index/navier-stokes-solution/) | Mở đầu/thông báo, chưa thẩm định proof hoặc prize status. |
 
 Không chạy lại frameworks, benchmark hoặc thử nghiệm thời sự trong lượt này. Có nguồn được mở nhưng lần đọc tiếp bị network error/403; research ghi đúng giới hạn, không nâng phạm vi thành full-text review.

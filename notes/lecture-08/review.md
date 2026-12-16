@@ -1,5 +1,17 @@
 # Review — Lecture 8
 
+## Biên tập theo review ngày 15–16/12/2026
+
+Đọc file người dùng gửi `lecture-08-review.html` và đối chiếu các đoạn liên quan trong slide, transcript và nguồn gốc. Bài học có sáu chương, 35 hình slide và mười bài tập có đáp án. Bản build giữ đủ 63 ID từ phiên bản trước.
+
+- **Ngôn từ và mạch đọc.** Viết lại phần mở đầu, định nghĩa MAS, phần giải thích cơ chế, lời đọc hình, câu hỏi và đáp án. Giữ thuật ngữ English và giải nghĩa khi dùng. Đưa ví dụ CSV/JSON lên đầu bài và kết nối với bảng trạng thái, handoff, lỗi tích hợp và cách đánh giá. Thêm tình huống Kubernetes dùng dữ liệu giả lập chỉ đọc.
+- **Sơ đồ và thực hành.** Tám SVG tĩnh mô tả bốn kiến trúc, hai luồng chuyển quyền, A2A/MCP và điều tra sự cố. Chuyển động tô đường truyền tin theo yêu cầu người đọc. Có thanh chi phí phối hợp, mô phỏng vòng đời công việc khi đổi lease, cây chọn kiến trúc và ví dụ Git ghép thành công nhưng kiểm thử chung thất bại.
+- **Nghiên cứu.** Đối chiếu bản gốc của Scaling Agent Systems v3, MAST v3, CooperBench v2, DyLAN v2 và báo cáo C compiler. Nêu mẫu số và điều kiện đo, phân biệt ngưỡng dừng của slide với DyLAN v2, ghi giới hạn bước build và test theo báo cáo compiler. Xác minh phản hồi Message hoặc Task theo đặc tả A2A 1.0. Cập nhật [research](research.md), [source map](source-map.md) và [glossary](../../knowledge/glossary.md#multi-agent-systems-bai-8).
+- **Kiểm tra trên Edge.** Không tràn ngang ở 360/390/768/1440px. Đã xem ảnh chụp thanh chi phí trên mobile và bốn kiến trúc trên desktop. Đã thao tác bàn phím cho thanh kéo, nút chạy/dừng, từng bước và làm lại, phần chọn kiến trúc, mục lục mobile và một hình slide. Đã nạp đủ 35 hình, thử năm giá trị chi phí gồm mốc hòa vốn, bốn nhánh quyết định, reduced motion, trang khi tắt JavaScript và trạng thái đáp án khi in. Không có lỗi JavaScript trong lượt kiểm.
+- **Build và giới hạn.** Build và `--check` đạt cấu trúc và liên kết của cả 11 trang, build lặp cho cùng SHA-256. Hai file raw bài 8 khớp inventory. Mã thoát vẫn là 1 vì sai khác SHA-256 cũ ở PDF bài 3. Chưa tái lập benchmark, chạy compiler, thử với người đọc hoặc rà từng trang PDF in.
+
+## Lượt biên soạn ban đầu
+
 Biên soạn và rà ngày 14–15/12/2026. Giáo trình: `content/lecture-08.md`; HTML sinh bằng builder tại `site/lectures/lecture-08.html`.
 
 ## Phạm vi đã làm

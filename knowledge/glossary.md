@@ -144,11 +144,23 @@ Xem [Lecture 4](../content/lecture-04.md), [Lecture 6](../content/lecture-06.md)
 | Memory consolidation | Tổ chức/rút bài học từ trải nghiệm. Kết luận dẫn xuất cần nguồn và uncertainty; nhiều bản sao reflection không thành nhiều evidence độc lập. |
 | Supersedes / Temporal validity | Revision mới thay hiệu lực revision cũ từ một thời điểm; lịch sử cũ vẫn có thể đúng khi hỏi quá khứ. Thời điểm được biết và thời điểm có hiệu lực có thể khác. |
 | Memory maintenance | Cập nhật, khử trùng, giải quyết conflict, tổ chức index và quên theo chính sách. Vector search riêng lẻ chưa làm đủ những việc này. |
-| Orchestration / Communication / Coordination | Lần lượt: ai chạy và control flow; thông tin trao đổi ra sao; quản lý ownership/dependencies/resources. Có group chat chưa đủ coordination. |
-| Handoff / Agent-as-tool | Handoff chuyển control cho Agent nhận; gọi Agent như tool giữ control ở caller và nhận lại kết quả subtask. Context chia sẻ do implementation quyết định. |
-| Task ledger / Progress ledger | Ghi mục tiêu/plan/facts và theo dõi assignments/progress/blockers. Done cần gắn artifacts và evidence, không chỉ lời worker nói. |
-| Worktree isolation | Workspace riêng cho các branches giúp giảm đụng file khi làm song song. Merge sạch không chứng minh bản tích hợp đúng semantics hoặc mọi tài nguyên đã tách. |
-| Agent Card / A2A | Card mô tả khả năng/interface remote Agent; A2A chuẩn hóa giao tiếp/task/artifacts giữa Agents. Protocol không tự giải quyết mâu thuẫn goals. |
-| Commitment / Expectation | Commitment là lời đã đồng ý thực hiện; expectation là cách Agent hiểu trạng thái/kế hoạch của Agent khác. Cần phân biệt proposed, accepted, implemented và verified. |
+Đọc [Lecture 7](../content/lecture-07.md) để xem ví dụ về ngữ cảnh và vòng đời memory.
 
-Đọc [Lecture 7](../content/lecture-07.md), [Lecture 8](../content/lecture-08.md). Các định nghĩa trên phục vụ thiết kế kỹ thuật; không khẳng định Agent có trí nhớ hoặc ý định giống con người.
+## Multi-Agent Systems ở bài 8 {#multi-agent-systems-bai-8}
+
+| Thuật ngữ | Nghĩa trong thiết kế hệ thống |
+| --- | --- |
+| Multi-Agent System (MAS) | Nhiều Agent có thể ra quyết định và tương tác trong một môi trường. Bài 8 tập trung vào các Agent hợp tác cho nhiệm vụ chung. |
+| Orchestration / Communication / Coordination | Lần lượt là tổ chức luồng chạy, trao đổi thông tin và phối hợp người phụ trách, thứ tự công việc, tài nguyên chung. |
+| Handoff / Agent-as-tool | Handoff chuyển quyền xử lý tiếp cho Agent nhận. Agent-as-tool giao việc con rồi trả kết quả cho Agent đã gọi. |
+| Message board / Task ledger | Message board ghi nội dung đã trao đổi. Ledger ghi trạng thái có hiệu lực, người phụ trách và trở ngại của từng việc. |
+| Shared memory / Artifact store | Shared memory lưu kinh nghiệm có thể dùng lại. Artifact store giữ sản phẩm và bằng chứng theo phiên bản. |
+| Worktree | Thư mục làm việc riêng liên kết với cùng Git repository. Giới hạn quyền file và mạng do môi trường thực thi cung cấp. |
+| Lease / Heartbeat | Lease là quyền giữ nhiệm vụ có thời hạn. Heartbeat định kỳ giúp hệ thống duy trì quyền đang có của worker. |
+| Fencing token / Idempotency | Token tăng dần cho phép nơi nhận dữ liệu từ chối lần ghi dùng quyền cũ. Idempotency giúp lần thử lại của cùng thao tác tránh lặp tác dụng phụ. |
+| Agent Card / A2A | Agent Card mô tả kỹ năng và cách kết nối Agent từ xa. A2A quy định cách các ứng dụng Agent trao đổi Message, Task và artifact. |
+| Commitment / Expectation | Commitment là việc một Agent đã cam kết. Expectation là cách Agent hiểu việc hoặc trạng thái của bên kia. |
+| Conformity | Nhiều Agent hội tụ về lựa chọn giống nhau. Trong review, họ có thể cùng bỏ sót lỗi nếu cùng dựa vào dữ liệu cũ. |
+| Baseline / Integration test | Baseline là cấu hình dùng làm mốc so sánh. Integration test kiểm tra hành vi khi các phần đã được ghép lại. |
+
+Xem ví dụ và nguồn trong [Lecture 8](../content/lecture-08.md).

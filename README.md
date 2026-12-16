@@ -16,6 +16,8 @@ Ngày 15/12/2026 bỏ nhóm và điều hướng theo tuần, chuyển thành m�
 
 ## Trạng thái
 
+Ngày 16/12/2026 hoàn tất sửa [bài 8 — Multi-Agent Systems](site/lectures/lecture-08.html) theo review người dùng. Bài có sáu chương, câu văn và chú thích dễ đọc hơn, glossary mở rộng, tám sơ đồ, ba phần tương tác, tình huống Kubernetes giả lập và mười bài tập có đáp án. Đã đối chiếu các nguồn chính và kiểm Edge trên mobile, desktop, bằng bàn phím, khi tắt JavaScript và ở chế độ in. Xem [phạm vi và kết quả](notes/lecture-08/review.md).
+
 Ngày 14–15/12/2026 biên soạn bốn bài mới từ docs người dùng bổ sung: **Lecture 4 — Tool Use; Lecture 6 — Agent Design Patterns and Scaffolds; Lecture 7 — Agent Memory Architectures; Lecture 8 — Multi-Agent Systems**. Tổng cộng 349 trang PDF, 2.846 đoạn ASR có lời, 70 phần giáo trình, 129 hình slide tại chỗ và 26 bài tập có đáp án. Đã trích text toàn PDF và tách lời transcript có số dòng raw, xem contact sheets của 164 trang được render; không khẳng định đã xem mọi chi tiết hình của toàn bộ 349 trang. Có ví dụ calendar/CSV/exporters xuyên suốt, phép tính minh họa, Q&A, nguồn và các đính chính. Không sửa/đổi tên/di chuyển raw. Glossary, concept map và references đã mở rộng theo nội dung thực đọc.
 
 Phạm vi nguồn được ghi rõ ở research từng bài: nhiều paper chỉ đọc abstract/metadata; phần chỉ có trên slide hoặc bị lướt do hết giờ được tách khỏi lời giảng. Chưa hiệu đính audio, chạy các frameworks/model/API hoặc tái lập benchmark. Kết quả kiểm website và integrity mới ở review [bài 4](notes/lecture-04/review.md), [bài 6](notes/lecture-06/review.md), [bài 7](notes/lecture-07/review.md), [bài 8](notes/lecture-08/review.md). Lỗi SHA-256 cũ của PDF Lecture 3 vẫn được giữ để điều tra; không reset manifest cũ nhằm che sai khác.
