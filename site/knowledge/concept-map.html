@@ -109,6 +109,16 @@
 <td>Repeated sampling ở bài 2</td>
 <td>So thêm lượt, thêm rollout và thêm nhánh. Báo riêng pass@k và tỷ lệ patch được chọn qua test.</td>
 </tr>
+<tr>
+<td>Lần thử thất bại ảnh hưởng thế nào?</td>
+<td>Retry và điều kiện dừng ở bài 1</td>
+<td>Dùng trace để tìm lỗi lặp và cộng mọi lần chạy vào chi phí trên mỗi nhiệm vụ giải được.</td>
+</tr>
+<tr>
+<td>Ai cấp quyền và ai chấm?</td>
+<td>Tool Use ở bài 4</td>
+<td>Kiểm ranh giới filesystem, mạng và dữ liệu xác thực của runtime. Áp patch trên snapshot sạch bằng bộ chấm riêng.</td>
+</tr>
 </tbody>
 </table></div>
 <p>Đọc <a href="../lectures/lecture-18.html">Lecture 18</a> từ ví dụ CSV qua HumanEval, InterCode, SWE-bench rồi đến SWE-agent. Dùng bảng ablation để nối một thay đổi ở harness với một kết quả có thể đo.</p></article>

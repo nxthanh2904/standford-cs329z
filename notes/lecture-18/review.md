@@ -29,3 +29,29 @@ Ngày 17/12/2026. [Giáo trình](../../content/lecture-18.md) sinh thành [trang
 - Các hình là ví dụ tự biên soạn từ tình huống CSV của giáo trình. Giá trị 40%, 70% và 90% đến từ việc đếm nhóm trong năm mẫu giả lập có đúng hai mẫu đạt. Các bước và màu trạng thái của bảng patch minh họa cách chấm, không chạy benchmark, model hoặc mã do Agent sinh. [Đối chiếu slide](source-map.md).
 - Kiểm trên Edge khi mở HTML trực tiếp từ đĩa. Đã thử bước trước/tiếp, phát, tạm dừng và phát lại, kiểm hướng chuyển động và trạng thái CSV, dùng bàn phím đổi cả ba giá trị `k` và cả ba bản chạy. Kiểm số nhóm, từng tập hợp, hai kết luận patch, bốn độ rộng 360–1440 px, chế độ giảm chuyển động và bản tĩnh khi tắt JavaScript hoặc giả lập CSS in. Quan sát ảnh chụp sơ đồ trên desktop và hai bảng trên mobile. Không thấy lỗi JavaScript hoặc request ra mạng trong lượt thử. [Kết quả kiểm hình](visual-review.json).
 - Build lặp cho cùng kết quả. Kiểm lại 27 hình slide và sáu đáp án sau khi thêm minh họa. Kiểm cấu trúc và liên kết đạt. SHA-256 đạt cả 29 raw/ảnh của Lecture 18 và vẫn lệch ở PDF Lecture 3. [Build](build-review.json) · [Edge](browser-review.json).
+
+## Cập nhật theo `lecture-18-review.html` và `lecture-18-supplements.html`
+
+Ngày 17/12/2026, đối chiếu hai file trong Downloads với nguồn Markdown, HTML sinh ra, CSS/JS và các đoạn liên quan trong slide, transcript và paper. File review thực tế có tên `lecture-18-review.html`. Nhận định 8,4/10 là đánh giá định tính trong file góp ý. Nội dung đã có được cập nhật tại vị trí cũ.
+
+| Mục review | Đối chiếu và thay đổi |
+| --- | --- |
+| CSV round-trip | Bản trước mô tả phép kiểm và có câu hỏi tự học, còn thiếu mã thực thi. Thêm writer và reader với dữ liệu chuỗi, `newline=""` và ba ca dấu phẩy, ngoặc kép đầu trường và xuống dòng. Kiểm riêng quy ước chuyển kiểu theo schema. |
+| Kiến trúc và lịch sử | Bản trước có slide 7 và bảng bốn thành phần. Sơ đồ mới đặt ACI trong harness và cho thấy đường giao patch tới evaluator, xuất hiện trước ReAct. Bổ sung cách đọc phạm vi từ completion đến công việc cấp repo, cùng mạch synthesis, neural code, LLM và tương tác. |
+| Agent loop | Sáu bước cũ thiên về lời mô tả. Terminal mô phỏng hiển thị lệnh, trạng thái và log. Hai kịch bản có chung timeout đầu tiên rồi thử lại, cho phép theo dõi nhánh nộp patch và nhánh hết ngân sách. |
+| SWE-bench | Bảng so repo gốc và hai patch đã có. Thêm cây repo, nhóm test theo tên chuẩn, lý do patch B làm JSON đỏ và cách dùng snapshot sạch. |
+| Sandbox và lab | Bản trước nói về phép đo phòng thủ và nhắc worktree khi chia nhánh. Thêm ranh giới quyền của môi trường, dữ liệu đầu vào, secrets, mạng và phê duyệt. Thêm quy trình từ issue đến CI và người duyệt trong bài lab CSV số 7. |
+| Cách điều phối | Bản trước mô tả từng hệ thống cạnh hình. Thêm bảng workflow, loop và search. Mô tả OpenHands là nền tảng chạy Agent, theo phần agent abstraction, event stream và runtime của paper. |
+| Lỗi và chi phí | Bản trước dẫn Figures 7–8 và hỏi đáp về chi phí. Thêm bảng chẩn đoán từ trace. Công thức chi phí được tính trên mọi lần chạy, có mẫu số 0 và ví dụ A/B. Phân biệt với `$ Avg. Cost` của Table 1, vốn lấy trung bình suy luận API trên ca giải được. |
+| pass@k | Bản trước đổi `k` ở ba mốc với `n = 5`, `c = 2`. Giữ phép đếm ở ví dụ mặc định, cho đổi ba tham số và vẽ đường theo `k`. Liệt kê nhóm cụ thể đến `n = 6` để có thể đếm tay. Giới hạn slider `n` ở 30 cho hình minh họa. |
+| Ablation | Slide 62 và Table 3 khớp ba số liệu file viewer. Vẽ lại riêng nhóm này, ghi phiên bản model, split và điểm mốc. Ba nhóm còn lại đọc từ bảng slide gốc. |
+| Ngôn từ và benchmark | Giải nghĩa ReAct, trajectory, verifier, evaluator, context compression và self-improvement. Rút bớt nhãn lặp ở hướng dẫn đọc hình. Thêm bảng chọn benchmark theo nhiệm vụ, giữ nguồn và các mốc lời giảng. |
+| UI | Dùng CSS/JS cục bộ chỉ tải ở bài 18. Điều khiển bằng radio, slider và nút HTML. Có dark mode theo hệ thống và trình bày tĩnh cho hai kịch bản khi tắt JavaScript hoặc in. |
+
+### Kết quả kiểm tra bản cập nhật
+
+- Chạy nguyên đoạn Python trong bài. `csv.writer` qua đủ ba ca và bản ghép chuỗi làm cả ba ca lỗi. Chọn ca có ngoặc kép ngay đầu trường để reader mặc định diễn giải dấu nháy như cú pháp CSV.
+- So hàm JavaScript với `1 − C(n−c,k)/C(n,k)` trên đủ 9.920 bộ tham số được slider hỗ trợ. Kiểm bàn phím và cận `c = 0`, `c = n`, `k = n` với `c > 0`, cùng việc kẹp `c` và `k` khi giảm `n`.
+- Trên Edge, thử hai kịch bản terminal, chuyển bước, về đầu, phát và tạm dừng. Thử ba trạng thái bộ chấm và xác nhận patch gây hồi quy bị đánh trượt. Mở đủ 27 hình và bảy đáp án bằng bàn phím. Kiểm mục lục mobile, hai theme tại 360/390/768/1440 px, giảm chuyển động, tắt JavaScript và CSS/sự kiện in. Quan sát ảnh terminal, slider và biểu đồ ở 390 px. Phiên mở file trực tiếp không ghi lỗi console hoặc request mạng. Kiểm thêm đường dẫn mục lục, JS/CSS và PDF qua HTTP cục bộ có tiền tố dự án như khi host trên GitHub Pages.
+- Chạy `node --check`, `git diff --check`, build, `--check` và build lặp. Mười hai HTML qua kiểm tra cấu trúc, ID, anchor, link và asset. Build lặp giống từng byte. Ba lệnh builder trả mã 1 tại bước SHA-256 vì sai khác PDF Lecture 3 đã có từ trước. Kiểm độc lập khớp 310/311 mục, gồm hai file raw và 27 ảnh của bài 18. Đối chiếu với Git xác nhận đủ 27 hình, các ID mục và mốc nguồn gốc.
+- Chưa chạy model hoặc tái lập benchmark. Kết quả terminal, patch và ví dụ chi phí là dữ liệu minh họa. Kiểm tra in giới hạn ở CSS và sự kiện của trình duyệt. Kiểm đường dẫn giới hạn ở mô phỏng tiền tố cục bộ, cùng với kiểm offline. Phạm vi lượt này giữ nguyên việc chưa hiệu đính audio và chưa thử với screen reader.

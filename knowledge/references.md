@@ -139,9 +139,11 @@ Không chạy lại frameworks, benchmark hoặc thử nghiệm thời sự tron
 | Chen và cộng sự, Evaluating Large Language Models Trained on Code | [2021](https://arxiv.org/abs/2107.03374) | HumanEval, unit test và estimator pass@k. |
 | Yang và cộng sự, InterCode | [2023](https://arxiv.org/abs/2306.14898) | Môi trường tương tác, các cấu hình prompting và kết quả InterCode-Bash. |
 | Jimenez và cộng sự, SWE-bench | [2023/ICLR 2024](https://arxiv.org/abs/2310.06770) | Issue/PR, baseline BM25 và quy trình chấm patch. |
-| Yang và cộng sự, SWE-agent | [NeurIPS 2024](https://arxiv.org/abs/2405.15793) | ACI, kết quả full/Lite, ablation và phân tích trajectory. |
+| Yang và cộng sự, SWE-agent | [NeurIPS 2024, arXiv v3](https://arxiv.org/html/2405.15793v3) | ACI, kết quả full/Lite, mẫu số của chi phí trung bình, ablation và phân tích trajectory. |
 | Wang và cộng sự, OpenHands | [ICLR 2025](https://arxiv.org/abs/2407.16741) | Agent abstraction, event stream và runtime. |
 | Xia và cộng sự, Agentless | [2024](https://arxiv.org/abs/2407.01489) | Ba pha localization, repair và validation. |
 | Merrill và cộng sự, Terminal-Bench | [2.0, 2026](https://arxiv.org/abs/2601.11868) | 89 task tuyển chọn với môi trường, solution và verifier. |
+| NIST, Application Container Security Guide | [SP 800-190, 2017](https://csrc.nist.gov/pubs/sp/800/190/final) | Ranh giới cách ly và kiểm soát rủi ro khi dùng container làm môi trường thực thi. |
+| OWASP GenAI Security Project | [LLM01:2025](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) · [LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) | Dữ liệu không đáng tin trong context, quyền tối thiểu và phê duyệt thao tác nhạy cảm. |
 
 Xem [bài 18](../content/lecture-18.md) và [phạm vi đối chiếu nguồn](../notes/lecture-18/research.md).

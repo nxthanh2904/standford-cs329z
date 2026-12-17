@@ -5,7 +5,7 @@
 <p class="lead">Viết đúng một hàm Python là một việc. Sửa lỗi trong cả repo còn đòi hỏi tìm đúng chỗ, chạy thử và kiểm tra hành vi cũ. Bài này đi theo một lỗi xuất CSV để giải thích cách Coding Agent làm những việc đó và cách đo xem Agent có thật sự sửa được lỗi.</p>
 <div class="meta"><span>Slide của Diyi Yang, Michael Ryan, John Yang</span><span>84 trang PDF</span><span>Khoảng 82 phút lời giảng</span></div>
 <div class="actions"><a class="button primary" href="#dinh-huong">Bắt đầu học</a><a class="button" href="../docs/lecture-18/lecture18.pdf">Slide gốc</a><a class="button" href="https://youtu.be/kx6314HoVPI">Video bài giảng</a><button class="button js-only" id="print-page" type="button">In / Lưu PDF</button></div>
-<p class="subtle">Giáo trình tiếng Việt biên soạn độc lập. Số trang tính từ đầu PDF, mốc lời giảng theo transcript tự động. Ví dụ repo xuất CSV và bài tập do giáo trình biên soạn.</p>
+<p class="subtle">Giáo trình tiếng Việt biên soạn độc lập. Số trang tính từ đầu PDF, mốc lời giảng theo transcript tự động. Phần <strong>Diễn giải</strong> gồm hướng dẫn đọc hình và ví dụ repo xuất CSV do giáo trình biên soạn.</p>
 </header>
 
 <section id="dinh-huong" markdown="1">
@@ -18,7 +18,25 @@ Bạn có thể đọc bài này nếu đã quen với repo, terminal, Git diff 
 
 **Language model (LM)** là mô hình xử lý ngôn ngữ. Trong bài này, model nhận văn bản như mô tả lỗi và đoạn code rồi sinh lời giải thích, code hoặc đề xuất lệnh. **LLM** là viết tắt của **large language model**, tức mô hình ngôn ngữ lớn. **Context** là thông tin model nhận ở lượt hiện tại, gồm yêu cầu, các đoạn code và những phản hồi trước đó mà hệ thống gửi lại.
 
-Trong bài giảng, **Coding Agent** áp dụng [ReAct](lecture-06.md) trong terminal. **ReAct (Reason + Act)** là cách tổ chức lượt làm việc để model xem bằng chứng, chọn bước và dùng kết quả bước đó cho lượt sau. Model đề xuất một **action** như tìm hàm hoặc chạy test. Lớp thực thi chạy action rồi trả **observation**, chẳng hạn mã thoát và thông báo lỗi. Sửa một tệp làm đổi **state**, tức trạng thái thật của repo mà lượt sau sẽ làm việc trên đó.
+<figure class="coding-visual" id="coding-architecture" markdown="0">
+  <figcaption><span class="tag extra">Diễn giải</span><strong>Từ đề xuất của model đến kết quả bộ chấm</strong></figcaption>
+  <div class="coding-architecture-route">
+    <div class="coding-harness"><strong>Harness</strong><small>Điều phối context, quyền và ngân sách</small>
+      <div class="coding-architecture-route">
+        <div class="coding-stage"><strong>Model</strong><small>Chọn bước từ bằng chứng</small></div>
+        <span aria-label="Trao đổi hai chiều">⇄</span>
+        <div class="coding-stage"><strong>ACI</strong><small>Định dạng lệnh và phản hồi</small></div>
+      </div>
+    </div>
+    <span aria-label="Trao đổi hai chiều">⇄</span>
+    <div class="coding-stage"><strong>Environment</strong><small>Terminal chạy trên repo</small></div>
+  </div>
+  <p class="coding-evaluator"><strong>Patch đã nộp → Evaluator</strong><br>Bộ chấm áp patch vào bản repo sạch rồi chạy test riêng.</p>
+</figure>
+
+**Harness**, còn gọi là **scaffold** trong một số công trình, là lớp hỗ trợ và điều phối model. Phạm vi hai tên gọi tùy hệ thống. **Agent-Computer Interface (ACI)** là giao diện trong harness quy định cách gọi công cụ và cấu trúc phản hồi. **Environment** là nơi lệnh chạy, gồm repo, thư viện và tiến trình. Hệ thống nộp một **patch**, tức tập thay đổi áp được lên repo, hoặc một **artifact** như tệp báo cáo. **Evaluator** là bộ đánh giá sản phẩm theo tiêu chí định trước.
+
+Trong bài giảng, **Coding Agent** áp dụng [ReAct](lecture-06.md) trong terminal. **ReAct (Reasoning and Acting)** xen kẽ việc lập luận từ bằng chứng và thực hiện hành động. Model đề xuất một **action** như tìm hàm hoặc chạy test. Harness chuyển lệnh qua ACI và trả **observation** từ môi trường, chẳng hạn mã thoát và thông báo lỗi. Sửa một tệp làm đổi **state**, tức trạng thái thật của repo mà lượt sau sẽ làm việc trên đó. Khi đọc trace, hãy đối chiếu hành động, phản hồi và trạng thái có thể kiểm tra. Việc công khai suy luận nội bộ là tùy cách triển khai. [ReAct](https://arxiv.org/abs/2210.03629).
 
 Một lần làm việc từ yêu cầu ban đầu đến khi dừng gọi là **rollout**. **Trajectory** là chuỗi hành động và phản hồi trong lần đó. **Trace** là bản ghi của chuỗi ấy để đọc lại, giống log có từng bước của một job CI.
 
@@ -28,25 +46,39 @@ Một lần làm việc từ yêu cầu ban đầu đến khi dừng gọi là *
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-007" aria-label="Phóng to slide trang 7">Phóng to hình</button>
 </figure>
 
-**Diễn giải.** Đọc sơ đồ từ model sang terminal qua mũi tên lệnh, rồi quay về model qua mũi tên phản hồi. Nếu một lần ghi tệp thành công và chương trình không in gì, observation vẫn có thể ghi rõ trạng thái thành công, còn nội dung tệp đã đổi. Xem lại [Tool Use](lecture-04.md) để phân biệt khai báo tool, dữ liệu tool trả về và lớp thực thi.
-
-| Thành phần | Vai trò trong ví dụ |
-| --- | --- |
-| Model | Chọn bước tiếp theo từ mô tả lỗi và những gì đã quan sát được. |
-| Harness, còn gọi là scaffold | Phần mềm điều phối model. Nó cấp công cụ, chuyển kết quả về cho model, chọn thông tin giữ trong context và quyết định điều kiện dừng. |
-| Environment | Môi trường nơi lệnh thật sự chạy, gồm repo, thư viện đã cài và trạng thái tiến trình. |
-| Evaluator | Bộ chấm chạy kiểm tra trên sản phẩm Agent nộp. Sản phẩm có thể là một **patch**, tức tập thay đổi áp được lên repo, hoặc một **artifact** như tệp báo cáo. |
+Đọc sơ đồ từ model sang terminal qua mũi tên lệnh, rồi quay về model qua mũi tên phản hồi. Nếu một lần ghi tệp thành công và chương trình không in gì, observation vẫn có thể ghi rõ trạng thái thành công, còn nội dung tệp đã đổi. Xem lại [Tool Use](lecture-04.md) để phân biệt khai báo tool, dữ liệu tool trả về và lớp thực thi.
 
 ### Một lỗi CSV theo suốt bài
 
-**Diễn giải.** Repo giả lập có hai **exporter**, tức hai bộ xuất dữ liệu CSV và JSON. Cả hai được đăng ký trong một **registry** để chương trình chọn đúng bộ xuất theo định dạng. Khi ghi tên `An, Bình` và số `42` thành dòng `An, Bình,42`, trình đọc thấy ba cột. Dòng `"An, Bình",42` giữ đúng hai cột vì dấu phẩy trong cặp ngoặc kép thuộc trường tên. Khi đọc lại dữ liệu vừa xuất, ta cần nhận đúng từng trường, giữ nguyên tiếng Việt và các dấu ngoặc kép có sẵn trong tên. Việc xuất JSON cũng phải tiếp tục hoạt động.
+**Diễn giải.** Repo giả lập có hai **exporter**, tức hai bộ xuất dữ liệu CSV và JSON. Cả hai được đăng ký trong một **registry** để chương trình chọn đúng bộ xuất theo định dạng. Khi ghép hai trường `An, Bình` và `42` thành dòng `An, Bình,42`, trình đọc thấy ba cột. Dòng `"An, Bình",42` giữ đúng hai cột vì dấu phẩy trong cặp ngoặc kép thuộc trường tên. Việc xuất JSON cũng phải tiếp tục hoạt động.
 
 **Evaluation**, hay **eval**, là phép đánh giá theo tiêu chí định trước. **Benchmark** là bộ nhiệm vụ kèm cách chấm để so sánh nhiều hệ thống trong điều kiện xác định. Khi đọc các phần sau, hãy theo dõi ba cách đặt bài cho cùng lỗi CSV. Ta có thể yêu cầu model viết một hàm, cho nó sửa qua nhiều lượt, hoặc giao cả repo để nó tự tìm chỗ cần sửa.
 
-Dùng **round-trip test** cho lỗi này bằng cách xuất một hàng CSV rồi đọc lại để so với dữ liệu ban đầu.
+Dùng **round-trip test** bằng cách xuất một hàng rồi đọc lại và so với dữ liệu ban đầu. `csv.reader` mặc định trả từng trường dưới dạng chuỗi, nên fixture ở đây dùng `"42"`. Nếu ứng dụng cần số nguyên, thêm **schema**, tức quy tắc kiểu dữ liệu của từng cột, rồi chuyển kiểu sau khi đọc. [Python `csv` — Reader và Writer](https://docs.python.org/3/library/csv.html).
+
+```python
+import csv
+import io
+
+
+def export_row(row):
+    buffer = io.StringIO(newline="")
+    csv.writer(buffer).writerow(row)
+    return buffer.getvalue()
+
+
+def test_roundtrip():
+    for row in (["An, Bình", "42"], ['"Tên mẫu"', "x"], ["dòng 1\ndòng 2", ""]):
+        parsed = list(csv.reader(io.StringIO(export_row(row), newline="")))
+        assert parsed == [row], (row, parsed)
+
+
+test_roundtrip()
+```
 
 <figure class="coding-visual" id="csv-agent-loop" data-coding-visual markdown="0">
   <figcaption><span class="tag extra">Diễn giải</span><strong>Theo dấu một lần sửa lỗi CSV</strong></figcaption>
+  <p class="subtle">Terminal mô phỏng với lệnh và kết quả dựng sẵn. Ngân sách ví dụ là 5 lần gọi công cụ, mỗi lần chạy test có timeout 10 giây.</p>
   <div class="coding-route" aria-hidden="true">
     <span data-loop-node="model"><strong>Model</strong><small>Chọn bước</small></span>
     <span class="coding-link"><i></i></span>
@@ -55,39 +87,70 @@ Dùng **round-trip test** cho lỗi này bằng cách xuất một hàng CSV r�
     <span data-loop-node="terminal"><strong>Terminal</strong><small>Chạy trên repo</small></span>
   </div>
   <p class="coding-state" data-coding-interactive hidden><span>Dòng CSV lúc này</span><code id="csv-loop-state">An, Bình,42</code></p>
-  <ol class="coding-steps" id="csv-loop-steps">
-    <li data-direction="initial" data-csv="An, Bình,42">
-      <strong>Model đọc issue</strong>
-      <p>Người dùng muốn khôi phục hai trường: tên <code>An, Bình</code> và số <code>42</code>. Dòng CSV hiện tại là <code>An, Bình,42</code>.</p>
-    </li>
-    <li data-direction="outbound" data-csv="An, Bình,42">
-      <strong>Action · Chạy test đọc lại CSV</strong>
-      <p>Model yêu cầu chạy test. Harness chuyển lệnh đến terminal. Lần chạy này dùng code hiện tại của repo.</p>
-    </li>
-    <li data-direction="inbound" data-csv="An, Bình,42">
-      <strong>Observation · Test thấy ba cột</strong>
-      <p>Terminal trả kết quả qua harness. Test cho thấy triệu chứng. Model cần đọc registry và hàm ghi hàng để định vị chỗ gây lỗi (<em>localization</em>).</p>
-    </li>
-    <li data-direction="outbound" data-csv="&quot;An, Bình&quot;,42">
-      <strong>Action · Thay cách ghi hàng</strong>
-      <p>Model tìm được hàm đang nối các trường bằng dấu phẩy và yêu cầu dùng CSV writer. Sau khi terminal áp bản sửa, dòng xuất thành <code>"An, Bình",42</code>. Đây là thay đổi ở repo, tức <em>state</em>.</p>
-    </li>
-    <li data-direction="outbound" data-csv="&quot;An, Bình&quot;,42">
-      <strong>Action · Chạy lại test</strong>
-      <p>Agent kiểm dấu phẩy, ngoặc kép và tiếng Việt trong CSV, đồng thời chạy test JSON để phát hiện hồi quy.</p>
-    </li>
-    <li data-direction="inbound" data-csv="&quot;An, Bình&quot;,42">
-      <strong>Observation · Test tại chỗ đã đạt</strong>
-      <p>Terminal trả kết quả qua harness. Agent có thể đọc diff và nộp patch. Bộ chấm vẫn sẽ áp patch lên <em>snapshot</em> sạch, tức bản repo tại commit gốc, để kiểm tra riêng.</p>
-    </li>
-  </ol>
+  <fieldset class="coding-controls coding-options" data-coding-interactive hidden>
+    <legend>Kịch bản</legend>
+    <label><input type="radio" name="csv-loop-scenario" value="success" checked> Kiểm tra xong</label>
+    <label><input type="radio" name="csv-loop-scenario" value="timeout"> Hết ngân sách</label>
+  </fieldset>
   <div class="coding-controls coding-loop-controls" data-coding-interactive hidden>
     <button type="button" class="button" id="csv-loop-prev" aria-controls="csv-loop-steps">Bước trước</button>
     <button type="button" class="button" id="csv-loop-next" aria-controls="csv-loop-steps">Bước tiếp</button>
     <button type="button" class="button coding-play" id="csv-loop-play" aria-controls="csv-loop-steps">Phát tuần tự</button>
+    <button type="button" class="button" id="csv-loop-reset" aria-controls="csv-loop-steps">Về đầu</button>
     <p id="csv-loop-status" role="status"><span></span><span class="coding-sr-only"></span></p>
   </div>
+  <ol class="coding-steps" id="csv-loop-steps">
+    <li data-direction="initial" data-csv="An, Bình,42">
+      <strong>Model đọc issue</strong>
+      <p>Người dùng muốn trình đọc trả hai trường <code>"An, Bình"</code> và <code>"42"</code>. Harness còn 5 lượt gọi công cụ.</p>
+    </li>
+    <li data-direction="inbound" data-csv="An, Bình,42">
+      <strong>Tái hiện lỗi · 1/5 lượt</strong>
+      <pre><code>$ pytest tests/test_csv.py -q
+FAIL: expected 2 fields, got 3</code></pre>
+      <p>Test xác nhận triệu chứng trên bản gốc. Bước tìm tệp và hàm liên quan gọi là <em>localization</em>.</p>
+    </li>
+    <li data-direction="inbound" data-csv="An, Bình,42">
+      <strong>Định vị nguyên nhân · 2/5 lượt</strong>
+      <pre><code>$ rg -n 'export_row|join' src
+src/registry.py:5:    "csv": csv_exporter.export_row,
+src/exporters/csv_exporter.py:2:    return ",".join(row)</code></pre>
+      <p>Registry trỏ đúng exporter. Hàm ghi hàng ghép trường bằng dấu phẩy.</p>
+    </li>
+    <li data-direction="outbound" data-csv="&quot;An, Bình&quot;,42">
+      <strong>Sửa bộ ghi · 3/5 lượt</strong>
+      <pre><code>tool: edit src/exporters/csv_exporter.py
+- return ",".join(row)
++ buffer = io.StringIO(newline="")
++ csv.writer(buffer).writerow(row)
++ return buffer.getvalue()
+status: applied</code></pre>
+      <p>Patch dùng hàm trong ví dụ trên, gồm cả hai dòng import. Trạng thái repo đã đổi.</p>
+    </li>
+    <li data-direction="inbound" data-csv="&quot;An, Bình&quot;,42">
+      <strong>Kiểm tra CSV bị timeout · 4/5 lượt</strong>
+      <pre><code>$ pytest tests/test_csv.py -q
+status: timed_out after 10 s</code></pre>
+      <p>Harness đã dừng tiến trình. Lần thử lại sẽ chạy test trên cùng patch, gộp cả kiểm tra JSON.</p>
+    </li>
+    <li data-scenario="success" data-direction="inbound" data-csv="&quot;An, Bình&quot;,42">
+      <strong>Thử lại và nộp patch · 5/5 lượt</strong>
+      <pre><code>$ pytest tests/test_csv.py tests/test_json.py -q
+4 passed
+submission: awaiting independent evaluation</code></pre>
+      <p>Test tại chỗ đã đạt. Harness nộp diff hiện tại, rồi bộ chấm kiểm riêng trên <em>snapshot</em>, tức bản repo tại commit gốc.</p>
+    </li>
+    <li data-scenario="timeout" data-direction="inbound" data-csv="&quot;An, Bình&quot;,42">
+      <strong>Thử lại vẫn timeout · 5/5 lượt</strong>
+      <pre><code>$ pytest tests/test_csv.py tests/test_json.py -q
+status: timed_out after 10 s
+submission: unverified (call budget exhausted)</code></pre>
+      <p>Harness dừng. Báo cáo ghi patch hiện tại, hai lần timeout và việc chưa có kết quả kiểm tra CSV hoặc JSON sau khi sửa.</p>
+    </li>
+  </ol>
 </figure>
+
+**Diễn giải.** Tách kết quả của từng lệnh khỏi kết quả cả nhiệm vụ. Harness có thể dừng khi patch đã được nộp, hết giới hạn lượt, token hoặc thời gian, nhiều lượt không tạo bằng chứng mới, hoặc bước tiếp theo cần quyền bổ sung. Với lệnh có tác dụng phụ bị timeout, kiểm tra trạng thái trước khi thử lại. Báo rõ test đã chạy, test còn thiếu và lý do dừng. Chỉ ghi **resolved** khi bộ chấm xác nhận patch đạt.
 
 </section>
 
@@ -96,6 +159,10 @@ Dùng **round-trip test** cho lỗi này bằng cách xuất một hàng CSV r�
 ## 2. Từ đặc tả đến chương trình
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-18/lecture18.pdf#page=13">Slide 13–27</a> · 07:27–20:46</p>
+
+**Diễn giải.** Một cách đọc lịch sử trong bài là theo phạm vi công việc tăng dần. Program synthesis tìm chương trình từ đặc tả. Neural code models học mẫu trong code. LLM có thể sinh nhiều lời giải từ mô tả. Interactive agents nhận phản hồi khi chạy code, còn repository agents phải tìm chỗ sửa và kiểm tra ảnh hưởng trên nhiều tệp. Các hướng này tiếp tục tồn tại song song.
+
+Trong editor, **code completion** điền code tại con trỏ và **coding assistant** có thể giải thích hoặc đề xuất thay đổi. Trong ví dụ bài này, Coding Agent được giao tìm tệp, sửa và chạy test qua terminal. **Software engineering agent** nhấn mạnh nhiệm vụ cấp repo, chẳng hạn xử lý issue rồi nộp diff qua CI. Đây là cách gọi dùng để đọc bài, và một sản phẩm có thể hỗ trợ nhiều kiểu làm việc.
 
 **Compiler** dịch một chương trình đã viết sang dạng thực thi hoặc một biểu diễn khác. **Program synthesis** tìm chương trình từ mô tả về hành vi cần có. Hai cách trong slide khác nhau ở dạng mô tả mà hệ thống nhận được.
 
@@ -108,7 +175,7 @@ Dùng **round-trip test** cho lỗi này bằng cách xuất một hàng CSV r�
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-015" aria-label="Phóng to slide trang 15">Phóng to hình</button>
 </figure>
 
-**Diễn giải.** Theo hai mũi tên vào ô Program. Ở nhánh trên, đặc tả mô tả kết quả với mọi chỉ số hợp lệ. Ở nhánh dưới, vài cặp input/output ràng buộc những điểm đã quan sát. Ví dụ, nếu dữ liệu thử chỉ có tên thường, cách nối trường bằng dấu phẩy vẫn vượt qua test. Thêm một tên chứa dấu phẩy để loại ứng viên đó.
+Theo hai mũi tên vào ô Program. Ở nhánh trên, đặc tả mô tả kết quả với mọi chỉ số hợp lệ. Ở nhánh dưới, vài cặp đầu vào và đầu ra ràng buộc những điểm đã quan sát.
 
 <figure class="slide-excerpt" id="slide-018">
 <img src="../site/assets/images/lecture-18/slide-018.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ví dụ tạo ứng viên mới bằng cách thay một nhánh trong cây biểu thức.">
@@ -116,7 +183,7 @@ Dùng **round-trip test** cho lỗi này bằng cách xuất một hàng CSV r�
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-018" aria-label="Phóng to slide trang 18">Phóng to hình</button>
 </figure>
 
-**Diễn giải.** Đọc ba ví dụ số ở phía trên, rồi theo nhánh được thay giữa hai cây biểu thức. Một chỉnh sửa cây có thể tạo ứng viên hợp với nhiều cặp hơn. Cơ chế tìm kiếm vẫn bị giới hạn bởi không gian biểu thức, số lần thử và chất lượng ví dụ.
+Đọc ba ví dụ số ở phía trên, rồi theo nhánh được thay giữa hai cây biểu thức. Một chỉnh sửa cây có thể tạo ứng viên hợp với nhiều cặp hơn. Cơ chế tìm kiếm vẫn bị giới hạn bởi không gian biểu thức, số lần thử và chất lượng ví dụ.
 
 Nghiên cứu *On the Naturalness of Software* đặt câu hỏi liệu các mẫu lặp trong code có thể được học từ nhiều ví dụ. Các **neural methods**, tức phương pháp dùng mạng nơ-ron học từ dữ liệu, đã thử ý tưởng này theo nhiều cách. **DeepCoder** học cách ưu tiên những thành phần chương trình có khả năng hữu ích khi tìm lời giải. **code2vec** dùng **Abstract Syntax Tree (AST)**, một cây thể hiện cấu trúc code như hàm, vòng lặp và biểu thức. Nó mã hóa các đường đi trong cây thành một dãy số để model xử lý. Dãy số dùng để biểu diễn nội dung như vậy gọi là **vector embedding**. **CodeBERT** học mối liên hệ giữa code và mô tả bằng chữ, giúp tìm hàm khi truy vấn dùng cách diễn đạt khác tên hàm. **NL2Bash** sinh một lệnh Bash từ yêu cầu viết bằng ngôn ngữ tự nhiên. [DeepCoder](https://arxiv.org/abs/1611.01989) · [code2vec](https://arxiv.org/abs/1803.09473) · [CodeBERT](https://arxiv.org/abs/2002.08155) · [NL2Bash](https://aclanthology.org/L18-1491/).
 
@@ -126,7 +193,7 @@ Nghiên cứu *On the Naturalness of Software* đặt câu hỏi liệu các m�
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-022" aria-label="Phóng to slide trang 22">Phóng to hình</button>
 </figure>
 
-**Diễn giải.** Ở phần trên của hình, so đoạn code với danh sách tên hàm được dự đoán. Bảng phía dưới minh họa các tên mà model xếp gần nhau dựa trên biểu diễn bằng số nó đã học.
+Ở phần trên của hình, so đoạn code với danh sách tên hàm được dự đoán. Bảng phía dưới minh họa các tên mà model xếp gần nhau dựa trên biểu diễn bằng số nó đã học.
 
 **Nghiên cứu bổ sung.** **Fill-in-the-middle (FIM)** giống việc điền code tại vị trí con trỏ trong editor. Model nhìn được cả phần trước và phần sau chỗ trống. InCoder minh họa cách huấn luyện model làm việc đó. Trong ví dụ CSV, dòng `return buffer.getvalue()` bên dưới cho model biết phần cần điền phải ghi dữ liệu vào buffer. Sau khi điền, Coding Agent có thể chạy test để kiểm tra phần code vừa sinh. [InCoder](https://arxiv.org/abs/2204.05999).
 
@@ -146,7 +213,7 @@ Nghiên cứu *On the Naturalness of Software* đặt câu hỏi liệu các m�
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-025" aria-label="Phóng to slide trang 25">Phóng to hình</button>
 </figure>
 
-**Diễn giải.** Bắt đầu ở hai đoạn code đầu vào. Nhìn lần lượt những gì hình so ở cấp token, cây cú pháp và luồng dữ liệu. Các tín hiệu này giúp phân tích cấu trúc và mức tương đồng. Để xác nhận ví dụ factorial, hãy tính đầu ra của một input cụ thể.
+Bắt đầu ở hai đoạn code đầu vào. Nhìn lần lượt những gì hình so ở cấp token, cây cú pháp và luồng dữ liệu. Các tín hiệu này giúp phân tích cấu trúc và mức tương đồng. Để xác nhận ví dụ factorial, hãy tính đầu ra với một giá trị cụ thể.
 
 <figure class="slide-excerpt" id="slide-029">
 <img src="../site/assets/images/lecture-18/slide-029.png" width="1600" height="900" loading="lazy" decoding="async" alt="Hai ứng viên factorial nhận thứ hạng khác nhau khi chấm BLEU và khi chạy test.">
@@ -176,27 +243,29 @@ pass@k = 1 − C(n − c, k) / C(n, k)
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-033" aria-label="Phóng to slide trang 33">Phóng to hình</button>
 </figure>
 
-**Diễn giải.** Trên slide, so các cột `k = 1, 10, 100` trong cùng một hàng để đọc cùng một model. Trong ví dụ minh họa dưới đây, mỗi chữ cái là một lời giải hoàn chỉnh. Với Agent, hai lượt sửa liên tiếp trong cùng phiên vẫn thuộc một rollout. Muốn lấy hai rollout, bắt đầu lại từ cùng snapshot và yêu cầu.
+Trên slide, so các cột `k = 1, 10, 100` trong cùng một hàng để đọc cùng một model. Trong minh họa mặc định dưới đây, mỗi chữ cái là một lời giải hoàn chỉnh. Với Agent, hai lượt sửa liên tiếp trong cùng phiên vẫn thuộc một rollout. Muốn lấy hai rollout, bắt đầu lại từ cùng snapshot và yêu cầu.
 
 <figure class="coding-visual" id="csv-passk" data-coding-visual markdown="0">
   <figcaption><span class="tag extra">Diễn giải</span><strong>Nhóm nào có ít nhất một lời giải đạt?</strong></figcaption>
-  <ul class="coding-candidates" aria-label="Kết quả của năm lời giải">
-    <li data-candidate="A" data-result="pass"><b>A</b> Đạt</li>
-    <li data-candidate="B" data-result="pass"><b>B</b> Đạt</li>
-    <li data-candidate="C" data-result="fail"><b>C</b> Lỗi</li>
-    <li data-candidate="D" data-result="fail"><b>D</b> Lỗi</li>
-    <li data-candidate="E" data-result="fail"><b>E</b> Lỗi</li>
-  </ul>
-  <fieldset class="coding-controls coding-options" data-coding-interactive hidden>
-    <legend>Số lời giải lấy mỗi lần</legend>
-    <label><input type="radio" name="csv-passk-size" value="1"> 1 lời giải</label>
-    <label><input type="radio" name="csv-passk-size" value="2" checked> 2 lời giải</label>
-    <label><input type="radio" name="csv-passk-size" value="3"> 3 lời giải</label>
+  <fieldset class="coding-controls coding-ranges" data-coding-interactive hidden>
+    <legend>Thay đổi số lời giải</legend>
+    <label><span>Tổng mẫu <var>n</var></span><span data-range-value aria-hidden="true">5</span><input type="range" name="n" min="1" max="30" value="5"></label>
+    <label><span>Mẫu đạt <var>c</var></span><span data-range-value aria-hidden="true">2</span><input type="range" name="c" min="0" max="5" value="2"></label>
+    <label><span>Mẫu lấy <var>k</var></span><span data-range-value aria-hidden="true">2</span><input type="range" name="k" min="1" max="5" value="2"></label>
   </fieldset>
   <div class="coding-pass-result" data-coding-interactive hidden>
+    <ul class="coding-candidates" id="csv-passk-samples" aria-label="Kết quả các mẫu giả lập"></ul>
     <p class="coding-score" id="csv-passk-score" role="status"></p>
-    <div class="coding-meter" aria-hidden="true"><span></span></div>
-    <div class="coding-group-columns">
+    <div class="coding-curve" aria-hidden="true">
+      <span>100%</span><span>0%</span>
+      <svg viewBox="0 0 300 100" preserveAspectRatio="none" focusable="false">
+        <path d="M 4 4 H 296 M 4 96 H 296" vector-effect="non-scaling-stroke" />
+        <polyline vector-effect="non-scaling-stroke" />
+        <line vector-effect="non-scaling-stroke" />
+      </svg>
+      <span><var>k</var> = 1</span><span><var>k</var> = <span id="csv-passk-max">5</span></span>
+    </div>
+    <div class="coding-group-columns" id="csv-passk-groups">
       <div>
         <h4>Có lời giải đạt</h4>
         <ul class="coding-groups" data-result="pass" id="csv-passk-good"></ul>
@@ -207,10 +276,10 @@ pass@k = 1 − C(n − c, k) / C(n, k)
       </div>
     </div>
   </div>
-  <p class="coding-static">Với <code>k = 2</code>, chỉ CD, CE và DE là ba cặp toàn lỗi trong mười cặp. Vậy <code>pass@2 = 7/10 = 70%</code>. Với <code>k = 1</code> có hai lời giải đạt trên năm mẫu, tức 40%. Với <code>k = 3</code>, chỉ nhóm CDE toàn lỗi, nên kết quả là 9/10, tức 90%.</p>
+  <p class="coding-static">Với năm mẫu A–E, chỉ A và B đạt. Khi <code>k = 2</code>, CD, CE và DE là ba cặp toàn lỗi trong mười cặp, nên <code>pass@2 = 7/10 = 70%</code>. Khi <code>k = 1</code>, tỷ lệ là 40%. Khi <code>k = 3</code>, chỉ CDE toàn lỗi, nên tỷ lệ là 90%.</p>
 </figure>
 
-**Diễn giải.** **Selector** là bước chọn một patch trong số các phương án để giao. Nếu selector dựa vào test chỉ có tên thường, nó có thể chọn bản sửa xử lý sai dấu ngoặc kép dù trong nhóm đã có bản sửa đúng. Để biết hệ thống giao được gì, hãy đo thêm tỷ lệ **patch được chọn** vượt qua **verifier**, tức bộ kiểm tra kết quả theo tiêu chí của nhiệm vụ.
+**Selector** là bước chọn một patch trong số các phương án để giao. Nếu selector chỉ dùng test có tên thường, nó có thể chọn bản sửa xử lý sai dấu ngoặc kép dù trong nhóm đã có bản đúng. Để biết hệ thống giao được gì, hãy đo thêm tỷ lệ **patch được chọn** vượt qua **verifier**, tức bộ xác minh kết quả theo tiêu chí của nhiệm vụ.
 
 </section>
 
@@ -230,7 +299,7 @@ InterCode dùng **Dockerfile** để mô tả cách dựng môi trường chạy
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-039" aria-label="Phóng to slide trang 39">Phóng to hình</button>
 </figure>
 
-**Diễn giải.** Theo ba khối Dockerfile, Dataset, Reward Func. vào InterCode Env. Sau đó nhìn mũi tên `step(action)`. Đó là ranh giới giữa lệnh được đề xuất và điều thực sự xảy ra. Trong ví dụ CSV, khi test báo hai trường, model có thể đọc thêm code hoặc sửa và chạy lại.
+**Diễn giải.** Theo ba khối Dockerfile, Dataset và Reward Func. vào InterCode Env. Mũi tên `step(action)` cho thấy lệnh được gửi vào môi trường. Trong ví dụ CSV, khi test báo ba trường thay vì hai, model có bằng chứng để đọc bộ ghi rồi sửa và chạy lại.
 
 <figure class="slide-excerpt" id="slide-040">
 <img src="../site/assets/images/lecture-18/slide-040.png" width="1600" height="900" loading="lazy" decoding="async" alt="InterCode-Bash so Single Turn và Try Again theo bốn filesystem và trên toàn tập.">
@@ -274,8 +343,23 @@ Giảng viên dẫn **τ-bench**, nơi bộ chấm so trạng thái cơ sở d�
 
 **Diễn giải.** Đọc từ Issue và Codebase sang Generated PR rồi sang cột Pre PR/Post PR. Cột này so tình trạng test trước và sau khi áp patch. **FAIL_TO_PASS** gồm các test phải chuyển từ đỏ sang xanh, như ca tên có dấu phẩy. **PASS_TO_PASS** gồm các test phải tiếp tục xanh, như ca xuất JSON đang hoạt động. Patch áp thành công mới qua bước đưa thay đổi vào repo. Nhiệm vụ chỉ được tính là **resolved** khi patch vượt các kiểm tra yêu cầu.
 
+Repo giả lập dưới đây cho thấy vì sao cần đọc cả registry và hai nhóm test. Patch A sửa bộ ghi CSV. Patch B cũng sửa bộ ghi, nhưng vô tình làm mất đăng ký JSON. Bộ chấm áp từng patch lên snapshot gốc và chạy cả hai nhóm test.
+
+```text
+csv-exporter/
+├── src/
+│   ├── registry.py
+│   └── exporters/
+│       ├── csv_exporter.py
+│       └── json_exporter.py
+└── tests/
+    ├── test_csv.py
+    └── test_json.py
+```
+
 <figure class="coding-visual" id="csv-patch-check" data-coding-visual markdown="0">
   <figcaption><span class="tag extra">Diễn giải</span><strong>Hai patch đều sửa CSV. Patch nào qua bộ chấm?</strong></figcaption>
+  <p class="subtle">Mô phỏng kết quả của bộ chấm riêng. Các bản chạy dùng kết quả dựng sẵn.</p>
   <ol class="coding-ci-flow" aria-label="Quy trình chấm patch">
     <li>Lấy repo gốc</li>
     <li>Áp patch</li>
@@ -288,7 +372,7 @@ Giảng viên dẫn **τ-bench**, nơi bộ chấm so trạng thái cơ sở d�
     <label><input type="radio" name="csv-patch" value="b"> Patch B</label>
   </fieldset>
   <table class="coding-ci-table" aria-label="Kết quả giả lập của test CSV và JSON">
-    <thead><tr><th scope="col">Bản chạy</th><th scope="col">CSV<br><small>Phải sửa lỗi</small></th><th scope="col">JSON<br><small>Phải giữ đúng</small></th></tr></thead>
+    <thead><tr><th scope="col">Bản chạy</th><th scope="col">CSV<br><small>FAIL_TO_PASS</small></th><th scope="col">JSON<br><small>PASS_TO_PASS</small></th></tr></thead>
     <tbody>
       <tr data-patch="base"><th scope="row">Repo gốc</th><td data-result="fail">Lỗi</td><td data-result="pass">Đạt</td></tr>
       <tr data-patch="a"><th scope="row">Patch A</th><td data-result="pass">Đạt</td><td data-result="pass">Đạt</td></tr>
@@ -305,7 +389,7 @@ Giảng viên dẫn **τ-bench**, nơi bộ chấm so trạng thái cơ sở d�
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-048" aria-label="Phóng to slide trang 48">Phóng to hình</button>
 </figure>
 
-**Diễn giải.** Biểu đồ tròn cho thấy số nhiệm vụ ở từng repo. Bảng bên phải cho thấy kích thước repo, bản sửa và bộ test. Repo có nhiều nhiệm vụ sẽ ảnh hưởng nhiều hơn đến điểm trung bình. Khi dùng điểm đó để chọn công cụ cho dự án của mình, hãy xem các repo trong tập kiểm có giống dự án của bạn về ngôn ngữ và dạng công việc hay không.
+Biểu đồ tròn cho thấy số nhiệm vụ ở từng repo. Bảng bên phải cho thấy kích thước repo, bản sửa và bộ test. Repo có nhiều nhiệm vụ sẽ ảnh hưởng nhiều hơn đến điểm trung bình. Khi dùng điểm đó để chọn công cụ cho dự án của mình, hãy kiểm tra mức tương đồng về ngôn ngữ và dạng công việc.
 
 **Baseline** là cấu hình dùng làm mốc so sánh. Baseline gốc dùng [BM25](lecture-03.md), cách xếp hạng tệp theo độ khớp của từ khóa trong issue và nội dung tệp. Nó đưa các tệp được chọn vào context rồi yêu cầu model sinh patch. Cách tìm tài liệu liên quan trước khi sinh câu trả lời gọi là **Retrieval-Augmented Generation (RAG)**. Với vòng lặp Agent, model có thể chủ động tìm tệp, sửa trong repo và chạy test. Đến cuối, harness lấy diff từ trạng thái thật. Với CSV, khi giao cả repo, Agent phải tìm bộ xuất được registry chọn, xem hàm nào gọi nó và giữ đúng quy ước xuống dòng và mã hóa ký tự.
 
@@ -319,10 +403,21 @@ Giảng viên dẫn **τ-bench**, nơi bộ chấm so trạng thái cơ sở d�
 
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-18/lecture18.pdf#page=54">Slide 54–63</a> · 47:28–01:00:19</p>
 
-**Agent-Computer Interface (ACI)** là giao diện mà model dùng để làm việc với máy tính. Có thể hình dung nó như API nội bộ của Agent. Nó quy định lệnh có tham số gì và phản hồi có cấu trúc ra sao. ACI là một phần của **harness**, cùng với vòng lặp thực thi, quy tắc dừng và cách giữ context. Nếu model cứ lặp lệnh vì phản hồi trống, chỗ cần kiểm tra trước là hợp đồng phản hồi của ACI.
+SWE-agent thiết kế **ACI** tương tự một API nội bộ dành cho model. Nếu model cứ lặp lệnh vì phản hồi trống, hãy kiểm tra cấu trúc phản hồi trước khi đổi model.
 
 - **Lệnh chạy xong nhưng không in gì.** `stdout` là luồng đầu ra thông thường, `stderr` là luồng chẩn đoán, và **exit code** là mã kết thúc. Bài giảng kể một trace cũ trong đó model đọc phản hồi rỗng như việc người dùng im lặng rồi lặp lệnh. Khi ghi tệp CSV thành công mà không có dòng nào được in, hãy xem mã thoát và kiểm tra tệp thực tế.
 - **Sửa nhiều dòng.** SWE-agent cung cấp lệnh thay một khoảng dòng và hiển thị kết quả tại chỗ. Cần nói rõ thay từ dòng 10 đến 12 có tính cả dòng 12 hay không. **Lint** là bước kiểm tra tĩnh trên code. Nếu bản sửa tạo lỗi thuộc nhóm mà linter phát hiện, editor có thể hoàn tác và trả dòng lỗi cho model. Test sẽ kiểm tiếp hành vi mà lint chưa kiểm được.
+
+**Diễn giải.** Với `{"output":""}`, Agent chỉ thấy chuỗi rỗng. Phản hồi dưới đây cho biết tiến trình đã kết thúc với mã 0. Với lệnh ghi CSV, bước kiểm chứng tiếp theo là đọc dữ liệu hoặc chạy round-trip test.
+
+```json
+{
+  "status": "completed",
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": ""
+}
+```
 
 <figure class="slide-excerpt" id="slide-058">
 <img src="../site/assets/images/lecture-18/slide-058.png" width="1600" height="900" loading="lazy" decoding="async" alt="SWE-agent so Bash thuần, edit theo dòng và edit có bước kiểm tra lint.">
@@ -330,7 +425,7 @@ Giảng viên dẫn **τ-bench**, nơi bộ chấm so trạng thái cơ sở d�
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-058" aria-label="Phóng to slide trang 58">Phóng to hình</button>
 </figure>
 
-**Diễn giải.** So khung Bash-only với hai nhánh có editor. Tìm nơi phản hồi hiển thị dòng bị sửa và nơi lint khiến edit lỗi bị hủy. Nếu cùng một lỗi cú pháp lặp sau nhiều lần thử, trace cần cho biết tệp hiện giữ phiên bản nào.
+So khung Bash-only với hai nhánh có editor. Tìm nơi phản hồi hiển thị dòng bị sửa và nơi lint khiến thay đổi bị hủy. Nếu cùng một lỗi cú pháp lặp sau nhiều lần thử, trace cần cho biết tệp hiện giữ phiên bản nào.
 
 - **Tìm kiếm và xem tệp.** Một truy vấn rộng có thể trả hàng trăm kết quả. Trả danh sách tóm tắt với vị trí từng kết quả giúp model chọn chỗ đọc tiếp. **File viewer** cho model thấy dòng đang xem cùng vùng lân cận. Nếu cho quá ít dòng, model có thể bỏ lỡ phần khai báo hàm. Nếu đưa cả tệp dài, thông tin quan trọng phải cạnh tranh với nhiều nội dung không liên quan.
 
@@ -342,7 +437,7 @@ Giảng viên dẫn **τ-bench**, nơi bộ chấm so trạng thái cơ sở d�
 
 **Diễn giải.** Ở Search V1, model mở từng kết quả tìm được. Ở Search V2, hãy nhìn truy vấn đã thu hẹp theo định nghĩa lớp và bản tóm tắt kết quả. Với CSV, có thể tìm chỗ định nghĩa bộ ghi và chỗ registry gọi nó trước khi mở cả tệp.
 
-- **Context management** là việc chọn thông tin gửi lại cho model ở các lượt sau. Có thể giữ phản hồi gần đây và rút gọn log cũ để giảm **cascading failures**, tức một hiểu nhầm kéo theo nhiều bước sai. Chẳng hạn, khi một lần sửa đã bị hoàn tác, giữ thông tin đó để model biết code hiện tại đang ở phiên bản nào. Trace đầy đủ vẫn có thể lưu để người vận hành điều tra. [Agent Memory](lecture-07.md).
+- **Context management** là việc chọn thông tin gửi lại cho model ở các lượt sau. **Context compression** rút gọn log hoặc lịch sử để giảm lượng token model phải đọc. Bản rút gọn có thể bỏ mất dữ kiện như lần sửa đã bị hoàn tác. Khi đó một hiểu nhầm về trạng thái repo dễ dẫn đến nhiều bước sai liên tiếp, gọi là **cascading failures**. Giữ bằng chứng về tệp, trạng thái và test đang lỗi, đồng thời lưu trace đầy đủ để tra lại. [Agent Memory](lecture-07.md).
 
 <figure class="slide-excerpt" id="slide-060">
 <img src="../site/assets/images/lecture-18/slide-060.png" width="1600" height="900" loading="lazy" decoding="async" alt="SWE-agent gom output cũ, bỏ lỗi định dạng đã qua và ghi rõ khi không có output.">
@@ -350,7 +445,7 @@ Giảng viên dẫn **τ-bench**, nơi bộ chấm so trạng thái cơ sở d�
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-060" aria-label="Phóng to slide trang 60">Phóng to hình</button>
 </figure>
 
-**Diễn giải.** Các mũi tên trong hình chỉ ba cách xử lý phản hồi. Bỏ thông báo lỗi định dạng đã xử lý, rút gọn các kết quả cũ và thông báo rõ khi lệnh không in gì. Với CSV, cần giữ thông tin tệp nào đã sửa, test nào còn đỏ và lần chỉnh sửa nào đã bị hoàn tác.
+Các mũi tên trong hình chỉ ba cách xử lý phản hồi. Bỏ thông báo lỗi định dạng đã xử lý, rút gọn các kết quả cũ và thông báo rõ khi lệnh không in gì. Với CSV, cần giữ thông tin tệp nào đã sửa, test nào còn đỏ và lần chỉnh sửa nào đã bị hoàn tác.
 
 ### Đọc bảng kết quả và bảng ablation
 
@@ -360,9 +455,9 @@ Giảng viên dẫn **τ-bench**, nơi bộ chấm so trạng thái cơ sở d�
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-061" aria-label="Phóng to slide trang 61">Phóng to hình</button>
 </figure>
 
-**Nội dung bài giảng.** Với GPT-4 Turbo, paper báo **1,31%** cho RAG và **12,47%** cho SWE-agent trên full SWE-bench, tức tăng **11,16 điểm phần trăm**. Hai cấu hình khác cả vòng lặp và cách dùng công cụ. Trên Lite, so hai hàng shell-only và SWE-agent cùng GPT-4 Turbo cho **11,00% và 18,00%**. Bảng còn ghi chi phí trung bình trong thiết lập lịch sử. Dùng cột chi phí cùng cột % resolved để đọc sự đánh đổi. [SWE-agent, Table 1](https://arxiv.org/abs/2405.15793).
+**Nội dung bài giảng.** Với GPT-4 Turbo, paper báo **1,31%** cho RAG và **12,47%** cho SWE-agent trên full SWE-bench, tức tăng **11,16 điểm phần trăm**. Hai cấu hình khác cả vòng lặp và cách dùng công cụ. Trên Lite, so hai hàng shell-only và SWE-agent cùng GPT-4 Turbo cho **11,00% và 18,00%**. Cột `$ Avg. Cost` trong thiết lập lịch sử lấy chi phí suy luận API trung bình trên các nhiệm vụ giải được. [SWE-agent, §4 và Table 1](https://arxiv.org/html/2405.15793v3#S4).
 
-**Ablation** là thử bỏ hoặc thay một thành phần trong một cấu hình để đo tác động. Trên Lite, bảng ablation của SWE-agent báo file viewer 30 dòng đạt 14,3%, 100 dòng đạt 18,0%, mở cả tệp đạt 12,7%. Cửa sổ 100 dòng phù hợp nhất trong ba biến thể được thử ở cấu hình đó. [SWE-agent, Table 3](https://arxiv.org/abs/2405.15793).
+**Ablation** là thí nghiệm bỏ hoặc thay một thành phần trong khi giữ các phần còn lại để đo tác động. Bảng trên slide 62 trình bày các biến thể của editor, search, file viewer và cách giữ context. [SWE-agent, Table 3](https://arxiv.org/abs/2405.15793).
 
 <figure class="slide-excerpt" id="slide-062">
 <img src="../site/assets/images/lecture-18/slide-062.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ablation của editor, search, file viewer và context trên SWE-bench Lite.">
@@ -371,6 +466,18 @@ Giảng viên dẫn **τ-bench**, nơi bộ chấm so trạng thái cơ sở d�
 </figure>
 
 **Diễn giải.** Chọn một nhóm cột, ví dụ File Viewer. Đọc hàng 100 dòng làm baseline rồi so hai biến thể ở cùng nhóm. Mỗi chênh lệch gắn với một thay đổi riêng trong cấu hình gốc. Cộng các chênh lệch sẽ bỏ qua tương tác giữa các thành phần.
+
+<figure class="coding-visual" id="file-viewer-ablation" markdown="0">
+  <figcaption><span class="tag extra">Nghiên cứu bổ sung</span><strong>Tỷ lệ resolved khi đổi cửa sổ xem tệp</strong></figcaption>
+  <p class="subtle">SWE-agent với GPT-4 Turbo (<code>gpt-4-1106-preview</code>) trên SWE-bench Lite (300 nhiệm vụ). Chỉ thay số dòng file viewer hiển thị.</p>
+  <ul class="coding-bars" aria-label="Tỷ lệ nhiệm vụ resolved theo cấu hình file viewer">
+    <li><span>30 dòng</span><span class="coding-bar" aria-hidden="true"><span style="--bar-width:71.5%"></span></span><strong>14,3%</strong></li>
+    <li><span>100 dòng <small>(mốc)</small></span><span class="coding-bar" aria-hidden="true"><span style="--bar-width:90%"></span></span><strong>18,0%</strong></li>
+    <li><span>Cả tệp</span><span class="coding-bar" aria-hidden="true"><span style="--bar-width:63.5%"></span></span><strong>12,7%</strong></li>
+  </ul>
+  <div class="coding-bar-axis" aria-hidden="true"><span>0%</span><span>10%</span><span>20%</span></div>
+  <p class="subtle">So với 100 dòng, tỷ lệ giảm 3,7 điểm phần trăm với 30 dòng và 5,3 điểm với cả tệp. Kết quả áp dụng cho thiết lập này. <a href="https://arxiv.org/html/2405.15793v3#S4.T3">SWE-agent, Table 3</a>.</p>
+</figure>
 
 ### Đọc trajectory để tìm việc cần sửa
 
@@ -384,6 +491,33 @@ Giảng viên dẫn **τ-bench**, nơi bộ chấm so trạng thái cơ sở d�
 
 **Hỏi đáp · 56:25–58:08.** Giảng viên đề xuất chạy lặp để thấy độ dao động và làm ablation trên tập nhỏ nếu đánh giá cả bộ quá đắt. Với CSV, dùng cùng model, cùng commit gốc và cùng giới hạn chạy. Chỉ đổi cách trình bày kết quả tìm kiếm. Với mỗi nhiệm vụ, so số lượt tìm, thời gian, số token model đọc và sinh, cùng kết quả test giữa hai cấu hình. Báo số lần chạy và tập nhiệm vụ để người đọc biết kết quả áp dụng đến đâu.
 
+### Tìm nguyên nhân từ trace và kết quả chấm
+
+**Diễn giải.** Bảng dưới đây áp dụng cách đọc trace vào repo CSV giả lập. Các dòng là dấu hiệu chẩn đoán và bước kiểm chứng.
+
+| Loại lỗi | Dấu hiệu và cách kiểm tra |
+| --- | --- |
+| Định vị | Agent sửa bộ đọc dù lỗi xuất hiện từ đầu ra của exporter. Tái hiện lỗi và lần từ registry đến hàm ghi. |
+| Context | Trace gốc ghi lần sửa bị hoàn tác, còn bản tóm tắt bỏ qua. Đối chiếu diff hiện tại với bản ghi chuẩn. |
+| Công cụ | Lệnh không trả stdout hoặc bị timeout. Đọc trạng thái, mã thoát và kiểm lại tệp trước khi thử lại. |
+| Giả thuyết | Agent cho rằng lỗi chỉ nằm ở dấu phẩy. Thử thêm ngoặc kép và xuống dòng để kiểm giả thuyết. |
+| Vòng lặp | Nhiều lượt cho cùng kết quả và diff không đổi. Đổi cách kiểm tra hoặc dừng khi chạm giới hạn. |
+| Hồi quy | CSV đạt nhưng JSON đỏ. Chạy PASS_TO_PASS trên bản gốc và bản đã áp patch. |
+| Báo hoàn thành sớm | Agent nộp patch ngay sau khi lệnh sửa trả mã 0. Chấm lại trên snapshot sạch. |
+| Bộ chấm | Test bị thay đổi hoặc bỏ sót hành vi cần giữ. Kiểm diff, bảo vệ test gốc và kiểm phạm vi bao phủ. Tối ưu điểm bằng cách làm yếu phép đo là một dạng **reward hacking**. |
+
+### Chi phí cho mỗi nhiệm vụ giải được
+
+**Diễn giải.** Tính **cost per resolved task** bằng tổng chi phí mọi lần chạy, gồm retry và các lần thất bại, chia cho số nhiệm vụ được bộ chấm xác nhận. Đếm mỗi nhiệm vụ giải được một lần. Khi số nhiệm vụ giải được bằng 0, báo chỉ số **không xác định** cùng tổng chi phí và số nhiệm vụ đã thử.
+
+| Cùng 100 nhiệm vụ, số liệu giả định | A | B |
+| --- | ---: | ---: |
+| Nhiệm vụ giải được | 60 | 75 |
+| Tổng chi phí | $30 | $60 |
+| Chi phí mỗi nhiệm vụ giải được | $0,50 | $0,80 |
+
+B giải thêm 15 nhiệm vụ và tốn thêm $30. Báo cả tỷ lệ giải được, chi phí và độ trễ p50/p95, tức thời gian mà 50% hoặc 95% các lần chạy hoàn tất trong mức đó. Dùng cùng tập nhiệm vụ, giới hạn chạy và cách tính chi phí. Ghi rõ các khoản được tính, chẳng hạn suy luận và thời gian chạy môi trường.
+
 </section>
 
 <section id="architectures" markdown="1">
@@ -393,6 +527,12 @@ Giảng viên dẫn **τ-bench**, nơi bộ chấm so trạng thái cơ sở d�
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-18/lecture18.pdf#page=65">Slide 65–73</a> · 01:00:37–01:13:53</p>
 
 Một **workflow** quy định các pha từ trước, giống cách pipeline CI quy định bước build, test rồi đóng gói. Model vẫn có thể chọn cách tìm hoặc sửa bên trong mỗi pha. Một Agent theo ReAct có thể tự quyết định quay lại tìm vị trí lỗi khi test cho thấy giả thuyết ban đầu sai. Để so các hệ thống dưới đây, hãy xem chúng cho model chọn những bước nào, cấp thông tin gì và cho thử bao nhiêu hướng.
+
+| Cách điều phối | Ví dụ | Đánh đổi |
+| --- | --- | --- |
+| Workflow theo pha | Agentless lần lượt định vị, sửa và xác minh. | Điểm chuyển pha rõ, cần thiết kế đường quay lại nếu giả thuyết sai. |
+| Agent loop | SWE-agent chọn bước mới từ phản hồi của bước trước. | Linh hoạt khi test cho bằng chứng mới, cần ngân sách và tiêu chí dừng. |
+| Search | SWE-Search mở nhiều nhánh. CodeMonkeys thử nhiều patch rồi chọn. | Có thêm phương án để so, tốn tài nguyên và phụ thuộc bộ xác minh. |
 
 ### Workflow và cấu trúc code
 
@@ -418,7 +558,7 @@ Một **workflow** quy định các pha từ trước, giống cách pipeline CI
 
 ### Nhiều công cụ và nhiều đường đi
 
-**OpenHands** tách ba phần. **Agent abstraction** là giao diện chung để cắm các cách ra quyết định khác nhau. **Event stream** ghi theo thứ tự các hành động và phản hồi. **Runtime** là phần chạy lệnh hoặc điều khiển công cụ như trình duyệt. Với lỗi hiển thị CSV trên trang xem trước, ảnh chụp có thể xác nhận triệu chứng. Đọc dữ liệu sau khi trình đọc CSV phân tích sẽ giúp xác định lỗi ở bộ xuất hay ở giao diện. [OpenHands, §2 và Figure 2](https://arxiv.org/abs/2407.16741).
+**OpenHands** là nền tảng để xây và chạy Agent. **Agent abstraction** là giao diện chung để cắm các cách ra quyết định khác nhau. **Event stream** ghi theo thứ tự các hành động và phản hồi. **Runtime** là phần chạy lệnh hoặc điều khiển công cụ như trình duyệt. Với lỗi hiển thị CSV trên trang xem trước, ảnh chụp có thể xác nhận triệu chứng. Đọc dữ liệu sau khi trình đọc CSV phân tích sẽ giúp xác định lỗi ở bộ xuất hay ở giao diện. [OpenHands, §2 và Figure 2](https://arxiv.org/abs/2407.16741).
 
 <figure class="slide-excerpt" id="slide-067">
 <img src="../site/assets/images/lecture-18/slide-067.png" width="1600" height="900" loading="lazy" decoding="async" alt="OpenHands trao đổi action và observation qua event stream với runtime.">
@@ -426,7 +566,7 @@ Một **workflow** quy định các pha từ trước, giống cách pipeline CI
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-067" aria-label="Phóng to slide trang 67">Phóng to hình</button>
 </figure>
 
-**Diễn giải.** Theo action qua Event Stream tới Agent Runtime, rồi tìm đường observation trở về. Tool mới làm thay đổi những gì Agent quan sát được và những gì nó có thể thực hiện. Khi so hiệu năng, hãy ghi lại tool nào được bật.
+Theo action qua Event Stream tới Agent Runtime, rồi tìm đường observation trở về. Công cụ mới thay đổi những gì Agent quan sát được và có thể thực hiện. Khi so hiệu năng, hãy ghi lại công cụ nào được bật.
 
 **SWE-Search** dùng **tree search**, tức lưu nhiều hướng thử như các nhánh của một cây và chọn nhánh nên xét tiếp dựa trên đánh giá. Một nhánh có thể kiểm xem registry chọn nhầm bộ xuất. Nhánh khác xem lỗi nằm ở **serialization**, tức cách chuyển dữ liệu trong bộ nhớ thành chuỗi CSV. Mỗi nhánh cần dùng đúng trạng thái repo của nó, tương tự khi bạn dùng hai thư mục Git worktree để thử hai bản sửa độc lập.
 
@@ -458,7 +598,20 @@ Một **workflow** quy định các pha từ trước, giống cách pipeline CI
 - **Post-training** là huấn luyện thêm trên model đã có. Ví dụ, dùng dữ liệu tương tác với terminal để model học cách đọc từng đoạn tệp. Model có thói quen này có thể cần ít hỗ trợ hơn từ file viewer chuyên dụng.
 - **Pre-training** là giai đoạn huấn luyện ban đầu để tạo model nền, trước khi điều chỉnh nó cho các cách sử dụng cụ thể.
 
-**Recursive self-improvement (RSI)**, hay tự cải tiến qua nhiều vòng, là câu hỏi liệu một hệ thống có thể cải thiện cách nó làm việc rồi dùng phiên bản cải tiến để tiếp tục cải thiện hay không. Một script hữu ích trong một phiên là bằng chứng về phiên đó. Muốn đánh giá khả năng tự cải tiến, cần đo kết quả qua nhiều vòng trên các nhiệm vụ mới.
+**Recursive self-improvement (RSI)**, hay tự cải tiến qua nhiều vòng, là câu hỏi liệu hệ thống có thể dùng phiên bản đã cải tiến để tiếp tục cải tiến hay không. Cải tiến công cụ hoặc harness có thể giữ nguyên weights. Một script hữu ích cung cấp bằng chứng cho phiên đã thử. Muốn đánh giá khả năng tự cải tiến, cần đo kết quả qua nhiều vòng trên các nhiệm vụ mới.
+
+### Sandbox và quyền của Coding Agent
+
+**Nghiên cứu bổ sung.** **Sandbox** giới hạn tài nguyên mà lệnh do Agent đề xuất có thể sử dụng. Một **Git worktree** tách thư mục và trạng thái làm việc trong cùng repository. Ranh giới truy cập tệp, mạng và thông tin xác thực do môi trường thực thi cung cấp. Container cũng cần cấu hình cách ly phù hợp. [Git worktree](https://git-scm.com/docs/git-worktree) · [NIST SP 800-190](https://www.nist.gov/publications/application-container-security-guide).
+
+| Điểm kiểm soát | Áp dụng với repo CSV |
+| --- | --- |
+| Policy và phê duyệt | Cho đọc và sửa trong workspace theo quyền tối thiểu. Yêu cầu phê duyệt riêng cho push, deploy hoặc thao tác nhạy cảm. |
+| Sandbox khi thực thi | Giới hạn vùng tệp được đọc và ghi, mạng, CPU và thời gian. Giữ Docker socket và secrets ngoài môi trường chạy test. Khi công việc cần thông tin xác thực, dùng quyền hẹp và thời hạn ngắn. |
+| Dữ liệu đi vào context | README, issue và output là dữ liệu đầu vào. **Prompt injection** là khi nội dung đó tìm cách hướng Agent sang hành động khác. Harness kiểm quyền tại ranh giới thực thi, kể cả khi dữ liệu đầu vào tự nhận là chỉ dẫn cấp quyền. |
+| Đánh giá và truy vết | Ghi lại lệnh, quyết định cấp quyền và kết quả để kiểm tra sau. Chạy test độc lập trên patch đã nộp, giữ bộ chấm ngoài vùng sửa của Agent. |
+
+Phân công trong nhóm có thể đi theo luồng **Issue → Agent trong workspace riêng → CI và kiểm tra bảo mật → pull request có người duyệt**. Bộ chấm kiểm tiêu chí đã định. Người duyệt xem sự phù hợp của diff với yêu cầu, hành vi chưa có test và quyền cần thiết để đưa thay đổi vào hệ thống. [OWASP LLM01 — Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) · [OWASP LLM06 — Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/).
 
 </section>
 
@@ -469,6 +622,19 @@ Một **workflow** quy định các pha từ trước, giống cách pipeline CI
 <p class="source-line">Nội dung bài giảng · <a href="../docs/lecture-18/lecture18.pdf#page=75">Slide 75–84</a> · 01:13:58–01:22:17</p>
 
 Khi phần lớn hệ thống đạt gần điểm tối đa trên một tập kiểm, tập đó ít phân biệt được cải tiến mới. Bài giảng mô tả vòng lặp giữa **đánh giá, dữ liệu và phát triển Agent**. Nhóm phát triển dùng kết quả đánh giá để tìm kỹ năng còn yếu, thu thập ví dụ luyện tập hoặc sửa harness, rồi xây phép đo cho việc còn chưa được kiểm. Nếu bài kiểm hoặc lời giải đã lọt vào dữ liệu huấn luyện, điểm có thể phản ánh việc model từng thấy bài. Rủi ro này gọi là **data contamination**. Nguồn gốc dữ liệu cần được theo dõi ngay cả với các issue mới công bố.
+
+**Diễn giải.** Chọn benchmark theo đầu vào, sản phẩm cần nộp và cách chấm. Bảng này nhóm theo phạm vi nhiệm vụ. Mỗi benchmark có tập bài và tiêu chí riêng, vì vậy tỷ lệ đạt chỉ có thể so trực tiếp trong cùng thiết lập.
+
+| Phạm vi | Ví dụ | Sản phẩm bộ chấm kiểm tra |
+| --- | --- | --- |
+| Sinh hàm | HumanEval | Hàm Python được chấm bằng test. |
+| Tương tác qua terminal | InterCode, Terminal-Bench | Hành vi hoặc trạng thái môi trường sau các lệnh. |
+| Sửa repo có sẵn | SWE-bench | Patch sửa issue và giữ hành vi cũ đã có test. |
+| Xây chương trình hoặc repo | Commit0, NL2RepoBench, ProgramBench | Repo hoàn chỉnh hoặc chương trình thực thi. |
+| Kỹ nghệ ML và tái lập nghiên cứu | MLE-bench, PaperBench, PostTrainBench | Bài nộp, quy trình hoặc model theo yêu cầu từng bài. |
+| Tự phát hiện vấn đề | SWE-sweep, SWEeper-Bench | Báo cáo lỗi kèm bằng chứng và bản sửa nếu đề yêu cầu. |
+
+Khi điểm cao, kiểm lại số hành vi được test bao phủ, khả năng bộ chấm bị qua mặt và khả năng hệ thống áp dụng được khi đổi repo hoặc dạng bài. Sự ổn định trên tập mới giúp đánh giá khả năng khái quát hóa (**generalization**).
 
 ### Từ sửa code đến nộp một sản phẩm kiểm được
 
@@ -490,7 +656,7 @@ Các biến thể SWE-bench mở rộng ngôn ngữ, repo, loại issue hoặc �
 <button type="button" class="button js-only enlarge-slide" data-slide="slide-079" aria-label="Phóng to slide trang 79">Phóng to hình</button>
 </figure>
 
-**Diễn giải.** Theo đường từ Agent đến sản phẩm nộp và bộ chấm (**grader**) trong từng hình. Với bài tái lập thí nghiệm, xem tiêu chí nào yêu cầu chạy lại và thu được kết quả. Với model đã huấn luyện, xem điểm được đo trên phần dữ liệu nào, gọi là **split**, và hệ thống đã dùng bao nhiêu tài nguyên.
+Theo đường từ Agent đến sản phẩm nộp và bộ chấm (**grader**) trong từng hình. Với bài tái lập thí nghiệm, xem tiêu chí nào yêu cầu chạy lại và thu được kết quả. Với model đã huấn luyện, xem điểm được đo trên phần dữ liệu nào, gọi là **split**, và hệ thống đã dùng bao nhiêu tài nguyên.
 
 ### Viết cả chương trình hoặc tự tìm việc cần sửa
 
@@ -528,12 +694,12 @@ Mỗi bài yêu cầu một kết quả có thể đối chiếu. Dùng repo CSV
 
 ### Bài 1. Chọn test trước khi chọn patch
 
-Có một patch nối trường bằng dấu phẩy và một patch dùng CSV writer. Cả hai vượt qua test chỉ dùng tên thường. Viết hai test có thể phân biệt hai cách triển khai.
+Có một patch nối trường bằng dấu phẩy và một patch dùng CSV writer. Cả hai vượt qua test chỉ dùng tên thường. Viết round-trip test cho trường chứa dấu phẩy, ngoặc kép và ký tự xuống dòng.
 
 <details class="answer" markdown="1">
 <summary>Gợi ý và đáp án</summary>
 
-Dùng một trường `An, Bình` và một trường `Tên "mẫu"`. Đọc lại đầu ra bằng trình đọc CSV độc lập rồi so danh sách trường với hàng ban đầu. Tên có dấu phẩy vẫn phải là một trường, dấu ngoặc kép và tiếng Việt phải còn nguyên. Thử thêm một trường có ký tự xuống dòng để kiểm tra một trường hợp khác của định dạng CSV.
+Dùng ba hàng trong `test_roundtrip()` ở đầu bài. Đọc lại đầu ra bằng `csv.reader` rồi so với danh sách chuỗi ban đầu. Tên có dấu phẩy vẫn phải là một trường. Ngoặc kép, tiếng Việt, trường rỗng và ký tự xuống dòng phải còn nguyên. Nếu nghiệp vụ cần số `42`, kiểm riêng việc đổi kiểu theo schema.
 
 </details>
 
@@ -592,6 +758,20 @@ Cho repo và tài liệu mô tả dữ liệu xuất phải trông như thế n�
 
 </details>
 
+### Bài 7. Thực hành sửa CSV từ issue đến review
+
+1. Dựng repo nhỏ theo cây tệp ở phần SWE-bench. Dùng `','.join(row)` cho exporter CSV và `json.dumps(row, ensure_ascii=False)` cho exporter JSON. Thêm test qua registry cho hai định dạng.
+2. Lưu snapshot gốc và log baseline. Xác nhận CSV đỏ với ba ca biên và JSON xanh. Dùng commit gốc giống nhau cho mọi lần thử.
+3. Thử sửa thủ công và thử với Coding Agent nếu đã có sẵn. Cho Agent một workspace riêng, giới hạn số lượt và thời gian, yêu cầu patch nhỏ cùng log test. Nếu chỉ học offline, dùng hai kịch bản terminal để lập báo cáo giả lập.
+4. Áp từng patch vào bản sạch, dùng hai nhóm test gốc để chấm lại và xem diff trước khi duyệt. Nộp bảng ghi trạng thái hai nhóm test, số lượt, thời gian và chi phí nếu có đo.
+
+<details class="answer" markdown="1">
+<summary>Tiêu chí tự chấm</summary>
+
+Log baseline cho thấy ca CSV đỏ và JSON xanh. Patch đạt khi áp được, cả ba ca CSV đọc lại đúng và JSON qua registry tiếp tục đạt. Nếu lượt test timeout, ghi trạng thái chưa xác minh và bằng chứng hiện có. Nếu dùng worktree, nêu ranh giới sandbox hoặc quyền do môi trường cung cấp. Khi đối chiếu hai cách làm, ghi rõ số nào là số đo, số nào đến từ mô phỏng.
+
+</details>
+
 </section>
 
 <section id="nguon" markdown="1">
@@ -601,6 +781,7 @@ Cho repo và tài liệu mô tả dữ liệu xuất phải trông như thế n�
 - Với cơ chế vòng lặp, đọc slide 7, 39 và 58–60. Xem video từ **28:07** cho InterCode, **47:28** cho SWE-agent và **56:25** cho hỏi đáp về ablation. [Slide gốc](../docs/lecture-18/lecture18.pdf) · [Video gốc](https://youtu.be/kx6314HoVPI).
 - Đọc §2.1 của HumanEval để xem cách tính pass@k. Đọc phần Task Construction và Evaluation để xem SWE-bench dựng bài và chấm bản sửa ở cấp repo. [HumanEval](https://arxiv.org/abs/2107.03374) · [SWE-bench](https://arxiv.org/abs/2310.06770).
 - Đọc mục Agent-Computer Interface rồi so hai bảng kết quả chính và ablation của SWE-agent (Table 1 và Table 3). Xem Figure 2 của OpenHands để thấy cách kết nối nhiều công cụ vào runtime. [SWE-agent](https://arxiv.org/abs/2405.15793) · [OpenHands](https://arxiv.org/abs/2407.16741).
+- Đối chiếu kiểu dữ liệu của CSV reader và phạm vi của worktree khi làm lab. [Python `csv`](https://docs.python.org/3/library/csv.html) · [Git worktree](https://git-scm.com/docs/git-worktree) · [NIST SP 800-190](https://www.nist.gov/publications/application-container-security-guide).
 - Xem cách Terminal-Bench dựng môi trường và chấm sản phẩm. Đối chiếu với cách ProgramBench dùng một chương trình có thể chạy làm đầu vào. [Terminal-Bench](https://arxiv.org/abs/2601.11868) · [ProgramBench](https://arxiv.org/abs/2605.03546).
 - Tra nhanh các thuật ngữ của bài hoặc xem chúng nối với bài trước thế nào. [Glossary bài 18](../knowledge/glossary.md#coding-agents-bai-18) · [Concept map](../knowledge/concept-map.md) · [Nguồn tham khảo chung](../knowledge/references.md).
 

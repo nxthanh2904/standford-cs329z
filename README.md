@@ -16,11 +16,11 @@ Ngày 15/12/2026 bỏ nhóm và điều hướng theo tuần, chuyển thành m�
 
 ## Trạng thái
 
-Ngày 17/12/2026 biên soạn [Lecture 18 — Coding & Software Agents](site/lectures/lecture-18.html) từ PDF 84 trang và 691 đoạn lời ASR. Bài theo mạch HumanEval, InterCode, SWE-bench và SWE-agent, rồi so sánh workflow, Agent và các hướng đánh giá mới. Có ví dụ sửa exporter CSV xuyên suốt, phép tính pass@k, 27 hình slide và sáu bài tập có đáp án. Chưa hiệu đính audio hoặc tái lập benchmark. Xem [source map](notes/lecture-18/source-map.md), [research](notes/lecture-18/research.md) và [review](notes/lecture-18/review.md).
+Ngày 17/12/2026 biên soạn [Lecture 18 — Coding & Software Agents](site/lectures/lecture-18.html) từ PDF 84 trang và 691 đoạn lời ASR. Bài theo mạch HumanEval, InterCode, SWE-bench và SWE-agent qua ví dụ sửa exporter CSV. Bản cập nhật theo hai file góp ý có 27 hình slide, bảy bài tập có đáp án, bảng so sánh cách điều phối và benchmark, cùng phần sandbox, chẩn đoán lỗi và chi phí trên mỗi nhiệm vụ giải được. Chưa hiệu đính audio hoặc tái lập benchmark. Xem [source map](notes/lecture-18/source-map.md), [research](notes/lecture-18/research.md) và [review](notes/lecture-18/review.md).
 
 Đã rà lại cách diễn đạt toàn bài 18 cho người đọc quen lập trình và hệ thống phần mềm nhưng chưa học AI chuyên sâu. Bài giải thích thuật ngữ ở chỗ dùng, minh họa bằng log, Git diff và unit test, và có [glossary riêng cho bài 18](site/knowledge/glossary.html#coding-agents-bai-18).
 
-Lecture 18 có ba hình tương tác cho ví dụ CSV. Người đọc có thể theo từng bước của Agent, đổi số lời giải để thấy cách tính pass@k và so kết quả khi hai patch chạy qua bộ chấm. Các hình dùng được offline và có bản đọc tĩnh khi tắt JavaScript hoặc in.
+Lecture 18 có terminal mô phỏng hai kết quả sau retry, slider `n/c/k` cho pass@k và bộ chấm mô phỏng để so patch CSV với kiểm tra hồi quy JSON. Sơ đồ kiến trúc và biểu đồ ablation đi cùng các minh họa. Nội dung dùng được offline và có bản đọc tĩnh khi tắt JavaScript hoặc in. Giao diện bài 18 dùng chế độ tối theo thiết lập hệ thống.
 
 Ngày 16/12/2026 hoàn tất sửa [bài 8 — Multi-Agent Systems](site/lectures/lecture-08.html) theo review người dùng. Bài có sáu chương, câu văn và chú thích dễ đọc hơn, glossary mở rộng, tám sơ đồ, ba phần tương tác, tình huống Kubernetes giả lập và mười bài tập có đáp án. Đã đối chiếu các nguồn chính và kiểm Edge trên mobile, desktop, bằng bàn phím, khi tắt JavaScript và ở chế độ in. Xem [phạm vi và kết quả](notes/lecture-08/review.md).
 

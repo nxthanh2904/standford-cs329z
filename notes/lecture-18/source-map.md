@@ -21,6 +21,10 @@ Trang PDF đếm từ 1. Mốc lời giảng quy về `HH:MM:SS` và đối chi�
 
 | Hình trong giáo trình | Cơ chế làm căn cứ | Chi tiết giả lập |
 | --- | --- | --- |
-| Theo dấu một lần sửa lỗi CSV | Slide 7–11, vòng action và observation | Sáu bước rút gọn, hướng truyền qua harness và dòng CSV trước/sau khi sửa. |
-| Nhóm nào có ít nhất một lời giải đạt? | Slide 33, estimator pass@k của HumanEval | Hai lời giải đạt trong năm mẫu. Liệt kê nhóm có 1, 2 hoặc 3 mẫu, tính lần lượt 40%, 70%, 90%. |
-| Hai patch đều sửa CSV. Patch nào qua bộ chấm? | Slide 46, test FAIL_TO_PASS và PASS_TO_PASS | Repo giả lập có một test CSV và một test JSON. Cả hai patch áp được, patch B gây hồi quy JSON. |
+| Từ đề xuất của model đến kết quả bộ chấm | Slide 7 và 46, SWE-agent §3 | Sơ đồ đặt ACI trong harness, cho thấy environment thực thi và bộ chấm nhận patch. |
+| Theo dấu một lần sửa lỗi CSV | Slide 7–11, vòng action và observation | Hai kịch bản sáu bước, log terminal, timeout, retry và dừng. Dòng CSV trước/sau sửa và ngân sách năm lần gọi là dữ liệu minh họa. |
+| Nhóm nào có ít nhất một lời giải đạt? | Slide 33, estimator pass@k của HumanEval | Điều chỉnh `n`, `c`, `k` và xem đường xác suất. Ví dụ mặc định giữ hai lời giải đạt trong năm mẫu. Ba mốc `k = 1, 2, 3` tương ứng 40%, 70%, 90%. |
+| Hai patch đều sửa CSV. Patch nào qua bộ chấm? | Slide 46, test FAIL_TO_PASS và PASS_TO_PASS | Cây repo giả lập, CSV kiểm ba ca biên và JSON kiểm hồi quy. Cả hai patch áp được, patch B làm mất đăng ký JSON. |
+| Tỷ lệ resolved khi đổi cửa sổ xem tệp | Slide 62, SWE-agent §4 và Table 3 | Biểu đồ vẽ lại ba số đo file viewer với GPT-4 Turbo trên SWE-bench Lite. Bảng gốc vẫn ở cạnh để tra các nhóm ablation khác. |
+
+Sandbox, bảng chẩn đoán từ trace, chi phí trên mỗi nhiệm vụ giải được và lab CSV là phần biên soạn theo review. Slide 57–63 là điểm nối cho cấu trúc phản hồi và cách đọc lỗi. Nguồn về quyền và cách ly được lưu trong [research](research.md).

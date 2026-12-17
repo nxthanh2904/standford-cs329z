@@ -9,23 +9,32 @@
   }
 
   function setupLoop(figure) {
-    const steps = [...figure.querySelectorAll('.coding-steps li')];
+    const allSteps = [...figure.querySelectorAll('.coding-steps li')];
+    const scenarios = figure.querySelector('fieldset');
     const nodes = [...figure.querySelectorAll('[data-loop-node]')];
     const links = [...figure.querySelectorAll('.coding-link i')];
     const state = figure.querySelector('#csv-loop-state');
     const previous = figure.querySelector('#csv-loop-prev');
     const next = figure.querySelector('#csv-loop-next');
     const play = figure.querySelector('#csv-loop-play');
+    const reset = figure.querySelector('#csv-loop-reset');
     const [stepCount, announcement] = figure.querySelector('#csv-loop-status').children;
     let index = 0;
     let playback = null;
+
+    function scenarioSteps() {
+      const scenario = scenarios.querySelector('input:checked').value;
+      return allSteps.filter(step => !step.dataset.scenario || step.dataset.scenario === scenario);
+    }
+
+    let steps = scenarioSteps();
 
     function render() {
       const step = steps[index];
       const direction = step.dataset.direction;
       figure.dataset.direction = direction;
-      steps.forEach((item, position) => {
-        if (position === index) item.setAttribute('aria-current', 'step');
+      allSteps.forEach(item => {
+        if (item === step) item.setAttribute('aria-current', 'step');
         else item.removeAttribute('aria-current');
       });
       const activeNode = direction === 'outbound' ? 'terminal' : 'model';
@@ -78,6 +87,11 @@
 
     previous.addEventListener('click', () => goTo(index - 1));
     next.addEventListener('click', () => goTo(index + 1));
+    reset.addEventListener('click', () => goTo(0));
+    scenarios.addEventListener('change', () => {
+      steps = scenarioSteps();
+      goTo(0);
+    });
     play.addEventListener('click', () => {
       if (playback !== null || reducedMotion.matches) {
         stop();
@@ -109,32 +123,74 @@
     return [...including, ...choose(rest, size)];
   }
 
+  function passAtK(n, c, k) {
+    if (k > n - c) return 1;
+    let allFail = 1;
+    for (let i = 0; i < k; i += 1) {
+      allFail *= (n - c - i) / (n - i);
+    }
+    return 1 - allFail;
+  }
+
   function setupPassAtK(figure) {
-    const samples = [...figure.querySelectorAll('[data-candidate]')];
+    const controls = figure.querySelector('fieldset');
+    const [total, correct, selection] = controls.querySelectorAll('input');
+    const sampleList = figure.querySelector('#csv-passk-samples');
+    const groupColumns = figure.querySelector('#csv-passk-groups');
     const good = figure.querySelector('#csv-passk-good');
     const bad = figure.querySelector('#csv-passk-bad');
     const score = figure.querySelector('#csv-passk-score');
+    const graph = figure.querySelector('.coding-curve');
+    const curve = graph.querySelector('polyline');
+    const marker = graph.querySelector('line');
+    const end = graph.querySelector('#csv-passk-max');
+    const percent = new Intl.NumberFormat('vi', {style: 'percent', maximumFractionDigits: 2});
 
     function render() {
-      const size = Number(figure.querySelector('input:checked').value);
-      const groups = choose(samples, size);
+      const n = total.valueAsNumber;
+      correct.max = selection.max = n;
+      const c = correct.valueAsNumber;
+      const k = selection.valueAsNumber;
+      for (const input of [total, correct, selection]) {
+        input.parentElement.querySelector('[data-range-value]').textContent = input.value;
+      }
+
+      const samples = Array.from({length: n}, (_, i) => ({
+        name: n <= 6 ? 'ABCDEF'[i] : String(i + 1),
+        passed: i < c,
+      }));
+      sampleList.replaceChildren(...samples.map(sample => {
+        const item = document.createElement('li');
+        item.dataset.result = sample.passed ? 'pass' : 'fail';
+        item.textContent = `${sample.name} ${sample.passed ? 'Đạt' : 'Lỗi'}`;
+        return item;
+      }));
+
+      const x = index => 4 + index * 292 / Math.max(1, n - 1);
+      const points = samples.map((_, index) => `${x(index)},${96 - 92 * passAtK(n, c, index + 1)}`);
+      curve.setAttribute('points', points.join(' '));
+      marker.setAttribute('x1', x(k - 1));
+      marker.setAttribute('x2', x(k - 1));
+      end.textContent = n;
+      score.textContent = `pass@${k} = ${percent.format(passAtK(n, c, k))}. ${c} trong ${n} mẫu đạt.`;
+
+      groupColumns.hidden = n > 6;
+      if (groupColumns.hidden) return;
+
       good.replaceChildren();
       bad.replaceChildren();
-      for (const group of groups) {
-        const names = group.map(sample => sample.dataset.candidate);
+      for (const group of choose(samples, k)) {
+        const names = group.map(sample => sample.name);
         const item = document.createElement('li');
         item.textContent = names.join('');
         item.setAttribute('aria-label', names.join(', '));
-        const hasPass = group.some(sample => sample.dataset.result === 'pass');
+        const hasPass = group.some(sample => sample.passed);
         (hasPass ? good : bad).append(item);
       }
-      const passed = good.childElementCount;
-      const share = passed / groups.length * 100;
-      figure.style.setProperty('--pass-share', `${share}%`);
-      score.textContent = `pass@${size} = ${passed}/${groups.length} = ${share}%. Có ${bad.childElementCount} nhóm toàn lời giải lỗi.`;
+      score.textContent += ` ${bad.childElementCount} nhóm toàn lời giải lỗi.`;
     }
 
-    figure.querySelector('fieldset').addEventListener('change', render);
+    controls.addEventListener('input', render);
     render();
     enable(figure);
   }

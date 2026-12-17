@@ -155,5 +155,7 @@ Một observation ghi “test fail” là episodic evidence; procedure “kiểm
 | Model thấy gì sau khi edit? | Observation ở bài 4 và compaction ở bài 7 | Kiểm exit code, lint, tệp thực tế và những observation còn giữ trong context. |
 | Kết quả dùng được chưa? | Evals của bài 1 và kiểm tích hợp ở bài 8 | Áp patch lên snapshot, chấm FAIL_TO_PASS và PASS_TO_PASS, đọc diff. |
 | Tăng compute có ích ở đâu? | Repeated sampling ở bài 2 | So thêm lượt, thêm rollout và thêm nhánh. Báo riêng pass@k và tỷ lệ patch được chọn qua test. |
+| Lần thử thất bại ảnh hưởng thế nào? | Retry và điều kiện dừng ở bài 1 | Dùng trace để tìm lỗi lặp và cộng mọi lần chạy vào chi phí trên mỗi nhiệm vụ giải được. |
+| Ai cấp quyền và ai chấm? | Tool Use ở bài 4 | Kiểm ranh giới filesystem, mạng và dữ liệu xác thực của runtime. Áp patch trên snapshot sạch bằng bộ chấm riêng. |
 
 Đọc [Lecture 18](../content/lecture-18.md) từ ví dụ CSV qua HumanEval, InterCode, SWE-bench rồi đến SWE-agent. Dùng bảng ablation để nối một thay đổi ở harness với một kết quả có thể đo.

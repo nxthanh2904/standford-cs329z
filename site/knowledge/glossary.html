@@ -583,11 +583,11 @@
 </tr>
 <tr>
 <td>Harness / ACI</td>
-<td>Harness là phần mềm điều phối các bước chạy Agent. Agent-Computer Interface (ACI) là phần giao diện quy định lệnh được gọi và cách trả phản hồi về cho model.</td>
+<td>Harness là phần mềm điều phối Agent, đôi khi gọi là scaffold tùy công trình. Agent-Computer Interface (ACI) quy định lệnh được gọi và cách trả phản hồi về cho model.</td>
 </tr>
 <tr>
-<td>Context / Rollout / Trace</td>
-<td>Context là thông tin model nhận ở lượt hiện tại. Rollout là một lần làm nhiệm vụ từ đầu đến khi dừng. Trace là bản ghi các hành động và phản hồi để xem lại.</td>
+<td>Context / Rollout / Trajectory / Trace</td>
+<td>Context là thông tin model nhận ở lượt hiện tại. Rollout là một lần thực thi từ đầu đến khi dừng. Trajectory là chuỗi tương tác của lần đó. Trace lưu hành động và phản hồi để xem lại.</td>
 </tr>
 <tr>
 <td>Baseline / Benchmark</td>
@@ -610,6 +610,10 @@
 <td>Pass@k ước lượng cơ hội có ít nhất một lời giải qua test trong <code>k</code> mẫu. Selector là bước chọn lời giải thực sự nộp từ các mẫu đó.</td>
 </tr>
 <tr>
+<td>Verifier / Evaluator</td>
+<td>Verifier xác minh một sản phẩm theo tiêu chí. Evaluator tổ chức phép đánh giá và trả kết quả, có thể dùng verifier bên trong.</td>
+</tr>
+<tr>
 <td>Localization</td>
 <td>Thu hẹp vị trí đáng xem hoặc đáng sửa từ cả repo xuống tệp, hàm hoặc vùng dòng.</td>
 </tr>
@@ -620,6 +624,10 @@
 <tr>
 <td>Ablation</td>
 <td>Bỏ hoặc thay một thành phần khi giữ cấu hình còn lại để đo tác động trong thiết lập cụ thể.</td>
+</tr>
+<tr>
+<td>Cost per resolved task</td>
+<td>Tổng chi phí mọi lần chạy, gồm các lần thất bại, chia cho số nhiệm vụ giải được. Chỉ số không xác định nếu chưa giải được nhiệm vụ nào.</td>
 </tr>
 <tr>
 <td>Outcome reward / Process reward</td>

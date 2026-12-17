@@ -31,3 +31,16 @@
 - Bảng ablation Lite có baseline 18,0%, nhưng khác điều kiện với full SWE-bench. Q&A đề cập lặp thử trong phân tích, còn paper có hình pass@k trên sáu run của Lite. Bài không diễn giải các ô ablation thành trung bình của đúng năm run. Các nhãn lỗi ở hình 8 được gán tự động.
 - Tuyên bố về xu hướng post-training trên nhiều harness được giữ ở mức giả thuyết và đặt thành câu hỏi đo được. Không dùng giai thoại về phần mềm bị lộ, số 98% trong lời giảng, tỷ lệ 60% ở phiên bản Terminal-Bench khác hoặc các claim model card để mô tả hiện trạng.
 - Đã mở [trang Stanford CS329Z](https://cs329z.stanford.edu/) và đối chiếu entry Lecture 18 trong metadata đã lưu của repo. Video dùng đường dẫn đã có trong course outline. Phạm vi bài dựa trên raw người dùng cung cấp. Chưa đối chiếu audio, chưa tái lập benchmark, và chưa chạy các framework/model.
+
+## Đối chiếu cho lượt cập nhật theo hai file góp ý
+
+Truy cập và đối chiếu ngày 17/12/2026.
+
+| Nguồn | Phạm vi đã đọc | Chi tiết sử dụng |
+| --- | --- | --- |
+| [Python 3 CSV documentation](https://docs.python.org/3/library/csv.html) | `csv.reader`, `csv.writer` và `newline` | Reader mặc định trả danh sách chuỗi. Dùng `newline=""` khi ghi và đọc. Đoạn Python trong bài được chạy với ba hàng kiểm tra. |
+| [Yao và cộng sự, ReAct (2022/ICLR 2023)](https://arxiv.org/abs/2210.03629) | Tên, abstract và so slide 5–7 | Reasoning and Acting, dùng phản hồi môi trường cho bước tiếp theo. Giáo trình mô tả thông tin có thể kiểm tra từ trace. |
+| [Yang và cộng sự, SWE-agent, arXiv v3](https://arxiv.org/html/2405.15793v3) | §4, §5.1, Table 1, Table 3, Figures 7–8 và PDF đối chiếu slide 61–63 | `gpt-4-1106-preview` trên SWE-bench Lite (300 nhiệm vụ), file viewer 30 dòng 14,3%, 100 dòng 18,0%, cả tệp 12,7%. `$ Avg. Cost` của paper là chi phí suy luận API trung bình trên các ca giải được. Công thức tính trên mọi lần chạy là phần diễn giải bổ sung và dùng ví dụ giả định. |
+| [Git worktree documentation](https://git-scm.com/docs/git-worktree) | Mô tả working tree liên kết với repo | Worktree thêm thư mục làm việc liên kết. Ranh giới quyền của tiến trình do hệ điều hành hoặc sandbox thực thi. |
+| [NIST SP 800-190 (2017)](https://csrc.nist.gov/pubs/sp/800/190/final) | Tổng quan application container security và isolation | Cách ly container là một phần của cấu hình bảo mật môi trường. |
+| [OWASP LLM01:2025](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) · [OWASP LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) | Mô tả rủi ro và các biện pháp về nội dung đầu vào, giới hạn quyền và phê duyệt | Registry/test do Agent đọc là dữ liệu đầu vào. Kiểm quyền ở môi trường thực thi và duy trì phê duyệt cho hành động có ảnh hưởng lớn. |
