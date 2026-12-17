@@ -2,6 +2,11 @@
 
 Áp dụng cho toàn repo cùng với [AGENTS.md](AGENTS.md). Đọc [README.md](README.md) để biết trạng thái thực tế và các hướng dẫn trong `guidelines/` theo công việc. Sửa giáo trình ở `content/lecture-NN.md`, rồi build; không sửa trực tiếp HTML sinh ra và không sửa bytes của raw trong `docs/`.
 
+## Rà ngôn từ và xử lý review
+
+- Rà ngôn từ từ phần mở đầu đến đáp án, kể cả chú thích hình và câu hỏi. Giữ thuật ngữ chuyên ngành bằng tiếng Anh, giải nghĩa bằng tiếng Việt ở lần xuất hiện đầu tiên và dùng nhất quán trong bài.
+- Khi nhận review, đối chiếu từng yêu cầu với nội dung hiện tại và các đoạn liên quan trong slide, transcript hoặc nguồn nghiên cứu gốc. Ghi điểm đã xử lý, bằng chứng kiểm tra và phần còn mở vào `notes/lecture-NN/review.md`.
+
 ## Tối ưu sử dụng slide để người học dễ hiểu
 
 - Khi viết hoặc review một bài, đọc cả slide và transcript. Xem trực tiếp các hình, bảng, biểu đồ và công thức quan trọng; text extraction chỉ hỗ trợ tìm kiếm. Lập bảng đối chiếu khái niệm → trang PDF → vị trí trong bài → vai trò của hình hoặc lý do không nhúng.

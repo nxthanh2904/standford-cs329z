@@ -37,6 +37,8 @@ Hướng dẫn áp dụng toàn repo. AGENTS.md ở thư mục con, nếu có, b
 ## Nguyên tắc
 
 - Tiếp tục công việc đã giao, tự quyết định những lựa chọn nhỏ có thể suy ra; tôn trọng phạm vi từng lượt.
+- Rà ngôn từ trên toàn bài, gồm phần giải thích, chú thích hình, câu hỏi và đáp án. Giữ thuật ngữ chuyên ngành bằng tiếng Anh và giải nghĩa bằng tiếng Việt ở lần xuất hiện đầu tiên.
+- Khi sửa theo review, đối chiếu từng yêu cầu với bài hiện tại và nguồn gốc liên quan. Ghi các điểm đã xử lý, bằng chứng kiểm tra và phần còn mở vào `notes/lecture-NN/review.md`.
 - Phân biệt Nội dung bài giảng, Diễn giải, Nghiên cứu bổ sung, Bài tập tự học. Không gán ví dụ mới cho giảng viên.
 - Không bịa số liệu, nguồn, kết quả thử nghiệm hoặc trạng thái hoàn thành. Ghi rõ điểm chưa rõ và bất đồng nguồn.
 - Không di chuyển raw thêm, xóa dữ liệu người dùng, đẩy Git hoặc công khai tài liệu nếu chưa được giao.
