@@ -4,17 +4,19 @@ Giáo trình tự học tiếng Việt từ slide, transcript Stanford CS329Z v�
 
 ## Mở tài liệu
 
-Mở [site/index.html](site/index.html) bằng trình duyệt để xem mục lục. Đã có giáo trình cho lectures **1, 2, 3, 4, 6, 7, 8, 18**; không cần cài thư viện hay chạy server để đọc. Giữ nguyên cấu trúc repo để truy cập offline cả raw, notes và hình; nguồn nghiên cứu bên ngoài cần mạng.
+Mở [site/index.html](site/index.html) bằng trình duyệt để xem mục lục. Đã có giáo trình cho lectures **1, 2, 3, 4, 6, 7, 8, 9, 18**; không cần cài thư viện hay chạy server để đọc. Giữ nguyên cấu trúc repo để truy cập offline cả raw, notes và hình; nguồn nghiên cứu bên ngoài cần mạng.
 
 Trang chủ giới thiệu khóa học Stanford CS329Z và vai trò của trang web như một tài liệu đồng hành tiếng Việt để đọc trước, tra cứu và ôn tập. Nút chính “Xem bài học” dẫn đến danh mục bài trên web. Video gốc được đính kèm theo từng buổi khi có liên kết nguồn. Có sơ đồ Observe → Decide → Act tương tác, danh mục tự cập nhật theo nguồn bài và liên kết tài liệu đồng hành. Animation dùng CSS và Web Animations API, không tải thư viện ngoài; hỗ trợ `prefers-reduced-motion`. Nguồn giao diện ở `scripts/templates/index.html`, `site/assets/css/home.css` và `site/assets/js/home.js`; chạy build để sinh lại `site/index.html`. Xem [review phần giới thiệu](notes/home-intro-review.md).
 
-Trang chủ đã điền khung Stanford CS329Z Fall 2026 theo [lịch chính thức](https://cs329z.stanford.edu/index.html#schedule), đối chiếu 14/12/2026: 19 buổi học, gồm buổi khách mời và Fireside Chat; trang chủ chỉ liệt kê các buổi học, bỏ ngày nghỉ Thanksgiving và Final Project Demo Day theo yêu cầu. Có tên bài gốc, mô tả tiếng Việt, ngày học và các liên kết slide/video/code/readings được nguồn công bố. Hiện 8 bài đã biên soạn, 11 buổi chưa biên soạn; builder chỉ tạo nút vào bài khi có content. Metadata nằm ở [knowledge/course-outline.json](knowledge/course-outline.json), được lưu cùng phiên bản nguồn để build offline; không lấy lịch qua mạng khi build. Xem [review khung khóa học](notes/course-outline-review.md).
+Trang chủ đã điền khung Stanford CS329Z Fall 2026 theo [lịch chính thức](https://cs329z.stanford.edu/index.html#schedule), đối chiếu 14/12/2026: 19 buổi học, gồm buổi khách mời và Fireside Chat; trang chủ chỉ liệt kê các buổi học, bỏ ngày nghỉ Thanksgiving và Final Project Demo Day theo yêu cầu. Có tên bài gốc, mô tả tiếng Việt, ngày học và các liên kết slide/video/code/readings được nguồn công bố. Hiện 9 bài đã biên soạn, 10 buổi chưa biên soạn; builder chỉ tạo nút vào bài khi có content. Metadata nằm ở [knowledge/course-outline.json](knowledge/course-outline.json), được lưu cùng phiên bản nguồn để build offline; không lấy lịch qua mạng khi build. Xem [review khung khóa học](notes/course-outline-review.md).
 
 Danh sách mặc định thu gọn: giữ số buổi, tên bài và trạng thái; chọn tên bài đã biên soạn để học, mở “Chi tiết” để xem ngày, mô tả và nguồn. Các phần mở rộng dùng HTML details, hoạt động bằng bàn phím và khi tắt JavaScript; nội dung chi tiết hiện đầy đủ khi in. Dòng desktop cao 72px trong lượt kiểm Edge, không tràn trang ở 360–1440px.
 
 Ngày 15/12/2026 bỏ nhóm và điều hướng theo tuần, chuyển thành một danh sách theo thứ tự bài. Bộ lọc “Hiển thị” có “Tất cả bài học” và “Đã biên soạn”, số lượng tự cập nhật theo content thực có. Khi tắt JavaScript vẫn đọc được toàn bộ danh sách và mở Chi tiết. Đã thử bộ lọc/bàn phím, quay lại tất cả, print và 360–1440px trên Edge; xem [review bộ lọc](notes/course-filter-review.md).
 
 ## Trạng thái
+
+Ngày 21/12/2026 biên soạn [Lecture 09 — Optimization](site/lectures/lecture-09.html) từ PDF 125 trang và 741 đoạn ASR có lời đến 01:20:24. Bài dành cả cho người chưa làm AI Engineering, dùng ví dụ trợ lý đọc email và tạo bản nháp lịch để giải thích few-shot, OPRO, MIPROv2, TextGrad, GEPA, SFT, PPO, GRPO, on-policy distillation và Agent tối ưu harness. Có 69 hình slide nguyên trang, sơ đồ bằng tiếng Việt, bảng ví dụ, tám bài tập có đáp án và [glossary Optimization](site/knowledge/glossary.html#optimization-bai-9). Xem [source map](notes/lecture-09/source-map.md), [research](notes/lecture-09/research.md) và [review](notes/lecture-09/review.md). Chưa hiệu đính audio hoặc tái lập các benchmark.
 
 Ngày 17/12/2026 biên soạn [Lecture 18 — Coding & Software Agents](site/lectures/lecture-18.html) từ PDF 84 trang và 691 đoạn lời ASR. Bài theo mạch HumanEval, InterCode, SWE-bench và SWE-agent qua ví dụ sửa exporter CSV. Bản cập nhật theo hai file góp ý có 27 hình slide, bảy bài tập có đáp án, bảng so sánh cách điều phối và benchmark, cùng phần sandbox, chẩn đoán lỗi và chi phí trên mỗi nhiệm vụ giải được. Chưa hiệu đính audio hoặc tái lập benchmark. Xem [source map](notes/lecture-18/source-map.md), [research](notes/lecture-18/research.md) và [review](notes/lecture-18/review.md).
 
@@ -47,9 +49,10 @@ Cả ba lecture cũng đã được rà ngôn ngữ toàn bài ngày 13/12/2026:
 | 06 · Agent Design Patterns and Scaffolds | [Slide, 86 trang](docs/lecture-06/lecture06.pdf) | [lecture-06.md](content/lecture-06.md) | [Mở bài](site/lectures/lecture-06.html) |
 | 07 · Agent Memory Architectures | [Slide, 103 trang](docs/lecture-07/lecture07.pdf) | [lecture-07.md](content/lecture-07.md) | [Mở bài](site/lectures/lecture-07.html) |
 | 08 · Multi-Agent Systems | [Slide, 92 trang](docs/lecture-08/lecture08.pdf) | [lecture-08.md](content/lecture-08.md) | [Mở bài](site/lectures/lecture-08.html) |
+| 09 · Optimization | [Slide, 125 trang](docs/lecture-09/lecture09.pdf) | [lecture-09.md](content/lecture-09.md) | [Mở bài](site/lectures/lecture-09.html) |
 | 18 · Coding & Software Agents | [Slide, 84 trang](docs/lecture-18/lecture18.pdf) | [lecture-18.md](content/lecture-18.md) | [Mở bài](site/lectures/lecture-18.html) |
 
-Bài 1–3 và bài 18 có nút mở video bài giảng gốc trên YouTube ở đầu bài và liên kết trong phần nguồn. Các trang bài học và mục lục không cung cấp liên kết mở transcript; file raw và bản xử lý vẫn được giữ để đối chiếu nội bộ.
+Bài 1–3, bài 9 và bài 18 có nút mở video bài giảng gốc trên YouTube ở đầu bài và liên kết trong phần nguồn. Các trang bài học và mục lục không cung cấp liên kết mở transcript; file raw và bản xử lý vẫn được giữ để đối chiếu nội bộ.
 
 Bài 3 được biên soạn ngày 13/12/2026 từ PDF và transcript mới: 18 phần, 41 hình slide toàn trang, 653 đoạn lời tới 01:16:19 (mốc 01:16:26 trống). Nội dung đi từ RAG gốc, chunking, Contextual Retrieval, Late Chunking, RAPTOR/GraphRAG, ANN/HNSW tới BM25/DPR, metrics, hybrid/rerank, ColBERT và Agentic RAG. Có ví dụ A–E xuyên suốt, tính tay metrics/RRF/MaxSim, trace có budget, Q&A và sáu bài tập có đáp án. Đã đọc text toàn PDF/transcript và xem 41 trang hình được nhúng; chưa nghe/hiệu đính audio hoặc tái lập benchmark. Xem [source map](notes/lecture-03/source-map.md), [research](notes/lecture-03/research.md), [review](notes/lecture-03/review.md). Giữ nguyên tên raw `lecture03.pdf` người dùng cung cấp.
 
@@ -63,7 +66,7 @@ Lecture 2 cập nhật ngày 13/12/2026 từ review người dùng: sửa câu m
 
 Review sử dụng slide ngày 12/12/2026 bổ sung 10 hình ở bài 1 và 17 hình ở bài 2, kèm hướng dẫn đọc và câu hỏi tự kiểm tra. Xem [review hình bài 1](notes/lecture-01/slide-usage-review.md), [review hình bài 2](notes/lecture-02/slide-usage-review.md) và quy tắc trong [CLAUDE.md](CLAUDE.md).
 
-Build hiện sinh 8 bài, 3 trang knowledge và mục lục (12 trang HTML). Bước SHA-256 vẫn báo `docs/lecture-03/lecture03.pdf` khác manifest như lượt kiểm trước; chưa xác định nguyên nhân và giữ nguyên raw/entry cũ. Review Lecture 3 trước đó ghi nhận kiểm SHA-256 của 110 raw/ảnh và kiểm trên Edge: tải và mở/đóng đủ 41 hình, bàn phím, anchor mobile, không tràn trang tại 360/390/768/1440px, nội dung khi tắt JavaScript và CSS print; build lặp không đổi. Chi tiết và giới hạn ở [review bài 3](notes/lecture-03/review.md). Lượt review 12/12/2026 đã kiểm tương tự đủ 63 ảnh của hai bài đầu. Chưa rà từng trang PDF in, dùng screen reader hoặc tái lập benchmark model.
+Build hiện sinh 9 bài, 3 trang knowledge và mục lục (13 trang HTML). Bước SHA-256 vẫn báo `docs/lecture-03/lecture03.pdf` khác manifest như lượt kiểm trước; chưa xác định nguyên nhân và giữ nguyên raw/entry cũ. Review Lecture 3 trước đó ghi nhận kiểm SHA-256 của 110 raw/ảnh và kiểm trên Edge: tải và mở/đóng đủ 41 hình, bàn phím, anchor mobile, không tràn trang tại 360/390/768/1440px, nội dung khi tắt JavaScript và CSS print; build lặp không đổi. Chi tiết và giới hạn ở [review bài 3](notes/lecture-03/review.md). Lượt review 12/12/2026 đã kiểm tương tự đủ 63 ảnh của hai bài đầu. Chưa rà từng trang PDF in, dùng screen reader hoặc tái lập benchmark model.
 
 ## Cấu trúc
 
@@ -85,6 +88,7 @@ Build hiện sinh 8 bài, 3 trang knowledge và mục lục (12 trang HTML). Bư
 │   ├── lecture-06/  # lecture06.pdf, transcript.txt
 │   ├── lecture-07/  # lecture07.pdf, transcript.txt
 │   ├── lecture-08/  # lecture08.pdf, transcript.txt
+│   ├── lecture-09/  # lecture09.pdf, transcript.txt
 │   └── lecture-18/  # lecture18.pdf, transcript.txt
 ├── guidelines/
 │   ├── authoring.md
@@ -94,6 +98,7 @@ Build hiện sinh 8 bài, 3 trang knowledge và mục lục (12 trang HTML). Bư
 ├── notes/
 │   ├── raw-source-manifest.json
 │   ├── lecture-04/, lecture-06/, lecture-07/, lecture-08/  # extraction, source map, research, review, ảnh/checks
+│   ├── lecture-09/  # extraction, transcript, source map, research, review, manifest ảnh
 │   ├── lecture-18/  # extraction, transcript, source map, research, review và manifest ảnh
 │   ├── lecture-03/  # extraction, source map, research, review, figures và checks
 │   ├── lecture-02/  # extraction, transcript, source map, research, review, figures manifest
@@ -112,6 +117,7 @@ Build hiện sinh 8 bài, 3 trang knowledge và mục lục (12 trang HTML). Bư
 │   ├── lecture-06.md
 │   ├── lecture-07.md
 │   ├── lecture-08.md
+│   ├── lecture-09.md
 │   └── lecture-18.md
 ├── labs/
 │   └── lecture-01/
@@ -127,6 +133,7 @@ Build hiện sinh 8 bài, 3 trang knowledge và mục lục (12 trang HTML). Bư
 │   ├── lectures/lecture-02.html
 │   ├── lectures/lecture-03.html
 │   ├── lectures/lecture-04.html, lecture-06.html, lecture-07.html, lecture-08.html
+│   ├── lectures/lecture-09.html
 │   ├── lectures/lecture-18.html
 │   └── assets/
 │       ├── css/course.css

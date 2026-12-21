@@ -1,0 +1,63 @@
+{
+  "home": {
+    "ready": 9,
+    "pending": 10,
+    "link": "lectures/lecture-09.html"
+  },
+  "structure": {
+    "sections": 12,
+    "slides": 69,
+    "answers": 8,
+    "diagrams": 5,
+    "missingAlt": 0
+  },
+  "imagesLoaded": 69,
+  "zoomKeyboard": 69,
+  "answersKeyboard": 8,
+  "widths": [
+    {
+      "width": 1440,
+      "doc": 1425,
+      "body": 1425,
+      "nav": true
+    },
+    {
+      "width": 980,
+      "doc": 965,
+      "body": 965,
+      "nav": false
+    },
+    {
+      "width": 768,
+      "doc": 753,
+      "body": 753,
+      "nav": false
+    },
+    {
+      "width": 390,
+      "doc": 375,
+      "body": 375,
+      "nav": false
+    },
+    {
+      "width": 360,
+      "doc": 345,
+      "body": 345,
+      "nav": false
+    }
+  ],
+  "mobileNavigation": true,
+  "printCss": {
+    "zoom": "none",
+    "sidebar": "none"
+  },
+  "printDetails": true,
+  "noJs": {
+    "hasJs": false,
+    "sections": 12,
+    "button": "none",
+    "details": 8
+  },
+  "noJsAnswerKeyboard": true,
+  "errors": []
+}

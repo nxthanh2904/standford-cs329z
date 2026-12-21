@@ -30,6 +30,7 @@
 <li><a href="#memory-va-phoi-hop-lectures-7-8">Memory và phối hợp — Lectures 7, 8</a></li>
 <li><a href="#multi-agent-systems-bai-8">Multi-Agent Systems ở bài 8</a></li>
 <li><a href="#coding-agents-bai-18">Coding &amp; Software Agents ở bài 18</a></li>
+<li><a href="#optimization-bai-9">Optimization ở bài 9</a></li>
 </ul>
 </li>
 </ul>
@@ -651,7 +652,111 @@
 </tr>
 </tbody>
 </table></div>
-<p>Xem vòng lặp, ví dụ pass@k và bảng ablation trong <a href="../lectures/lecture-18.html">Lecture 18</a>.</p></article>
+<p>Xem vòng lặp, ví dụ pass@k và bảng ablation trong <a href="../lectures/lecture-18.html">Lecture 18</a>.</p>
+<h2 id="optimization-bai-9">Optimization ở bài 9</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Thuật ngữ</th>
+<th>Giải thích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimization / Baseline</td>
+<td>Quá trình cải thiện hệ thống theo mục tiêu đo được. Baseline là phiên bản ban đầu dùng để so.</td>
+</tr>
+<tr>
+<td>Last-mile adaptation</td>
+<td>Điều chỉnh thể hiện đúng yêu cầu riêng của một nhiệm vụ hoặc nghiệp vụ.</td>
+</tr>
+<tr>
+<td>Train / dev / test set</td>
+<td>Train dùng tạo dữ liệu hoặc huấn luyện; dev dùng chọn ứng viên; test độc lập dùng báo cáo kết quả sau khi chọn.</td>
+</tr>
+<tr>
+<td>Context optimization / Weight optimization</td>
+<td>Context optimization thay hướng dẫn, ví dụ và thông tin đưa vào model; weight optimization dùng huấn luyện để điều chỉnh tham số model.</td>
+</tr>
+<tr>
+<td>Demonstration / Few-shot</td>
+<td>Ví dụ mẫu về đầu vào–đầu ra, có thể thêm các bước. Few-shot cung cấp vài ví dụ trong context.</td>
+</tr>
+<tr>
+<td>Bootstrapping / Rejection sampling</td>
+<td>Tạo thêm ví dụ bằng model/hệ thống rồi lọc theo tiêu chí; giữ các mẫu qua bộ chấm.</td>
+</tr>
+<tr>
+<td>Global entropy / Local entropy</td>
+<td>Mức đa dạng của dự đoán trên cả tập; local là mức không chắc chắn của phân bố xác suất cho từng đầu vào, thường lấy trung bình.</td>
+</tr>
+<tr>
+<td>OPRO / Meta-prompt</td>
+<td>LLM đề xuất ứng viên mới từ lịch sử ứng viên và điểm; meta-prompt giao nhiệm vụ viết/tối ưu prompt khác.</td>
+</tr>
+<tr>
+<td>MIPROv2 / Grounding</td>
+<td>Tìm tổ hợp instruction và demos bằng đánh giá chương trình. Grounding cung cấp thông tin về chương trình, dữ liệu và trace để viết instruction có căn cứ.</td>
+</tr>
+<tr>
+<td>Bayesian search / Minibatch</td>
+<td>Dùng điểm đã thử để định hướng lựa chọn kế tiếp; minibatch là tập nhỏ để đánh giá nhanh trước đánh giá đầy đủ.</td>
+</tr>
+<tr>
+<td>TextGrad</td>
+<td>Truyền feedback dạng văn bản qua các thành phần của chương trình để đề xuất sửa.</td>
+</tr>
+<tr>
+<td>GEPA / Pareto dominance</td>
+<td>Tìm kiếm prompt bằng reflection và tiến hóa. Một ứng viên dominates ứng viên khác khi không kém ở mọi tiêu chí và tốt hơn ít nhất một. GEPA có quy tắc chọn theo các instance đạt điểm tốt nhất.</td>
+</tr>
+<tr>
+<td>Mutation / System-aware merge</td>
+<td>Mutation tạo biến thể từ một ứng viên; merge chọn prompt theo module từ nhiều ứng viên có điểm mạnh bổ sung.</td>
+</tr>
+<tr>
+<td>SFT / Cross-entropy loss</td>
+<td>Fine-tune có dữ liệu mục tiêu; loss tại token nhãn đúng là âm log xác suất model gán cho token đó.</td>
+</tr>
+<tr>
+<td>Policy / Reward / Verifier</td>
+<td>Policy quyết định xác suất hành động; reward là điểm thưởng; verifier kiểm kết quả theo quy tắc hoặc bằng chứng.</td>
+</tr>
+<tr>
+<td>PPO / Value model / GAE</td>
+<td>RL với mục tiêu cập nhật có clipping; critic ước lượng reward kỳ vọng; GAE dùng reward và value để tính advantage.</td>
+</tr>
+<tr>
+<td>GRPO / Advantage</td>
+<td>RL so reward của nhiều output cùng đề để ước lượng lợi ích tương đối; advantage outcome thường là reward chuẩn hóa theo nhóm.</td>
+</tr>
+<tr>
+<td>KL divergence / Clipping</td>
+<td>Độ lệch giữa hai phân bố, và giới hạn phần lợi ích khi tỷ lệ xác suất policy mới/cũ vượt ngưỡng trong objective.</td>
+</tr>
+<tr>
+<td>Teacher / Student / Distillation</td>
+<td>Teacher cung cấp lời giải/dữ liệu hoặc phân bố xác suất; student học từ tín hiệu đó.</td>
+</tr>
+<tr>
+<td>Off-policy / On-policy</td>
+<td>Nguồn trải nghiệm là policy khác student hoặc chính policy đang học (hay snapshot sinh rollout).</td>
+</tr>
+<tr>
+<td>On-policy distillation / Reverse KL</td>
+<td>Student tự sinh trajectory, teacher chấm trên prefix student đã sinh, dùng tín hiệu như reverse KL để huấn luyện student.</td>
+</tr>
+<tr>
+<td>Sample efficiency</td>
+<td>Lượng trải nghiệm cần để đạt một mức chất lượng; cần đo thêm token, số lần chấm, chi phí và thời gian.</td>
+</tr>
+<tr>
+<td>Meta-Harness / Autoresearch</td>
+<td>Agent dùng code, trace và điểm để cải tiến harness; autoresearch tự đề xuất, thực nghiệm, lưu hoặc quay lại phiên bản theo metric.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Xem <a href="../lectures/lecture-09.html">Lecture 09</a>.</p></article>
   </main>
 </div>
 </body>

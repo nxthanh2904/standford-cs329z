@@ -27,6 +27,7 @@
 <li><a href="#lecture-3-tu-nguon-en-evidence-trong-vong-lap">Lecture 3 — từ nguồn đến evidence trong vòng lặp</a></li>
 <li><a href="#tu-tool-toi-he-nhieu-agent-lectures-4-6-7-8">Từ tool tới hệ nhiều Agent — Lectures 4, 6, 7, 8</a></li>
 <li><a href="#lecture-18-anh-gia-agent-viet-code">Lecture 18 — đánh giá Agent viết code</a></li>
+<li><a href="#lecture-09-tu-eval-en-cai-tien-he-thong">Lecture 09 — từ eval đến cải tiến hệ thống</a></li>
 </ul>
 </li>
 </ul>
@@ -121,7 +122,55 @@
 </tr>
 </tbody>
 </table></div>
-<p>Đọc <a href="../lectures/lecture-18.html">Lecture 18</a> từ ví dụ CSV qua HumanEval, InterCode, SWE-bench rồi đến SWE-agent. Dùng bảng ablation để nối một thay đổi ở harness với một kết quả có thể đo.</p></article>
+<p>Đọc <a href="../lectures/lecture-18.html">Lecture 18</a> từ ví dụ CSV qua HumanEval, InterCode, SWE-bench rồi đến SWE-agent. Dùng bảng ablation để nối một thay đổi ở harness với một kết quả có thể đo.</p>
+<h2 id="lecture-09-tu-eval-en-cai-tien-he-thong">Lecture 09 — từ eval đến cải tiến hệ thống</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Vấn đề</th>
+<th>Cơ chế liên quan</th>
+<th>Cách tự kiểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Người dùng biết kết quả đúng nhưng khó viết hết quy tắc</td>
+<td>Data, evals ở bài 1 và last-mile adaptation</td>
+<td>Ghi đáp án mẫu, giữ train/dev/test, chạy baseline.</td>
+</tr>
+<tr>
+<td>Context thiếu ví dụ hành động</td>
+<td>Context engineering bài 2, few-shot và bootstrap</td>
+<td>Giữ trace đạt metric rồi thử các demo set.</td>
+</tr>
+<tr>
+<td>Nhiều module ảnh hưởng nhau</td>
+<td>Tool use bài 4, scaffold bài 6, MIPROv2</td>
+<td>Chấm đầu ra cuối và kiểm chất lượng trace từng module.</td>
+</tr>
+<tr>
+<td>Nhiều loại lỗi cần học</td>
+<td>TextGrad, GEPA và Pareto selection</td>
+<td>Đọc feedback và điểm riêng từng ca, chạy lại trên dev/test.</td>
+</tr>
+<tr>
+<td>Model nhỏ cần hành vi mẫu</td>
+<td>SFT, teacher/student</td>
+<td>Lọc trajectory; kiểm khả năng tổng quát hóa và chi phí.</td>
+</tr>
+<tr>
+<td>Student cần cải thiện với trải nghiệm tự sinh</td>
+<td>RL, GRPO, on-policy distillation</td>
+<td>So reward đúng mục tiêu, kiểm teacher scoring, đo cả mẫu và compute.</td>
+</tr>
+<tr>
+<td>Cải tiến cách Agent vận hành</td>
+<td>Harness (bài 6), memory (bài 7), Agent optimizer</td>
+<td>Giữ phiên bản, log, eval độc lập, phạm vi và ngân sách thử nghiệm.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../lectures/lecture-09.html">Lecture 09</a> nối ba trụ cột Data → System → Eval với lựa chọn context/weights/harness thông qua ví dụ trợ lý lịch.</p></article>
   </main>
 </div>
 </body>

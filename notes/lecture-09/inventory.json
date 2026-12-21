@@ -1,0 +1,93 @@
+{
+  "pdf": "docs/lecture-09/lecture09.pdf",
+  "pages": 125,
+  "segments": 741,
+  "first": "00:00",
+  "last": "01:20:24",
+  "chapters": [
+    {
+      "raw_line": 3,
+      "title": "Phân cảnh 1: Introduction to optimization"
+    },
+    {
+      "raw_line": 46,
+      "title": "Phân cảnh 2: Conditions for optimization"
+    },
+    {
+      "raw_line": 73,
+      "title": "Phân cảnh 3: When to optimize AI systems"
+    },
+    {
+      "raw_line": 98,
+      "title": "Phân cảnh 4: Few-shot prompt optimization"
+    },
+    {
+      "raw_line": 132,
+      "title": "Phân cảnh 5: Metrics for prompt optimization"
+    },
+    {
+      "raw_line": 163,
+      "title": "Phân cảnh 6: Bootstrap reasoning techniques"
+    },
+    {
+      "raw_line": 200,
+      "title": "Phân cảnh 7: Reflective optimization methods"
+    },
+    {
+      "raw_line": 248,
+      "title": "Phân cảnh 8: MIPROv2 and Bayesian search"
+    },
+    {
+      "raw_line": 339,
+      "title": "Phân cảnh 9: Feedback gradients and TextGrad"
+    },
+    {
+      "raw_line": 361,
+      "title": "Phân cảnh 10: Genetic Pareto optimization"
+    },
+    {
+      "raw_line": 384,
+      "title": "Phân cảnh 11: Genetic prompt evolution details"
+    },
+    {
+      "raw_line": 441,
+      "title": "Phân cảnh 12: Privacy and GEPA results"
+    },
+    {
+      "raw_line": 483,
+      "title": "Phân cảnh 13: Supervised fine-tuning for agents"
+    },
+    {
+      "raw_line": 537,
+      "title": "Phân cảnh 14: FireAct and agent fine-tuning"
+    },
+    {
+      "raw_line": 555,
+      "title": "Phân cảnh 15: Reinforcement learning for agents"
+    },
+    {
+      "raw_line": 584,
+      "title": "Phân cảnh 16: DeepSeek and GRPO mechanics"
+    },
+    {
+      "raw_line": 659,
+      "title": "Phân cảnh 17: On-policy distillation"
+    },
+    {
+      "raw_line": 717,
+      "title": "Phân cảnh 18: Agent self-improvement and wrap-up"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/lecture-09/lecture09.pdf",
+      "bytes": 22801606,
+      "sha256": "f2e56f94091f79d314f1e1650a30fc1c15f55059777fafdfa80bb5ba7f4b8606"
+    },
+    {
+      "path": "docs/lecture-09/transcript.txt",
+      "bytes": 103253,
+      "sha256": "dbe388fce5d56d5722906ef96009f74d03e558055b868753d3151fbe1c8cd8de"
+    }
+  ]
+}

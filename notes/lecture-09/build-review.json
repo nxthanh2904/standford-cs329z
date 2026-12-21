@@ -1,0 +1,26 @@
+{
+  "builds": [
+    {
+      "command": "python scripts/build_site.py ",
+      "exit_code": 1,
+      "stdout": "Built 9 lessons, 3 knowledge pages and course index\nPASS: 13 HTML pages; tags, IDs, local links, anchors and assets\n",
+      "stderr": "ERROR: Integrity mismatch: C:\\Users\\ACER\\OneDrive\\Documents\\standford-cs329z\\docs\\lecture-03\\lecture03.pdf\n"
+    },
+    {
+      "command": "python scripts/build_site.py --check",
+      "exit_code": 1,
+      "stdout": "PASS: 13 HTML pages; tags, IDs, local links, anchors and assets\n",
+      "stderr": "ERROR: Integrity mismatch: C:\\Users\\ACER\\OneDrive\\Documents\\standford-cs329z\\docs\\lecture-03\\lecture03.pdf\n"
+    }
+  ],
+  "html_pages": 13,
+  "deterministic": true,
+  "integrity_checked": 382,
+  "integrity_passed": 381,
+  "mismatch": [
+    "docs/lecture-03/lecture03.pdf"
+  ],
+  "lecture09_files": 71,
+  "lecture09_passed": 71,
+  "raw_unchanged": true
+}

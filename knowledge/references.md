@@ -147,3 +147,28 @@ Không chạy lại frameworks, benchmark hoặc thử nghiệm thời sự tron
 | OWASP GenAI Security Project | [LLM01:2025](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) · [LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) | Dữ liệu không đáng tin trong context, quyền tối thiểu và phê duyệt thao tác nhạy cảm. |
 
 Xem [bài 18](../content/lecture-18.md) và [phạm vi đối chiếu nguồn](../notes/lecture-18/research.md).
+
+## Lecture 09 — Optimization
+
+| Nguồn | Phiên bản | Chủ đề |
+| --- | --- | --- |
+| Lu et al., Fantastically Ordered Prompts | [2022, v2](https://arxiv.org/abs/2104.08786) | Few-shot order và entropy. |
+| Zelikman et al., STaR | [2022, v2](https://arxiv.org/abs/2203.14465) | Bootstrap lời giải, fine-tuning. |
+| Khattab et al., DSPy | [2023](https://arxiv.org/abs/2310.03714) | Module và tự tạo demonstrations. |
+| Yang et al., OPRO | [2024, v3](https://arxiv.org/abs/2309.03409) | LLM tối ưu từ lịch sử điểm. |
+| Opsahl-Ong et al., MIPRO | [EMNLP 2024, v2](https://arxiv.org/html/2406.11695v2) | Grounded instruction và demonstration search. |
+| Yuksekgonul et al., TextGrad | [2024](https://arxiv.org/abs/2406.07496) | Truyền phản hồi bằng văn bản qua module. |
+| Agrawal et al., GEPA | [2026, v2](https://arxiv.org/html/2507.19457v2) | Reflective evolution, Pareto selection và rollout efficiency. |
+| Li Siyan et al., PAPILLON | [2025, v3](https://arxiv.org/abs/2410.17127) | Privacy-conscious delegation. |
+| Raoof et al., OpenThoughts-Agent | [2026](https://arxiv.org/abs/2606.24855) | Pipeline dữ liệu và SFT Agent. |
+| Chen et al., FireAct | [2023](https://arxiv.org/abs/2310.05915) | Fine-tune từ nhiều trajectory. |
+| Shao et al., DeepSeekMath | [2024, v3](https://arxiv.org/html/2402.03300) | GRPO outcome/process supervision. |
+| DeepSeek-AI, DeepSeek-R1 | [2026, v2](https://arxiv.org/html/2501.12948v2) | PPO/GRPO và nhiều pha huấn luyện reasoning. |
+| Thinking Machines Lab, On-Policy Distillation | [2025](https://thinkingmachines.ai/blog/on-policy-distillation/) | Student rollout, teacher scoring, reverse KL. |
+| Qwen3 Technical Report | [2025](https://arxiv.org/html/2505.09388v1) | So chi phí và điểm hai nhánh RL/distillation. |
+| Zhang et al., DGM | [2026, v3](https://arxiv.org/abs/2505.22954) | Archive và harness tự sửa. |
+| Lee et al., Meta-Harness | [2026](https://arxiv.org/abs/2603.28052) | Agent tối ưu harness theo lịch sử thí nghiệm. |
+| Karpathy, Autoresearch | [Repo](https://github.com/karpathy/autoresearch) | Vòng lặp thử nghiệm và val_bpb. |
+| Soylu et al., BetterTogether | [EMNLP 2024](https://aclanthology.org/2024.emnlp-main.597/) | Phối hợp tối ưu prompt và weights. |
+
+Xem [bài 9](../content/lecture-09.md) và [phạm vi đọc và đính chính nguồn](../notes/lecture-09/research.md).

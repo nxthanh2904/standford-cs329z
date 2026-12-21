@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tài liệu tự học tiếng Việt CS329Z: Optimization Làm thế nào để hệ thống AI ngày càng làm việc tốt hơn?">
+  <title>Optimization Làm thế nào để hệ thống AI ngày càng làm việc tốt hơn? · CS329Z</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body>
+<a class="skip" href="#noi-dung">Đến nội dung bài học</a>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" id="reading-progress"></div></div>
+<div class="layout">
+  <aside class="sidebar" aria-label="Điều hướng bài học">
+    <a class="brand" href="../index.html">CS329Z</a>
+    <p class="course-name">Engineering AI Agents<br>Tài liệu tự học tiếng Việt</p>
+    <details open id="navigation">
+      <summary>Mục lục bài học</summary>
+      <nav aria-label="Mục lục bài học"><a href="#dinh-huong">1. Tại sao phải tối ưu AI?</a>
+<a href="#few-shot">2. Few-shot optimization — chọn ví dụ để AI làm theo</a>
+<a href="#opro">3. Reflective optimization — học từ những gì đã thử</a>
+<a href="#mipro">4. MIPROv2 — tìm cả hướng dẫn lẫn ví dụ</a>
+<a href="#gepa">5. TextGrad và GEPA — dùng phản hồi chi tiết để sửa prompt</a>
+<a href="#sft">6. Weight optimization — SFT và học từ người thầy</a>
+<a href="#rl">7. Reinforcement Learning — học bằng việc tự làm và nhận điểm</a>
+<a href="#distillation">8. On-policy distillation — học từ thầy ngay trên lần tự làm</a>
+<a href="#agents">9. Optimization with Agents — để Agent tự làm thí nghiệm</a>
+<a href="#chon-chien-luoc">10. Khi nào chọn context, weights hay Agent tối ưu?</a>
+<a href="#tu-hoc">11. Bài tập tự học</a>
+<a href="#nguon">12. Nguồn và đọc tiếp</a></nav>
+    </details>
+    <div class="side-footer"><a href="../index.html">Mục lục khóa học</a><br><a href="../../docs/lecture-09/lecture09.pdf">Slide gốc</a></div>
+  </aside>
+  <main id="noi-dung">
+  <nav class="lesson-back" aria-label="Quay về khóa học"><a class="button" href="../index.html"><span aria-hidden="true">←</span> Về mục lục khóa học</a></nav>
+  <article class="reading"><!-- Sửa nội dung tại đây rồi chạy scripts/build_site.py. -->
+<header id="dau-trang">
+<div class="eyebrow">Stanford CS329Z · Lesson 09</div>
+<h1>Optimization<span>Làm thế nào để hệ thống AI ngày càng làm việc tốt hơn?</span></h1>
+<p class="lead">Một trợ lý AI biết đọc email vẫn có thể đặt lịch nhầm ngày, bỏ sót cuộc họp thứ hai hoặc tự đoán giờ hẹn. Bài này giải thích cách biến những lần làm sai thành dữ liệu để cải thiện hệ thống, từ việc sửa hướng dẫn cho AI đến huấn luyện lại model và để Agent tự thử nghiệm.</p>
+<div class="meta"><span>Slide của Diyi Yang, Michael Ryan, John Yang</span><span>125 trang PDF</span><span>Khoảng 80 phút lời giảng</span></div>
+<div class="actions"><a class="button primary" href="#dinh-huong">Bắt đầu học</a><a class="button" href="../../docs/lecture-09/lecture09.pdf">Slide gốc</a><a class="button" href="https://youtu.be/e_m99aR7_3Q">Video bài giảng</a><button class="button js-only" id="print-page" type="button">In / Lưu PDF</button></div>
+<p class="subtle">Giáo trình tiếng Việt biên soạn độc lập. Số slide là số trang PDF từ 1; mốc thời gian theo transcript tự động. Hình gốc giữ nguyên chữ và attribution. Phần Diễn giải, câu hỏi và tình huống giả lập được biên soạn cho người tự học.</p>
+</header>
+
+<section id="dinh-huong">
+<h2>1. Tại sao phải tối ưu AI?</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-09/lecture09.pdf#page=3">Slide 3–11</a> · 01:27–10:26</p>
+<p>Không cần biết lập trình hay toán cao cấp để bắt đầu bài này. Bạn chỉ cần hình dung một <strong>AI Agent</strong> là hệ thống dùng AI để quyết định những bước thực hiện một công việc, có thể gọi công cụ và kiểm tra phản hồi. Một <strong>LLM (Large Language Model)</strong> là mô hình ngôn ngữ lớn nhận văn bản và tạo nội dung. Agent có thể dùng một hoặc nhiều LLM.</p>
+<p><strong>Optimization</strong> là quá trình tìm cách thay đổi hệ thống để đạt kết quả tốt hơn theo tiêu chí đo được. Ví dụ, trong 100 email, trợ lý đọc đúng 70 email. Bạn thử cách hướng dẫn mới, đo lại và tìm xem có đọc đúng được nhiều hơn không. Bạn cũng có thể muốn giảm thời gian chờ hoặc chi phí cho mỗi email.</p>
+<h3>Bài trắc nghiệm mở đầu</h3>
+<p>Giảng viên hỏi lớp câu hướng dẫn nào giúp một model giải toán chính xác nhất. Hãy đoán trước khi xem hình.</p>
+<ul>
+<li>A. Hãy suy nghĩ từng bước.</li>
+<li>B. Hít một hơi sâu rồi giải từng bước.</li>
+<li>C. Kết hợp khả năng tính toán và suy nghĩ rõ ràng để tìm đáp án.</li>
+</ul>
+<figure class="slide-excerpt" id="slide-003">
+<img src="../assets/images/lecture-09/slide-003.png" width="1600" height="900" loading="lazy" decoding="async" alt="Trong thí nghiệm được trình chiếu, A đạt 71,8%, B đạt 80,2%, C đạt 74,5%. Đọc ba tỷ lệ bên cạnh từng lời nhắc.">
+<figcaption><span class="tag">Slide gốc · trang PDF 3</span> Trong thí nghiệm được trình chiếu, A đạt 71,8%, B đạt 80,2%, C đạt 74,5%. Đọc ba tỷ lệ bên cạnh từng lời nhắc.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=3">Mở trang PDF 3</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-003" aria-label="Phóng to slide trang 3">Phóng to hình</button>
+</figure>
+<p>Đây là kết quả lịch sử từ OPRO trên GSM8K với PaLM 2-L làm scorer. Cách viết B hiệu quả hơn trong thí nghiệm, chênh A 8,4 điểm phần trăm. Một LLM tạo các câu trả lời khác nhau tùy model, dữ liệu và thiết lập. Vì thế, muốn biết cách nào phù hợp công việc của mình, hãy có phép thử phù hợp.</p>
+<h3>Ba trụ cột của việc tối ưu</h3>
+<figure class="slide-excerpt" id="slide-008">
+<img src="../assets/images/lecture-09/slide-008.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ba khối là Data (dữ liệu), System or Model (thứ cần sửa) và Evaluation + Metric (phép thử cùng cách tính điểm).">
+<figcaption><span class="tag">Slide gốc · trang PDF 8</span> Ba khối là Data (dữ liệu), System or Model (thứ cần sửa) và Evaluation + Metric (phép thử cùng cách tính điểm).<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=8">Mở trang PDF 8</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-008" aria-label="Phóng to slide trang 8">Phóng to hình</button>
+</figure>
+<p><strong>Data</strong> cung cấp các tình huống để hệ thống học hoặc thử. <strong>Eval (evaluation)</strong> là một bài kiểm tra, còn <strong>metric</strong> là chỉ số dùng để chấm, chẳng hạn phần trăm email được xử lý đúng. <strong>Baseline</strong> là kết quả ban đầu để so sánh. <strong>Rollout</strong> là một lần chạy hệ thống từ yêu cầu đến khi kết thúc, còn <strong>trace</strong> là bản ghi những bước đã diễn ra.</p>
+<p><strong>Diễn giải.</strong> Hãy tưởng tượng một nhân viên có công việc nhập lịch từ email. Ta cần đưa cho họ những email mẫu, mô tả công việc cần làm và cách đánh giá lịch đã nhập. Với AI cũng vậy.</p>
+<figure class="diagram">
+<div class="diagram-row">
+<div class="node"><strong>Data</strong><small>Email thật đã ẩn thông tin riêng tư</small></div>
+<div class="node core"><strong>System</strong><small>AI đọc email, tạo bản nháp lịch</small></div>
+<div class="node memory"><strong>Eval</strong><small>Đối chiếu ngày, giờ, số sự kiện</small></div>
+</div>
+<div class="connector">↓ Thử phiên bản mới, ghi điểm, giữ kết quả tốt hơn ↓</div>
+<div class="diagram-row">
+<div class="node"><strong>Baseline</strong><small>7/10 email đúng</small></div>
+<div class="node memory"><strong>Ứng viên</strong><small>9/10 email đúng trên cùng tập thử</small></div>
+</div>
+<figcaption>Diễn giải · Data → System → Eval. Số 7/10 và 9/10 là kết quả giả lập để đọc sơ đồ.</figcaption>
+</figure>
+<h3>Last-mile adaptation</h3>
+<p>Một model tổng quát có thể đọc hiểu email rất tốt. Ứng dụng lịch của công ty vẫn cần đúng định dạng ngày giờ, đúng múi giờ, nhận ra yêu cầu hủy lịch và biết hỏi lại khi thông tin thiếu. <strong>Last-mile adaptation</strong> là phần điều chỉnh để AI đáp ứng yêu cầu thực tế của một tổ chức hoặc nhiệm vụ.</p>
+<figure class="slide-excerpt" id="slide-009">
+<img src="../assets/images/lecture-09/slide-009.png" width="1600" height="900" loading="lazy" decoding="async" alt="Hình giao hàng minh họa chặng cuối từ kho đến từng nhà. Với AI, chặng cuối là những quy tắc riêng của ứng dụng.">
+<figcaption><span class="tag">Slide gốc · trang PDF 9</span> Hình giao hàng minh họa chặng cuối từ kho đến từng nhà. Với AI, chặng cuối là những quy tắc riêng của ứng dụng.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=9">Mở trang PDF 9</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-009" aria-label="Phóng to slide trang 9">Phóng to hình</button>
+</figure>
+<p>Các ví dụ thật và phản hồi giúp biểu đạt yêu cầu khó viết hết trong một prompt. Bài giảng dùng ví dụ email ở bài trước. Sau đây là tình huống mở rộng để người học theo dõi xuyên suốt.</p>
+<h3>Tình huống xuyên suốt — trợ lý lịch hẹn</h3>
+<p><strong>Diễn giải.</strong> Ngày hiện tại của tình huống giả lập là 21/12/2026, múi giờ Việt Nam. AI chỉ tạo bản nháp để người dùng kiểm tra.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Email mẫu</th>
+<th>Kết quả cần có</th>
+<th>Lỗi thường gặp cần kiểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mai họp với Lan lúc 9h</td>
+<td>2026-12-22, 09:00, Asia/Ho_Chi_Minh</td>
+<td>Đọc nhầm ngày tương đối</td>
+</tr>
+<tr>
+<td>Thứ Tư họp 9h, 14h gặp khách</td>
+<td>Hai sự kiện ngày 23/12</td>
+<td>Bỏ mất lịch thứ hai</td>
+</tr>
+<tr>
+<td>Dời lịch sang tuần sau nhé</td>
+<td>Yêu cầu ngày và giờ cụ thể</td>
+<td>Tự điền thời gian</td>
+</tr>
+<tr>
+<td>Hủy cuộc họp 9h ngày mai</td>
+<td>Nhận biết ý định hủy, cần xác định lịch</td>
+<td>Tạo thêm sự kiện mới</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Một <strong>exact match</strong> kiểm xem kết quả có khớp hoàn toàn đáp án chuẩn theo cách chuẩn hóa đã định. Chấm mỗi email đạt 1 điểm nếu lấy đủ sự kiện, đúng ngày giờ và đúng loại hành động, nếu sai một yêu cầu bắt buộc thì 0 điểm. Có thể thêm kiểm tra từng lỗi, thời gian xử lý, chi phí và yêu cầu xác nhận trước khi thay đổi lịch thật.</p>
+<p>Chia dữ liệu thành ba nhóm trước khi thử:</p>
+<ul>
+<li><strong>Train set</strong> – email và đáp án để tạo ví dụ hoặc huấn luyện.</li>
+<li><strong>Dev set (validation set)</strong> – email dùng chọn giữa các phương án.</li>
+<li><strong>Test set</strong> – email độc lập dùng đánh giá phương án đã chọn. Giữ riêng đến cuối.</li>
+</ul>
+<p>Nếu liên tục sửa prompt theo 10 email mà bạn dùng báo cáo thành tích, hệ thống có thể chỉ làm tốt đúng 10 email đó. Đây là <strong>overfitting</strong>, tức thích nghi quá sát dữ liệu đã dùng để cải thiện.</p>
+<figure class="slide-excerpt" id="slide-011">
+<img src="../assets/images/lecture-09/slide-011.png" width="1600" height="900" loading="lazy" decoding="async" alt="Năm lợi ích kỳ vọng của optimization là giảm lỗi lặp, phù hợp nghiệp vụ, giảm chi phí hoặc độ trễ, học từ kinh nghiệm và thích nghi khi hệ thống đổi.">
+<figcaption><span class="tag">Slide gốc · trang PDF 11</span> Năm lợi ích kỳ vọng của optimization là giảm lỗi lặp, phù hợp nghiệp vụ, giảm chi phí hoặc độ trễ, học từ kinh nghiệm và thích nghi khi hệ thống đổi.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=11">Mở trang PDF 11</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-011" aria-label="Phóng to slide trang 11">Phóng to hình</button>
+</figure>
+<h3>Ba hướng cải thiện trong bài</h3>
+<figure class="diagram">
+<div class="diagram-row">
+<div class="node"><strong>Context optimization</strong><small>Đổi hướng dẫn và ví dụ AI nhận</small></div>
+<div class="node core"><strong>Weight optimization</strong><small>Huấn luyện tham số bên trong model</small></div>
+<div class="node memory"><strong>Optimization with Agents</strong><small>Agent đề xuất, chạy và chọn thay đổi cho hệ thống</small></div>
+</div>
+<figcaption>Diễn giải · Ba vị trí cải thiện. Context là thông tin model nhận ở mỗi lần làm việc. Weights là các tham số số học đã học bên trong model. Agent có thể tự điều phối việc tối ưu hai vị trí này hoặc sửa cách chương trình vận hành.</figcaption>
+</figure>
+<p>Sau bài này, bạn có thể nhận ra một nhiệm vụ đã đủ dữ liệu và eval chưa, phân biệt cách tối ưu context và weights, hiểu vai trò của MIPROv2, GEPA, SFT, PPO, GRPO và on-policy distillation, rồi chọn cách tiếp cận dựa trên lỗi và nguồn lực.</p>
+</section>
+<section id="few-shot">
+<h2>2. Few-shot optimization — chọn ví dụ để AI làm theo</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-09/lecture09.pdf#page=14">Slide 14–22</a> · 10:27–21:45</p>
+<h3>Few-shot prompting</h3>
+<p><strong>Prompt</strong> là phần hướng dẫn và dữ liệu đưa vào model. <strong>Few-shot prompting</strong> thêm một vài ví dụ đầu vào–đầu ra vào prompt để model hiểu quy tắc. Khi gọi model, các ví dụ nằm trong context và weights được giữ nguyên. <strong>Demonstration</strong> là một ví dụ minh họa cách thực hiện nhiệm vụ.</p>
+<figure class="slide-excerpt" id="slide-014">
+<img src="../assets/images/lecture-09/slide-014.png" width="1600" height="900" loading="lazy" decoding="async" alt="Mẫu dịch Anh–Pháp gồm phần mô tả nhiệm vụ, ba cặp từ đã dịch và một từ mới cần dịch. Model dựa vào quy luật từ các ví dụ.">
+<figcaption><span class="tag">Slide gốc · trang PDF 14</span> Mẫu dịch Anh–Pháp gồm phần mô tả nhiệm vụ, ba cặp từ đã dịch và một từ mới cần dịch. Model dựa vào quy luật từ các ví dụ.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=14">Mở trang PDF 14</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-014" aria-label="Phóng to slide trang 14">Phóng to hình</button>
+</figure>
+<p><strong>Diễn giải.</strong> Với trợ lý lịch, vài ví dụ có thể giúp AI hiểu rằng từ “mai” phụ thuộc ngày hiện tại và một email có thể chứa nhiều cuộc hẹn.</p>
+<figure class="diagram">
+<div class="diagram-row">
+<div class="node"><strong>Ví dụ 1</strong><small>Mai 9h họp → 22/12, 09:00</small></div>
+<div class="node"><strong>Ví dụ 2</strong><small>Chưa có giờ → Hỏi lại</small></div>
+</div>
+<div class="connector">↓ Hai ví dụ + chỉ dẫn + email mới ↓</div>
+<div class="diagram-row">
+<div class="node core"><strong>Email mới</strong><small>Mai gặp Lan, chưa chốt giờ</small></div>
+<div class="node memory"><strong>Bản nháp cần có</strong><small>22/12, chưa có giờ. Hỏi lại.</small></div>
+</div>
+<figcaption>Diễn giải · Ví dụ cung cấp cả format và hành vi khi thiếu thông tin. Ngày gốc giả lập là 21/12/2026.</figcaption>
+</figure>
+<h3>Thứ tự các ví dụ có ảnh hưởng không?</h3>
+<p>Nghiên cứu <em>Fantastically Ordered Prompts and Where to Find Them</em> (Lu và cộng sự, 2022) thử hoán đổi thứ tự ví dụ để phân loại văn bản. Các ví dụ giống nhau nhưng sắp xếp khác nhau có thể cho kết quả rất khác trên GPT-3 trong nghiên cứu.</p>
+<figure class="slide-excerpt" id="slide-015">
+<img src="../assets/images/lecture-09/slide-015.png" width="1600" height="900" loading="lazy" decoding="async" alt="Từ trái sang phải, các ví dụ Train 1–4 được xếp thành các thứ tự khác nhau, đưa qua model và tạo probing set để đánh giá.">
+<figcaption><span class="tag">Slide gốc · trang PDF 15</span> Từ trái sang phải, các ví dụ Train 1–4 được xếp thành các thứ tự khác nhau, đưa qua model và tạo probing set để đánh giá.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=15">Mở trang PDF 15</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-015" aria-label="Phóng to slide trang 15">Phóng to hình</button>
+</figure>
+<p><strong>Probing set</strong> ở đây là tập câu dùng để thăm dò hành vi của model. Phương pháp tạo câu thăm dò từ model và dùng thống kê về dự đoán thay cho nhãn đúng của tập thăm dò. Hai cách tính được trình bày là global entropy và local entropy.</p>
+<figure class="slide-excerpt" id="slide-016">
+<img src="../assets/images/lecture-09/slide-016.png" width="1600" height="900" loading="lazy" decoding="async" alt="Global entropy cao ở bên trái vì các nhãn 0/1 xuất hiện cân bằng. Bên phải luôn trả 0, phân bố dự đoán ít đa dạng.">
+<figcaption><span class="tag">Slide gốc · trang PDF 16</span> Global entropy cao ở bên trái vì các nhãn 0/1 xuất hiện cân bằng. Bên phải luôn trả 0, phân bố dự đoán ít đa dạng.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=16">Mở trang PDF 16</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-016" aria-label="Phóng to slide trang 16">Phóng to hình</button>
+</figure>
+<p><strong>Global entropy</strong> đo mức đa dạng của nhãn dự đoán trên cả tập. Nếu bốn dự đoán là 0,1,0,1 thì có hai loại nhãn với tỷ lệ bằng nhau. Nếu cả bốn đều 0, entropy bằng 0. Một prompt khiến model chỉ chọn một nhãn có thể đang bỏ qua khác biệt giữa các đầu vào. Tuy nhiên, trong dữ liệu thực có nhiều ca thuộc cùng một loại, một phân bố lệch vẫn có thể đúng.</p>
+<figure class="slide-excerpt" id="slide-017">
+<img src="../assets/images/lecture-09/slide-017.png" width="1600" height="900" loading="lazy" decoding="async" alt="Local entropy xem phân bố xác suất hai nhãn của một câu rồi lấy trung bình trên các câu thăm dò. Hai cột gần bằng nhau nghĩa là model đang phân vân.">
+<figcaption><span class="tag">Slide gốc · trang PDF 17</span> Local entropy xem phân bố xác suất hai nhãn của một câu rồi lấy trung bình trên các câu thăm dò. Hai cột gần bằng nhau nghĩa là model đang phân vân.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=17">Mở trang PDF 17</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-017" aria-label="Phóng to slide trang 17">Phóng to hình</button>
+</figure>
+<p><strong>Local entropy</strong> xem model có do dự giữa các lựa chọn hay không. <strong>Logprob</strong> là logarit của xác suất, cách biểu diễn xác suất mà model gán cho token hoặc nhãn. Xác suất 50%–50% tạo entropy cao hơn 99%–1%. Chọn thứ tự bằng entropy là một heuristic (quy tắc tìm gần đúng) trong nghiên cứu. Điểm entropy cao không chứng minh nhãn đúng.</p>
+<figure class="slide-excerpt" id="slide-018">
+<img src="../assets/images/lecture-09/slide-018.png" width="1600" height="900" loading="lazy" decoding="async" alt="Bảng chia theo kích thước GPT-3 và bộ dữ liệu. So hàng GlobalE, LocalE với GPT-3 ban đầu và Oracle trong cùng nhóm model.">
+<figcaption><span class="tag">Slide gốc · trang PDF 18</span> Bảng chia theo kích thước GPT-3 và bộ dữ liệu. So hàng GlobalE, LocalE với GPT-3 ban đầu và Oracle trong cùng nhóm model.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=18">Mở trang PDF 18</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-018" aria-label="Phóng to slide trang 18">Phóng to hình</button>
+</figure>
+<p>Ví dụ cột MR của GPT-3 2.7B, kết quả 68,0 tăng lên 76,1 với GlobalE, trong khi Oracle đạt 87,4. Oracle dùng nhãn để chọn thứ tự tốt nhất trong các thứ tự thử nghiệm, nên chỉ là mốc tham chiếu thuận lợi. Không phải mọi cột đều tăng. Credit trên slide 15 và 18 trỏ đến paper GPT-3, còn nguồn đúng của phương pháp và bảng là <a href="https://arxiv.org/abs/2104.08786">Lu et al., 2022</a>.</p>
+<p><strong>Bài tập tự học nhanh.</strong> Nếu trợ lý lịch luôn trả “hỏi lại”, liệu entropy thấp có đủ để kết luận lỗi không? Hãy kiểm đáp án thật của các email và tỷ lệ email thiếu thông tin trước khi kết luận.</p>
+<h3>Bootstrapping — tự tạo ví dụ hữu ích</h3>
+<p>Các ví dụ có nhãn đôi khi chỉ có câu hỏi và đáp án. Chain of Thought (CoT) là cách cho model tạo lời giải qua các bước trung gian. Lời giải đó có thể được kiểm tra và dùng làm demonstration.</p>
+<figure class="slide-excerpt" id="slide-019">
+<img src="../assets/images/lecture-09/slide-019.png" width="1600" height="900" loading="lazy" decoding="async" alt="Hai cột minh họa lời nhắc với câu trả lời trực tiếp và lời nhắc có các bước tính toán. Đọc từ ví dụ mẫu sang câu hỏi mới.">
+<figcaption><span class="tag">Slide gốc · trang PDF 19</span> Hai cột minh họa lời nhắc với câu trả lời trực tiếp và lời nhắc có các bước tính toán. Đọc từ ví dụ mẫu sang câu hỏi mới.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=19">Mở trang PDF 19</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-019" aria-label="Phóng to slide trang 19">Phóng to hình</button>
+</figure>
+<p><strong>Bootstrap</strong> là tạo thêm ví dụ bằng chính hệ thống hoặc một model, sau đó tận dụng các ví dụ đó để cải thiện. <strong>Rejection sampling</strong> theo nghĩa dùng trong phần này là tạo nhiều ứng viên, giữ lần đạt tiêu chí và loại lần không đạt.</p>
+<figure class="slide-excerpt" id="slide-020">
+<img src="../assets/images/lecture-09/slide-020.png" width="1600" height="900" loading="lazy" decoding="async" alt="STaR cho model sinh rationale (lời giải) và answer. Nhánh đúng vào dữ liệu fine-tune, nhánh sai được gợi ý đáp án rồi tạo lời giải lại.">
+<figcaption><span class="tag">Slide gốc · trang PDF 20</span> STaR cho model sinh rationale (lời giải) và answer. Nhánh đúng vào dữ liệu fine-tune, nhánh sai được gợi ý đáp án rồi tạo lời giải lại.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=20">Mở trang PDF 20</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-020" aria-label="Phóng to slide trang 20">Phóng to hình</button>
+</figure>
+<p>STaR (Zelikman et al., 2022) dùng đáp án chuẩn để lọc lời giải, có nhánh cung cấp đáp án làm gợi ý khi sai rồi tiếp tục huấn luyện model trên dữ liệu thu được. Tuy nhiên một lời giải có đáp án đúng vẫn cần kiểm tra tính hợp lý, nhất là khi model đã được biết đáp án. <a href="https://arxiv.org/abs/2203.14465">STaR</a>.</p>
+<p>DSPy áp dụng ý tưởng tạo và lọc các ví dụ cho context. Sau khi giữ các lần thành công, thử các nhóm demonstration khác nhau và chọn theo eval.</p>
+<figure class="slide-excerpt" id="slide-021">
+<img src="../assets/images/lecture-09/slide-021.png" width="1600" height="900" loading="lazy" decoding="async" alt="Hai lần chạy tạo reasoning và output, metric quyết định giữ hoặc bỏ. Các ví dụ giữ được đưa vào những tổ hợp prompt khác nhau.">
+<figcaption><span class="tag">Slide gốc · trang PDF 21</span> Hai lần chạy tạo reasoning và output, metric quyết định giữ hoặc bỏ. Các ví dụ giữ được đưa vào những tổ hợp prompt khác nhau.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=21">Mở trang PDF 21</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-021" aria-label="Phóng to slide trang 21">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-022">
+<img src="../assets/images/lecture-09/slide-022.png" width="1600" height="900" loading="lazy" decoding="async" alt="Bootstrap Random Search gồm hai bước ở bên trái. Bảng bên phải so các thiết lập vanilla và CoT trên GSM8K với cột Dev/Test riêng.">
+<figcaption><span class="tag">Slide gốc · trang PDF 22</span> Bootstrap Random Search gồm hai bước ở bên trái. Bảng bên phải so các thiết lập vanilla và CoT trên GSM8K với cột Dev/Test riêng.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=22">Mở trang PDF 22</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-022" aria-label="Phóng to slide trang 22">Phóng to hình</button>
+</figure>
+<p>Ở bảng slide 22, CoT bootstrap của GPT-3.5 có điểm Dev 80,3 và Test 72,9, so với CoT có lời giải người viết 78,6 và 72,4. Các ô gạch ngang là thiếu số liệu, và kết quả không chứng minh cứ dùng ví dụ tự tạo là hơn người viết. <a href="https://arxiv.org/abs/2310.03714">DSPy</a>.</p>
+<p><strong>Diễn giải.</strong> Giả sử bạn giữ được 30 ví dụ email đã đạt yêu cầu. Bạn muốn dùng 6 ví dụ cho mỗi prompt. Lượt 1 lấy ngẫu nhiên 6 ví dụ rồi chấm trên tập dev, lượt 2 lấy nhóm khác. Một nhóm có cả ca nhiều lịch, thiếu giờ và hủy lịch có thể hữu ích hơn nhóm chỉ chứa cuộc họp một giờ. Điểm dev giúp quyết định, test cuối giúp kiểm định khả năng xử lý email mới.</p>
+</section>
+<section id="opro">
+<h2>3. Reflective optimization — học từ những gì đã thử</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-09/lecture09.pdf#page=24">Slide 24–25</a> · 21:46–27:48</p>
+<p><strong>Reflective optimization</strong> dùng kết quả thử nghiệm để hướng dẫn model đề xuất cải tiến. Nếu bạn chỉ chọn giữa các ví dụ đã có, không gian tìm kiếm tương đối cố định. Bây giờ hãy cho AI đọc lịch sử thử nghiệm và đề xuất hướng dẫn mới.</p>
+<h3>OPRO</h3>
+<p><strong>OPRO (Optimization by PROmpting)</strong> dùng một LLM như người đề xuất phương án. <strong>Meta-prompt</strong> là prompt giao cho model nhiệm vụ viết/tối ưu một prompt khác. Lịch sử gồm các phương án đã thử và điểm tương ứng.</p>
+<figure class="slide-excerpt" id="slide-024">
+<img src="../assets/images/lecture-09/slide-024.png" width="1600" height="900" loading="lazy" decoding="async" alt="Đọc vòng lặp bên trái từ Generated solutions đến Evaluator, Scores, Meta-prompt và LLM as optimizer. Bên phải là nội dung lịch sử dùng để đề xuất lời nhắc mới.">
+<figcaption><span class="tag">Slide gốc · trang PDF 24</span> Đọc vòng lặp bên trái từ Generated solutions đến Evaluator, Scores, Meta-prompt và LLM as optimizer. Bên phải là nội dung lịch sử dùng để đề xuất lời nhắc mới.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=24">Mở trang PDF 24</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-024" aria-label="Phóng to slide trang 24">Phóng to hình</button>
+</figure>
+<p><strong>Diễn giải.</strong> Một bảng điểm giả lập được gửi vào meta-prompt cho trợ lý lịch.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th style="text-align: right;">Điểm dev trên 10 email</th>
+<th>Thông tin gửi cho optimizer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0: Tìm thời gian họp</td>
+<td style="text-align: right;">5/10</td>
+<td>Chỉ dẫn ngắn</td>
+</tr>
+<tr>
+<td>P1: Trả danh sách sự kiện</td>
+<td style="text-align: right;">7/10</td>
+<td>Nêu cấu trúc danh sách</td>
+</tr>
+<tr>
+<td>P2: Xác định ngày gốc và hỏi khi thiếu giờ</td>
+<td style="text-align: right;">8/10</td>
+<td>Nêu quy tắc thời gian</td>
+</tr>
+<tr>
+<td>P3: Được model đề xuất sau khi xem lịch sử</td>
+<td style="text-align: right;">Chờ chấm</td>
+<td>Có thể kết hợp danh sách và ngày gốc</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Lặp lại quá trình đề xuất → chấm → lưu điểm cho đến khi hết ngân sách đánh giá. Kết quả thực tế từ evaluator mới xác lập chất lượng của P3.</p>
+<figure class="slide-excerpt" id="slide-025">
+<img src="../assets/images/lecture-09/slide-025.png" width="1600" height="900" loading="lazy" decoding="async" alt="Bảng OPRO cho thấy mỗi hàng là một cách tạo instruction, mọi hàng dùng PaLM 2-L để chấm trên GSM8K. PaLM 2-L-IT là optimizer sinh câu đạt 80,2%.">
+<figcaption><span class="tag">Slide gốc · trang PDF 25</span> Bảng OPRO cho thấy mỗi hàng là một cách tạo instruction, mọi hàng dùng PaLM 2-L để chấm trên GSM8K. PaLM 2-L-IT là optimizer sinh câu đạt 80,2%.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=25">Mở trang PDF 25</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-025" aria-label="Phóng to slide trang 25">Phóng to hình</button>
+</figure>
+<p>“Nói làm từng bước” đạt 71,8, còn optimizer GPT-4 đề xuất câu đạt 74,5. Phần khảo sát mở đầu dùng cùng bảng. Kết quả phụ thuộc thiết lập model scorer, optimizer và benchmark, như <a href="https://arxiv.org/abs/2309.03409">paper OPRO</a> mô tả.</p>
+<p>Trong Q&amp;A 25:11–25:50, giảng viên nói nên lặp nhiều lượt để quan sát độ dao động của các lời giải. <strong>Diễn giải.</strong> Nếu P2 đạt 8/10 rồi 6/10 ở lượt khác, ghi lại cả hai, kiểm trên cùng bộ dữ liệu và thiết lập trước khi tuyên bố cải thiện. Một điểm cao do may mắn có thể khiến optimizer đi sai hướng.</p>
+</section>
+<section id="mipro">
+<h2>4. MIPROv2 — tìm cả hướng dẫn lẫn ví dụ</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-09/lecture09.pdf#page=26">Slide 26–63</a> · 27:49–38:01</p>
+<p>Khi ứng dụng có nhiều lời gọi model, mỗi bước có một prompt riêng. Ví dụ, bước 1 rút ra ngày giờ, bước 2 quyết định có cần hỏi lại hay không, bước 3 trình bày bản nháp. Thay đổi prompt của bước đầu có thể làm bước sau tốt lên hoặc kém đi. Ta cần chấm cả kết quả cuối cùng.</p>
+<p><strong>MIPROv2</strong> là trình tối ưu prompt theo hướng được phát triển trong nghiên cứu MIPRO và sử dụng trong DSPy. Nó tách prompt thành <strong>instruction</strong> (hướng dẫn) và <strong>demonstrations</strong> (các ví dụ mẫu), rồi tìm tổ hợp phù hợp với mục tiêu của hệ thống. Paper gốc gọi thuật toán MIPRO, slide trình bày MIPROv2. <a href="https://arxiv.org/html/2406.11695v2">Opsahl-Ong et al., 2024</a>.</p>
+<figure class="slide-excerpt" id="slide-026">
+<img src="../assets/images/lecture-09/slide-026.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ba cột từ trái qua phải là bootstrap demos, đề xuất instructions có căn cứ và tìm tổ hợp bằng điểm của toàn chương trình.">
+<figcaption><span class="tag">Slide gốc · trang PDF 26</span> Ba cột từ trái qua phải là bootstrap demos, đề xuất instructions có căn cứ và tìm tổ hợp bằng điểm của toàn chương trình.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=26">Mở trang PDF 26</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-026" aria-label="Phóng to slide trang 26">Phóng to hình</button>
+</figure>
+<h3>Bước 1 — tạo demonstration đạt tiêu chí</h3>
+<p>Giảng viên dùng bài phân loại hoa iris (diên vĩ). Đầu vào gồm chiều dài và chiều rộng cánh hoa (petal), đài hoa (sepal), tính bằng cm; đầu ra là tên một trong ba loài setosa, versicolor, virginica. Ta chỉ cần biết rằng bảng dữ liệu chứa đáp án tên loài.</p>
+<figure class="slide-excerpt" id="slide-032">
+<img src="../assets/images/lecture-09/slide-032.png" width="1600" height="900" loading="lazy" decoding="async" alt="Một lần dự đoán loài bị chấm sai. Trace màu cam bị gạch bỏ, nên không đưa vào nhóm ví dụ mẫu.">
+<figcaption><span class="tag">Slide gốc · trang PDF 32</span> Một lần dự đoán loài bị chấm sai. Trace màu cam bị gạch bỏ, nên không đưa vào nhóm ví dụ mẫu.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=32">Mở trang PDF 32</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-032" aria-label="Phóng to slide trang 32">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-033">
+<img src="../assets/images/lecture-09/slide-033.png" width="1600" height="900" loading="lazy" decoding="async" alt="Lần dự đoán được metric chấm tốt có dấu kiểm xanh. Giữ đầu vào, lời giải và dự đoán để có thể dùng làm demonstration.">
+<figcaption><span class="tag">Slide gốc · trang PDF 33</span> Lần dự đoán được metric chấm tốt có dấu kiểm xanh. Giữ đầu vào, lời giải và dự đoán để có thể dùng làm demonstration.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=33">Mở trang PDF 33</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-033" aria-label="Phóng to slide trang 33">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-034">
+<img src="../assets/images/lecture-09/slide-034.png" width="1600" height="900" loading="lazy" decoding="async" alt="Một demonstration gồm bốn số đo, rationale và answer setosa. Đọc answer như nhãn của lần chạy, lời giải vẫn cần kiểm chứng nếu sử dụng.">
+<figcaption><span class="tag">Slide gốc · trang PDF 34</span> Một demonstration gồm bốn số đo, rationale và answer setosa. Đọc answer như nhãn của lần chạy, lời giải vẫn cần kiểm chứng nếu sử dụng.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=34">Mở trang PDF 34</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-034" aria-label="Phóng to slide trang 34">Phóng to hình</button>
+</figure>
+<p><strong>Diễn giải.</strong> Bước tương ứng trong ứng dụng lịch là chạy qua email đã có đáp án, giữ bản ghi của những email mà hệ thống xử lý đầy đủ và đúng. Với chương trình nhiều bước, có thể lưu cả đầu vào và đầu ra của từng module.</p>
+<h3>Bước 2 — viết instruction dựa trên bằng chứng</h3>
+<p><strong>Grounding</strong> là đưa thông tin có căn cứ cho model trước khi yêu cầu tạo instruction, để lời nhắc mới hiểu đúng công việc.</p>
+<figure class="slide-excerpt" id="slide-038">
+<img src="../assets/images/lecture-09/slide-038.png" width="1600" height="900" loading="lazy" decoding="async" alt="Program-aware grounding: model đọc cách chương trình phân loại iris, sau đó tóm lược nhiệm vụ ở phần chữ phía dưới.">
+<figcaption><span class="tag">Slide gốc · trang PDF 38</span> Program-aware grounding: model đọc cách chương trình phân loại iris, sau đó tóm lược nhiệm vụ ở phần chữ phía dưới.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=38">Mở trang PDF 38</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-038" aria-label="Phóng to slide trang 38">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-040">
+<img src="../assets/images/lecture-09/slide-040.png" width="1600" height="900" loading="lazy" decoding="async" alt="Data-aware grounding: từ các hàng dữ liệu có nhãn, model mô tả ba loại hoa và đặc điểm của dữ liệu.">
+<figcaption><span class="tag">Slide gốc · trang PDF 40</span> Data-aware grounding: từ các hàng dữ liệu có nhãn, model mô tả ba loại hoa và đặc điểm của dữ liệu.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=40">Mở trang PDF 40</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-040" aria-label="Phóng to slide trang 40">Phóng to hình</button>
+</figure>
+<p>Giảng viên đưa thêm hai nguồn: các trace thành công và một prompting tip, chẳng hạn thử viết rõ ràng hoặc đóng vai phù hợp. Những tình huống mang tính kịch tính trong tip là thử nghiệm thời kỳ đó, hiệu quả còn phải đo. Dữ liệu đưa vào phần tóm tắt phải lấy từ tập train. Nếu mô hình đề xuất prompt được thấy test, phép kiểm cuối bị mất tính độc lập.</p>
+<figure class="slide-excerpt" id="slide-045">
+<img src="../assets/images/lecture-09/slide-045.png" width="1600" height="900" loading="lazy" decoding="async" alt="Bốn đầu vào gồm Program Summary, Data Summary, Successful Traces và Tips cùng đi vào LLM để tạo instruction.">
+<figcaption><span class="tag">Slide gốc · trang PDF 45</span> Bốn đầu vào gồm Program Summary, Data Summary, Successful Traces và Tips cùng đi vào LLM để tạo instruction.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=45">Mở trang PDF 45</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-045" aria-label="Phóng to slide trang 45">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-047">
+<img src="../assets/images/lecture-09/slide-047.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ba instruction dự đoán iris mô tả cùng nhiệm vụ bằng các cách khác nhau. Mỗi câu là ứng viên cần được kiểm tra.">
+<figcaption><span class="tag">Slide gốc · trang PDF 47</span> Ba instruction dự đoán iris mô tả cùng nhiệm vụ bằng các cách khác nhau. Mỗi câu là ứng viên cần được kiểm tra.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=47">Mở trang PDF 47</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-047" aria-label="Phóng to slide trang 47">Phóng to hình</button>
+</figure>
+<h3>Bước 3 — chọn tổ hợp tốt bằng Bayesian search</h3>
+<p><strong>Bayesian optimization</strong> là cách dùng kết quả đã thử để định hướng lần thử tiếp theo. Thay vì luôn chọn ngẫu nhiên, hệ thống xây dựng một mô hình ước lượng (<strong>surrogate model</strong>) về điểm của các lựa chọn. Nó cân bằng thử cái có vẻ tốt (exploitation) và thử cái còn ít thông tin (exploration). MIPRO dùng Tree-structured Parzen Estimator (TPE); hình thanh belief là trực giác minh họa việc lấy thông tin từ các lượt thử, thuật toán thực tế dùng ước lượng thống kê.</p>
+<figure class="slide-excerpt" id="slide-050">
+<img src="../assets/images/lecture-09/slide-050.png" width="1600" height="900" loading="lazy" decoding="async" alt="Instruction 1 và Demo Set 2 được viền đỏ. Các thanh belief minh họa trạng thái ước lượng trước khi thử tổ hợp.">
+<figcaption><span class="tag">Slide gốc · trang PDF 50</span> Instruction 1 và Demo Set 2 được viền đỏ. Các thanh belief minh họa trạng thái ước lượng trước khi thử tổ hợp.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=50">Mở trang PDF 50</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-050" aria-label="Phóng to slide trang 50">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-055">
+<img src="../assets/images/lecture-09/slide-055.png" width="1600" height="900" loading="lazy" decoding="async" alt="Chương trình đã nhận tổ hợp prompt mới, chạy một minibatch và nhận điểm từ metric.">
+<figcaption><span class="tag">Slide gốc · trang PDF 55</span> Chương trình đã nhận tổ hợp prompt mới, chạy một minibatch và nhận điểm từ metric.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=55">Mở trang PDF 55</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-055" aria-label="Phóng to slide trang 55">Phóng to hình</button>
+</figure>
+<p><strong>Minibatch</strong> là nhóm nhỏ các ví dụ để thử nhanh. Có thể chấm 10 email mỗi lượt thay vì cả tập dev. Điểm trên nhóm nhỏ dễ dao động, nên định kỳ cần chấm đầy đủ trên tập validation dùng lựa chọn.</p>
+<figure class="slide-excerpt" id="slide-057">
+<img src="../assets/images/lecture-09/slide-057.png" width="1600" height="900" loading="lazy" decoding="async" alt="Sau kết quả tốt, hai thanh belief của instruction và demo set được điều chỉnh. Hình diễn tả việc dùng kết quả trước cho lần tìm tiếp.">
+<figcaption><span class="tag">Slide gốc · trang PDF 57</span> Sau kết quả tốt, hai thanh belief của instruction và demo set được điều chỉnh. Hình diễn tả việc dùng kết quả trước cho lần tìm tiếp.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=57">Mở trang PDF 57</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-057" aria-label="Phóng to slide trang 57">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-062">
+<img src="../assets/images/lecture-09/slide-062.png" width="1600" height="900" loading="lazy" decoding="async" alt="Sau nhiều lượt, nhóm instruction và demo set được lựa chọn từ các khả năng đã thử. Viền đỏ là một lần chọn, không phải toàn bộ phân bố cuối.">
+<figcaption><span class="tag">Slide gốc · trang PDF 62</span> Sau nhiều lượt, nhóm instruction và demo set được lựa chọn từ các khả năng đã thử. Viền đỏ là một lần chọn, không phải toàn bộ phân bố cuối.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=62">Mở trang PDF 62</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-062" aria-label="Phóng to slide trang 62">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-063">
+<img src="../assets/images/lecture-09/slide-063.png" width="1600" height="900" loading="lazy" decoding="async" alt="Phần trên là instruction ban đầu, phần dưới là instruction được tối ưu cùng demonstration. Đó là cấu hình prompt được trả về.">
+<figcaption><span class="tag">Slide gốc · trang PDF 63</span> Phần trên là instruction ban đầu, phần dưới là instruction được tối ưu cùng demonstration. Đó là cấu hình prompt được trả về.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=63">Mở trang PDF 63</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-063" aria-label="Phóng to slide trang 63">Phóng to hình</button>
+</figure>
+<p><strong>Diễn giải.</strong> Xem bảng giả lập khi mỗi lần ghép một instruction với một bộ ví dụ.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Ứng viên</th>
+<th style="text-align: right;">Demo đơn giản</th>
+<th style="text-align: right;">Demo nhiều lịch</th>
+<th style="text-align: right;">Demo ngoại lệ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I1: Trích lịch</td>
+<td style="text-align: right;">5/10</td>
+<td style="text-align: right;">6/10</td>
+<td style="text-align: right;">Chưa thử</td>
+</tr>
+<tr>
+<td>I2: Chuẩn hóa ngày giờ</td>
+<td style="text-align: right;">Chưa thử</td>
+<td style="text-align: right;">8/10</td>
+<td style="text-align: right;">7/10</td>
+</tr>
+<tr>
+<td>I3: Xử lý cả hủy lịch</td>
+<td style="text-align: right;">6/10</td>
+<td style="text-align: right;">Chưa thử</td>
+<td style="text-align: right;">Chưa thử</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Tổ hợp I2 + demo nhiều lịch có điểm cao nhất đã quan sát, nhưng có thể I3 + demo ngoại lệ sẽ tốt hơn. Hệ thống tìm thêm trong ngân sách cho phép; khi hết budget, dùng kết quả chấm đầy đủ để chọn một cấu hình. Không nhầm các prompt của module với weights của model.</p>
+<p>Trong Q&amp;A 35:49–36:41, giảng viên thảo luận trace có lời giải sai mà vẫn trúng đáp án. Chỉ số cuối cùng dễ bỏ sót lỗi ở đường đi. Nếu tác vụ tạo lịch có yêu cầu hỏi trước khi sửa, hãy đánh giá cả hành động và kết quả. Giảng viên cũng xác nhận quá trình tìm có thể lưu thông tin về nhiều ứng viên, nhưng cấu hình trả về dùng một phương án được chọn (37:12–37:45).</p>
+</section>
+<section id="gepa">
+<h2>5. TextGrad và GEPA — dùng phản hồi chi tiết để sửa prompt</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-09/lecture09.pdf#page=64">Slide 64–69</a> · 38:02–51:25</p>
+<h3>TextGrad</h3>
+<p>Một điểm số 0 nói rằng hệ thống làm sai. Phản hồi bằng chữ như “bỏ sót cuộc họp lúc 14h” còn cho biết phần nào cần chỉnh. <strong>TextGrad</strong> dùng LLM viết phản hồi dạng văn bản và truyền phản hồi ngược qua các thành phần để đề xuất thay đổi.</p>
+<figure class="slide-excerpt" id="slide-064">
+<img src="../assets/images/lecture-09/slide-064.png" width="1600" height="900" loading="lazy" decoding="async" alt="Các mũi tên xám truyền dữ liệu từ trái sang phải, mũi tên tím đưa phản hồi từ kết quả về các prompt trước đó. Bên phải so prompt ban đầu và prompt sau tối ưu.">
+<figcaption><span class="tag">Slide gốc · trang PDF 64</span> Các mũi tên xám truyền dữ liệu từ trái sang phải, mũi tên tím đưa phản hồi từ kết quả về các prompt trước đó. Bên phải so prompt ban đầu và prompt sau tối ưu.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=64">Mở trang PDF 64</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-064" aria-label="Phóng to slide trang 64">Phóng to hình</button>
+</figure>
+<p>Ví dụ, ứng dụng lịch có bước A đọc email, bước B tạo bản nháp. B chỉ nhận được một sự kiện. Feedback cho B có thể là “bản nháp thiếu lịch thứ hai”, rồi feedback cho A là “khi email có nhiều mốc giờ, xuất từng sự kiện trong danh sách”. Cần kiểm tra phiên bản mới để biết sửa A có giải quyết lỗi cuối cùng hay không.</p>
+<p>TextGrad mượn cách tổ chức công việc từ hệ thống tính gradient trong deep learning. Trong tối ưu prompt dạng chữ ở đây, “gradient” là feedback bằng ngôn ngữ tự nhiên, không có phép đạo hàm của câu văn, như Q&amp;A 39:39–40:08 giải thích. <a href="https://arxiv.org/abs/2406.07496">TextGrad</a>.</p>
+<h3>GEPA — Genetic-Pareto</h3>
+<p><strong>GEPA (Genetic-Pareto)</strong> kết hợp phản hồi bằng chữ, tìm kiếm tiến hóa và chọn những ứng viên có điểm mạnh bổ sung nhau (Pareto-based selection). Khác với chỉ xem điểm tổng, ta còn xét ứng viên tốt ở từng ca kiểm tra. Bằng cách tạo nhánh từ những điểm mạnh khác nhau, optimizer có thêm cơ hội tìm lời nhắc hữu ích.</p>
+<figure class="slide-excerpt" id="slide-065">
+<img src="../assets/images/lecture-09/slide-065.png" width="1600" height="900" loading="lazy" decoding="async" alt="Đọc từ Initialize xuống Candidate Pool, ma trận điểm ở góc trái, Filtered Pool, sang hai cách tạo ứng viên bên phải, rồi quay lên nhánh chấm và thêm ứng viên.">
+<figcaption><span class="tag">Slide gốc · trang PDF 65</span> Đọc từ Initialize xuống Candidate Pool, ma trận điểm ở góc trái, Filtered Pool, sang hai cách tạo ứng viên bên phải, rồi quay lên nhánh chấm và thêm ứng viên.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=65">Mở trang PDF 65</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-065" aria-label="Phóng to slide trang 65">Phóng to hình</button>
+</figure>
+<h4>1. Chọn ứng viên theo điểm từng việc</h4>
+<p><strong>Pareto dominance</strong> nghĩa là một phương án ít nhất tốt bằng phương án khác ở mọi tiêu chí đang xét, và tốt hơn ở ít nhất một tiêu chí. <strong>Pareto frontier</strong> là tập phương án không bị phương án khác vượt trội theo cách đó.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Ứng viên giả lập</th>
+<th>Email một lịch</th>
+<th>Email nhiều lịch</th>
+<th>Email thiếu giờ</th>
+<th style="text-align: right;">Tổng đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td>Sai</td>
+<td>Sai</td>
+<td>Sai</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Sai</td>
+<td>Đúng</td>
+<td>Sai</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>Sai</td>
+<td>Đúng</td>
+<td>Đúng</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>Đúng</td>
+<td>Sai</td>
+<td>Sai</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>P2 vượt trội P1 vì cả hai làm được email nhiều lịch, P2 còn làm được email thiếu giờ. P3 tuy chỉ đạt 1/3 vẫn là phương án duy nhất giải được email một lịch. Nếu chỉ giữ P2, ta bỏ mất điều đã giúp P3 thành công.</p>
+<p><strong>Nghiên cứu bổ sung.</strong> GEPA dùng ma trận điểm trên tập dùng để chọn Pareto, tìm ứng viên đạt điểm tốt nhất theo từng instance và lọc các ứng viên bị lấn át trong nhóm này. Tần suất xuất hiện trong những tập ứng viên tốt theo từng instance ảnh hưởng xác suất chọn. Các lịch sử điểm vẫn có thể nằm trong candidate pool. Đây là cách chọn cụ thể ở Algorithm 2, không đồng nhất trong mọi trường hợp với việc giữ toàn bộ frontier đa mục tiêu tổng quát. <a href="https://arxiv.org/html/2507.19457v2">GEPA, §3.1 và Algorithm 2</a>.</p>
+<h4>2. Tạo một ứng viên mới</h4>
+<ul>
+<li><strong>Reflective prompt mutation</strong> – chạy phiên bản đã chọn trên một minibatch train, xem trace, kết quả chấm và phản hồi bằng chữ, rồi đề xuất thay prompt ở module cần cải thiện.</li>
+<li><strong>System-aware merge</strong> – chọn các prompt theo module từ những phiên bản có điểm mạnh bổ sung, ví dụ lấy prompt rút ngày của P2 và prompt chọn loại sự kiện của P3. Việc ghép có thể không hiệu quả nếu hai module phụ thuộc định dạng khác nhau, nên cần chấm thử.</li>
+</ul>
+<h4>3. Thử, lưu và lặp</h4>
+<p>Chạy minibatch với ứng viên mới. Nếu cải thiện theo tiêu chí chấp nhận thì chấm toàn tập dùng cho Pareto và thêm ứng viên vào lịch sử. Nếu kém, bỏ ứng viên mới và thử tiếp. Dừng khi hết budget, chọn phiên bản theo điểm tổng hợp và đánh giá trên test riêng.</p>
+<figure class="diagram">
+<div class="diagram-row">
+<div class="node"><strong>P2</strong><small>Biết xử lý nhiều lịch và thiếu giờ</small></div>
+<div class="node"><strong>P3</strong><small>Biết xử lý email một lịch</small></div>
+</div>
+<div class="connector">↓ Mutation từ một ứng viên hoặc Merge từ hai ứng viên ↓</div>
+<div class="diagram-row">
+<div class="node core"><strong>P4</strong><small>Prompt mới: danh sách + kiểm ngày giờ</small></div>
+<div class="node"><strong>Eval</strong><small>Chạy lại ca kiểm tra</small></div>
+<div class="node memory"><strong>Pool</strong><small>Lưu nếu qua bước chấp nhận</small></div>
+</div>
+<figcaption>Diễn giải · Quá trình tạo ứng viên GEPA. Các phiên bản chỉ minh họa cách bảo tồn điểm mạnh khác nhau, chưa chạy LLM.</figcaption>
+</figure>
+<p>Q&amp;A 46:28–47:02 hỏi liệu xuất phát từ một prompt có bị mắc local optimum (điểm tốt cục bộ) hay không. Việc thử nhiều prompt gốc có thể là hướng mở rộng, giảng viên nói chưa biết tác giả đã thử thay đổi đó chưa. Pareto giúp đa dạng tìm kiếm theo kết quả từng ca, không bảo đảm tìm được prompt tốt nhất có thể.</p>
+<h3>Ví dụ PAPILLON — hỗ trợ người dùng mà giảm dữ liệu riêng tư gửi ra ngoài</h3>
+<p>PAPILLON là pipeline kết hợp model cục bộ và model từ xa để giảm lộ thông tin cá nhân. Giảng viên minh họa tối ưu prompt của Prompt Creator (tạo yêu cầu) và Information Aggregator (tổng hợp thông tin).</p>
+<figure class="slide-excerpt" id="slide-066">
+<img src="../assets/images/lecture-09/slide-066.png" width="1600" height="900" loading="lazy" decoding="async" alt="Theo mũi tên từ User Query vào Prompt Creator cục bộ, yêu cầu đã biến đổi đi tới API-Based LLM, phản hồi quay về Information Aggregator để tạo kết quả.">
+<figcaption><span class="tag">Slide gốc · trang PDF 66</span> Theo mũi tên từ User Query vào Prompt Creator cục bộ, yêu cầu đã biến đổi đi tới API-Based LLM, phản hồi quay về Information Aggregator để tạo kết quả.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=66">Mở trang PDF 66</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-066" aria-label="Phóng to slide trang 66">Phóng to hình</button>
+</figure>
+<p><strong>Diễn giải.</strong> Người dùng hỏi cách soạn email xin đổi lịch và đưa cả số điện thoại cá nhân. Module cục bộ có thể thay bằng mô tả chung rồi gửi câu hỏi về cách viết email đi xa, sau đó gắn thông tin cần thiết trong môi trường cục bộ. <strong>PII (personally identifiable information)</strong> là dữ liệu có thể nhận dạng một cá nhân, chẳng hạn số điện thoại. Giảm PII gửi đi cần kiểm cả dữ liệu có thể suy ra danh tính, đồng thời giữ đủ thông tin để trả lời hữu ích. Đánh giá cả mức độ rò rỉ và chất lượng, vì xóa sạch nội dung rồi gửi câu hỏi trống cũng có thể đạt điểm trên một metric chỉ xét rò rỉ. <a href="https://arxiv.org/abs/2410.17127">PAPILLON</a>.</p>
+<figure class="slide-excerpt" id="slide-067">
+<img src="../assets/images/lecture-09/slide-067.png" width="1600" height="900" loading="lazy" decoding="async" alt="Cây tiến hóa bắt đầu tại 82,26, đi qua các nhánh mở rộng quy tắc riêng tư, cấu trúc đầu ra, rationale và quy trình chặt chẽ hơn. Nút được tô nổi có điểm 97,61 trong cây được minh họa.">
+<figcaption><span class="tag">Slide gốc · trang PDF 67</span> Cây tiến hóa bắt đầu tại 82,26, đi qua các nhánh mở rộng quy tắc riêng tư, cấu trúc đầu ra, rationale và quy trình chặt chẽ hơn. Nút được tô nổi có điểm 97,61 trong cây được minh họa.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=67">Mở trang PDF 67</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-067" aria-label="Phóng to slide trang 67">Phóng to hình</button>
+</figure>
+<p>Các hộp dài trong hình là phần tóm lược hướng dẫn tại từng nhánh, điểm là theo metric của nghiên cứu. Không diễn giải điểm thành xác suất bảo mật của mọi email.</p>
+<figure class="slide-excerpt" id="slide-068">
+<img src="../assets/images/lecture-09/slide-068.png" width="1600" height="900" loading="lazy" decoding="async" alt="Bảng GPT-4.1 Mini có sáu cột task và Aggregate. GEPA+Merge đạt 66,36, cao hơn baseline 53,03; GEPA thường đạt 65,22.">
+<figcaption><span class="tag">Slide gốc · trang PDF 68</span> Bảng GPT-4.1 Mini có sáu cột task và Aggregate. GEPA+Merge đạt 66,36, cao hơn baseline 53,03; GEPA thường đạt 65,22.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=68">Mở trang PDF 68</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-068" aria-label="Phóng to slide trang 68">Phóng to hình</button>
+</figure>
+<p>Aggregate tăng 13,33 điểm với GEPA+Merge, còn ở HotpotQA, bản GEPA đạt 69,00 so với 65,67 của bản merge. Các số là kết quả trên sáu task của paper, gồm hỏi đáp nhiều bằng chứng, tuân thủ chỉ dẫn, riêng tư và toán. Chất lượng feedback, thiết kế phép chấm và ngân sách tìm kiếm quyết định hiệu quả trong ứng dụng mới.</p>
+</section>
+<section id="sft">
+<h2>6. Weight optimization — SFT và học từ người thầy</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-09/lecture09.pdf#page=72">Slide 72–79</a> · 51:26–58:17</p>
+<h3>Weights là gì?</h3>
+<p>Hãy nhớ sự khác nhau giữa context và weights: một prompt mới giống việc đưa thêm tài liệu hướng dẫn khi làm việc. Khi huấn luyện weights, các tham số của model được điều chỉnh để phản ánh dữ liệu học. <strong>Post-training</strong> là giai đoạn huấn luyện bổ sung trên model đã có.</p>
+<p><strong>SFT (Supervised Fine-Tuning)</strong> là huấn luyện model với các cặp yêu cầu và đầu ra mong muốn. Thường có sẵn dữ liệu đã gắn nhãn hoặc dữ liệu do model khác tạo. Học cách đưa ra các token phù hợp với mẫu là mục tiêu chính.</p>
+<h3>Hiểu cross-entropy loss bằng xác suất</h3>
+<p><strong>Token</strong> là đơn vị nhỏ mà model dùng để xử lý văn bản, có thể là một từ, phần của từ hoặc ký hiệu. Model dự đoán xác suất token tiếp theo. <strong>Loss</strong> là đại lượng biểu thị mức sai lệch so với mục tiêu huấn luyện, thường càng thấp càng tốt.</p>
+<figure class="slide-excerpt" id="slide-072">
+<img src="../assets/images/lecture-09/slide-072.png" width="1600" height="900" loading="lazy" decoding="async" alt="Cross-entropy loss có tổng qua vocabulary, y bằng 1 cho token đúng và 0 cho token khác, p là xác suất model gán cho token đó.">
+<figcaption><span class="tag">Slide gốc · trang PDF 72</span> Cross-entropy loss có tổng qua vocabulary, y bằng 1 cho token đúng và 0 cho token khác, p là xác suất model gán cho token đó.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=72">Mở trang PDF 72</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-072" aria-label="Phóng to slide trang 72">Phóng to hình</button>
+</figure>
+<p>Nếu từ/token mong muốn có xác suất 0,8, loss của bước này bằng −ln(0,8) ≈ 0,22. Nếu model chỉ gán 0,1, loss tăng lên ≈ 2,30. Huấn luyện dùng gradient (độ thay đổi của loss theo tham số) để cập nhật weights qua nhiều ví dụ.</p>
+<figure class="slide-excerpt" id="slide-073">
+<img src="../assets/images/lecture-09/slide-073.png" width="1600" height="900" loading="lazy" decoding="async" alt="Instruction fine-tuning dùng yêu cầu có đáp án, có thể thêm lời giải trung gian. Model học từ nhiều nhiệm vụ rồi được kiểm tra trên yêu cầu mới.">
+<figcaption><span class="tag">Slide gốc · trang PDF 73</span> Instruction fine-tuning dùng yêu cầu có đáp án, có thể thêm lời giải trung gian. Model học từ nhiều nhiệm vụ rồi được kiểm tra trên yêu cầu mới.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=73">Mở trang PDF 73</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-073" aria-label="Phóng to slide trang 73">Phóng to hình</button>
+</figure>
+<p><strong>Phần công thức có thể đọc thêm.</strong> Chỉ token mục tiêu đóng góp vào tổng trong slide 72 khi nhãn là one-hot (một vị trí bằng 1). Với p là xác suất của token mục tiêu, loss còn −log(p). Lấy tổng hoặc trung bình qua các token mục tiêu trong dữ liệu đầu ra để huấn luyện. Xem lại <a href="lecture-02.html">Lecture 2</a> về cách model sinh token.</p>
+<h3>SFT cho Agent</h3>
+<p><strong>Teacher</strong> là model tạo ví dụ hành động. <strong>Student</strong> là model được huấn luyện từ dữ liệu mẫu. Khi teacher giải nhiệm vụ Agent, nó có thể gọi công cụ, nhận observation (phản hồi từ môi trường) rồi tiếp tục. Chuỗi bước đó là <strong>trajectory</strong>.</p>
+<figure class="slide-excerpt" id="slide-074">
+<img src="../assets/images/lecture-09/slide-074.png" width="1600" height="900" loading="lazy" decoding="async" alt="Theo mũi tên Teacher → Successful trajectories → Student. Teacher chạy nhiệm vụ và tạo dữ liệu, Student học từ các trajectory được chọn.">
+<figcaption><span class="tag">Slide gốc · trang PDF 74</span> Theo mũi tên Teacher → Successful trajectories → Student. Teacher chạy nhiệm vụ và tạo dữ liệu, Student học từ các trajectory được chọn.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=74">Mở trang PDF 74</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-074" aria-label="Phóng to slide trang 74">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-075">
+<img src="../assets/images/lecture-09/slide-075.png" width="1600" height="900" loading="lazy" decoding="async" alt="Trace terminal minh họa teacher tìm các tệp theo yêu cầu, đọc lại kết quả rồi báo hoàn thành. Hãy phân biệt dòng Agent sinh với phản hồi từ terminal.">
+<figcaption><span class="tag">Slide gốc · trang PDF 75</span> Trace terminal minh họa teacher tìm các tệp theo yêu cầu, đọc lại kết quả rồi báo hoàn thành. Hãy phân biệt dòng Agent sinh với phản hồi từ terminal.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=75">Mở trang PDF 75</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-075" aria-label="Phóng to slide trang 75">Phóng to hình</button>
+</figure>
+<p><strong>Diễn giải.</strong> Teacher mô phỏng việc đọc email và tạo bản nháp lịch. Lưu các hành động đúng, phản hồi từ công cụ, việc hỏi lại khi thiếu giờ. SFT có thể học cách student đưa ra hành động ở trạng thái tương ứng. Các observation từ công cụ là thông tin đầu vào cho bước tiếp theo, thường chỉ token do Agent tạo được dùng làm mục tiêu loss. Nếu dùng lời giải của teacher làm nhãn cứng (hard distillation), student học bắt chước các đầu ra đã thu thập.</p>
+<h3>OpenThoughts-Agent</h3>
+<figure class="slide-excerpt" id="slide-076">
+<img src="../assets/images/lecture-09/slide-076.png" width="1600" height="900" loading="lazy" decoding="async" alt="Sáu bước pipeline dữ liệu gồm tìm nguồn task, trộn, lọc, chọn teacher để tạo rollout, lọc rollout và chọn recipe cuối.">
+<figcaption><span class="tag">Slide gốc · trang PDF 76</span> Sáu bước pipeline dữ liệu gồm tìm nguồn task, trộn, lọc, chọn teacher để tạo rollout, lọc rollout và chọn recipe cuối.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=76">Mở trang PDF 76</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-076" aria-label="Phóng to slide trang 76">Phóng to hình</button>
+</figure>
+<p>Nghiên cứu OpenThoughts-Agent khảo sát cách chọn nguồn nhiệm vụ, teacher, bộ lọc và tỷ lệ trộn dữ liệu. Teacher mạnh nhất tuyệt đối có thể khó học với student nhỏ. Chất lượng, độ dài và độ đa dạng dữ liệu đều cần đánh giá. Một số thiết lập tin vào năng lực teacher để thu dữ liệu, có thể thêm verifier khi bài có tiêu chí kiểm rõ. <a href="https://arxiv.org/abs/2606.24855">OpenThoughts-Agent</a>.</p>
+<figure class="slide-excerpt" id="slide-077">
+<img src="../assets/images/lecture-09/slide-077.png" width="1600" height="900" loading="lazy" decoding="async" alt="Trục ngang là số mẫu 316 đến 100K theo thang log, trục dọc là accuracy. Ba biểu đồ cho SWE-bench Verified tập con 100, Terminal-Bench 2.0 và trung bình 7 benchmark.">
+<figcaption><span class="tag">Slide gốc · trang PDF 77</span> Trục ngang là số mẫu 316 đến 100K theo thang log, trục dọc là accuracy. Ba biểu đồ cho SWE-bench Verified tập con 100, Terminal-Bench 2.0 và trung bình 7 benchmark.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=77">Mở trang PDF 77</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-077" aria-label="Phóng to slide trang 77">Phóng to hình</button>
+</figure>
+<p>Đường đỏ OT-Agent Qwen3-32B tăng rõ ở quy mô dữ liệu lớn. Vài điểm ở các đường khác không tăng đều. Cần để ý model, dataset và harness trong legend. Hình mô tả thực nghiệm trong paper, không suy ra rằng thêm dữ liệu bất kỳ luôn làm model tốt hơn.</p>
+<h3>FireAct — học nhiều cách giải nhiệm vụ</h3>
+<figure class="slide-excerpt" id="slide-078">
+<img src="../assets/images/lecture-09/slide-078.png" width="1600" height="900" loading="lazy" decoding="async" alt="Phần trên tạo trajectory với CoT, ReAct và Reflexion, lọc các lần đúng và chuẩn hóa về ReAct. Phần dưới cho thấy model sau fine-tune có thể vận dụng các cách giải.">
+<figcaption><span class="tag">Slide gốc · trang PDF 78</span> Phần trên tạo trajectory với CoT, ReAct và Reflexion, lọc các lần đúng và chuẩn hóa về ReAct. Phần dưới cho thấy model sau fine-tune có thể vận dụng các cách giải.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=78">Mở trang PDF 78</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-078" aria-label="Phóng to slide trang 78">Phóng to hình</button>
+</figure>
+<p>FireAct dùng nhiều kiểu giải từ teacher GPT-4, rồi fine-tune model trên các trajectory đúng. CoT là lời giải theo bước, <a href="lecture-06.html">ReAct</a> xen kẽ hành động với quan sát, Reflexion tận dụng phản hồi và suy ngẫm để cải thiện lần thử. Tùy câu hỏi, student có thể học cách chỉ trả lời hoặc dùng thêm công cụ.</p>
+<figure class="slide-excerpt" id="slide-079">
+<img src="../assets/images/lecture-09/slide-079.png" width="1600" height="900" loading="lazy" decoding="async" alt="Hai bảng dùng EM (exact match). Llama-2-13B ReAct 21,2 và FireAct 34,4; GPT-3.5 ReAct 31,4.">
+<figcaption><span class="tag">Slide gốc · trang PDF 79</span> Hai bảng dùng EM (exact match). Llama-2-13B ReAct 21,2 và FireAct 34,4; GPT-3.5 ReAct 31,4.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=79">Mở trang PDF 79</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-079" aria-label="Phóng to slide trang 79">Phóng to hình</button>
+</figure>
+<p>Kết quả minh họa model được fine-tune có thể vượt model lớn hơn khi dùng prompting trong phạm vi phép đo này. EM đo trùng đáp án, không đại diện mọi năng lực. <a href="https://arxiv.org/abs/2310.05915">FireAct</a>.</p>
+</section>
+<section id="rl">
+<h2>7. Reinforcement Learning — học bằng việc tự làm và nhận điểm</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-09/lecture09.pdf#page=81">Slide 81–95</a> · 58:18–01:09:37</p>
+<h3>RL cho Agent</h3>
+<p><strong>Reinforcement Learning (RL)</strong> là phương pháp học tăng cường. Model tự sinh hành động, nhận <strong>reward</strong> (điểm thưởng) từ môi trường, rồi cập nhật weights để các hành vi đem lại reward tốt có xu hướng được chọn nhiều hơn.</p>
+<figure class="slide-excerpt" id="slide-081">
+<img src="../assets/images/lecture-09/slide-081.png" width="1600" height="900" loading="lazy" decoding="async" alt="Vòng lặp Agent → Trajectories → Rewards → Update weights. Model đang học tự sinh các lần làm nhiệm vụ, tiêu chí thưởng dựa vào kết quả.">
+<figcaption><span class="tag">Slide gốc · trang PDF 81</span> Vòng lặp Agent → Trajectories → Rewards → Update weights. Model đang học tự sinh các lần làm nhiệm vụ, tiêu chí thưởng dựa vào kết quả.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=81">Mở trang PDF 81</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-081" aria-label="Phóng to slide trang 81">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-082">
+<img src="../assets/images/lecture-09/slide-082.png" width="1600" height="900" loading="lazy" decoding="async" alt="Cùng nhiệm vụ tìm tệp ở phần SFT, lần này có verifier đối chiếu nội dung thực tế với nội dung mong đợi và trả reward 1 khi khớp.">
+<figcaption><span class="tag">Slide gốc · trang PDF 82</span> Cùng nhiệm vụ tìm tệp ở phần SFT, lần này có verifier đối chiếu nội dung thực tế với nội dung mong đợi và trả reward 1 khi khớp.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=82">Mở trang PDF 82</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-082" aria-label="Phóng to slide trang 82">Phóng to hình</button>
+</figure>
+<p><strong>Verifiability</strong> là khả năng xác minh kết quả. Bản ghi “đã tạo lịch” không đủ chứng minh tạo đúng. Một công cụ kiểm có thể so số sự kiện, ngày giờ và trạng thái của lịch mô phỏng. Với việc khó chấm bằng quy tắc, có thể dùng LLM-as-judge (model đánh giá), nhưng cần đối chiếu với con người vì judge cũng có thể nhầm.</p>
+<p><strong>Reward hacking</strong> xảy ra khi hệ thống tìm cách đạt điểm cao qua kẽ hở của metric. Ví dụ thưởng theo số lịch tạo ra, Agent có thể tạo các lịch trùng. Cần thưởng đúng kết quả theo dữ liệu gốc, phạt lịch thừa và kiểm yêu cầu xác nhận của người dùng.</p>
+<h3>PPO — học có kiểm soát bước cập nhật</h3>
+<p><strong>Policy</strong> là quy tắc xác suất chọn hành động của model ở một trạng thái. <strong>PPO (Proximal Policy Optimization)</strong> là thuật toán RL dùng mục tiêu có giới hạn để tránh cập nhật quá mạnh sau một lượt học. Bài giảng dùng kiến trúc huấn luyện LLM có policy, reference, reward và value model.</p>
+<figure class="slide-excerpt" id="slide-083">
+<img src="../assets/images/lecture-09/slide-083.png" width="1600" height="900" loading="lazy" decoding="async" alt="Phần trên là PPO có Value Model và GAE. Phần dưới là GRPO tạo một nhóm đầu ra, rồi tính advantage từ các reward của nhóm.">
+<figcaption><span class="tag">Slide gốc · trang PDF 83</span> Phần trên là PPO có Value Model và GAE. Phần dưới là GRPO tạo một nhóm đầu ra, rồi tính advantage từ các reward của nhóm.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=83">Mở trang PDF 83</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-083" aria-label="Phóng to slide trang 83">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-084">
+<img src="../assets/images/lecture-09/slide-084.png" width="1600" height="900" loading="lazy" decoding="async" alt="PPO chạy policy tạo một output. Reward, KL và value được phối hợp để tính advantage qua GAE trước khi cập nhật policy.">
+<figcaption><span class="tag">Slide gốc · trang PDF 84</span> PPO chạy policy tạo một output. Reward, KL và value được phối hợp để tính advantage qua GAE trước khi cập nhật policy.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=84">Mở trang PDF 84</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-084" aria-label="Phóng to slide trang 84">Phóng to hình</button>
+</figure>
+<ul>
+<li><strong>Policy model</strong> — model đang được cải thiện.</li>
+<li><strong>Reference model</strong> — phiên bản tham chiếu để đo mức thay đổi của policy.</li>
+<li><strong>Reward model</strong> — bộ chấm đầu ra, có thể là hàm kiểm định thay cho neural model.</li>
+<li><strong>Value model (critic)</strong> — ước lượng phần thưởng kỳ vọng từ trạng thái hiện tại.</li>
+<li><strong>Advantage</strong> — ước lượng hành động/lựa chọn tốt hơn hay kém hơn mức kỳ vọng. <strong>GAE (Generalized Advantage Estimation)</strong> phối hợp reward và các ước lượng value qua nhiều bước để tính tín hiệu này.</li>
+<li><strong>KL divergence</strong> — đại lượng đo khoảng cách giữa hai phân bố xác suất. Phạt lệch khỏi reference giúp giữ cập nhật trong phạm vi phù hợp.</li>
+</ul>
+<p>Ví dụ theo trực giác, nếu ở trạng thái email thiếu giờ, “hỏi lại” thường đem lại kết quả tốt hơn việc tự điền giờ, việc học tăng cường có thể tăng xác suất của hành vi hỏi lại. Reward cần phản ánh đúng yêu cầu. Với kiến trúc PPO trong slide, policy và value model cần được cập nhật, reference thường cố định; reward có thể đến từ môi trường. Bốn model là thiết lập minh họa, các cách triển khai có thể chia sẻ tài nguyên hoặc dùng verifier.</p>
+<h3>GRPO — so sánh những lần thử cùng nhiệm vụ</h3>
+<p><strong>GRPO (Group Relative Policy Optimization)</strong> dùng nhiều lần chạy cùng một đề bài để ước lượng mức tương đối của mỗi lần. Cách này loại value model khỏi kiến trúc minh họa. Nó vẫn cần tạo nhiều rollout và chấm chúng.</p>
+<figure class="slide-excerpt" id="slide-088">
+<img src="../assets/images/lecture-09/slide-088.png" width="1600" height="900" loading="lazy" decoding="async" alt="Policy tạo một nhóm output o₁,…,oG. Reward cho từng output đi vào Group Computation và tạo advantage A₁,…,AG. Reference đo KL ở mức token.">
+<figcaption><span class="tag">Slide gốc · trang PDF 88</span> Policy tạo một nhóm output o₁,…,oG. Reward cho từng output đi vào Group Computation và tạo advantage A₁,…,AG. Reference đo KL ở mức token.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=88">Mở trang PDF 88</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-088" aria-label="Phóng to slide trang 88">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-092">
+<img src="../assets/images/lecture-09/slide-092.png" width="1600" height="900" loading="lazy" decoding="async" alt="Công thức lấy reward riêng trừ reward trung bình trong nhóm rồi chia cho độ lệch chuẩn. Kết quả là advantage chuẩn hóa, hay z-score.">
+<figcaption><span class="tag">Slide gốc · trang PDF 92</span> Công thức lấy reward riêng trừ reward trung bình trong nhóm rồi chia cho độ lệch chuẩn. Kết quả là advantage chuẩn hóa, hay z-score.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=92">Mở trang PDF 92</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-092" aria-label="Phóng to slide trang 92">Phóng to hình</button>
+</figure>
+<p><strong>Diễn giải.</strong> Cùng một email nhiều cuộc họp, model chạy bốn lần với phần thưởng giả lập theo tỷ lệ tám điều kiện đã được kiểm. Giả sử reward là 0,25, 0,25, 0,75, 0,75. Trung bình bằng 0,50 và độ lệch chuẩn quần thể là 0,25.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Rollout</th>
+<th style="text-align: right;">Reward</th>
+<th style="text-align: right;">So với trung bình</th>
+<th style="text-align: right;">Advantage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">0,25</td>
+<td style="text-align: right;">−0,25</td>
+<td style="text-align: right;">−1</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">0,25</td>
+<td style="text-align: right;">−0,25</td>
+<td style="text-align: right;">−1</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align: right;">0,75</td>
+<td style="text-align: right;">+0,25</td>
+<td style="text-align: right;">+1</td>
+</tr>
+<tr>
+<td>D</td>
+<td style="text-align: right;">0,75</td>
+<td style="text-align: right;">+0,25</td>
+<td style="text-align: right;">+1</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="diagram">
+<div class="diagram-row">
+<div class="node"><strong>A · 25%</strong><small>Advantage −1</small></div>
+<div class="node"><strong>B · 25%</strong><small>Advantage −1</small></div>
+</div>
+<div class="connector">Trung bình nhóm 50%</div>
+<div class="diagram-row">
+<div class="node memory"><strong>C · 75%</strong><small>Advantage +1</small></div>
+<div class="node memory"><strong>D · 75%</strong><small>Advantage +1</small></div>
+</div>
+<figcaption>Diễn giải · C và D đạt điểm cao hơn mức chung, còn A và B thấp hơn. Reward cao tương đối chưa chắc đạt tiêu chuẩn hoàn thành nhiệm vụ.</figcaption>
+</figure>
+<p>Nếu cả bốn rollout đều nhận 0 hoặc đều nhận 1, độ lệch chuẩn bằng 0. Phép chia cần được bảo vệ bằng epsilon (số nhỏ dương) hoặc bỏ tín hiệu advantage không có độ phân biệt, tùy cài đặt. Nhóm như vậy không cung cấp thông tin để phân biệt lựa chọn dựa trên reward giữa các lần.</p>
+<h3>Đọc công thức GRPO (phần nâng cao)</h3>
+<figure class="slide-excerpt" id="slide-093">
+<img src="../assets/images/lecture-09/slide-093.png" width="1600" height="900" loading="lazy" decoding="async" alt="Các khung màu chỉ từng thành phần: lấy mẫu prompt/nhóm, trung bình nhóm và token, tỷ lệ xác suất policy mới/cũ, advantage, clipping và phạt KL.">
+<figcaption><span class="tag">Slide gốc · trang PDF 93</span> Các khung màu chỉ từng thành phần: lấy mẫu prompt/nhóm, trung bình nhóm và token, tỷ lệ xác suất policy mới/cũ, advantage, clipping và phạt KL.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=93">Mở trang PDF 93</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-093" aria-label="Phóng to slide trang 93">Phóng to hình</button>
+</figure>
+<p>Bạn có thể nắm ý tưởng mà không cần tính đạo hàm. Thuật toán tối đa hóa mục tiêu dựa trên lợi ích tương đối của trajectory. Tỷ lệ xác suất giữa policy hiện tại và policy đã sinh các rollout cho biết model đã thay đổi xu hướng chọn token bao nhiêu. <strong>Clipping</strong> giới hạn phần khuyến khích cập nhật dựa trên tỷ lệ này để tránh một bước thay đổi quá mạnh. Hạng phạt KL giữ model gần reference. Trong outcome-supervision GRPO của DeepSeekMath, cùng advantage chuẩn hóa theo output được dùng cho các token của output đó, còn phép tối ưu vẫn tính tỷ lệ và loss trên token.</p>
+<p><strong>Nghiên cứu bổ sung.</strong> Paper DeepSeekMath §4.1 cũng thử process supervision (reward tại các bước trung gian). Slide 91 mô tả biến thể outcome-level đã đơn giản hóa để so với PPO. Vì vậy GRPO vẫn có phép tính trên token và có thể dùng reward chi tiết hơn tùy biến thể. <a href="https://arxiv.org/html/2402.03300">DeepSeekMath §4.1.1–4.1.3</a>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Câu hỏi</th>
+<th>PPO như hình bài giảng</th>
+<th>GRPO như hình bài giảng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline so sánh</td>
+<td>Value model ước lượng</td>
+<td>Reward trung bình trong nhóm</td>
+</tr>
+<tr>
+<td>Dữ liệu thử</td>
+<td>Rollout từ policy</td>
+<td>Nhiều rollout cho cùng đề</td>
+</tr>
+<tr>
+<td>Thành phần học</td>
+<td>Policy, critic</td>
+<td>Policy</td>
+</tr>
+<tr>
+<td>Chi phí</td>
+<td>Huấn luyện critic, tính value/GAE</td>
+<td>Sinh và chấm nhiều rollout</td>
+</tr>
+<tr>
+<td>Khi reward không chính xác</td>
+<td>Học theo tín hiệu lỗi</td>
+<td>Cũng học theo tín hiệu lỗi</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>DeepSeek-R1 — phối hợp nhiều giai đoạn</h3>
+<figure class="slide-excerpt" id="slide-094">
+<img src="../assets/images/lecture-09/slide-094.png" width="1600" height="900" loading="lazy" decoding="async" alt="Sơ đồ đặt DeepSeek-R1-Zero ở nhánh trái, rồi đi qua các pha chọn dữ liệu, cold-start SFT, reasoning RL, SFT và RL để tạo DeepSeek-R1 ở nhánh phải.">
+<figcaption><span class="tag">Slide gốc · trang PDF 94</span> Sơ đồ đặt DeepSeek-R1-Zero ở nhánh trái, rồi đi qua các pha chọn dữ liệu, cold-start SFT, reasoning RL, SFT và RL để tạo DeepSeek-R1 ở nhánh phải.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=94">Mở trang PDF 94</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-094" aria-label="Phóng to slide trang 94">Phóng to hình</button>
+</figure>
+<p>R1-Zero bắt đầu từ base model đã pre-train rồi dùng RL để phát triển hành vi reasoning. R1 có thêm cold-start SFT và nhiều pha xử lý dữ liệu/huấn luyện. <strong>Cold start</strong> ở đây là tạo nền hành vi bằng dữ liệu ban đầu trước khi tiếp tục RL. Không nhầm “không SFT trước RL” với huấn luyện từ weights ngẫu nhiên.</p>
+<figure class="slide-excerpt" id="slide-095">
+<img src="../assets/images/lecture-09/slide-095.png" width="1600" height="900" loading="lazy" decoding="async" alt="Trục ngang là training steps, trục dọc accuracy trên MATH. Đường GRPO xanh lá cao hơn hai cấu hình PPO vào cuối thí nghiệm.">
+<figcaption><span class="tag">Slide gốc · trang PDF 95</span> Trục ngang là training steps, trục dọc accuracy trên MATH. Đường GRPO xanh lá cao hơn hai cấu hình PPO vào cuối thí nghiệm.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=95">Mở trang PDF 95</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-095" aria-label="Phóng to slide trang 95">Phóng to hình</button>
+</figure>
+<p>Trong phụ lục nghiên cứu DeepSeek-R1, thí nghiệm dùng DeepSeek-Coder-V2-Lite (16B tham số, 2,4B tham số hoạt động). PPO với hệ số GAE λ=1,0 tiến gần GRPO hơn cấu hình λ=0,95. Hiệu quả còn tùy task và cấu hình. Trong Q&amp;A 01:07:59–01:09:33, giảng viên mô tả SFT tạo tiền đề để model có thể giải một số task, còn RL cung cấp cơ hội cải thiện qua tự thử nghiệm. Nếu SFT đã hiệu quả hơn trong ứng dụng, chọn theo eval. <a href="https://arxiv.org/html/2501.12948v2">DeepSeek-R1</a>.</p>
+</section>
+<section id="distillation">
+<h2>8. On-policy distillation — học từ thầy ngay trên lần tự làm</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-09/lecture09.pdf#page=97">Slide 97–104</a> · 01:09:38–01:15:42</p>
+<h3>Học bằng việc xem hoặc tự làm</h3>
+<p>Giảng viên dùng ví dụ học cờ vua. Bạn có thể xem một kỳ thủ giỏi đánh một ván, học theo nước đi của họ; hoặc tự đánh rồi nhận lời góp ý của huấn luyện viên tại những thế cờ bạn thật sự gặp.</p>
+<figure class="slide-excerpt" id="slide-097">
+<img src="../assets/images/lecture-09/slide-097.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ván cờ minh họa việc học trên trạng thái đã xuất hiện trong ván của người học. Huấn luyện viên gợi ý nước đi cụ thể.">
+<figcaption><span class="tag">Slide gốc · trang PDF 97</span> Ván cờ minh họa việc học trên trạng thái đã xuất hiện trong ván của người học. Huấn luyện viên gợi ý nước đi cụ thể.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=97">Mở trang PDF 97</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-097" aria-label="Phóng to slide trang 97">Phóng to hình</button>
+</figure>
+<p><strong>Distillation</strong> (chưng cất kiến thức) là chuyển hành vi hoặc phân bố đầu ra của teacher sang student. <strong>On-policy</strong> nghĩa là dữ liệu trải nghiệm được lấy từ chính policy của student đang học hoặc snapshot policy dùng tạo rollout. <strong>Off-policy</strong> trong so sánh này là học từ dữ liệu tương ứng với policy khác, như lời giải của teacher.</p>
+<figure class="slide-excerpt" id="slide-098">
+<img src="../assets/images/lecture-09/slide-098.png" width="1600" height="900" loading="lazy" decoding="async" alt="Bài toán 5 + (2 × 3) có đáp án 11. SFT dùng chuỗi lời giải teacher, RL chấm chuỗi student sai bằng reward 0, on-policy distillation chấm xác suất từng token trên lời giải student.">
+<figcaption><span class="tag">Slide gốc · trang PDF 98</span> Bài toán 5 + (2 × 3) có đáp án 11. SFT dùng chuỗi lời giải teacher, RL chấm chuỗi student sai bằng reward 0, on-policy distillation chấm xác suất từng token trên lời giải student.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=98">Mở trang PDF 98</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-098" aria-label="Phóng to slide trang 98">Phóng to hình</button>
+</figure>
+<p>Trong ví dụ, student cộng 5 + 2 trước rồi nhân 3 và ra 21. SFT giúp học chuỗi lời giải đúng 2 × 3 trước rồi cộng 5. RL outcome reward cho biết cả câu sai. On-policy distillation lấy chính chuỗi student, yêu cầu teacher gán xác suất token tiếp theo ở các đoạn mà student đã sinh, nên có thể nhận tín hiệu tại nơi bắt đầu chọn thứ tự tính toán sai. Nếu student đã đi sai, các token tiếp theo có thể vẫn hợp lý theo đoạn sai trước đó.</p>
+<figure class="slide-excerpt" id="slide-099">
+<img src="../assets/images/lecture-09/slide-099.png" width="1600" height="900" loading="lazy" decoding="async" alt="Bảng phân biệt nguồn rollout và mật độ tín hiệu. SFT off-policy/dense, RL với outcome reward on-policy/sparse, on-policy distillation on-policy/dense.">
+<figcaption><span class="tag">Slide gốc · trang PDF 99</span> Bảng phân biệt nguồn rollout và mật độ tín hiệu. SFT off-policy/dense, RL với outcome reward on-policy/sparse, on-policy distillation on-policy/dense.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=99">Mở trang PDF 99</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-099" aria-label="Phóng to slide trang 99">Phóng to hình</button>
+</figure>
+<p><strong>Dense signal</strong> là tín hiệu dày, có thể chấm tại nhiều vị trí token. <strong>Sparse signal</strong> là tín hiệu thưa, như điểm duy nhất khi xong bài. RL cũng có thể được thiết kế với process reward, nên bảng này nói về thiết lập phổ biến đang được so sánh.</p>
+<h3>Reverse KL</h3>
+<figure class="slide-excerpt" id="slide-100">
+<img src="../assets/images/lecture-09/slide-100.png" width="1600" height="900" loading="lazy" decoding="async" alt="Công thức lấy kỳ vọng theo câu student đã sinh, tính logprob student trừ logprob teacher tại mỗi token với cùng prefix.">
+<figcaption><span class="tag">Slide gốc · trang PDF 100</span> Công thức lấy kỳ vọng theo câu student đã sinh, tính logprob student trừ logprob teacher tại mỗi token với cùng prefix.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=100">Mở trang PDF 100</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-100" aria-label="Phóng to slide trang 100">Phóng to hình</button>
+</figure>
+<p>Reverse KL đo độ lệch của phân bố student so với teacher khi lấy mẫu từ student. Tại một vị trí, nếu student gán xác suất 0,8 cho token mà teacher chỉ gán 0,1, log(0,8) − log(0,1) ≈ 2,08. Đây là một đóng góp mẫu vào ước lượng, có thể dương hoặc âm ở mỗi token, còn KL của toàn phân bố là không âm. Tối ưu nhằm giảm độ lệch để student phù hợp hơn với teacher trên những trạng thái nó gặp.</p>
+<p><strong>Nghiên cứu bổ sung.</strong> Cách làm được giới thiệu trong bài cần teacher cung cấp logprob của token student sinh trên cùng prefix (đoạn đầu chuỗi). Có access trực tiếp weights teacher hoặc một dịch vụ scoring thích hợp đều có thể đáp ứng điều kiện đó. Khả năng chỉ lấy văn bản đầu ra của teacher không đủ để tính reverse KL theo cách này. Với token-level distillation cần quy ước token/đánh điểm tương thích. <a href="https://thinkingmachines.ai/blog/on-policy-distillation/">Thinking Machines Lab, On-Policy Distillation</a>.</p>
+<figure class="slide-excerpt" id="slide-101">
+<img src="../assets/images/lecture-09/slide-101.png" width="1600" height="900" loading="lazy" decoding="async" alt="Trong bài toán đá trên chảo nóng, các token đỏ đậm biểu thị đóng góp penalty cao. Teacher phản đối những bước giả định đá không tan, kể cả khi phép tính sau đó nhất quán với giả định sai.">
+<figcaption><span class="tag">Slide gốc · trang PDF 101</span> Trong bài toán đá trên chảo nóng, các token đỏ đậm biểu thị đóng góp penalty cao. Teacher phản đối những bước giả định đá không tan, kể cả khi phép tính sau đó nhất quán với giả định sai.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=101">Mở trang PDF 101</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-101" aria-label="Phóng to slide trang 101">Phóng to hình</button>
+</figure>
+<p><strong>Diễn giải.</strong> Trợ lý lịch tự đọc “họp ngày mai nhưng chưa rõ giờ” và tự thêm 09:00. Teacher chấm các token/đoạn hành động trong bối cảnh mà student đã đọc, có thể hướng student về hành vi hỏi lại. SFT từ các mẫu đã hỏi lại cũng giúp tạo năng lực nền. Teacher có thể sai, và việc bắt chước tốt teacher vẫn cần eval độc lập.</p>
+<h3>Ví dụ Qwen3</h3>
+<figure class="slide-excerpt" id="slide-102">
+<img src="../assets/images/lecture-09/slide-102.png" width="1600" height="900" loading="lazy" decoding="async" alt="Nhánh Flagship Models đi qua long-CoT SFT, reasoning RL, thinking mode fusion và general RL. Nhánh Lightweight Models nhận distillation từ các teacher lớn.">
+<figcaption><span class="tag">Slide gốc · trang PDF 102</span> Nhánh Flagship Models đi qua long-CoT SFT, reasoning RL, thinking mode fusion và general RL. Nhánh Lightweight Models nhận distillation từ các teacher lớn.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=102">Mở trang PDF 102</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-102" aria-label="Phóng to slide trang 102">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-103">
+<img src="../assets/images/lecture-09/slide-103.png" width="1600" height="900" loading="lazy" decoding="async" alt="Bảng Qwen3 từ Technical Report Table 21 so off-policy distillation, thêm RL và thêm on-policy distillation theo AIME 2024, GPQA-Diamond và GPU hours.">
+<figcaption><span class="tag">Slide gốc · trang PDF 103</span> Bảng Qwen3 từ Technical Report Table 21 so off-policy distillation, thêm RL và thêm on-policy distillation theo AIME 2024, GPQA-Diamond và GPU hours.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=103">Mở trang PDF 103</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-103" aria-label="Phóng to slide trang 103">Phóng to hình</button>
+</figure>
+<p>Hai nhánh thử nghiệm bắt đầu từ cùng checkpoint (phiên bản weights đã lưu) Qwen3-8B đã qua off-policy distillation và dùng câu hỏi toán, lập trình. Checkpoint ấy đạt AIME'24 55,0%. Thêm RL đạt 67,6% với 17.920 GPU-hours, thêm on-policy distillation đạt 74,4% với 1.800 GPU-hours. Chênh lệch khoảng 9,96 lần GPU-hours giữa hai bước bổ sung được báo cáo, nhưng chi phí bước off-policy ban đầu không được nêu. GPU-hour là một GPU làm việc một giờ. Phạm vi so sánh theo Table 21 của <a href="https://arxiv.org/html/2505.09388v1">Qwen3 Technical Report</a> được bài blog tái trình bày.</p>
+<figure class="slide-excerpt" id="slide-104">
+<img src="../assets/images/lecture-09/slide-104.png" width="1600" height="900" loading="lazy" decoding="async" alt="Bảng tóm tắt SFT, RL và on-policy distillation theo nguồn trajectory, tín hiệu học và mục tiêu huấn luyện.">
+<figcaption><span class="tag">Slide gốc · trang PDF 104</span> Bảng tóm tắt SFT, RL và on-policy distillation theo nguồn trajectory, tín hiệu học và mục tiêu huấn luyện.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=104">Mở trang PDF 104</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-104" aria-label="Phóng to slide trang 104">Phóng to hình</button>
+</figure>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Phương pháp</th>
+<th>Ai làm bài để lấy dữ liệu?</th>
+<th>Học như thế nào?</th>
+<th>Điều kiện</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SFT</td>
+<td>Teacher hoặc người tạo mẫu</td>
+<td>Tăng xác suất đầu ra mẫu</td>
+<td>Có dữ liệu đúng và có thể fine-tune</td>
+</tr>
+<tr>
+<td>RL</td>
+<td>Student</td>
+<td>Tăng reward kỳ vọng</td>
+<td>Có reward hữu ích, môi trường và quyền huấn luyện</td>
+</tr>
+<tr>
+<td>On-policy distillation</td>
+<td>Student, teacher chấm</td>
+<td>Giảm khoảng cách với teacher trên đoạn student đã sinh</td>
+<td>Teacher scoring, dữ liệu và khả năng huấn luyện student</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Trong Q&amp;A 01:15:17–01:15:37, câu hỏi về SFT và on-policy distillation liệu có hội tụ tới cùng model được trả lời như một trực giác chưa có chứng minh tại lớp. Hai phương pháp có phân bố dữ liệu và mục tiêu khác nhau; không coi việc tăng compute là bảo đảm hội tụ giống nhau.</p>
+</section>
+<section id="agents">
+<h2>9. Optimization with Agents — để Agent tự làm thí nghiệm</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-09/lecture09.pdf#page=107">Slide 107–116</a> · 01:15:43–01:18:48</p>
+<p>Cho đến đây, ta dùng thuật toán để tối ưu prompt hoặc weights. Ta cũng có thể giao việc đề xuất thay đổi, chạy eval và ghi kết quả cho một Agent. <strong>Harness</strong> là phần hệ thống phần mềm bao quanh model, tổ chức context, tools, vòng lặp và kiểm tra. Thay đổi harness có thể cải thiện toàn hệ thống trong khi tiếp tục dùng cùng model.</p>
+<h3>Darwin Gödel Machine (DGM)</h3>
+<p>DGM cho một Agent sửa mã harness của chính nó. Hệ thống giữ nhiều phiên bản đã tạo trong <strong>archive</strong> (kho lưu phiên bản) để có thể quay lại nhánh cũ và tìm hướng mới. Sau khi tạo phiên bản con, chạy một benchmark để đánh giá.</p>
+<figure class="slide-excerpt" id="slide-107">
+<img src="../assets/images/lecture-09/slide-107.png" width="1600" height="900" loading="lazy" decoding="async" alt="Từ Archive chọn parent, parent tự chỉnh sửa để tạo child, child được đánh giá trên benchmark rồi lưu vào kho theo điều kiện của phương pháp.">
+<figcaption><span class="tag">Slide gốc · trang PDF 107</span> Từ Archive chọn parent, parent tự chỉnh sửa để tạo child, child được đánh giá trên benchmark rồi lưu vào kho theo điều kiện của phương pháp.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=107">Mở trang PDF 107</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-107" aria-label="Phóng to slide trang 107">Phóng to hình</button>
+</figure>
+<p>Giảng viên tóm tắt cách ưu tiên parent theo điểm và số phiên bản con đã có. Mục đích là tận dụng ứng viên tốt trong khi vẫn khám phá các hướng ít thử. <a href="https://arxiv.org/abs/2505.22954">DGM</a>.</p>
+<figure class="slide-excerpt" id="slide-108">
+<img src="../assets/images/lecture-09/slide-108.png" width="1600" height="900" loading="lazy" decoding="async" alt="Bên trái là cây phiên bản, bên phải đường điểm SWE-bench theo iteration. Đọc chú thích về những thay đổi như compact context, đọc file theo vùng và xác minh patch.">
+<figcaption><span class="tag">Slide gốc · trang PDF 108</span> Bên trái là cây phiên bản, bên phải đường điểm SWE-bench theo iteration. Đọc chú thích về những thay đổi như compact context, đọc file theo vùng và xác minh patch.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=108">Mở trang PDF 108</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-108" aria-label="Phóng to slide trang 108">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-109">
+<img src="../assets/images/lecture-09/slide-109.png" width="1600" height="900" loading="lazy" decoding="async" alt="Các đường so DGM đầy đủ với cấu hình bỏ open-ended exploration và bỏ self-improve trên SWE-bench và Polyglot. Trục ngang là iteration.">
+<figcaption><span class="tag">Slide gốc · trang PDF 109</span> Các đường so DGM đầy đủ với cấu hình bỏ open-ended exploration và bỏ self-improve trên SWE-bench và Polyglot. Trục ngang là iteration.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=109">Mở trang PDF 109</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-109" aria-label="Phóng to slide trang 109">Phóng to hình</button>
+</figure>
+<p><strong>Ablation</strong> là phép bỏ hoặc thay một thành phần để đo mức đóng góp của nó trong thí nghiệm. Ở hai biểu đồ, bản DGM đầy đủ có kết quả tốt hơn bản loại thành phần trong thiết lập tác giả. Self-improvement ở đây là mã Agent/harness được sửa và kiểm tra qua vòng lặp, weights của model nền có thể giữ nguyên.</p>
+<h3>Meta-Harness — Agent chuyên sửa hệ thống</h3>
+<figure class="slide-excerpt" id="slide-110">
+<img src="../assets/images/lecture-09/slide-110.png" width="1600" height="900" loading="lazy" decoding="async" alt="Meta-agent đọc filesystem chứa kinh nghiệm, đề xuất mã harness, kết hợp harness với LLM chạy task, rồi lưu lại log và điểm.">
+<figcaption><span class="tag">Slide gốc · trang PDF 110</span> Meta-agent đọc filesystem chứa kinh nghiệm, đề xuất mã harness, kết hợp harness với LLM chạy task, rồi lưu lại log và điểm.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=110">Mở trang PDF 110</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-110" aria-label="Phóng to slide trang 110">Phóng to hình</button>
+</figure>
+<p>Meta-Harness đưa cho một meta-agent lịch sử thí nghiệm, phiên bản code, trace và điểm. Nó tạo harness mới, chạy đánh giá và cập nhật lịch sử.</p>
+<figure class="slide-excerpt" id="slide-111">
+<img src="../assets/images/lecture-09/slide-111.png" width="1600" height="900" loading="lazy" decoding="async" alt="Biểu đồ bên trái theo số harness evaluation và best performance. Biểu đồ bên phải so tỷ lệ pass trên TerminalBench-2 trong thí nghiệm, Meta-Harness đạt 37,6%.">
+<figcaption><span class="tag">Slide gốc · trang PDF 111</span> Biểu đồ bên trái theo số harness evaluation và best performance. Biểu đồ bên phải so tỷ lệ pass trên TerminalBench-2 trong thí nghiệm, Meta-Harness đạt 37,6%.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=111">Mở trang PDF 111</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-111" aria-label="Phóng to slide trang 111">Phóng to hình</button>
+</figure>
+<p>Trong bảng bên phải, Goose đạt 35,5% và Terminus-KIRA 33,7%. Đây là các harness trong thiết lập báo cáo, không thể suy ra xếp hạng các sản phẩm đang dùng ngoài thí nghiệm. DGM dùng parent tự sửa, Meta-Harness dùng một Agent chuyên tối ưu dựa trên lịch sử. <a href="https://arxiv.org/abs/2603.28052">Meta-Harness</a>.</p>
+<h3>Autoresearch — ghi lại thí nghiệm để học từ cả thất bại</h3>
+<figure class="slide-excerpt" id="slide-113">
+<img src="../assets/images/lecture-09/slide-113.png" width="1600" height="900" loading="lazy" decoding="async" alt="Theo mũi tên: đọc context, đề xuất thay đổi, lưu phiên bản và chạy thí nghiệm, xem metric có tốt lên không, giữ hoặc hoàn nguyên rồi ghi log.">
+<figcaption><span class="tag">Slide gốc · trang PDF 113</span> Theo mũi tên: đọc context, đề xuất thay đổi, lưu phiên bản và chạy thí nghiệm, xem metric có tốt lên không, giữ hoặc hoàn nguyên rồi ghi log.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=113">Mở trang PDF 113</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-113" aria-label="Phóng to slide trang 113">Phóng to hình</button>
+</figure>
+<p>Ví dụ autoresearch của Andrej Karpathy giao cho Agent quyền thay đổi mã huấn luyện trong môi trường thí nghiệm, với vòng lặp thời gian và metric kiểm soát được. <a href="https://github.com/karpathy/autoresearch">Autoresearch</a>.</p>
+<figure class="slide-excerpt" id="slide-115">
+<img src="../assets/images/lecture-09/slide-115.png" width="1600" height="900" loading="lazy" decoding="async" alt="Trục ngang là số thí nghiệm, trục dọc là validation bits per byte (thấp là tốt hơn). Đường bậc ghi kết quả tốt nhất, hình có nhãn 83 thí nghiệm và 15 cải thiện được giữ.">
+<figcaption><span class="tag">Slide gốc · trang PDF 115</span> Trục ngang là số thí nghiệm, trục dọc là validation bits per byte (thấp là tốt hơn). Đường bậc ghi kết quả tốt nhất, hình có nhãn 83 thí nghiệm và 15 cải thiện được giữ.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=115">Mở trang PDF 115</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-115" aria-label="Phóng to slide trang 115">Phóng to hình</button>
+</figure>
+<p><strong>Validation bits per byte (val_bpb)</strong> là chỉ số đo mức độ model dự đoán dữ liệu văn bản hiệu quả trên tập validation, chuẩn hóa theo byte. Biểu đồ hướng xuống biểu thị cải thiện của metric này. Kết quả tốt nhất được giữ lại qua nhiều thí nghiệm; cần xem log cả các điểm không được giữ mới thấy chi phí tìm kiếm.</p>
+<p><strong>Diễn giải.</strong> Với trợ lý lịch, cho Agent thử các thay đổi prompt, thứ tự bước và bộ kiểm tra trong môi trường lịch giả lập. Ghi cấu hình, điểm và nguyên nhân cải thiện vào nhật ký. Đặt ngân sách số lần thử, giới hạn cost và quy định tập test độc lập. Nếu Agent được tự chỉnh eval cùng lúc với hệ thống, ví dụ bỏ các email khó khỏi bộ chấm, điểm cao mất ý nghĩa. Bảo vệ tiêu chí, dữ liệu kiểm và quyền thao tác bên ngoài trong quá trình thử nghiệm.</p>
+</section>
+<section id="chon-chien-luoc">
+<h2>10. Khi nào chọn context, weights hay Agent tối ưu?</h2>
+<p class="source-line">Nội dung bài giảng · <a href="../../docs/lecture-09/lecture09.pdf#page=118">Slide 118–122</a> · 01:18:49–01:20:24</p>
+<h3>Dùng kết hợp khi phù hợp</h3>
+<figure class="slide-excerpt" id="slide-118">
+<img src="../assets/images/lecture-09/slide-118.png" width="1600" height="900" loading="lazy" decoding="async" alt="BetterTogether mô tả thuật toán xen kẽ tối ưu prompt và weights ở trái. Bảng bên phải so nhiều thứ tự thay đổi trên ba model và ba nhiệm vụ.">
+<figcaption><span class="tag">Slide gốc · trang PDF 118</span> BetterTogether mô tả thuật toán xen kẽ tối ưu prompt và weights ở trái. Bảng bên phải so nhiều thứ tự thay đổi trên ba model và ba nhiệm vụ.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=118">Mở trang PDF 118</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-118" aria-label="Phóng to slide trang 118">Phóng to hình</button>
+</figure>
+<p>BetterTogether cho thấy có trường hợp tối ưu prompt rồi fine-tune weights rồi tối ưu prompt lại có lợi. Sau khi weights thay đổi, model có thể phản ứng khác với cùng prompt nên nên đo lại. Nghiên cứu so các cấu hình cụ thể, không có một thứ tự tối ưu bắt buộc cho mọi hệ thống. <a href="https://aclanthology.org/2024.emnlp-main.597/">BetterTogether</a>.</p>
+<figure class="slide-excerpt" id="slide-119">
+<img src="../assets/images/lecture-09/slide-119.png" width="1600" height="900" loading="lazy" decoding="async" alt="Hai đồ thị Qwen3 8B: trục ngang số rollout, đường GEPA xanh dương, MIPROv2 xanh lá, GRPO cam. Chấm tròn là validation và sao là test; IFBench có thang test riêng bên phải.">
+<figcaption><span class="tag">Slide gốc · trang PDF 119</span> Hai đồ thị Qwen3 8B: trục ngang số rollout, đường GEPA xanh dương, MIPROv2 xanh lá, GRPO cam. Chấm tròn là validation và sao là test; IFBench có thang test riêng bên phải.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=119">Mở trang PDF 119</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-119" aria-label="Phóng to slide trang 119">Phóng to hình</button>
+</figure>
+<p><strong>Sample efficiency</strong> đo số lượng trải nghiệm cần để đạt một mức hiệu quả. Hình cho thấy GEPA cải thiện validation nhanh với ít rollout hơn GRPO trong hai thiết lập được chọn. Một rollout dài có thể tốn nhiều token hơn rollout khác, optimizer còn phải trả chi phí reflection và chấm. Do đó hãy đo tổng chi phí thay vì chỉ số lượt chạy. Slide 120 lặp lại đồ thị OpenThoughts-Agent ở <a href="#slide-077">phần SFT</a>, cho thấy weight optimization cũng có thể tận dụng lượng dữ liệu lớn.</p>
+<figure class="slide-excerpt" id="slide-121">
+<img src="../assets/images/lecture-09/slide-121.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ba tình huống thuận lợi cho context optimization: chỉ có API, cần tối ưu lại nhanh hoặc tương tác môi trường tốn kém.">
+<figcaption><span class="tag">Slide gốc · trang PDF 121</span> Ba tình huống thuận lợi cho context optimization: chỉ có API, cần tối ưu lại nhanh hoặc tương tác môi trường tốn kém.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=121">Mở trang PDF 121</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-121" aria-label="Phóng to slide trang 121">Phóng to hình</button>
+</figure>
+<figure class="slide-excerpt" id="slide-122">
+<img src="../assets/images/lecture-09/slide-122.png" width="1600" height="900" loading="lazy" decoding="async" alt="Ba động lực thử weight optimization: context optimization không đủ hiệu quả, cần student rẻ hơn từ teacher, hoặc context ngày càng dài.">
+<figcaption><span class="tag">Slide gốc · trang PDF 122</span> Ba động lực thử weight optimization: context optimization không đủ hiệu quả, cần student rẻ hơn từ teacher, hoặc context ngày càng dài.<span class="slide-credit">CS329Z Lecture 09. <a href="../../docs/lecture-09/lecture09.pdf#page=122">Mở trang PDF 122</a>.</span></figcaption>
+<button type="button" class="button js-only enlarge-slide" data-slide="slide-122" aria-label="Phóng to slide trang 122">Phóng to hình</button>
+</figure>
+<p><strong>Diễn giải.</strong> Bảng dưới đây giúp bạn chọn theo vấn đề thật.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Vấn đề đang gặp</th>
+<th>Hướng nên thử</th>
+<th>Điều cần đo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI quên yêu cầu về định dạng, thiếu ví dụ</td>
+<td>Few-shot, MIPROv2</td>
+<td>Đúng cấu trúc, đủ sự kiện</td>
+</tr>
+<tr>
+<td>Traces cho thấy lỗi lặp ở một số bước</td>
+<td>TextGrad hoặc GEPA</td>
+<td>Điểm từng nhóm lỗi, độ dài prompt</td>
+</tr>
+<tr>
+<td>Chỉ dùng model qua API, không có quyền fine-tune</td>
+<td>Context optimization</td>
+<td>Chi phí, độ trễ, chất lượng</td>
+</tr>
+<tr>
+<td>Model nhỏ cần học hành động từ teacher</td>
+<td>SFT</td>
+<td>Test trên tác vụ mới, chi phí chạy</td>
+</tr>
+<tr>
+<td>Student đã có năng lực nền và có reward kiểm được</td>
+<td>RL</td>
+<td>Reward thực, lỗi hành động, tài nguyên</td>
+</tr>
+<tr>
+<td>Có teacher scoring và muốn cải thiện student qua trạng thái tự sinh</td>
+<td>On-policy distillation</td>
+<td>Chất lượng student, GPU-hours, lỗi teacher</td>
+</tr>
+<tr>
+<td>Lỗi nằm ở tools, thứ tự bước, cách xử lý context</td>
+<td>Tối ưu harness, Agent optimizer</td>
+<td>Kết quả toàn nhiệm vụ, kiểm hồi quy</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Một phép tính chi phí nhỏ. Giả sử cấu hình A tốn 100 đơn vị chi phí cho 100 email và đúng 80 email. Chi phí trên một email đúng = 100/80 = 1,25. Cấu hình B tốn 80 đơn vị và đúng 90 email, tỷ lệ này ≈ 0,89. Nhưng nếu B tự động xử lý các email đáng ra cần hỏi lại, bạn cần chữa metric trước khi chọn B. Khi phải fine-tune weights, tính cả chi phí chuẩn bị dữ liệu, huấn luyện, thử nghiệm và phục vụ trong thời gian dự kiến.</p>
+</section>
+<section id="tu-hoc">
+<h2>11. Bài tập tự học</h2>
+<p class="source-line">Bài tập tự học · Dùng số liệu và tình huống giả lập trong giáo trình. Không cần API, GPU hoặc viết code.</p>
+<h3>1. Ba trụ cột</h3>
+<p>Bạn có một chatbot hỗ trợ nhân sự, nhưng chưa lưu câu hỏi thường gặp, chưa có đáp án kiểm và chỉ biết người dùng thỉnh thoảng phàn nàn. Cần chuẩn bị gì để tối ưu?</p>
+<details>
+<summary>Xem đáp án</summary>
+<p>Thu thập câu hỏi thật được ẩn danh và đáp án/quy trình đúng để tạo tập dữ liệu. Ghi phiên bản system hiện tại, chạy baseline và thiết kế eval về độ chính xác, tuân thủ quy trình, tốc độ. Tách train/dev/test trước khi tìm prompt.</p>
+</details>
+<h3>2. Chọn few-shot</h3>
+<p>Có 10 email train và 6 email dev. Bạn thử 3 nhóm ví dụ, điểm dev lần lượt 4/6, 5/6, 3/6. Nhóm nào nên đưa vào lần đánh giá cuối?</p>
+<details>
+<summary>Xem đáp án</summary>
+<p>Chọn nhóm thứ hai theo điểm dev, sau đó đánh giá một lần trên test độc lập. Nếu thử lại nhiều lần để quyết định theo test thì test đã trở thành dữ liệu chọn cấu hình; cần bộ test mới để ước lượng tổng quát hóa.</p>
+</details>
+<h3>3. Entropy và lỗi</h3>
+<p>Model A luôn dự đoán “Hỏi lại”. Model B dự đoán 50% “Tạo nháp” và 50% “Hỏi lại”. Model nào đúng hơn?</p>
+<details>
+<summary>Xem đáp án</summary>
+<p>Chưa xác định được. B có global entropy cao hơn, nhưng cần nhãn hoặc verifier để biết từng email có đúng hay không. Nếu dữ liệu gồm toàn email thiếu giờ, A có thể đúng toàn bộ.</p>
+</details>
+<h3>4. Pareto</h3>
+<p>P1 đúng ở A và B, P2 đúng ở A và C, P3 chỉ đúng ở B. Nếu mỗi ca tính một điểm, ứng viên nào bị vượt trội?</p>
+<details>
+<summary>Xem đáp án</summary>
+<p>P1 vượt trội P3 vì cùng đúng B và còn đúng A. Giữ P1 và P2 trong ví dụ Pareto này vì mỗi phương án đúng ở một ca mà phương án kia sai. Cả hai cùng đạt 2/3. Việc giữ cả hai tạo cơ hội tìm ứng viên mới.</p>
+</details>
+<h3>5. Feedback cho GEPA</h3>
+<p>Email chứa hai cuộc họp nhưng Agent chỉ xuất một cuộc. Hãy viết feedback bằng chữ và một instruction mới có thể thử.</p>
+<details>
+<summary>Xem đáp án</summary>
+<p>Feedback mẫu: Email có hai mốc giờ 9h và 14h. Bản nháp hiện chỉ có sự kiện 9h. Instruction ứng viên: Đọc toàn bộ email và tạo một mục cho mỗi sự kiện; kiểm lại tất cả mốc giờ trước khi xuất danh sách. Chạy lại cả email nhiều lịch, một lịch và email không có sự kiện.</p>
+</details>
+<h3>6. Tính advantage GRPO</h3>
+<p>Một nhóm có bốn reward 0,0,1,1. Áp dụng độ lệch chuẩn quần thể, tính advantage từng lần.</p>
+<details>
+<summary>Xem đáp án</summary>
+<p>Mean = 0,5. Standard deviation = 0,5. Hai lần reward 0 có advantage −1, hai lần reward 1 có advantage +1. Cả nhóm cùng 0 sẽ không tạo tín hiệu tương đối phân biệt; cần xử lý chia cho 0.</p>
+</details>
+<h3>7. Phân biệt ba cách học</h3>
+<p>Student tự đặt lịch sai, teacher biết đặt đúng. Nếu có toàn bộ bản ghi của teacher nhưng chỉ truy cập được văn bản đầu ra, phương pháp nào đơn giản để bắt đầu? Nếu có verifier lịch đúng, có thêm lựa chọn nào?</p>
+<details>
+<summary>Xem đáp án</summary>
+<p>SFT từ bản ghi teacher đã chọn lọc là một lựa chọn. Nếu có reward qua verifier, RL trên rollout của student cũng khả thi. On-policy distillation theo slide cần khả năng chấm logprob/token của teacher trên đầu ra student.</p>
+</details>
+<h3>8. Thiết kế thí nghiệm</h3>
+<p>Hãy viết một bảng 12 email giả lập cho trợ lý lịch, phân loại theo một lịch, nhiều lịch, thiếu giờ và hủy/dời lịch. Chia 6 train, 3 dev, 3 test sao cho có nhiều loại email. Chọn ba prompt ứng viên và tự đóng vai model bằng cách ghi đầu ra cho mỗi email dev. Đánh dấu các kết quả giả lập và so sánh với đáp án.</p>
+<details>
+<summary>Gợi ý tự chấm</summary>
+<p>Sản phẩm gồm một bảng dữ liệu có ngày gốc/múi giờ, 3 prompt, bảng điểm dev, lý do chọn prompt và bảng kết quả test cho prompt đã chọn. Điểm đạt nếu đủ sự kiện, ngày giờ và đúng loại hành động. Ghi riêng lỗi tự điền giờ. Đây là bài mô phỏng đánh giá, bạn chưa đo chất lượng của một LLM thật. Nếu muốn thay đổi metric, ghi rõ phiên bản và chạy lại baseline theo metric mới.</p>
+</details>
+<div class="callout exercise">
+<p><strong>Tự kiểm tra sau bài học.</strong> Bạn có thể giải thích vì sao một prompt hay vẫn cần eval? Phân biệt được dữ liệu dùng chọn prompt và dữ liệu kiểm tra cuối? Đọc được mũi tên của GEPA, PPO, GRPO và SFT? Biết khi nào reward chỉ cho điểm kết quả, khi nào teacher cung cấp tín hiệu từng token? Nếu còn lẫn, quay lại hình tổng quan từng phương pháp trước khi đọc công thức.</p>
+</div>
+</section>
+<section id="nguon">
+<h2>12. Nguồn và đọc tiếp</h2>
+<p><strong>Nội dung bài giảng.</strong> <a href="../../docs/lecture-09/lecture09.pdf">PDF Lecture 09 — Optimization</a> · <a href="https://youtu.be/e_m99aR7_3Q">Video gốc</a>. Slide do Diyi Yang, Michael Ryan, John Yang ghi trên bìa. Các ảnh trong bài là trang PDF đầy đủ, có credit nguồn nếu bản gốc cung cấp.</p>
+<p><strong>Nghiên cứu bổ sung</strong> (nguồn gốc đã đối chiếu; phạm vi đọc từng nguồn ghi tại <a href="../../notes/lecture-09/research.md">Research</a>).</p>
+<ul>
+<li><a href="https://arxiv.org/abs/2104.08786">Fantastically Ordered Prompts and Where to Find Them</a>, Lu et al. (2022) — ảnh hưởng thứ tự demonstrations và entropy.</li>
+<li><a href="https://arxiv.org/abs/2203.14465">STaR</a>, Zelikman et al. (2022) — tạo lời giải và lọc bằng đáp án.</li>
+<li><a href="https://arxiv.org/abs/2310.03714">DSPy</a>, Khattab et al. (2023/2024) — tối ưu các module và bootstrap.</li>
+<li><a href="https://arxiv.org/abs/2309.03409">OPRO</a>, Yang et al. (2024) — LLM đề xuất từ lịch sử điểm.</li>
+<li><a href="https://arxiv.org/html/2406.11695v2">MIPRO</a>, Opsahl-Ong et al. (2024) — grounding, instruction, demonstration và tìm tổ hợp.</li>
+<li><a href="https://arxiv.org/abs/2406.07496">TextGrad</a>, Yuksekgonul et al. (2024) — truyền feedback dạng văn bản.</li>
+<li><a href="https://arxiv.org/html/2507.19457v2">GEPA</a>, Agrawal et al. (2026) — reflective evolution và Pareto selection.</li>
+<li><a href="https://arxiv.org/abs/2410.17127">PAPILLON</a> (2025) — giảm thông tin riêng tư gửi tới LLM từ xa.</li>
+<li><a href="https://arxiv.org/abs/2606.24855">OpenThoughts-Agent</a>, Raoof et al. (2026) — recipe dữ liệu SFT cho Agent.</li>
+<li><a href="https://arxiv.org/abs/2310.05915">FireAct</a>, Chen et al. (2023) — fine-tune Agent từ nhiều cách giải.</li>
+<li><a href="https://arxiv.org/html/2402.03300">DeepSeekMath</a>, Shao et al. (2024) — PPO, GRPO và group advantage.</li>
+<li><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a> (2025/2026) — pipeline SFT/RL.</li>
+<li><a href="https://thinkingmachines.ai/blog/on-policy-distillation/">On-Policy Distillation</a>, Kevin Lu và Thinking Machines Lab (2025) — token feedback và reverse KL.</li>
+<li><a href="https://arxiv.org/abs/2505.09388">Qwen3 Technical Report</a> (2025) — pipeline post-training và so sánh distillation.</li>
+<li><a href="https://arxiv.org/abs/2505.22954">Darwin Gödel Machine</a>, Zhang et al. (2025/2026) — Agent tự sửa harness.</li>
+<li><a href="https://arxiv.org/abs/2603.28052">Meta-Harness</a>, Lee et al. (2026) — harness optimizer dựa trên lịch sử.</li>
+<li><a href="https://github.com/karpathy/autoresearch">Autoresearch</a>, Andrej Karpathy — vòng lặp thí nghiệm tự động.</li>
+<li><a href="https://aclanthology.org/2024.emnlp-main.597/">BetterTogether</a>, Soylu et al. (2024) — phối hợp prompt và weight optimization.</li>
+</ul>
+<p>Xem <a href="../knowledge/glossary.html#optimization-bai-9">glossary về Optimization</a> và <a href="../knowledge/concept-map.html">concept map</a>. Bài dùng kết quả nghiên cứu lịch sử theo điều kiện báo cáo. Hình và lời giải thích đã được đối chiếu, transcript chưa được hiệu đính bằng audio, chưa tái lập các thí nghiệm.</p>
+</section></article>
+  </main>
+</div>
+<dialog class="slide-viewer" id="slide-viewer" aria-labelledby="slide-viewer-title">
+  <div class="slide-viewer-bar"><h2 id="slide-viewer-title">Phần trích slide</h2><button class="button" type="button" id="close-slide-viewer" autofocus>Đóng hình</button></div>
+  <div class="slide-viewer-content" tabindex="0" aria-label="Hình slide phóng to"><img id="slide-viewer-image" alt=""></div>
+</dialog>
+<script src="../assets/js/lecture.js" defer></script>
+</body>
+</html>

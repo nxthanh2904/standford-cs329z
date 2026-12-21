@@ -159,3 +159,17 @@ Một observation ghi “test fail” là episodic evidence; procedure “kiểm
 | Ai cấp quyền và ai chấm? | Tool Use ở bài 4 | Kiểm ranh giới filesystem, mạng và dữ liệu xác thực của runtime. Áp patch trên snapshot sạch bằng bộ chấm riêng. |
 
 Đọc [Lecture 18](../content/lecture-18.md) từ ví dụ CSV qua HumanEval, InterCode, SWE-bench rồi đến SWE-agent. Dùng bảng ablation để nối một thay đổi ở harness với một kết quả có thể đo.
+
+## Lecture 09 — từ eval đến cải tiến hệ thống
+
+| Vấn đề | Cơ chế liên quan | Cách tự kiểm |
+| --- | --- | --- |
+| Người dùng biết kết quả đúng nhưng khó viết hết quy tắc | Data, evals ở bài 1 và last-mile adaptation | Ghi đáp án mẫu, giữ train/dev/test, chạy baseline. |
+| Context thiếu ví dụ hành động | Context engineering bài 2, few-shot và bootstrap | Giữ trace đạt metric rồi thử các demo set. |
+| Nhiều module ảnh hưởng nhau | Tool use bài 4, scaffold bài 6, MIPROv2 | Chấm đầu ra cuối và kiểm chất lượng trace từng module. |
+| Nhiều loại lỗi cần học | TextGrad, GEPA và Pareto selection | Đọc feedback và điểm riêng từng ca, chạy lại trên dev/test. |
+| Model nhỏ cần hành vi mẫu | SFT, teacher/student | Lọc trajectory; kiểm khả năng tổng quát hóa và chi phí. |
+| Student cần cải thiện với trải nghiệm tự sinh | RL, GRPO, on-policy distillation | So reward đúng mục tiêu, kiểm teacher scoring, đo cả mẫu và compute. |
+| Cải tiến cách Agent vận hành | Harness (bài 6), memory (bài 7), Agent optimizer | Giữ phiên bản, log, eval độc lập, phạm vi và ngân sách thử nghiệm. |
+
+[Lecture 09](../content/lecture-09.md) nối ba trụ cột Data → System → Eval với lựa chọn context/weights/harness thông qua ví dụ trợ lý lịch.

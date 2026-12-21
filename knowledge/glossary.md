@@ -189,3 +189,33 @@ Xem ví dụ và nguồn trong [Lecture 8](../content/lecture-08.md).
 | Proactive evaluation | Đánh giá khả năng tự xác định vấn đề cần xử lý và chất lượng của phần việc Agent làm sau khi phát hiện. |
 
 Xem vòng lặp, ví dụ pass@k và bảng ablation trong [Lecture 18](../content/lecture-18.md).
+
+## Optimization ở bài 9 {#optimization-bai-9}
+
+| Thuật ngữ | Giải thích |
+| --- | --- |
+| Optimization / Baseline | Quá trình cải thiện hệ thống theo mục tiêu đo được. Baseline là phiên bản ban đầu dùng để so. |
+| Last-mile adaptation | Điều chỉnh thể hiện đúng yêu cầu riêng của một nhiệm vụ hoặc nghiệp vụ. |
+| Train / dev / test set | Train dùng tạo dữ liệu hoặc huấn luyện; dev dùng chọn ứng viên; test độc lập dùng báo cáo kết quả sau khi chọn. |
+| Context optimization / Weight optimization | Context optimization thay hướng dẫn, ví dụ và thông tin đưa vào model; weight optimization dùng huấn luyện để điều chỉnh tham số model. |
+| Demonstration / Few-shot | Ví dụ mẫu về đầu vào–đầu ra, có thể thêm các bước. Few-shot cung cấp vài ví dụ trong context. |
+| Bootstrapping / Rejection sampling | Tạo thêm ví dụ bằng model/hệ thống rồi lọc theo tiêu chí; giữ các mẫu qua bộ chấm. |
+| Global entropy / Local entropy | Mức đa dạng của dự đoán trên cả tập; local là mức không chắc chắn của phân bố xác suất cho từng đầu vào, thường lấy trung bình. |
+| OPRO / Meta-prompt | LLM đề xuất ứng viên mới từ lịch sử ứng viên và điểm; meta-prompt giao nhiệm vụ viết/tối ưu prompt khác. |
+| MIPROv2 / Grounding | Tìm tổ hợp instruction và demos bằng đánh giá chương trình. Grounding cung cấp thông tin về chương trình, dữ liệu và trace để viết instruction có căn cứ. |
+| Bayesian search / Minibatch | Dùng điểm đã thử để định hướng lựa chọn kế tiếp; minibatch là tập nhỏ để đánh giá nhanh trước đánh giá đầy đủ. |
+| TextGrad | Truyền feedback dạng văn bản qua các thành phần của chương trình để đề xuất sửa. |
+| GEPA / Pareto dominance | Tìm kiếm prompt bằng reflection và tiến hóa. Một ứng viên dominates ứng viên khác khi không kém ở mọi tiêu chí và tốt hơn ít nhất một. GEPA có quy tắc chọn theo các instance đạt điểm tốt nhất. |
+| Mutation / System-aware merge | Mutation tạo biến thể từ một ứng viên; merge chọn prompt theo module từ nhiều ứng viên có điểm mạnh bổ sung. |
+| SFT / Cross-entropy loss | Fine-tune có dữ liệu mục tiêu; loss tại token nhãn đúng là âm log xác suất model gán cho token đó. |
+| Policy / Reward / Verifier | Policy quyết định xác suất hành động; reward là điểm thưởng; verifier kiểm kết quả theo quy tắc hoặc bằng chứng. |
+| PPO / Value model / GAE | RL với mục tiêu cập nhật có clipping; critic ước lượng reward kỳ vọng; GAE dùng reward và value để tính advantage. |
+| GRPO / Advantage | RL so reward của nhiều output cùng đề để ước lượng lợi ích tương đối; advantage outcome thường là reward chuẩn hóa theo nhóm. |
+| KL divergence / Clipping | Độ lệch giữa hai phân bố, và giới hạn phần lợi ích khi tỷ lệ xác suất policy mới/cũ vượt ngưỡng trong objective. |
+| Teacher / Student / Distillation | Teacher cung cấp lời giải/dữ liệu hoặc phân bố xác suất; student học từ tín hiệu đó. |
+| Off-policy / On-policy | Nguồn trải nghiệm là policy khác student hoặc chính policy đang học (hay snapshot sinh rollout). |
+| On-policy distillation / Reverse KL | Student tự sinh trajectory, teacher chấm trên prefix student đã sinh, dùng tín hiệu như reverse KL để huấn luyện student. |
+| Sample efficiency | Lượng trải nghiệm cần để đạt một mức chất lượng; cần đo thêm token, số lần chấm, chi phí và thời gian. |
+| Meta-Harness / Autoresearch | Agent dùng code, trace và điểm để cải tiến harness; autoresearch tự đề xuất, thực nghiệm, lưu hoặc quay lại phiên bản theo metric. |
+
+Xem [Lecture 09](../content/lecture-09.md).

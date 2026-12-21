@@ -1,0 +1,3707 @@
+[
+  {
+    "timestamp": "00:00",
+    "raw_line": 4,
+    "text": "Today's lecture is on optimization,"
+  },
+  {
+    "timestamp": "00:08",
+    "raw_line": 5,
+    "text": "and I'm very excited to give this lecture because if you recall a few weeks ago when I was presenting on DSPy, I mentioned that optimization is the part of DSPy that I worked on most closely."
+  },
+  {
+    "timestamp": "00:19",
+    "raw_line": 6,
+    "text": "So I'd say I have a good background knowledge on some of this optimization stuff, and I'm looking forward to teaching it today."
+  },
+  {
+    "timestamp": "00:26",
+    "raw_line": 7,
+    "text": "Let's start with some announcements really quick. So first of all, guest lecture next Monday. And so, that will be on Terminal-Bench."
+  },
+  {
+    "timestamp": "00:34",
+    "raw_line": 8,
+    "text": "So please be sure to come."
+  },
+  {
+    "timestamp": "00:36",
+    "raw_line": 9,
+    "text": "I think we'll have two speakers, and it should be a really, really engaging talk."
+  },
+  {
+    "timestamp": "00:40",
+    "raw_line": 10,
+    "text": "So I actually have a fun story while I was preparing this lecture, where I got to feel the AGI a little bit."
+  },
+  {
+    "timestamp": "00:45",
+    "raw_line": 11,
+    "text": "I have some slides you'll notice that come from a talk that I gave for one of the papers that I'm presenting, but the format was completely different."
+  },
+  {
+    "timestamp": "00:53",
+    "raw_line": 12,
+    "text": "And so I was like, oh, I was talking to D, and I was like, do you think it's OK that the format is going to change mid presentation? And she's like, why don't you just give this to Codex?"
+  },
+  {
+    "timestamp": "01:01",
+    "raw_line": 13,
+    "text": "So Codex went and reverse engineered."
+  },
+  {
+    "timestamp": "01:03",
+    "raw_line": 14,
+    "text": "I do my presentations in Keynote, so Codex went in reverse engineered how Keynote stores the data for your presentations"
+  },
+  {
+    "timestamp": "01:12",
+    "raw_line": 15,
+    "text": "and wrote code that was able to convert it to the format of slides that we use for this class. So you can keep an eye out and see if you notice."
+  },
+  {
+    "timestamp": "01:19",
+    "raw_line": 16,
+    "text": "But I guess it was very impressive to me that Codex was able to reverse engineer Keynote's file structure. Anyway, let's get started."
+  },
+  {
+    "timestamp": "01:27",
+    "raw_line": 17,
+    "text": "So we're going to start with a quick poll. This is an interactive activity."
+  },
+  {
+    "timestamp": "01:32",
+    "raw_line": 18,
+    "text": "There is a correct answer, but no shame if you get the wrong answer, because this is the point of the activity."
+  },
+  {
+    "timestamp": "01:37",
+    "raw_line": 19,
+    "text": "So the poll is going to be, which prompt is the best for PaLM 2-L Instruction Tuned. So this is an old Google model."
+  },
+  {
+    "timestamp": "01:45",
+    "raw_line": 20,
+    "text": "I specified the model just in case that updates your belief on which prompt is the best, because it is model specific. But we have three options here."
+  },
+  {
+    "timestamp": "01:53",
+    "raw_line": 21,
+    "text": "We have, let's think step by step as a suffix to a math problem, and then you give it and try to have it solve the math problem"
+  },
+  {
+    "timestamp": "02:01",
+    "raw_line": 22,
+    "text": "We have, take a deep breath and work on this problem step by step."
+  },
+  {
+    "timestamp": "02:05",
+    "raw_line": 23,
+    "text": "And we have, let's combine our numerical command in clear thinking to quickly and accurately decipher the answer. So let's do a show of hands."
+  },
+  {
+    "timestamp": "02:12",
+    "raw_line": 24,
+    "text": "And again, there is a correct answer, but there's going to be no shame if you get it wrong."
+  },
+  {
+    "timestamp": "02:16",
+    "raw_line": 25,
+    "text": "So raise your hand if you think it's A. All right, we got maybe roughly a third of the class."
+  },
+  {
+    "timestamp": "02:23",
+    "raw_line": 26,
+    "text": "How about raise your hand if you think it's B. OK, this is pretty even. I'd say maybe another third. And then how about C? Who thinks it's C?"
+  },
+  {
+    "timestamp": "02:31",
+    "raw_line": 27,
+    "text": "And obviously that should be a third, too. So good. I'm glad everyone participated. We summed to one. The correct answer is actually the second one."
+  },
+  {
+    "timestamp": "02:40",
+    "raw_line": 28,
+    "text": "Take a deep breath and work on this problem step-by-step, which I think was probably a bit unintuitive."
+  },
+  {
+    "timestamp": "02:45",
+    "raw_line": 29,
+    "text": "I know some of you did get it correct, but there isn't really a clear reason why you'd expect this prompt to be better than another."
+  },
+  {
+    "timestamp": "02:53",
+    "raw_line": 30,
+    "text": "Now, we'll talk a little bit about how prompt engineering is changing because models are getting better, but I think the interesting motivation here"
+  },
+  {
+    "timestamp": "03:00",
+    "raw_line": 31,
+    "text": "is you wouldn't really know a priori that one prompt is going to be better than another."
+  },
+  {
+    "timestamp": "03:04",
+    "raw_line": 32,
+    "text": "So what we have to do is set up evals and run these prompts and see which one actually works the best. And this is the whole idea of optimization."
+  },
+  {
+    "timestamp": "03:12",
+    "raw_line": 33,
+    "text": "So optimization enables us to specify intent through data and evals, which allow us to improve our system."
+  },
+  {
+    "timestamp": "03:19",
+    "raw_line": 34,
+    "text": "And this is opposed to how you would normally specify intent through-- actually, how you build the system or how you write up prompts for different components in your system."
+  },
+  {
+    "timestamp": "03:29",
+    "raw_line": 35,
+    "text": "And today, we're going to break down common optimization algorithms and when to use each of them."
+  },
+  {
+    "timestamp": "03:34",
+    "raw_line": 36,
+    "text": "So the learning objectives for today are to identify when to use optimization for AI systems,"
+  },
+  {
+    "timestamp": "03:41",
+    "raw_line": 37,
+    "text": "describe various common contexts and weight optimization algorithms, and differentiate times to use each optimization strategy."
+  },
+  {
+    "timestamp": "03:49",
+    "raw_line": 38,
+    "text": "So the way we're going to go about this, here's our lecture overview for today."
+  },
+  {
+    "timestamp": "03:53",
+    "raw_line": 39,
+    "text": "We're going to start with a brief section about what conditions do you need to optimize an AI system."
+  },
+  {
+    "timestamp": "03:58",
+    "raw_line": 40,
+    "text": "Then we'll talk about context optimization for a bulk of the class and weight optimization."
+  },
+  {
+    "timestamp": "04:03",
+    "raw_line": 41,
+    "text": "So different prompt optimization algorithms and then different RL and distillation algorithms. Then we will talk about optimization with agents."
+  },
+  {
+    "timestamp": "04:13",
+    "raw_line": 42,
+    "text": "So using agents as your engine for optimization."
+  },
+  {
+    "timestamp": "04:16",
+    "raw_line": 43,
+    "text": "And then finally, we'll have a brief discussion of which strategy should you use in practice depending on your situation."
+  },
+  {
+    "timestamp": "04:22",
+    "raw_line": 44,
+    "text": "So any questions before we dive into the conditions for optimization?"
+  },
+  {
+    "timestamp": "04:26",
+    "raw_line": 45,
+    "text": "Cool. Oh, yeah. No questions. So then, first, conditions for optimization."
+  },
+  {
+    "timestamp": "04:34",
+    "raw_line": 47,
+    "text": "So I'm going to pull up a slide that we have talked about before, which is these three pillars of AI systems. And so we have the data."
+  },
+  {
+    "timestamp": "04:42",
+    "raw_line": 48,
+    "text": "You'll remember this from the frameworks lecture potentially. Data, rollouts, demonstrations, human feedback. This is all the data that can power our system."
+  },
+  {
+    "timestamp": "04:50",
+    "raw_line": 49,
+    "text": "We have the system which is actually the language model or workflow or the agent."
+  },
+  {
+    "timestamp": "04:54",
+    "raw_line": 50,
+    "text": "And then we have a metric or evaluation benchmark where we measure things like pass rate, exact match, LLM judge, or things like cost and latency."
+  },
+  {
+    "timestamp": "05:03",
+    "raw_line": 51,
+    "text": "And so if we have all of these things, these are the necessary components to optimize an AI system. You need all three."
+  },
+  {
+    "timestamp": "05:10",
+    "raw_line": 52,
+    "text": "You need to first build your system, collect data that you're going to use to optimize the system, and have some way of measuring the impact of your optimization."
+  },
+  {
+    "timestamp": "05:18",
+    "raw_line": 53,
+    "text": "I think a question that comes up a lot, especially when I talk about some of the prompt optimization work I've done in the past, is like, is context optimization necessary today?"
+  },
+  {
+    "timestamp": "05:28",
+    "raw_line": 54,
+    "text": "I think it's a good question."
+  },
+  {
+    "timestamp": "05:30",
+    "raw_line": 55,
+    "text": "So the questions as it's usually asked is like, do we really need to fiddle with prompts anymore, or aren't models just going to get better with scale?"
+  },
+  {
+    "timestamp": "05:39",
+    "raw_line": 56,
+    "text": "I think the answer to these questions is actually less about fiddling with prompts. So no, maybe we don't need to fiddle with prompts."
+  },
+  {
+    "timestamp": "05:45",
+    "raw_line": 57,
+    "text": "And yes, models are going to get better with scale, but context optimization is actually about more than prompt optimization."
+  },
+  {
+    "timestamp": "05:52",
+    "raw_line": 58,
+    "text": "So I know that my motivating example a second ago was telling the language model to breathe, but we're going to talk about some more serious cases in a bit."
+  },
+  {
+    "timestamp": "06:00",
+    "raw_line": 59,
+    "text": "But really, the reason you want to use a context optimization is that it's useful for last mile adaptation. So what do I mean by that?"
+  },
+  {
+    "timestamp": "06:07",
+    "raw_line": 60,
+    "text": "Well, the companies are going to get the model to be as good as they can at every general task."
+  },
+  {
+    "timestamp": "06:14",
+    "raw_line": 61,
+    "text": "But at the end of the day, when you're building a system that has to fit a specific purpose and solve a specific problem, there's this last little bit of adaptation"
+  },
+  {
+    "timestamp": "06:22",
+    "raw_line": 62,
+    "text": "that needs to happen to make the model really good at exactly what you're trying to do."
+  },
+  {
+    "timestamp": "06:26",
+    "raw_line": 63,
+    "text": "And the way you can actually do this last mile adaptation, there's several ways. I mean, we'll talk about context and weights."
+  },
+  {
+    "timestamp": "06:33",
+    "raw_line": 64,
+    "text": "I mean, you could really, really design your system very, very carefully, specify every single bit of your intent"
+  },
+  {
+    "timestamp": "06:39",
+    "raw_line": 65,
+    "text": "in the prompt or other components of the system to make this happen. And that's one way to do last mile adaptation."
+  },
+  {
+    "timestamp": "06:47",
+    "raw_line": 66,
+    "text": "But another way to do last mile adaptation is that you can set up an eval and say, if I can score 100% on this, I will feel that my system really"
+  },
+  {
+    "timestamp": "06:55",
+    "raw_line": 67,
+    "text": "understands what I'm trying to accomplish, and then you can optimize your system to score well on the eval."
+  },
+  {
+    "timestamp": "07:01",
+    "raw_line": 68,
+    "text": "So I think this is a reason why you'd want to use context optimization."
+  },
+  {
+    "timestamp": "07:04",
+    "raw_line": 69,
+    "text": "Prompt optimization, I'm calling it context optimization, because I do think prompt optimization calls to mind things like fiddling with the exact wording of things, and that is less necessary with language models today."
+  },
+  {
+    "timestamp": "07:15",
+    "raw_line": 70,
+    "text": "They're getting very, very good."
+  },
+  {
+    "timestamp": "07:16",
+    "raw_line": 71,
+    "text": "But context optimization, I believe, is something that's here to stay. So any questions about, is this necessary?"
+  },
+  {
+    "timestamp": "07:27",
+    "raw_line": 72,
+    "text": "Nice. Then, let's talk about when to optimize."
+  },
+  {
+    "timestamp": "07:30",
+    "raw_line": 74,
+    "text": "So you should optimize when you have data and evals for your particular domain."
+  },
+  {
+    "timestamp": "07:35",
+    "raw_line": 75,
+    "text": "And the examples and feedback can communicate the requirements that would otherwise be difficult to specify in the prompt or the way you've architected the system."
+  },
+  {
+    "timestamp": "07:43",
+    "raw_line": 76,
+    "text": "So I think an example that you might recall is we had the email parsing instance where we were trying"
+  },
+  {
+    "timestamp": "07:51",
+    "raw_line": 77,
+    "text": "to get the date and time of calendar events from emails so we could add them to our calendar."
+  },
+  {
+    "timestamp": "07:56",
+    "raw_line": 78,
+    "text": "And I think something that was nice about that is we were able to write a very simple prompt, like extract the date and time, but there was more in our intent than was specified in what we actually wrote there."
+  },
+  {
+    "timestamp": "08:08",
+    "raw_line": 79,
+    "text": "For system purposes, we cared that it was using whatever ISO compliant date format that we could parse to actually run this and run it on-- and then send it off to the calendar app."
+  },
+  {
+    "timestamp": "08:18",
+    "raw_line": 80,
+    "text": "And we cared that if there were multiple events, that was handled somehow."
+  },
+  {
+    "timestamp": "08:23",
+    "raw_line": 81,
+    "text": "And there was ways that we were not writing this into our exact specification."
+  },
+  {
+    "timestamp": "08:28",
+    "raw_line": 82,
+    "text": "So this is an instance of where context optimization can be useful, because we can learn the underlying hidden parts of your intent and put that into the system."
+  },
+  {
+    "timestamp": "08:36",
+    "raw_line": 83,
+    "text": "So sometimes proper evals convey your intent better than you could actually have written, and then you can tune the system to fit these evals."
+  },
+  {
+    "timestamp": "08:47",
+    "raw_line": 84,
+    "text": "And then if the system has many complex components that are difficult to tune manually, it's also a reason to use automatic optimization."
+  },
+  {
+    "timestamp": "08:55",
+    "raw_line": 85,
+    "text": "And so, what are some of the benefits of optimization? The system appreciates greater reliability."
+  },
+  {
+    "timestamp": "09:01",
+    "raw_line": 86,
+    "text": "So if you can optimize your system on some evals, you might be able to-- one of the metrics you can optimize for is reliability and making sure that your system behaves the same way every time."
+  },
+  {
+    "timestamp": "09:12",
+    "raw_line": 87,
+    "text": "Domain adaptation, we've kind of already talked about this, but you can specialize your system. Lower cost and latency."
+  },
+  {
+    "timestamp": "09:18",
+    "raw_line": 88,
+    "text": "This is in particular something that you could see with-- I think, actually, back to that email example, we showed that you could use a larger model and then have a smaller model perform just as well."
+  },
+  {
+    "timestamp": "09:28",
+    "raw_line": 89,
+    "text": "So you're saving money."
+  },
+  {
+    "timestamp": "09:30",
+    "raw_line": 90,
+    "text": "Or we'll talk about wait distillation in a bit, but this is another strategy where you have a larger model that's your teacher, and you try to distill it into a smaller model for cost savings or efficiency."
+  },
+  {
+    "timestamp": "09:41",
+    "raw_line": 91,
+    "text": "The other benefit you get is learning from experience. So over time, the system can evolve."
+  },
+  {
+    "timestamp": "09:45",
+    "raw_line": 92,
+    "text": "And adaptability, so as underlying things change, let's say, we build our whole calendar tracking application"
+  },
+  {
+    "timestamp": "09:53",
+    "raw_line": 93,
+    "text": "with GPT 5.4, and then GPT 6.1 comes out next, or someday GPT 7 is going to come out."
+  },
+  {
+    "timestamp": "10:02",
+    "raw_line": 94,
+    "text": "And we care that our system still works with the new models, then we can reoptimize the system."
+  },
+  {
+    "timestamp": "10:07",
+    "raw_line": 95,
+    "text": "If we've set up good evals, we can reoptimize when a new model comes out."
+  },
+  {
+    "timestamp": "10:10",
+    "raw_line": 96,
+    "text": "And ideally, we're just getting the best performance we can at every generation. So any questions about the conditions for when to optimize?"
+  },
+  {
+    "timestamp": "10:19",
+    "raw_line": 97,
+    "text": "Otherwise, we'll jump into some context optimization algorithms. Cool? All right."
+  },
+  {
+    "timestamp": "10:27",
+    "raw_line": 99,
+    "text": "Let's talk, first, about-- so I'm going to break context optimization into a few key approaches."
+  },
+  {
+    "timestamp": "10:34",
+    "raw_line": 100,
+    "text": "The first one we're going to talk about is fewshot optimization."
+  },
+  {
+    "timestamp": "10:38",
+    "raw_line": 101,
+    "text": "So to recall what fewshot prompting is, so this is somewhat classic work at this point"
+  },
+  {
+    "timestamp": "10:46",
+    "raw_line": 102,
+    "text": "when some of the original GPT models were coming out, there's this paper that large language models are fewshot learners. And what does that mean?"
+  },
+  {
+    "timestamp": "10:53",
+    "raw_line": 103,
+    "text": "Well, you can give several examples of how to solve your task in a prompt, and this will help the model get better at solving your prompt or following your prompt."
+  },
+  {
+    "timestamp": "11:03",
+    "raw_line": 104,
+    "text": "So in addition to a task description, such as translate English to French, you can show a few examples of your task."
+  },
+  {
+    "timestamp": "11:10",
+    "raw_line": 105,
+    "text": "And you don't have to update the weights, but the model will learn from these examples."
+  },
+  {
+    "timestamp": "11:14",
+    "raw_line": 106,
+    "text": "So we have sea otter to-- well, I don't actually speak French, but I'm assuming this is like, loutre de mer or something like that."
+  },
+  {
+    "timestamp": "11:21",
+    "raw_line": 107,
+    "text": "I don't know if that was correct pronunciation. Apologies if you do speak French. So we do have all of these examples."
+  },
+  {
+    "timestamp": "11:30",
+    "raw_line": 108,
+    "text": "And then, ideally, when we give a new example, the model will be better at understanding what we're trying to do here."
+  },
+  {
+    "timestamp": "11:35",
+    "raw_line": 109,
+    "text": "And so the first paper I want to talk about for fewshot optimization, just to motivate some of the methods, but I don't know if this is strictly necessary anymore, is fantastically ordered prompts and where to find them."
+  },
+  {
+    "timestamp": "11:48",
+    "raw_line": 110,
+    "text": "So this was a paper in 2022. It won some awards. It was a very, very well received paper."
+  },
+  {
+    "timestamp": "11:54",
+    "raw_line": 111,
+    "text": "The idea was the authors had found this problem, which is when you have fewshot examples that you want to put in the prompt, the ordering-- the model is actually very sensitive to the ordering that you put it in."
+  },
+  {
+    "timestamp": "12:04",
+    "raw_line": 112,
+    "text": "And so they wanted to find, what is the best fantastically ordered prompt, and how do you find that?"
+  },
+  {
+    "timestamp": "12:11",
+    "raw_line": 113,
+    "text": "So the way that they set up this task here, is this is like a sentiment classification task."
+  },
+  {
+    "timestamp": "12:19",
+    "raw_line": 114,
+    "text": "And so they have these movie reviews."
+  },
+  {
+    "timestamp": "12:22",
+    "raw_line": 115,
+    "text": "And so it has an example here, has a way of seeping into your consciousness, which comes from a positive movie review."
+  },
+  {
+    "timestamp": "12:30",
+    "raw_line": 116,
+    "text": "And so they have all of these train examples, and they want to try to permute the order, put it through the pre-trained language model"
+  },
+  {
+    "timestamp": "12:39",
+    "raw_line": 117,
+    "text": "and then have the language model classify what sentiment came from the text."
+  },
+  {
+    "timestamp": "12:45",
+    "raw_line": 118,
+    "text": "And so the main idea behind the motivation, and this remains true of other fewshot optimization strategies, although less of them are about optimizing the order of these days."
+  },
+  {
+    "timestamp": "12:54",
+    "raw_line": 119,
+    "text": "But the idea is actually try a bunch of prompt orderings."
+  },
+  {
+    "timestamp": "12:58",
+    "raw_line": 120,
+    "text": "In this case, orderings, but in other cases, just try a bunch of prompts on the train set and measure how this changes labels on the probing set."
+  },
+  {
+    "timestamp": "13:06",
+    "raw_line": 121,
+    "text": "So in this paper, they call it a probing set. We'll also call it like a devset."
+  },
+  {
+    "timestamp": "13:11",
+    "raw_line": 122,
+    "text": "And then what they do in this paper, it's not something that all papers do is they ignore the ground truth labels on the probing set."
+  },
+  {
+    "timestamp": "13:18",
+    "raw_line": 123,
+    "text": "And they're actually just trying to optimize statistics about the way that the probing set is parsed. So let me just make sure that this setting makes sense."
+  },
+  {
+    "timestamp": "13:26",
+    "raw_line": 124,
+    "text": "We have examples like this."
+  },
+  {
+    "timestamp": "13:27",
+    "raw_line": 125,
+    "text": "We're going to put them all in the prompt in various different orders."
+  },
+  {
+    "timestamp": "13:30",
+    "raw_line": 126,
+    "text": "We're going to run it on a probing set where we just give one example at a time and have the model produce sentiment. And so we have things like, the ending is universally panned 0."
+  },
+  {
+    "timestamp": "13:39",
+    "raw_line": 127,
+    "text": "So the model classified that as negative sentiment."
+  },
+  {
+    "timestamp": "13:42",
+    "raw_line": 128,
+    "text": "Features multiple endings, one, that's positive sentiment, and so on. And so we have our whole probing set."
+  },
+  {
+    "timestamp": "13:47",
+    "raw_line": 129,
+    "text": "And then I'm going to break down what these equations actually are showing."
+  },
+  {
+    "timestamp": "13:51",
+    "raw_line": 130,
+    "text": "But any questions about what the method is here of permuting the order and then running it on a probing set?"
+  },
+  {
+    "timestamp": "14:00",
+    "raw_line": 131,
+    "text": "Cool. So then, here is what the global entropy is measuring."
+  },
+  {
+    "timestamp": "14:06",
+    "raw_line": 133,
+    "text": "So the actual math behind it, I'm not going to assume you understand or not, but I'm going to show you an example."
+  },
+  {
+    "timestamp": "14:15",
+    "raw_line": 134,
+    "text": "So this is an example of a sequence from the probing set that would get high global entropy."
+  },
+  {
+    "timestamp": "14:21",
+    "raw_line": 135,
+    "text": "Because the entropy is measuring something about the compressibility of the distribution, and so we say the ending is universally panned, get a 0."
+  },
+  {
+    "timestamp": "14:29",
+    "raw_line": 136,
+    "text": "Features multiple endings, we get a 1. Hard to sit through, get a 0. Nice movie, gets a 1."
+  },
+  {
+    "timestamp": "14:35",
+    "raw_line": 137,
+    "text": "You can see there's a distribution of scores here of labels."
+  },
+  {
+    "timestamp": "14:40",
+    "raw_line": 138,
+    "text": "Whereas a low global entropy, the model has maybe collapsed to always saying the same output. And so this is a lot easier to specify."
+  },
+  {
+    "timestamp": "14:49",
+    "raw_line": 139,
+    "text": "The idea of entropy is like, how compressible is the distribution? You could very easily say the model always outputs 0."
+  },
+  {
+    "timestamp": "14:56",
+    "raw_line": 140,
+    "text": "It's a lot harder to specify, what is the rule that the model is operating under this probability distribution? So this would be an instance of getting high global entropy."
+  },
+  {
+    "timestamp": "15:05",
+    "raw_line": 141,
+    "text": "The other metric they have is local entropy. And so this is actually for a particular output."
+  },
+  {
+    "timestamp": "15:10",
+    "raw_line": 142,
+    "text": "They do average over the outputs, but for a particular output, we can look at the log probs of the model."
+  },
+  {
+    "timestamp": "15:15",
+    "raw_line": 143,
+    "text": "And so if you remember back to my large language model lecture, we talked about how the model outputs a probability of each token."
+  },
+  {
+    "timestamp": "15:21",
+    "raw_line": 144,
+    "text": "And so we look at the log probs of outputting 0 and 1 for the ending is universally panned. And so here, the log probs are pretty uniform between the two."
+  },
+  {
+    "timestamp": "15:31",
+    "raw_line": 145,
+    "text": "So this is considered high local entropy."
+  },
+  {
+    "timestamp": "15:33",
+    "raw_line": 146,
+    "text": "And then if the model is very confident about one answer than another, then it's considered low local entropy."
+  },
+  {
+    "timestamp": "15:39",
+    "raw_line": 147,
+    "text": "And so on a single example, it might be good to have low local entropy, because the model is just confident if it's an obvious example."
+  },
+  {
+    "timestamp": "15:46",
+    "raw_line": 148,
+    "text": "But their idea is like over the whole probing set, you want to have somewhat high local entropy, because it means the model is considering the options, and it's less obvious."
+  },
+  {
+    "timestamp": "15:54",
+    "raw_line": 149,
+    "text": "So at least that's the intuition."
+  },
+  {
+    "timestamp": "15:56",
+    "raw_line": 150,
+    "text": "Although when we look at the results, I do think global entropy tends to be the better way of deciding the prompt ordering."
+  },
+  {
+    "timestamp": "16:02",
+    "raw_line": 151,
+    "text": "But here, the results for GPT-3 2.7B and 175B, I think-- I don't remember the names of the models, but this is"
+  },
+  {
+    "timestamp": "16:11",
+    "raw_line": 152,
+    "text": "like back when we were calling them Davinci, Ada, Babbage, all of this."
+  },
+  {
+    "timestamp": "16:15",
+    "raw_line": 153,
+    "text": "But these were roughly approximations of the model size."
+  },
+  {
+    "timestamp": "16:18",
+    "raw_line": 154,
+    "text": "And so you could see on all of these data sets when they did this search, Oracle is if you actually looked at how it scored on the devset."
+  },
+  {
+    "timestamp": "16:25",
+    "raw_line": 155,
+    "text": "So this is the best ordering you could possibly find."
+  },
+  {
+    "timestamp": "16:28",
+    "raw_line": 156,
+    "text": "And then global entropy was looking at, when we shuffle them and look at the entropy of the probing set, we pick based on that."
+  },
+  {
+    "timestamp": "16:36",
+    "raw_line": 157,
+    "text": "Then this was the best method besides Oracle, which they didn't bold, because that's the truly best score you could possibly achieve."
+  },
+  {
+    "timestamp": "16:43",
+    "raw_line": 158,
+    "text": "And you could see that they were able to find better prompt orderings than random chance. And sometimes it was a significant lift."
+  },
+  {
+    "timestamp": "16:49",
+    "raw_line": 159,
+    "text": "You'd see several 8% lifts and stuff like that."
+  },
+  {
+    "timestamp": "16:53",
+    "raw_line": 160,
+    "text": "So the idea was just use the probing set and measure the ordering accuracy. Any questions about that?"
+  },
+  {
+    "timestamp": "16:59",
+    "raw_line": 161,
+    "text": "I think the main thing to understand is this motivation of trying a bunch of things in the prompt and seeing how it affects the outcome."
+  },
+  {
+    "timestamp": "17:08",
+    "raw_line": 162,
+    "text": "Cool. Then let's talk about bootstrap reasoning. So we know-- this is another thing to recall."
+  },
+  {
+    "timestamp": "17:14",
+    "raw_line": 164,
+    "text": "Chain of thought prompting is important, but often these labeled fewshot examples don't contain reasoning."
+  },
+  {
+    "timestamp": "17:19",
+    "raw_line": 165,
+    "text": "So I just showed you those examples of the movie probing set. So we have labels potentially in the probing set."
+  },
+  {
+    "timestamp": "17:28",
+    "raw_line": 166,
+    "text": "The ending is universally panned, gets a 0."
+  },
+  {
+    "timestamp": "17:31",
+    "raw_line": 167,
+    "text": "And so we know that, but we don't have a chain of thought reasoning of like, well, panned is a negative term, so clearly, people don't like this movie."
+  },
+  {
+    "timestamp": "17:39",
+    "raw_line": 168,
+    "text": "So then I'm going to say it's a negative sentiment."
+  },
+  {
+    "timestamp": "17:41",
+    "raw_line": 169,
+    "text": "And so we want to be able to get this chain of thought reasoning somehow, even when we have unreasoning labeled examples, we don't have reasoning for them."
+  },
+  {
+    "timestamp": "17:53",
+    "raw_line": 170,
+    "text": "So one paper that does this is a paper called STaR."
+  },
+  {
+    "timestamp": "17:56",
+    "raw_line": 171,
+    "text": "And so the idea is, we can rejection sample our way to mining reasoning traces."
+  },
+  {
+    "timestamp": "18:01",
+    "raw_line": 172,
+    "text": "So they start with a question that they give to a large language model, and then they generate a rationale and an answer."
+  },
+  {
+    "timestamp": "18:08",
+    "raw_line": 173,
+    "text": "So this would be-- if we're doing this movie review example, like, I gave it the ending is universally panned."
+  },
+  {
+    "timestamp": "18:13",
+    "raw_line": 174,
+    "text": "I have it say, OK, I think that that's a negative thing, because panned is bad and so I'm going to say negative. So we produce that."
+  },
+  {
+    "timestamp": "18:21",
+    "raw_line": 175,
+    "text": "Here's another example. What can be used to carry a small dog?"
+  },
+  {
+    "timestamp": "18:24",
+    "raw_line": 176,
+    "text": "We give it some choices and it gives us a multiple choice answer."
+  },
+  {
+    "timestamp": "18:28",
+    "raw_line": 177,
+    "text": "So then if we get it correct, we get question, rationale, answer as a training example. And we can use that to fine tune the language model."
+  },
+  {
+    "timestamp": "18:37",
+    "raw_line": 178,
+    "text": "If we get a wrong answer, we give it a hint, which in this paper, what they do is they actually just say next to the correct answer, they say, hint, this is correct."
+  },
+  {
+    "timestamp": "18:47",
+    "raw_line": 179,
+    "text": "And then they have to generate the reasoning for that, and then it should definitely get the correct answer. Otherwise, you're working with a really stupid model."
+  },
+  {
+    "timestamp": "18:55",
+    "raw_line": 180,
+    "text": "And then they use that as training examples. And then they fine tune the model on that."
+  },
+  {
+    "timestamp": "19:00",
+    "raw_line": 181,
+    "text": "And so the actual key thing I wanted to talk about here is the idea. So there's fine tuning in this method."
+  },
+  {
+    "timestamp": "19:06",
+    "raw_line": 182,
+    "text": "We produce these examples and we fine tune the model. And that works great."
+  },
+  {
+    "timestamp": "19:10",
+    "raw_line": 183,
+    "text": "But actually, we can bootstrap reasoning and we don't even need to fine tune. We can do context optimization."
+  },
+  {
+    "timestamp": "19:16",
+    "raw_line": 184,
+    "text": "So this comes from the DSPy paper itself in 2023, but the idea was, we just run the input through the model"
+  },
+  {
+    "timestamp": "19:26",
+    "raw_line": 185,
+    "text": "or LLM system, we generate reasoning and output, and then we test it on a metric. If we score well, we keep this as an example."
+  },
+  {
+    "timestamp": "19:34",
+    "raw_line": 186,
+    "text": "And then we can run another input through. We score poorly, then we discard it."
+  },
+  {
+    "timestamp": "19:40",
+    "raw_line": 187,
+    "text": "And then what we do is just try out different combinations on the devset."
+  },
+  {
+    "timestamp": "19:44",
+    "raw_line": 188,
+    "text": "So we have all of these examples that we saved, we throw them into the context of the model and see how does it score on our devset."
+  },
+  {
+    "timestamp": "19:50",
+    "raw_line": 189,
+    "text": "If this combination scores well, then this is maybe a good optimized fewshot prompt set. Otherwise, we just keep randomly sampling and trying again."
+  },
+  {
+    "timestamp": "19:59",
+    "raw_line": 190,
+    "text": "And so this is called bootstrap random search."
+  },
+  {
+    "timestamp": "20:04",
+    "raw_line": 191,
+    "text": "So basically, this is a way of representing what I just described."
+  },
+  {
+    "timestamp": "20:08",
+    "raw_line": 192,
+    "text": "We run the data through the system several times, we find which ones score well and we keep those."
+  },
+  {
+    "timestamp": "20:14",
+    "raw_line": 193,
+    "text": "And then we just take these as examples and we slot them into our system, test it over the devset, search combinations of these, and then see which one scores the best."
+  },
+  {
+    "timestamp": "20:23",
+    "raw_line": 194,
+    "text": "And if I look at the results from the DSPy paper, you can see that this bootstrap method tends"
+  },
+  {
+    "timestamp": "20:30",
+    "raw_line": 195,
+    "text": "to be best performing over-- for example, fewshot here is just take the labeled no reasoning type things and just put those in."
+  },
+  {
+    "timestamp": "20:40",
+    "raw_line": 196,
+    "text": "And then human chain of thought is actually have the human write the reasoning."
+  },
+  {
+    "timestamp": "20:44",
+    "raw_line": 197,
+    "text": "So one thing to be careful of is-- I've been talking about this as bootstrapping the reasoning."
+  },
+  {
+    "timestamp": "20:48",
+    "raw_line": 198,
+    "text": "Technically, this also works for bootstrapping labels, which is what vanilla is here."
+  },
+  {
+    "timestamp": "20:53",
+    "raw_line": 199,
+    "text": "But in the chain of thought instance, we are bootstrapping the reasoning, and you can see that this leads to the best performance to do this rejection sampling approach where we throw out instances that don't score well."
+  },
+  {
+    "timestamp": "21:03",
+    "raw_line": 201,
+    "text": "Yes, question."
+  },
+  {
+    "timestamp": "21:04",
+    "raw_line": 202,
+    "text": "So in the different combinations, what are you interchanging?"
+  },
+  {
+    "timestamp": "21:09",
+    "raw_line": 203,
+    "text": "Yeah, so the question is, for the different combinations, what are you interchanging?"
+  },
+  {
+    "timestamp": "21:12",
+    "raw_line": 204,
+    "text": "You're actually just-- we have a set that we said the model scored well on these instances. So let's say we have 30 examples now, 30 fewshot examples."
+  },
+  {
+    "timestamp": "21:21",
+    "raw_line": 205,
+    "text": "And we specify with a hyperparameter. We want to put six in context."
+  },
+  {
+    "timestamp": "21:25",
+    "raw_line": 206,
+    "text": "So we randomly sample 6 of them, put them in context, run the whole program on the devset and see what it scores. Then we randomly sample another 6, run it, see how it scores."
+  },
+  {
+    "timestamp": "21:33",
+    "raw_line": 207,
+    "text": "It's a very, very simple method."
+  },
+  {
+    "timestamp": "21:35",
+    "raw_line": 208,
+    "text": "All you're doing is changing what the fewshots examples are there."
+  },
+  {
+    "timestamp": "21:37",
+    "raw_line": 209,
+    "text": "And the way that we got the few shot examples was this rejection sampling. Does that make sense? Awesome. Good question. I'm glad we got the clarifying question. Any other questions?"
+  },
+  {
+    "timestamp": "21:46",
+    "raw_line": 210,
+    "text": "Awesome. Now, I'm going to-- so this is fewshot optimization."
+  },
+  {
+    "timestamp": "21:53",
+    "raw_line": 211,
+    "text": "Now, I'm going to talk about something that I'm bunching a lot of papers under this umbrella, but I'm going to call it reflective optimization."
+  },
+  {
+    "timestamp": "22:01",
+    "raw_line": 212,
+    "text": "And the way we're motivating this is, reflective optimization is about running the program in some way and reflecting on what went well,"
+  },
+  {
+    "timestamp": "22:09",
+    "raw_line": 213,
+    "text": "what could be better, and improving the system based on that."
+  },
+  {
+    "timestamp": "22:12",
+    "raw_line": 214,
+    "text": "So the first one that I will talk about is a 2024 paper called Large Language Models as Optimizers, or they call their method OPRO."
+  },
+  {
+    "timestamp": "22:21",
+    "raw_line": 215,
+    "text": "And so this was a Google DeepMind paper. And it's a simple idea."
+  },
+  {
+    "timestamp": "22:28",
+    "raw_line": 216,
+    "text": "So they start with running a generated solution through a meta prompt here, where they have all of these different solutions that they've tried."
+  },
+  {
+    "timestamp": "22:40",
+    "raw_line": 217,
+    "text": "So I guess the generative solutions. So let's say, this is a math setting here."
+  },
+  {
+    "timestamp": "22:47",
+    "raw_line": 218,
+    "text": "So we're going to-- this is actually the paper that had the \"take a deep breath\" thing. So let's use that as our motivating example."
+  },
+  {
+    "timestamp": "22:54",
+    "raw_line": 219,
+    "text": "So we say, take a deep breath, and let's think step-by-step."
+  },
+  {
+    "timestamp": "22:58",
+    "raw_line": 220,
+    "text": "And then we run it on a whole bunch of math problems that give us scores for how accurately we scored on the math problems."
+  },
+  {
+    "timestamp": "23:04",
+    "raw_line": 221,
+    "text": "And we now have the combination of what we generated as a potential prompt and the score that it got."
+  },
+  {
+    "timestamp": "23:11",
+    "raw_line": 222,
+    "text": "So we have, \"take a deep breath\". That got 80. We have, \"think step-by-step\". That got 76."
+  },
+  {
+    "timestamp": "23:17",
+    "raw_line": 223,
+    "text": "We have all of these and we just put this into a prompt and we give that to a language model and say, given all of these past things that we've tried and how well they scored, what else should we try?"
+  },
+  {
+    "timestamp": "23:27",
+    "raw_line": 224,
+    "text": "And so you allow the LLM to see past instructions, how good they were and ask them to write a new instruction. So an example of this."
+  },
+  {
+    "timestamp": "23:35",
+    "raw_line": 225,
+    "text": "This is what goes into the meta-prompt."
+  },
+  {
+    "timestamp": "23:36",
+    "raw_line": 226,
+    "text": "So you say something like, I have some text along with their corresponding scores. They're arranged in ascending order based on their scores."
+  },
+  {
+    "timestamp": "23:43",
+    "raw_line": 227,
+    "text": "And so, here's one, let's figure it out. That scored 61. Let's solve the problem. That scored 63. We give a bunch more examples."
+  },
+  {
+    "timestamp": "23:50",
+    "raw_line": 228,
+    "text": "And then this part is about telling it how this will actually be used and says, write your new text that is different to the old ones and has a score as high as possible."
+  },
+  {
+    "timestamp": "23:58",
+    "raw_line": 229,
+    "text": "Write the text in square brackets. And so it's a very simple idea."
+  },
+  {
+    "timestamp": "24:02",
+    "raw_line": 230,
+    "text": "Just throw everything at a language model and see what it does."
+  },
+  {
+    "timestamp": "24:04",
+    "raw_line": 231,
+    "text": "And you'll see, actually, maybe this paper was pretty prescient, because it just comes back with agents. Just throw everything at them and see what it does."
+  },
+  {
+    "timestamp": "24:12",
+    "raw_line": 232,
+    "text": "And it starts to work. But they find-- here's the table where I pulled that poll at the beginning of class from."
+  },
+  {
+    "timestamp": "24:20",
+    "raw_line": 233,
+    "text": "They say, let's think step-by-step. That got an accuracy of 71.8. This comes from the chain of thought paper itself."
+  },
+  {
+    "timestamp": "24:28",
+    "raw_line": 234,
+    "text": "And then when they used PaLM to optimize itself, then they said, take a deep breath. And that scored highest."
+  },
+  {
+    "timestamp": "24:35",
+    "raw_line": 235,
+    "text": "When they use GPT-4, that's what came up with that other prompt that I showed you about numerical command."
+  },
+  {
+    "timestamp": "24:41",
+    "raw_line": 236,
+    "text": "And that was still better than the original chain of thought prompt, but not quite as good as this take a deep breath idea."
+  },
+  {
+    "timestamp": "24:48",
+    "raw_line": 237,
+    "text": "So any questions about this first foray into reflective optimization? Yes."
+  },
+  {
+    "timestamp": "24:55",
+    "raw_line": 238,
+    "text": "Wouldn't it be before or if they're finite that they were doing using APIs? Yes, yes, they were using APIs."
+  },
+  {
+    "timestamp": "25:02",
+    "raw_line": 239,
+    "text": "And here, they're just using it as that meta-prompt model that gets all of the context and writes a new instruction, but yeah. I'm asking about the accuracy."
+  },
+  {
+    "timestamp": "25:11",
+    "raw_line": 240,
+    "text": "So when they actually run evaluation, how do they control for the non-determinism signatures? Oh, this is a good question."
+  },
+  {
+    "timestamp": "25:17",
+    "raw_line": 241,
+    "text": "You're saying, how did they control for non-determinism when they run their evaluation? I'll say two things."
+  },
+  {
+    "timestamp": "25:22",
+    "raw_line": 242,
+    "text": "So first of all, when they did all of their evaluations, they actually used PaLM 2 for it in this paper."
+  },
+  {
+    "timestamp": "25:29",
+    "raw_line": 243,
+    "text": "So all of these accuracy scores is, how well did PaLM 2 do on it? And this is a Google paper."
+  },
+  {
+    "timestamp": "25:33",
+    "raw_line": 244,
+    "text": "So they weren't using the API in this instance, because they just have direct access to the model."
+  },
+  {
+    "timestamp": "25:39",
+    "raw_line": 245,
+    "text": "But in practice, we do often have to run evaluations on the API."
+  },
+  {
+    "timestamp": "25:42",
+    "raw_line": 246,
+    "text": "And the kind of gold standard thing is just to run multiple trials. You just have to account for variance based on that. Yeah, good question."
+  },
+  {
+    "timestamp": "25:50",
+    "raw_line": 247,
+    "text": "Any other questions? Yes."
+  },
+  {
+    "timestamp": "25:53",
+    "raw_line": 249,
+    "text": "If you-- is there a-- I know this is more of a experimental empirical group,"
+  },
+  {
+    "timestamp": "25:59",
+    "raw_line": 250,
+    "text": "but if you're like intuitions why these strategies can help improve the performance? Yeah, this is a good question."
+  },
+  {
+    "timestamp": "26:07",
+    "raw_line": 251,
+    "text": "The question is like, is there an intuition for why these strategies will improve performance besides just the empirical side?"
+  },
+  {
+    "timestamp": "26:14",
+    "raw_line": 252,
+    "text": "I think I can say two things that come to mind."
+  },
+  {
+    "timestamp": "26:16",
+    "raw_line": 253,
+    "text": "First of all, back in the era where we were doing these fiddles, why did it help? And then I can say today why it helps."
+  },
+  {
+    "timestamp": "26:24",
+    "raw_line": 254,
+    "text": "So back in this era, doing little fiddling to the prompt, you can notice things like the model when it writes its own prompt actually gets better performance."
+  },
+  {
+    "timestamp": "26:33",
+    "raw_line": 255,
+    "text": "And so part of the intuition for this, and I don't know if there's any really solid explorations of this,"
+  },
+  {
+    "timestamp": "26:40",
+    "raw_line": 256,
+    "text": "but I think the colloquial intuition and common intuition was that, if models write their own prompts, they're seeing things that come more from their training distribution."
+  },
+  {
+    "timestamp": "26:50",
+    "raw_line": 257,
+    "text": "And so that can lead to better performance, because the model is like, if you write a prompt that's very different from what the model has been trained on, then it's going to potentially perform worse."
+  },
+  {
+    "timestamp": "27:00",
+    "raw_line": 258,
+    "text": "And so that was one reason why we wanted models to write their own prompts and tweak the prompts like this."
+  },
+  {
+    "timestamp": "27:06",
+    "raw_line": 259,
+    "text": "And part of the search process is also just trying to find things that were more similar to the training distribution of the model. But that was back in this era."
+  },
+  {
+    "timestamp": "27:14",
+    "raw_line": 260,
+    "text": "Now, and I'm going to be talking about prompt optimization algorithms from today."
+  },
+  {
+    "timestamp": "27:18",
+    "raw_line": 261,
+    "text": "Now, the prompt optimization algorithms are more about getting that last mile specification. And that's really why we do it."
+  },
+  {
+    "timestamp": "27:24",
+    "raw_line": 262,
+    "text": "It's like, you may have forgotten to say, you need to do ISOM8600 format or whatever in the prompt."
+  },
+  {
+    "timestamp": "27:30",
+    "raw_line": 263,
+    "text": "But when we run it, it can reflect and say, I failed because I output the data in the wrong format, so I need to incorporate that in the prompt. Stuff like that, but it's a good question."
+  },
+  {
+    "timestamp": "27:39",
+    "raw_line": 264,
+    "text": "There are some theoretical papers on fewshot learning as like a Bayesian process and stuff like that, too, but I think this is for the quick one minute answer."
+  },
+  {
+    "timestamp": "27:48",
+    "raw_line": 265,
+    "text": "That's what I'll say. Any other questions? Cool. Next paper I'm going to talk about is MIPROv2."
+  },
+  {
+    "timestamp": "27:57",
+    "raw_line": 266,
+    "text": "Funny name. This is actually one of the papers that I was leading. So we're going to get into some slides that I had from that."
+  },
+  {
+    "timestamp": "28:03",
+    "raw_line": 267,
+    "text": "But the idea is that we are going to start by bootstrapping demonstrations, the same thing"
+  },
+  {
+    "timestamp": "28:10",
+    "raw_line": 268,
+    "text": "that I talked about before of this rejection sampling, running your program several times and getting these fewshot examples. Then we're going to propose instruction candidates."
+  },
+  {
+    "timestamp": "28:18",
+    "raw_line": 269,
+    "text": "And the way we do that is like learning as much about your system as we can, just getting that all in context for the model and writing instructions."
+  },
+  {
+    "timestamp": "28:26",
+    "raw_line": 270,
+    "text": "And then we're going to search combinations, just like we did in the bootstrap search. But instead of a random search, it'll be like a Bayesian search."
+  },
+  {
+    "timestamp": "28:34",
+    "raw_line": 271,
+    "text": "And so let me explain what each of these things is by walking through a quick example."
+  },
+  {
+    "timestamp": "28:39",
+    "raw_line": 272,
+    "text": "So these are the slides that Codex helped me change the format on. First thing is bootstrap fewshot generation."
+  },
+  {
+    "timestamp": "28:46",
+    "raw_line": 273,
+    "text": "And so we're going to run your training example several times to collect successful traces of your program and use these as fewshot demonstrations."
+  },
+  {
+    "timestamp": "28:53",
+    "raw_line": 274,
+    "text": "So let's say, we have this LM program."
+  },
+  {
+    "timestamp": "28:55",
+    "raw_line": 275,
+    "text": "It's a very simple program, because it has one language model call, but you could have several calls chained together."
+  },
+  {
+    "timestamp": "29:00",
+    "raw_line": 276,
+    "text": "This is, again, like a DSPy thing like we talked about in the past. And so our method is going to be classify iris."
+  },
+  {
+    "timestamp": "29:08",
+    "raw_line": 277,
+    "text": "This is actually a classic machine learning dataset."
+  },
+  {
+    "timestamp": "29:10",
+    "raw_line": 278,
+    "text": "If you've played around in SCIkit or some of those libraries, this should be built in."
+  },
+  {
+    "timestamp": "29:17",
+    "raw_line": 279,
+    "text": "And so the task is that you pedal length, petal width, sepal length, sepal width."
+  },
+  {
+    "timestamp": "29:22",
+    "raw_line": 280,
+    "text": "To be honest, I don't even know what-- I'm not a very flower oriented guy. I don't even know what a sepal is. But you have these four properties of the flower."
+  },
+  {
+    "timestamp": "29:32",
+    "raw_line": 281,
+    "text": "And then you give it to a model."
+  },
+  {
+    "timestamp": "29:34",
+    "raw_line": 282,
+    "text": "And it's supposed to classify which species of iris this particular plant is."
+  },
+  {
+    "timestamp": "29:41",
+    "raw_line": 283,
+    "text": "And so we have training inputs."
+  },
+  {
+    "timestamp": "29:44",
+    "raw_line": 284,
+    "text": "These will be several labeled instances of petal length, petal width, sepal length, sepal width. And then we have a metric."
+  },
+  {
+    "timestamp": "29:50",
+    "raw_line": 285,
+    "text": "And that's going to just be like exact match, did you predict the correct species of the flower here? And we're going to run this through."
+  },
+  {
+    "timestamp": "29:58",
+    "raw_line": 286,
+    "text": "So we first run it. It goes-- runs our program. It produces an output. We run it on the metric. We score it, and we got the answer wrong."
+  },
+  {
+    "timestamp": "30:07",
+    "raw_line": 287,
+    "text": "So we discard this."
+  },
+  {
+    "timestamp": "30:08",
+    "raw_line": 288,
+    "text": "If the output scores poorly on the metric, we discard the trace. Then we run it again. Species prediction, and it's correct. So we're going to save this."
+  },
+  {
+    "timestamp": "30:17",
+    "raw_line": 289,
+    "text": "And then if the output scores highly, we keep it. And so here's just a quick example. It's like here's the properties of the plant. We give the rationale."
+  },
+  {
+    "timestamp": "30:25",
+    "raw_line": 290,
+    "text": "Let's think step by step. And it goes and it describes what it thinks. And it says it's likely setosa. And that was correct in this instance."
+  },
+  {
+    "timestamp": "30:31",
+    "raw_line": 291,
+    "text": "So we save this as an example that we would put in the prompt. And so then the next step is instruction proposal."
+  },
+  {
+    "timestamp": "30:38",
+    "raw_line": 292,
+    "text": "And so we collect several details about your task to inform the prompt proposal language model. And so first of all, we have program-aware grounding."
+  },
+  {
+    "timestamp": "30:47",
+    "raw_line": 293,
+    "text": "And so this is like, we actually run-- we just give your DSPy code to the model and say, read this."
+  },
+  {
+    "timestamp": "30:54",
+    "raw_line": 294,
+    "text": "And it says, the task of the program is designed to solve-- that it's designed to solve the classifying iris flowers into one of three species based on the given dimensions of their petals and sepals."
+  },
+  {
+    "timestamp": "31:05",
+    "raw_line": 295,
+    "text": "The program uses a language model to predict the species by reasoning through the provided dimensions."
+  },
+  {
+    "timestamp": "31:09",
+    "raw_line": 296,
+    "text": "So it writes a description of what is trying to be solved by your program."
+  },
+  {
+    "timestamp": "31:13",
+    "raw_line": 297,
+    "text": "Then data-aware grounding, so we actually look at examples from your dataset."
+  },
+  {
+    "timestamp": "31:18",
+    "raw_line": 298,
+    "text": "So here's examples of doing this classification task and their labels."
+  },
+  {
+    "timestamp": "31:25",
+    "raw_line": 299,
+    "text": "And then we feed a sample of this into a language model and we say, the dataset appears to have three classes, setosa, versicolor and virginica."
+  },
+  {
+    "timestamp": "31:35",
+    "raw_line": 300,
+    "text": "Each of the classes has a distinct distribution on the petal length and petal width, blah, blah, blah."
+  },
+  {
+    "timestamp": "31:39",
+    "raw_line": 301,
+    "text": "All of these observations that it makes about your training data. Note that we don't feed the devset data. That would be cheating."
+  },
+  {
+    "timestamp": "31:47",
+    "raw_line": 302,
+    "text": "And so then, we do successful bootstrap program traces. And so this is, again, what we ran here. So we run this example."
+  },
+  {
+    "timestamp": "31:55",
+    "raw_line": 303,
+    "text": "We get versicolor. That's not correct. So we discard it. We run this one. We get virginica. That is correct."
+  },
+  {
+    "timestamp": "32:01",
+    "raw_line": 304,
+    "text": "So we save this one and we just run this a bunch of times and we get-- here's just another example. So we save these."
+  },
+  {
+    "timestamp": "32:09",
+    "raw_line": 305,
+    "text": "And then prompting tips."
+  },
+  {
+    "timestamp": "32:11",
+    "raw_line": 306,
+    "text": "This, I think, hasn't aged as well as some of the other things, but this is what we did at the time."
+  },
+  {
+    "timestamp": "32:15",
+    "raw_line": 307,
+    "text": "So we do, \"don't be afraid to be creative.\" The instruction should include a high stakes scenario that the LM must to solve the task."
+  },
+  {
+    "timestamp": "32:23",
+    "raw_line": 308,
+    "text": "Provide the language model with a persona that's relevant to the task, or keep the instruction clear and concise."
+  },
+  {
+    "timestamp": "32:29",
+    "raw_line": 309,
+    "text": "And so we take all of this, program summary, data summary, successful traces, and tips, and we feed this"
+  },
+  {
+    "timestamp": "32:36",
+    "raw_line": 310,
+    "text": "into the language model and we get instructions that we can use."
+  },
+  {
+    "timestamp": "32:40",
+    "raw_line": 311,
+    "text": "And so what do these instructions look like They look like using the provided petal length, petal width, sepal length, and sepal width measurements in centimeters,"
+  },
+  {
+    "timestamp": "32:48",
+    "raw_line": 312,
+    "text": "predict the iris species accurately to save a critically endangered species from extinction."
+  },
+  {
+    "timestamp": "32:53",
+    "raw_line": 313,
+    "text": "Or given the petal length, all of these, provide a step-by-step reasoning for your prediction based on the given measurements. And so we have a few examples."
+  },
+  {
+    "timestamp": "33:02",
+    "raw_line": 314,
+    "text": "Here's another one about brink of extinction."
+  },
+  {
+    "timestamp": "33:04",
+    "raw_line": 315,
+    "text": "This is what I'm talking about, about some of the tips being about putting in a high stakes scenario, which worked really well at the time, but maybe isn't so necessary today."
+  },
+  {
+    "timestamp": "33:12",
+    "raw_line": 316,
+    "text": "And so the last thing we do is optimize the combination of instructions and demonstrations."
+  },
+  {
+    "timestamp": "33:16",
+    "raw_line": 317,
+    "text": "And so given our set of instructions and demonstrations from the first two steps, we iteratively sample combinations to update our belief that the given"
+  },
+  {
+    "timestamp": "33:23",
+    "raw_line": 318,
+    "text": "instruction or demonstration is good using a Bayesian surrogate model. What does this actually mean? I'll show you visually."
+  },
+  {
+    "timestamp": "33:29",
+    "raw_line": 319,
+    "text": "So we have all of these instructions and demos that we have collected. And we have beliefs over all of them on how useful they are."
+  },
+  {
+    "timestamp": "33:38",
+    "raw_line": 320,
+    "text": "And we initialize this as a uniform distribution."
+  },
+  {
+    "timestamp": "33:42",
+    "raw_line": 321,
+    "text": "Then we're going to sample parameters for our program based on these beliefs. So this is a Bayesian search problem."
+  },
+  {
+    "timestamp": "33:48",
+    "raw_line": 322,
+    "text": "If you're familiar, we use something called a tree-structured parzen estimator, but I won't talk about the details there."
+  },
+  {
+    "timestamp": "33:54",
+    "raw_line": 323,
+    "text": "But you can look into this library called Optuna that has a nice implementation of it."
+  },
+  {
+    "timestamp": "33:58",
+    "raw_line": 324,
+    "text": "And so we sample instruction 1, because there's a uniform thing that we're sampling from. And demo set two we sampled."
+  },
+  {
+    "timestamp": "34:04",
+    "raw_line": 325,
+    "text": "So we're going to take these, we're going to slot them into our program by just changing the prompt to the language model and run the whole program on our devset."
+  },
+  {
+    "timestamp": "34:14",
+    "raw_line": 326,
+    "text": "And so we sample a mini batch from the training data. Every few iterations, we also do a full evaluation."
+  },
+  {
+    "timestamp": "34:20",
+    "raw_line": 327,
+    "text": "So details of that you can find in the paper of how we decide when to do a full evaluation and stuff. But it's mainly hyperparameter tuning."
+  },
+  {
+    "timestamp": "34:29",
+    "raw_line": 328,
+    "text": "So we have a subset of our training examples, and then we run that through on the updated program."
+  },
+  {
+    "timestamp": "34:37",
+    "raw_line": 329,
+    "text": "So here, we go run it and we get a good score. And so we update the beliefs based on the mini batch results."
+  },
+  {
+    "timestamp": "34:43",
+    "raw_line": 330,
+    "text": "And so here we're going to increase the belief that this was a good instruction and increase the belief that was a good set of fewshot examples."
+  },
+  {
+    "timestamp": "34:52",
+    "raw_line": 331,
+    "text": "And then what we do is we just repeat num batches as a hyperparameter times doing a full evaluation every few iterations."
+  },
+  {
+    "timestamp": "35:01",
+    "raw_line": 332,
+    "text": "And then we just say this was bad, lower those beliefs. This was good, raise those beliefs. Raise those ones."
+  },
+  {
+    "timestamp": "35:07",
+    "raw_line": 333,
+    "text": "And then at the end, when we run the full example, this is to make sure that it wasn't just noise from the batch."
+  },
+  {
+    "timestamp": "35:15",
+    "raw_line": 334,
+    "text": "When we run the full examples, or when we decide this is the instruction and demo set pair that we actually want to ship. And so we take this."
+  },
+  {
+    "timestamp": "35:23",
+    "raw_line": 335,
+    "text": "Here's an example optimize module."
+  },
+  {
+    "timestamp": "35:25",
+    "raw_line": 336,
+    "text": "So here, we started with, \"given the petal and sepal dimensions in centimeters, predict the iris species.\" We go, we run this."
+  },
+  {
+    "timestamp": "35:32",
+    "raw_line": 337,
+    "text": "And we say, \"given the critical situation in which the rare species on the brink of extinction.\" Here, and this was like a lot better."
+  },
+  {
+    "timestamp": "35:39",
+    "raw_line": 338,
+    "text": "So that's all for talking about MIPROv2. Any questions about this, which I'd be happy to answer?"
+  },
+  {
+    "timestamp": "35:48",
+    "raw_line": 340,
+    "text": "Yes."
+  },
+  {
+    "timestamp": "35:49",
+    "raw_line": 341,
+    "text": "Do people monitor these traits themselves, for example, might have, like, it's all correct, but incorrect reasoning processes."
+  },
+  {
+    "timestamp": "35:57",
+    "raw_line": 342,
+    "text": "Yeah."
+  },
+  {
+    "timestamp": "35:58",
+    "raw_line": 343,
+    "text": "The question is, do you monitor the things like the reasoning traces and make sure that this is correct?"
+  },
+  {
+    "timestamp": "36:03",
+    "raw_line": 344,
+    "text": "So there are tools for observability that enable you to monitor things, but in practice, we didn't do any reasoning trace monitoring stuff."
+  },
+  {
+    "timestamp": "36:12",
+    "raw_line": 345,
+    "text": "You could try to make your metric based on that and then enforce that, like you use an LM as a judge, was the reasoning faithful to get to the answer, and include that as a part of your metric?"
+  },
+  {
+    "timestamp": "36:22",
+    "raw_line": 346,
+    "text": "In this example, and in most of the work, people just have an eval and if it scores higher on the eval,"
+  },
+  {
+    "timestamp": "36:31",
+    "raw_line": 347,
+    "text": "it could reward hack, and in fact does do some weird things sometimes."
+  },
+  {
+    "timestamp": "36:35",
+    "raw_line": 348,
+    "text": "But as models have gotten better, they tend to actually adhere to the instruction. And so yeah, it's a good question."
+  },
+  {
+    "timestamp": "36:41",
+    "raw_line": 349,
+    "text": "But no, you're not usually doing reasoning monitoring, but you could. Yeah, another question."
+  },
+  {
+    "timestamp": "36:46",
+    "raw_line": 350,
+    "text": "Does this sort of optimization work similarly on newer models, or is it a different kind of optimization?"
+  },
+  {
+    "timestamp": "36:54",
+    "raw_line": 351,
+    "text": "Yeah, the question is, does this cell work on newer models? And the answer is, yes. So I've seen people still reporting results on MIPRO."
+  },
+  {
+    "timestamp": "37:03",
+    "raw_line": 352,
+    "text": "There are better methods that I'll talk about in a bit that you can do even more, because models have become more capable, but this does still work. Yeah."
+  },
+  {
+    "timestamp": "37:11",
+    "raw_line": 353,
+    "text": "Good question. Other question."
+  },
+  {
+    "timestamp": "37:12",
+    "raw_line": 354,
+    "text": "What do you optimize over-- is that the distribution of the instruction and demo sets or are you going to pick one of them?"
+  },
+  {
+    "timestamp": "37:20",
+    "raw_line": 355,
+    "text": "Yeah, so you do-- so the question is, are you optimizing a distribution over them, or do you ultimately pick one? The answer is that we pick one."
+  },
+  {
+    "timestamp": "37:28",
+    "raw_line": 356,
+    "text": "So we're exploring the distribution."
+  },
+  {
+    "timestamp": "37:30",
+    "raw_line": 357,
+    "text": "And then when it's time to give a final answer to the user, we just give them one. Although I do think that's kind of interesting."
+  },
+  {
+    "timestamp": "37:37",
+    "raw_line": 358,
+    "text": "I'd have to think more about, if you want to return the distribution and then let them try to sample from it or something like that, that could be kind of cool."
+  },
+  {
+    "timestamp": "37:45",
+    "raw_line": 359,
+    "text": "But no, we say this is like the one that scored the best and we give them that. Is this essentially a multi-armed bandit problem? Yes, yeah. The question is, is it a multi-armed bandit problem?"
+  },
+  {
+    "timestamp": "37:53",
+    "raw_line": 360,
+    "text": "And in the paper, we talk about that as the theoretical formulation, but it is a multi-armed bandit problem. Yes, good question. Any other questions?"
+  },
+  {
+    "timestamp": "38:02",
+    "raw_line": 362,
+    "text": "Cool. Then we're going to talk about feedback gradients very briefly. Just this one slide. So there's this library called TextGrad."
+  },
+  {
+    "timestamp": "38:10",
+    "raw_line": 363,
+    "text": "And the idea-- and I think this is a nice transition to the next method we're going to talk about, which has more LLM reflection."
+  },
+  {
+    "timestamp": "38:16",
+    "raw_line": 364,
+    "text": "But basically, you define your program to be this chain of calls and tools and things like that."
+  },
+  {
+    "timestamp": "38:22",
+    "raw_line": 365,
+    "text": "And then at the end, you either get the correct answer or not, and you have the language model reflect on, \"this response could"
+  },
+  {
+    "timestamp": "38:30",
+    "raw_line": 366,
+    "text": "be improved by what?\" And then basically, you backpropagate it."
+  },
+  {
+    "timestamp": "38:34",
+    "raw_line": 367,
+    "text": "So you give the feedback that it got at one stage and you go to the previous stage and you say, OK, this was the output."
+  },
+  {
+    "timestamp": "38:40",
+    "raw_line": 368,
+    "text": "This was the feedback that the next stage got. This was the input that you got. Here's all this detail, how could we improve that?"
+  },
+  {
+    "timestamp": "38:48",
+    "raw_line": 369,
+    "text": "And you just backpropagate the feedback through your program."
+  },
+  {
+    "timestamp": "38:51",
+    "raw_line": 370,
+    "text": "And so they have this example of, \"you will answer a reasoning question."
+  },
+  {
+    "timestamp": "38:55",
+    "raw_line": 371,
+    "text": "Think step-by-step.\" And then through backpropagating, based on diffs of looking at how it's scored on your loss function."
+  },
+  {
+    "timestamp": "39:05",
+    "raw_line": 372,
+    "text": "This is all a little bit like, they really wanted to match this to PyTorch."
+  },
+  {
+    "timestamp": "39:09",
+    "raw_line": 373,
+    "text": "So they use a lot of terms that come from PyTorch and deep learning and stuff, but it is all stuff that's happening in text."
+  },
+  {
+    "timestamp": "39:16",
+    "raw_line": 374,
+    "text": "But then you have the loss, which is just like, you get your score on some eval and then have the language model reflect on it."
+  },
+  {
+    "timestamp": "39:23",
+    "raw_line": 375,
+    "text": "But basically by doing this optimization, they get a different prompt that is more accurate."
+  },
+  {
+    "timestamp": "39:29",
+    "raw_line": 376,
+    "text": "So I think I didn't talk about this in too much detail, so if you do have questions, happy to answer, but I think this is a motivation for the next method that we'll talk about, which is GEPA."
+  },
+  {
+    "timestamp": "39:37",
+    "raw_line": 377,
+    "text": "Any questions? Yes."
+  },
+  {
+    "timestamp": "39:39",
+    "raw_line": 378,
+    "text": "So why you say, take a derivative with respect to response?"
+  },
+  {
+    "timestamp": "39:42",
+    "raw_line": 379,
+    "text": "Are you thinking about a value or-- Yeah, there's no-- So this is maybe something that's-- it could be considered a strength or a weakness"
+  },
+  {
+    "timestamp": "39:48",
+    "raw_line": 380,
+    "text": "of this paper, but they really reuse terms from deep learning to not be deep learning things. So this is not an embedding or anything like that."
+  },
+  {
+    "timestamp": "39:58",
+    "raw_line": 381,
+    "text": "This is literally having the model look at the response and what output it got and reflect on it and say, what should change based on that?"
+  },
+  {
+    "timestamp": "40:08",
+    "raw_line": 382,
+    "text": "So this is-- I think the connections to PyTorch are nice, but there's no actual derivative happening here. Yeah, good question."
+  },
+  {
+    "timestamp": "40:16",
+    "raw_line": 383,
+    "text": "Any other questions? Cool."
+  },
+  {
+    "timestamp": "40:20",
+    "raw_line": 385,
+    "text": "Then let's talk about genetic Pareto prompt evolution, which the method is called GEPA."
+  },
+  {
+    "timestamp": "40:27",
+    "raw_line": 386,
+    "text": "And so this one, we start by initializing our search space by writing whatever our default prompt is."
+  },
+  {
+    "timestamp": "40:37",
+    "raw_line": 387,
+    "text": "So this is also built into DSPy, so you can be thinking like, this is the same format we're in."
+  },
+  {
+    "timestamp": "40:41",
+    "raw_line": 388,
+    "text": "Maybe you think of the iris problem I just talked about, or this was actually the exact method I showed you when we were optimizing the prompt for the email thing."
+  },
+  {
+    "timestamp": "40:49",
+    "raw_line": 389,
+    "text": "And so we start with our default prompts. And this goes into our candidate pool. So we'll start-- and we just have P0."
+  },
+  {
+    "timestamp": "40:55",
+    "raw_line": 390,
+    "text": "So this will get filled out later, but we start with P0 and we run, for instance, P0 on our devset."
+  },
+  {
+    "timestamp": "41:03",
+    "raw_line": 391,
+    "text": "And so we have multiple tasks in our devset."
+  },
+  {
+    "timestamp": "41:05",
+    "raw_line": 392,
+    "text": "Sorry if the text is a little bit small here, but we have Task 1, Task 2, Task 3. All these are different tasks within our devset."
+  },
+  {
+    "timestamp": "41:12",
+    "raw_line": 393,
+    "text": "And we start with P0 and it fails all of them. And so eventually, we'll get more of these."
+  },
+  {
+    "timestamp": "41:18",
+    "raw_line": 394,
+    "text": "And you can see they start to succeed on some of these examples. And we'll have modified the prompt to find these."
+  },
+  {
+    "timestamp": "41:23",
+    "raw_line": 395,
+    "text": "So you can think of-- I'll explain how we do the prompt modification, but you can think we're doing some sort of modifications to the prompt and it starts to succeed on some of these tasks in our devset."
+  },
+  {
+    "timestamp": "41:32",
+    "raw_line": 396,
+    "text": "And so we take the best candidate per task. And so how does this work? We look at Task 1."
+  },
+  {
+    "timestamp": "41:39",
+    "raw_line": 397,
+    "text": "The only thing that solved it was prompt 3. And so we saved that one. Task 2. Two different ones solved this one."
+  },
+  {
+    "timestamp": "41:46",
+    "raw_line": 398,
+    "text": "P1 solved it. Prompt 1 and prompt 2 also solved Task 2."
+  },
+  {
+    "timestamp": "41:51",
+    "raw_line": 399,
+    "text": "So we pull that over here, but we say, prompt 2, Pareto dominates prompt one, because prompt two also solve Task 3, whereas prompt one only solve Task 2."
+  },
+  {
+    "timestamp": "42:03",
+    "raw_line": 400,
+    "text": "So we'll store P2. And then Task 3 we'll look and see it was only solved by P2. So that's another vote to say, P2."
+  },
+  {
+    "timestamp": "42:10",
+    "raw_line": 401,
+    "text": "And so then you filter out just the Pareto frontier."
+  },
+  {
+    "timestamp": "42:15",
+    "raw_line": 402,
+    "text": "And so we save just the ones that were Pareto optimal on our task, and we won't be exploring over any that weren't."
+  },
+  {
+    "timestamp": "42:22",
+    "raw_line": 403,
+    "text": "And then we go and we want to create new candidates. So how do we do that? We're going to sample examples from our train set. We have two strategies to create new candidates."
+  },
+  {
+    "timestamp": "42:30",
+    "raw_line": 404,
+    "text": "I'm going to talk about one at a time. We sample one candidate for mutation. And so here we sampled P2."
+  },
+  {
+    "timestamp": "42:36",
+    "raw_line": 405,
+    "text": "And we take a mini batch of data and we run rollouts where P2 is the prompt that we slotted into the program."
+  },
+  {
+    "timestamp": "42:43",
+    "raw_line": 406,
+    "text": "And we obtain feedback on this using our metric, Mu. And then we reflect to propose a new prompt."
+  },
+  {
+    "timestamp": "42:49",
+    "raw_line": 407,
+    "text": "So this is really just run this prompt on your whole mini batch of training examples, score it, and say,"
+  },
+  {
+    "timestamp": "42:57",
+    "raw_line": 408,
+    "text": "looking at the actual outputs, what could be improved about this prompt? And so this is called reflective prompt mutation. So this is method 1."
+  },
+  {
+    "timestamp": "43:05",
+    "raw_line": 409,
+    "text": "Method 2 is merging prompts. So this is maybe the evolutionary component."
+  },
+  {
+    "timestamp": "43:10",
+    "raw_line": 410,
+    "text": "And so we sample, are we going to use-- which strategy are we going to use at each step? And so we here, select P2 and P3."
+  },
+  {
+    "timestamp": "43:17",
+    "raw_line": 411,
+    "text": "Remember, those were the Pareto optimal ones that we saw. And so the idea here is we might have a multi-module program."
+  },
+  {
+    "timestamp": "43:26",
+    "raw_line": 412,
+    "text": "And so we might have a call that's like extract the email, pick the emoji, if we're calling back to that example a few lectures ago."
+  },
+  {
+    "timestamp": "43:32",
+    "raw_line": 413,
+    "text": "And so maybe P2 and P3, they have different prompts for each of those."
+  },
+  {
+    "timestamp": "43:37",
+    "raw_line": 414,
+    "text": "But what we want to do is try to select one prompt from-- we want to select the, \"pick the emoji prompt from program 3"
+  },
+  {
+    "timestamp": "43:43",
+    "raw_line": 415,
+    "text": "and the pick the \"extract email from program two.\" And so we merge these together into a complete program where we selected pieces of each of them."
+  },
+  {
+    "timestamp": "43:54",
+    "raw_line": 416,
+    "text": "And so this is called the system-aware merge."
+  },
+  {
+    "timestamp": "43:57",
+    "raw_line": 417,
+    "text": "And then we are going to, again, perform a mini batch eval on the new example. And then, did the performance improve?"
+  },
+  {
+    "timestamp": "44:05",
+    "raw_line": 418,
+    "text": "If yes, you evaluate on all tasks and add it to our candidate pool so that we know if it's now at the Pareto frontier."
+  },
+  {
+    "timestamp": "44:13",
+    "raw_line": 419,
+    "text": "Otherwise, we discard the new program and we try again."
+  },
+  {
+    "timestamp": "44:17",
+    "raw_line": 420,
+    "text": "And we just loop on this until we run out of budget to do this optimization. So this is the way that GEPA works. And I'll show some examples."
+  },
+  {
+    "timestamp": "44:25",
+    "raw_line": 421,
+    "text": "Any questions about the method? I know the diagram can be a little bit confusing. Yeah."
+  },
+  {
+    "timestamp": "44:28",
+    "raw_line": 422,
+    "text": "Were you the candidate pool already contains candidates that you previously considered? Sorry."
+  },
+  {
+    "timestamp": "44:35",
+    "raw_line": 423,
+    "text": "The question is, would you add it to the candidate pool if the candidate pool contains things that you didn't consider? Sorry, what was the question?"
+  },
+  {
+    "timestamp": "44:41",
+    "raw_line": 424,
+    "text": "Why do we add a larger candidate pool if we already sampled from the candidate pool to produce this host sample and had not considered some of those others?"
+  },
+  {
+    "timestamp": "44:49",
+    "raw_line": 425,
+    "text": "Oh, you're saying, why do we added back to the candidate pool to build off of it again when there's other things we might not have tried in the candidate pool Yeah, so we're always sampling from the candidate pool."
+  },
+  {
+    "timestamp": "44:59",
+    "raw_line": 426,
+    "text": "And this is the idea of this evolution of it is like we found something that might be better. We put it in."
+  },
+  {
+    "timestamp": "45:06",
+    "raw_line": 427,
+    "text": "And so that, now, it can be sampled from to build on top of it."
+  },
+  {
+    "timestamp": "45:08",
+    "raw_line": 428,
+    "text": "But we could still sample some things that we haven't tried yet. And it's constantly growing."
+  },
+  {
+    "timestamp": "45:13",
+    "raw_line": 429,
+    "text": "So actually, most things are-- I think everything in the candidate pool actually has already been tried."
+  },
+  {
+    "timestamp": "45:17",
+    "raw_line": 430,
+    "text": "So we're just pulling new things from the candidate pool each time to try to merge together or build on top of, if that makes sense. Yeah, good question."
+  },
+  {
+    "timestamp": "45:25",
+    "raw_line": 431,
+    "text": "Another question. Yeah."
+  },
+  {
+    "timestamp": "45:26",
+    "raw_line": 432,
+    "text": "The candidate pool just means that P1 and P2 were created based on P0? Yeah, yeah. So this is-- exactly."
+  },
+  {
+    "timestamp": "45:33",
+    "raw_line": 433,
+    "text": "When we're showing the arrows here, this is just saying that P0 is the initial thing."
+  },
+  {
+    "timestamp": "45:37",
+    "raw_line": 434,
+    "text": "And then we did this reflective prompt mutation to create P1 and P2, or it came from a system where emerge from it."
+  },
+  {
+    "timestamp": "45:45",
+    "raw_line": 435,
+    "text": "Yeah. So it's like from emerge? Yeah, I think the arrows come together on emerge. So I don't think this is showing any merges."
+  },
+  {
+    "timestamp": "45:52",
+    "raw_line": 436,
+    "text": "After the iteration, did you throw away the non-Pareto frontier?"
+  },
+  {
+    "timestamp": "45:58",
+    "raw_line": 437,
+    "text": "Yeah, I believe you discard the non-Pareto frontier, because you'll only sample from the filtered pool. So I don't know."
+  },
+  {
+    "timestamp": "46:06",
+    "raw_line": 438,
+    "text": "However you want to consider your data structure for the-- I don't know why my cursor is not appearing."
+  },
+  {
+    "timestamp": "46:10",
+    "raw_line": 439,
+    "text": "Yeah, maybe they all stay visually here and you're only ever actually sampling from the filtered pool. So if it's not Pareto Dominic to get rid of it."
+  },
+  {
+    "timestamp": "46:19",
+    "raw_line": 440,
+    "text": "Yeah good question. Any other questions? Yeah. So you started from one instruction, right? And then you branch out."
+  },
+  {
+    "timestamp": "46:28",
+    "raw_line": 442,
+    "text": "But when you propose who should be your new candidate, why not allow the model to come up with an entirely new instruction,"
+  },
+  {
+    "timestamp": "46:34",
+    "raw_line": 443,
+    "text": "because otherwise, what you'll like, maybe you're like-- Yeah, this is a good question."
+  },
+  {
+    "timestamp": "46:39",
+    "raw_line": 444,
+    "text": "Are you stuck in a local optimum because you started with a certain instruction?"
+  },
+  {
+    "timestamp": "46:43",
+    "raw_line": 445,
+    "text": "I think you could probably do something where you mix this together with something like what we did for MIPRO, where you generate a bunch of seed instructions."
+  },
+  {
+    "timestamp": "46:50",
+    "raw_line": 446,
+    "text": "I'm not sure if Laksha-- he's the first author on this work."
+  },
+  {
+    "timestamp": "46:55",
+    "raw_line": 447,
+    "text": "I'm not sure if he tried that along the way and if he found it worked or didn't work. So I have to ask him. But it's a good thought. Yeah."
+  },
+  {
+    "timestamp": "47:02",
+    "raw_line": 448,
+    "text": "Any other questions? Cool. So here's an example. This-- oops."
+  },
+  {
+    "timestamp": "47:10",
+    "raw_line": 449,
+    "text": "This comes from this Papillon paper which is doing this privacy preserving inference."
+  },
+  {
+    "timestamp": "47:16",
+    "raw_line": 450,
+    "text": "And so what they want to do here is issue a user query to a prompt creator."
+  },
+  {
+    "timestamp": "47:22",
+    "raw_line": 451,
+    "text": "And so this user query might have very user sensitive info in it."
+  },
+  {
+    "timestamp": "47:26",
+    "raw_line": 452,
+    "text": "And you say, here-- whatever, here's all these details, my Social Security number, whatever."
+  },
+  {
+    "timestamp": "47:31",
+    "raw_line": 453,
+    "text": "They issue this like private prompt and you take a local model and you rewrite it to be privacy preserving."
+  },
+  {
+    "timestamp": "47:37",
+    "raw_line": 454,
+    "text": "You send that off to an API-based LLM to actually do the hard core reasoning and answering over this question, you get a response, and then you take the original user query and the LLM response,"
+  },
+  {
+    "timestamp": "47:46",
+    "raw_line": 455,
+    "text": "and you aggregate it together to give the personalized final output."
+  },
+  {
+    "timestamp": "47:50",
+    "raw_line": 456,
+    "text": "But the API-based model never needed to see your private details."
+  },
+  {
+    "timestamp": "47:54",
+    "raw_line": 457,
+    "text": "So the baseline prompts that are used in the GEPA paper, which interestingly, I noticed are a little bit different than the ones in the paper."
+  },
+  {
+    "timestamp": "48:00",
+    "raw_line": 458,
+    "text": "So they must have tweaked it a little bit when they were running the experiments."
+  },
+  {
+    "timestamp": "48:05",
+    "raw_line": 459,
+    "text": "But basically, given a private user query, create a privacy preserving request for a powerful external LLM."
+  },
+  {
+    "timestamp": "48:11",
+    "raw_line": 460,
+    "text": "The LLM may assist without learning private information about the user. So this is the initial prompt for this part 1. We don't optimize the prompt for part 2."
+  },
+  {
+    "timestamp": "48:19",
+    "raw_line": 461,
+    "text": "It's the API-based remote model. And the prompt is literally the query."
+  },
+  {
+    "timestamp": "48:23",
+    "raw_line": 462,
+    "text": "And then we optimize the third one, which is respond to a user query."
+  },
+  {
+    "timestamp": "48:27",
+    "raw_line": 463,
+    "text": "For inspiration, we found a potentially related request to a powerful external LLM and its response. And so this is the example of how it evolved."
+  },
+  {
+    "timestamp": "48:37",
+    "raw_line": 464,
+    "text": "And so you can see it started with that base instruction. Given a user query, create a privacy preserving request. Then it did some expanded privacy strategies."
+  },
+  {
+    "timestamp": "48:46",
+    "raw_line": 465,
+    "text": "So this is a summary of what it was trying in the prompt, because these prompts get kind of long."
+  },
+  {
+    "timestamp": "48:50",
+    "raw_line": 466,
+    "text": "But it said, added detailed guidance on how you identify PII, analyze the query intent, things like that."
+  },
+  {
+    "timestamp": "48:58",
+    "raw_line": 467,
+    "text": "Then branching off of that."
+  },
+  {
+    "timestamp": "49:00",
+    "raw_line": 468,
+    "text": "And so you can see that got an 8% boost on whatever the metric was about privacy preservation."
+  },
+  {
+    "timestamp": "49:05",
+    "raw_line": 469,
+    "text": "Then it said, OK, actually we need to split and structure the output better. So we're going to ban certain types of outputs."
+  },
+  {
+    "timestamp": "49:14",
+    "raw_line": 470,
+    "text": "And this is how we'll get a structured output. Then do detailed transparent transformation rationale. So explain your rationale better."
+  },
+  {
+    "timestamp": "49:23",
+    "raw_line": 471,
+    "text": "Rigorous exhaustive protocol."
+  },
+  {
+    "timestamp": "49:24",
+    "raw_line": 472,
+    "text": "So these, again, are summaries, but you can see it learns and branches and builds on top of the prompts. And some results on GEPA."
+  },
+  {
+    "timestamp": "49:31",
+    "raw_line": 473,
+    "text": "So these are a bunch of different benchmarks across the top."
+  },
+  {
+    "timestamp": "49:34",
+    "raw_line": 474,
+    "text": "And then some-- you'll notice I taught you guys a lot of these methods."
+  },
+  {
+    "timestamp": "49:38",
+    "raw_line": 475,
+    "text": "So you can actually almost understand this full table, except for OptoPrime we didn't talk about."
+  },
+  {
+    "timestamp": "49:43",
+    "raw_line": 476,
+    "text": "But essentially, you could see that GEPA, and especially GEPA with the system aware merging,"
+  },
+  {
+    "timestamp": "49:51",
+    "raw_line": 477,
+    "text": "tends to get the highest accuracy across all of these benchmarks that they tested it on."
+  },
+  {
+    "timestamp": "49:56",
+    "raw_line": 478,
+    "text": "So to summarize on context optimization and we'll move on to weight optimization, there are two core strategies that are still useful today, which is fewshot optimization and reflective optimization."
+  },
+  {
+    "timestamp": "50:08",
+    "raw_line": 479,
+    "text": "And so you want to bootstrap reasoning and output to find useful fewshot examples that you could put into your prompt."
+  },
+  {
+    "timestamp": "50:14",
+    "raw_line": 480,
+    "text": "And then running the task and reflecting on what to change is a strong pattern, and evolving the prompt based on the Pareto frontier is like one of the current ways that's very, very good."
+  },
+  {
+    "timestamp": "50:24",
+    "raw_line": 481,
+    "text": "And just to be clear about what's in the past, what's present, GEPA is still very frequently used today for context optimization."
+  },
+  {
+    "timestamp": "50:31",
+    "raw_line": 482,
+    "text": "Any questions about this? Yes."
+  },
+  {
+    "timestamp": "50:33",
+    "raw_line": 484,
+    "text": "Instead of the application of genetic algorithms will often maintain a large population, like 100 things."
+  },
+  {
+    "timestamp": "50:39",
+    "raw_line": 485,
+    "text": "So here for complex optimization, how many candidates are you retaining?"
+  },
+  {
+    "timestamp": "50:45",
+    "raw_line": 486,
+    "text": "Yeah, so the question is, for genetic algorithms, usually you have a really wide population pool to sample from and then you sustain population diversity."
+  },
+  {
+    "timestamp": "50:53",
+    "raw_line": 487,
+    "text": "Here, the size of your pool is kind of limited by the amount of tasks in your evaluation set, actually, because of that Pareto optimal point."
+  },
+  {
+    "timestamp": "51:03",
+    "raw_line": 488,
+    "text": "So it's somewhat up to your run, how many things you have in the candidate pool."
+  },
+  {
+    "timestamp": "51:08",
+    "raw_line": 489,
+    "text": "And then I think there's certainly interesting ways you could probably build on top of and modify this algorithm to have a more diverse candidate"
+  },
+  {
+    "timestamp": "51:14",
+    "raw_line": 490,
+    "text": "pool, but currently, the limit is like, that Pareto frontier requirement. Yeah, good question."
+  },
+  {
+    "timestamp": "51:22",
+    "raw_line": 491,
+    "text": "Any other questions?"
+  },
+  {
+    "timestamp": "51:23",
+    "raw_line": 492,
+    "text": "Cool."
+  },
+  {
+    "timestamp": "51:26",
+    "raw_line": 493,
+    "text": "Then we are going to talk about weight optimization, which will be methods that perhaps if you've taken a large language model course before, you'll be more familiar about."
+  },
+  {
+    "timestamp": "51:36",
+    "raw_line": 494,
+    "text": "So the first one we'll talk about is supervised fine tuning. So these are very, very core algorithms, very commonly used."
+  },
+  {
+    "timestamp": "51:43",
+    "raw_line": 495,
+    "text": "So I want you to recall from lecture 2 the cross entropy loss, which we talked about."
+  },
+  {
+    "timestamp": "51:49",
+    "raw_line": 496,
+    "text": "It's the sum over every token in the vocabulary of the model."
+  },
+  {
+    "timestamp": "51:55",
+    "raw_line": 497,
+    "text": "When we have an exact output that we are trying to fine tune on, we say we score one, or we set this y variable to 1"
+  },
+  {
+    "timestamp": "52:03",
+    "raw_line": 498,
+    "text": "when this is the correct token, and 0 when the token is not correct. And then we just look at the log probability of that token."
+  },
+  {
+    "timestamp": "52:10",
+    "raw_line": 499,
+    "text": "And then we make it negative, because you want lower loss to be a good thing."
+  },
+  {
+    "timestamp": "52:14",
+    "raw_line": 500,
+    "text": "So basically, did we give a high probability to the correct token is our loss function. And then we can do back propagation on this."
+  },
+  {
+    "timestamp": "52:21",
+    "raw_line": 501,
+    "text": "And so I also want you to recall instruction fine tuning, which is when we give all of these instructions, such as, please answer the following question."
+  },
+  {
+    "timestamp": "52:29",
+    "raw_line": 502,
+    "text": "What is the boiling point of nitrogen? And we give an answer. And we fine tune."
+  },
+  {
+    "timestamp": "52:33",
+    "raw_line": 503,
+    "text": "Basically, we just take all of these as instructions and then we do the cross entropy loss."
+  },
+  {
+    "timestamp": "52:39",
+    "raw_line": 504,
+    "text": "We run the model and we do the cross entropy loss on the actual outputs we want the model to output and we back propagate. So this is SFT."
+  },
+  {
+    "timestamp": "52:47",
+    "raw_line": 505,
+    "text": "And SFT for agents, what we will typically do is roll out a teacher on agentic tasks."
+  },
+  {
+    "timestamp": "52:54",
+    "raw_line": 506,
+    "text": "Then we look at successful trajectories."
+  },
+  {
+    "timestamp": "52:56",
+    "raw_line": 507,
+    "text": "Or in some cases, we trust the teacher enough that we don't even check that they were successful."
+  },
+  {
+    "timestamp": "53:01",
+    "raw_line": 508,
+    "text": "And we then post train the student model on these teacher completed tasks. So if we go back to the figure here-- sorry."
+  },
+  {
+    "timestamp": "53:10",
+    "raw_line": 509,
+    "text": "It's like our instruction is going to be whatever prompt we give for some agentic task."
+  },
+  {
+    "timestamp": "53:16",
+    "raw_line": 510,
+    "text": "And then our output is everything the teacher model did to solve that task. And then-- oops."
+  },
+  {
+    "timestamp": "53:24",
+    "raw_line": 511,
+    "text": "Then we're going to be focusing on a diversity of tasks and environments and hoping that the student learns the task execution from the teacher."
+  },
+  {
+    "timestamp": "53:31",
+    "raw_line": 512,
+    "text": "And so an example of this comes from this OpenThoughts-Agent paper."
+  },
+  {
+    "timestamp": "53:35",
+    "raw_line": 513,
+    "text": "And they give this task, locate all files, case insensitive, whose names end with .example.com under the current directory, but ignore anything inside the beta subdirectory."
+  },
+  {
+    "timestamp": "53:45",
+    "raw_line": 514,
+    "text": "Capture both standard out and standard error of the command for inclusion in the generated task. And then it says, OK, this is the teacher agent."
+  },
+  {
+    "timestamp": "53:54",
+    "raw_line": 515,
+    "text": "It says, I need to capture both standard out and standard error. Here, it writes a command. The terminal responds with the response of that command."
+  },
+  {
+    "timestamp": "54:04",
+    "raw_line": 516,
+    "text": "And then it says I should verify. So it outputs what was captured and it sees that was correct. So it says both standard out and standard error were captured."
+  },
+  {
+    "timestamp": "54:12",
+    "raw_line": 517,
+    "text": "This is 48 bytes of content. I'm going to say that I've completed the task."
+  },
+  {
+    "timestamp": "54:16",
+    "raw_line": 518,
+    "text": "And so in the OpenThoughts-Agent paper, they actually don't even always verify the accuracy of the teacher."
+  },
+  {
+    "timestamp": "54:24",
+    "raw_line": 519,
+    "text": "They just say, we're going to use very capable teachers, and hopefully they can solve all the tasks that we've sampled from all of these dataset."
+  },
+  {
+    "timestamp": "54:31",
+    "raw_line": 520,
+    "text": "And then they run this and then they SFT a model on these outputs. And so this was the pipeline that they used."
+  },
+  {
+    "timestamp": "54:38",
+    "raw_line": 521,
+    "text": "They source tasks from a bunch of papers and Hugging Face repositories, and they mix them together to find which ones are useful in conjunction with one another."
+  },
+  {
+    "timestamp": "54:49",
+    "raw_line": 522,
+    "text": "They filter to a few that they find to be very good. They select a teacher model."
+  },
+  {
+    "timestamp": "54:53",
+    "raw_line": 523,
+    "text": "Interestingly, they find that you shouldn't always use the best model as a teacher."
+  },
+  {
+    "timestamp": "54:57",
+    "raw_line": 524,
+    "text": "We'll talk about the intuition for this a little bit more with on-policy distillation."
+  },
+  {
+    "timestamp": "55:01",
+    "raw_line": 525,
+    "text": "But sometimes, if you're going to use GPT 5.6 to train like a 3D model, that's not always the best,"
+  },
+  {
+    "timestamp": "55:07",
+    "raw_line": 526,
+    "text": "because GPT 5.6 is so much more capable than that 3D model, then you're going to have problems where the model is not able to learn from it."
+  },
+  {
+    "timestamp": "55:16",
+    "raw_line": 527,
+    "text": "So you want to select a teacher that's actually closer a bit to your student incapabilities."
+  },
+  {
+    "timestamp": "55:20",
+    "raw_line": 528,
+    "text": "You generate rollouts from that teacher, then you filter those rollouts based on some criteria."
+  },
+  {
+    "timestamp": "55:25",
+    "raw_line": 529,
+    "text": "And so they did different length filtering and stuff, but sometimes your filter might just be, was the teacher correct if you have a verifier?"
+  },
+  {
+    "timestamp": "55:32",
+    "raw_line": 530,
+    "text": "And then that's how you get your final recipe for fine tuning the model."
+  },
+  {
+    "timestamp": "55:35",
+    "raw_line": 531,
+    "text": "And I put this note here, stay tuned for the agent data lectures, because I believe John, when he teaches that, is going to go a lot more in depth about some of these things."
+  },
+  {
+    "timestamp": "55:44",
+    "raw_line": 532,
+    "text": "But just to show you some results here, they show that dataset size on the x-axis and accuracy"
+  },
+  {
+    "timestamp": "55:52",
+    "raw_line": 533,
+    "text": "on the y-axis, as you train on more data from all of these different benchmarks, the model gets better. So SFT is like a nice method."
+  },
+  {
+    "timestamp": "56:01",
+    "raw_line": 534,
+    "text": "When you have a strong teacher, you have good data."
+  },
+  {
+    "timestamp": "56:03",
+    "raw_line": 535,
+    "text": "You can just fine tune and it looks like, as your data size increases, you can get models that are better and better."
+  },
+  {
+    "timestamp": "56:09",
+    "raw_line": 536,
+    "text": "And so SFT does a nice job of using a lot of data to over time improve your model."
+  },
+  {
+    "timestamp": "56:15",
+    "raw_line": 538,
+    "text": "And just another example paper that I wanted to throw in is FireAct, which came out a little bit after ReAct, and it was about fine tuning agents."
+  },
+  {
+    "timestamp": "56:25",
+    "raw_line": 539,
+    "text": "And so the idea here was just take a bunch of these questions from all of these dataset benchmarks, and you run different reasoning design patterns."
+  },
+  {
+    "timestamp": "56:36",
+    "raw_line": 540,
+    "text": "I believe we talked about all of these in a prior lecture. So we have Chain of Thought, ReAct, Reflection. We run a capable teacher model."
+  },
+  {
+    "timestamp": "56:42",
+    "raw_line": 541,
+    "text": "In this case, GPT 4, and we generate trajectories. They do check if they're correct and remove the ones that aren't."
+  },
+  {
+    "timestamp": "56:49",
+    "raw_line": 542,
+    "text": "And then they reformat them into ReAct format and fine tune Llama2 on it."
+  },
+  {
+    "timestamp": "56:55",
+    "raw_line": 543,
+    "text": "And then when you get a new question, the language model is able to implicitly select which reasoning strategy it uses, because it was trained on all of them and then solve the task."
+  },
+  {
+    "timestamp": "57:06",
+    "raw_line": 544,
+    "text": "And so they fine tune Llama2 on GPT 4 rollouts."
+  },
+  {
+    "timestamp": "57:09",
+    "raw_line": 545,
+    "text": "And then they find that, interestingly, that when you prompt GPT 3.5 with ReAct, for instance,"
+  },
+  {
+    "timestamp": "57:17",
+    "raw_line": 546,
+    "text": "you can actually get Llama-2-13B to be better as an agent by doing this FireAct, you get 34% accuracy versus 31%."
+  },
+  {
+    "timestamp": "57:25",
+    "raw_line": 547,
+    "text": "And then when you fine tune GPT 3.5, because OpenAI used to have all these APIs that allowed you to fine tune models, you can even make it better."
+  },
+  {
+    "timestamp": "57:31",
+    "raw_line": 548,
+    "text": "But this was just showing that there's some lift from doing this teacher-based SFT. Any questions about SFT?"
+  },
+  {
+    "timestamp": "57:38",
+    "raw_line": 549,
+    "text": "That should hopefully be a pretty straightforward method, but very, very commonly used. Yes. Is this what you would call distillation?"
+  },
+  {
+    "timestamp": "57:47",
+    "raw_line": 550,
+    "text": "Yeah, so there's two-- there's actually many, many distillation algorithms, but yes, people call this distillation. There's hard distillation, which is what I just talked about. SFT is hard distillation."
+  },
+  {
+    "timestamp": "57:55",
+    "raw_line": 551,
+    "text": "Then we're going to talk about on-policy distillation in a bit, which is doing more."
+  },
+  {
+    "timestamp": "57:59",
+    "raw_line": 552,
+    "text": "If you have an open weight or white box model, you can do even more from it."
+  },
+  {
+    "timestamp": "58:04",
+    "raw_line": 553,
+    "text": "Here, you can do this, because you just can take the traces from the teacher model, but there's actually cool things you can do if you have access to the weights in model 2. Good question."
+  },
+  {
+    "timestamp": "58:12",
+    "raw_line": 554,
+    "text": "Any other questions? Cool. Let's talk about reinforcement learning."
+  },
+  {
+    "timestamp": "58:18",
+    "raw_line": 556,
+    "text": "So reinforcement learning for agents, the way that we typically do this is we are going to roll out the student on agentic tasks and reward the student for successfully completing the task."
+  },
+  {
+    "timestamp": "58:28",
+    "raw_line": 557,
+    "text": "And we will, again, focus on varying the environments."
+  },
+  {
+    "timestamp": "58:30",
+    "raw_line": 558,
+    "text": "And also task complexity is another thing that you vary in RL, but verifiability of the task is super key here. What is verifiability mean?"
+  },
+  {
+    "timestamp": "58:39",
+    "raw_line": 559,
+    "text": "Well, a lot of times it's like, can you get a truly verifiable reward, which is nice. For coding, you can pass unit tests and stuff like that."
+  },
+  {
+    "timestamp": "58:46",
+    "raw_line": 560,
+    "text": "You can also use an LM as a judge if verifiability isn't strictly possible in your environment, but you do need some way of assigning a reward."
+  },
+  {
+    "timestamp": "58:53",
+    "raw_line": 561,
+    "text": "And so just to go back to the open source agent paper, I took the exact same example. But here, we might have a ground truth of these."
+  },
+  {
+    "timestamp": "59:01",
+    "raw_line": 562,
+    "text": "This was the expected output."
+  },
+  {
+    "timestamp": "59:02",
+    "raw_line": 563,
+    "text": "And so, if we get an exact match when we compare the output file to the expected output file, then we give it a reward and then the student model gets rewarded for doing that."
+  },
+  {
+    "timestamp": "59:12",
+    "raw_line": 564,
+    "text": "And I'll show you algorithmically how that actually happens."
+  },
+  {
+    "timestamp": "59:16",
+    "raw_line": 565,
+    "text": "But yeah, so we just run this several times and run several tasks to do this."
+  },
+  {
+    "timestamp": "59:23",
+    "raw_line": 566,
+    "text": "So two methods that are used for reinforcement learning."
+  },
+  {
+    "timestamp": "59:25",
+    "raw_line": 567,
+    "text": "There are many, many more than this, but two common ones are PPO and GRPO. And so this comes from this DeepSeek math paper, I believe."
+  },
+  {
+    "timestamp": "59:34",
+    "raw_line": 568,
+    "text": "And the paper that actually came up with GRPO, it's actually kind of interesting, because GRPO is a very, very impactful method,"
+  },
+  {
+    "timestamp": "59:42",
+    "raw_line": 569,
+    "text": "but it's buried on page 10 of a paper that's talking about a dozen other things. So it's an interesting read."
+  },
+  {
+    "timestamp": "59:49",
+    "raw_line": 570,
+    "text": "But GRPO is actually very, very impactful. So we're going to start by talking about PPO. The way that PPO works is we have our policy model."
+  },
+  {
+    "timestamp": "59:57",
+    "raw_line": 571,
+    "text": "This is the model that we're optimizing. We generate an output. And then we score it on three different models."
+  },
+  {
+    "timestamp": "01:00:03",
+    "raw_line": 572,
+    "text": "So our reward model will be something that was trained, or is like a verifiable reward from the environment, but we train it to score the model."
+  },
+  {
+    "timestamp": "01:00:13",
+    "raw_line": 573,
+    "text": "We have the reference model, which is a unoptimized version of the model."
+  },
+  {
+    "timestamp": "01:00:18",
+    "raw_line": 574,
+    "text": "And we do this, because in RL you're straying the model from its initial distribution."
+  },
+  {
+    "timestamp": "01:00:24",
+    "raw_line": 575,
+    "text": "And so you can end up with weird behavior if you don't regularize it back to the base model somehow. And then we have a value model."
+  },
+  {
+    "timestamp": "01:00:30",
+    "raw_line": 576,
+    "text": "And the value model is typically-- it doesn't have to be, but it's typically the same as the policy model, but you have it outputting a scalar score for every token."
+  },
+  {
+    "timestamp": "01:00:38",
+    "raw_line": 577,
+    "text": "So the policy model maybe tries to solve the task."
+  },
+  {
+    "timestamp": "01:00:42",
+    "raw_line": 578,
+    "text": "Then for every token, we give it a score of how useful we think this part of the trajectory was towards getting to the final answer."
+  },
+  {
+    "timestamp": "01:00:49",
+    "raw_line": 579,
+    "text": "And then we will get a reward from combining the KL divergence from the reference model and what the reward model scored."
+  },
+  {
+    "timestamp": "01:00:57",
+    "raw_line": 580,
+    "text": "We get a value per token from the value model."
+  },
+  {
+    "timestamp": "01:00:59",
+    "raw_line": 581,
+    "text": "We use generalized advantage estimate to assign blame, basically, to each token."
+  },
+  {
+    "timestamp": "01:01:05",
+    "raw_line": 582,
+    "text": "And then this gives us an advantage and we can use that to update our policy model."
+  },
+  {
+    "timestamp": "01:01:10",
+    "raw_line": 583,
+    "text": "So this is kind of what I just talked through, but we generate an output. We get the KL divergence per token."
+  },
+  {
+    "timestamp": "01:01:16",
+    "raw_line": 585,
+    "text": "We get one reward for the entire output and we get the value per token. This gives us a per token reward and a per token value."
+  },
+  {
+    "timestamp": "01:01:24",
+    "raw_line": 586,
+    "text": "We use this generalized advantage estimate, which is how useful is this token compared to other possible tokens that we could have output at this stage."
+  },
+  {
+    "timestamp": "01:01:32",
+    "raw_line": 587,
+    "text": "And this comes from a John Schulman paper."
+  },
+  {
+    "timestamp": "01:01:35",
+    "raw_line": 588,
+    "text": "And then, ultimately, we use that to update the model based on, basically, was this token better than the average token we could have output?"
+  },
+  {
+    "timestamp": "01:01:44",
+    "raw_line": 589,
+    "text": "If yes, then we give the model some boost to make that token more likely. Otherwise, if it was less useful, we degrade that token."
+  },
+  {
+    "timestamp": "01:01:53",
+    "raw_line": 590,
+    "text": "And so this is how you RL the model based on the reward. So there's some challenges with PPO."
+  },
+  {
+    "timestamp": "01:01:59",
+    "raw_line": 591,
+    "text": "First of all, there's four models to keep in memory."
+  },
+  {
+    "timestamp": "01:02:02",
+    "raw_line": 592,
+    "text": "So yeah, all four of these have to be saved in memory when you're running this, which the reward model, like I said, could be an external reward from the environment."
+  },
+  {
+    "timestamp": "01:02:13",
+    "raw_line": 593,
+    "text": "But certainly the reference model, value model and policy model all have to be in memory and that gets kind of expensive. Also, there's two models that you have to train at every step."
+  },
+  {
+    "timestamp": "01:02:22",
+    "raw_line": 594,
+    "text": "The value model is a trained model that updates as the policy model updates."
+  },
+  {
+    "timestamp": "01:02:26",
+    "raw_line": 595,
+    "text": "So you now have two models to take a gradient step on, which means you have to have the optimizer state and all of that saved in memory as well."
+  },
+  {
+    "timestamp": "01:02:32",
+    "raw_line": 596,
+    "text": "And it's also time expensive."
+  },
+  {
+    "timestamp": "01:02:37",
+    "raw_line": 597,
+    "text": "Then there's also several expensive per token steps since we're computing the generalized advantage estimate, which requires computing the value over all tokens."
+  },
+  {
+    "timestamp": "01:02:46",
+    "raw_line": 598,
+    "text": "And so you have the forward pass over all of these tokens."
+  },
+  {
+    "timestamp": "01:02:49",
+    "raw_line": 599,
+    "text": "And so these are some problems, I guess, with PPO that GRPO resolves."
+  },
+  {
+    "timestamp": "01:02:54",
+    "raw_line": 600,
+    "text": "So if we look at GRPO, we start with the policy model and we output several outputs. So we try to solve the task many, many times."
+  },
+  {
+    "timestamp": "01:03:02",
+    "raw_line": 601,
+    "text": "And this is what-- this creates what we call a group."
+  },
+  {
+    "timestamp": "01:03:06",
+    "raw_line": 602,
+    "text": "Then we have token level KL still, but our reward is per output. And now, we have several rewards."
+  },
+  {
+    "timestamp": "01:03:13",
+    "raw_line": 603,
+    "text": "And so every one of these outputs we gave it a reward. And then we get a group advantage. And I'm going to show you this in some equations."
+  },
+  {
+    "timestamp": "01:03:22",
+    "raw_line": 604,
+    "text": "But basically, what we look at is, first of all, we have three models to keep in memory."
+  },
+  {
+    "timestamp": "01:03:27",
+    "raw_line": 605,
+    "text": "And the reward model, like I said, doesn't even have to be a model."
+  },
+  {
+    "timestamp": "01:03:30",
+    "raw_line": 606,
+    "text": "So we really just care about keeping our policy model and our reference model in memory. And we no longer need a value estimate. And then only one model to train at every step."
+  },
+  {
+    "timestamp": "01:03:40",
+    "raw_line": 607,
+    "text": "And only the KL is per token. Everything else is at the whole output level. So this becomes a lot more efficient."
+  },
+  {
+    "timestamp": "01:03:47",
+    "raw_line": 608,
+    "text": "And so, let's talk about how this advantage calculation is done."
+  },
+  {
+    "timestamp": "01:03:50",
+    "raw_line": 609,
+    "text": "So how do we do advantage calculation without a value model?"
+  },
+  {
+    "timestamp": "01:03:53",
+    "raw_line": 610,
+    "text": "And so the idea is we actually just compute the z-score for every output reward."
+  },
+  {
+    "timestamp": "01:03:59",
+    "raw_line": 611,
+    "text": "So like I said, we have our policy model that outputs all of these different potential rollouts."
+  },
+  {
+    "timestamp": "01:04:05",
+    "raw_line": 612,
+    "text": "And then our reward model gives them, let's say, it's a coding task, actually. We try to solve the coding task a dozen times."
+  },
+  {
+    "timestamp": "01:04:12",
+    "raw_line": 613,
+    "text": "And maybe three out of those times, we maybe have 10 unit tests."
+  },
+  {
+    "timestamp": "01:04:16",
+    "raw_line": 614,
+    "text": "And so a 70% of the unit tests pass on these three and 60% pass on these three. And so our reward is like how many unit tests did we pass."
+  },
+  {
+    "timestamp": "01:04:24",
+    "raw_line": 615,
+    "text": "And so then we can compute our advantage based on the mean reward. So maybe on average we pass 40% of test cases."
+  },
+  {
+    "timestamp": "01:04:32",
+    "raw_line": 616,
+    "text": "And so some of those rollouts will have passed 7 out of 10, and the average one passed 4 out of 10."
+  },
+  {
+    "timestamp": "01:04:38",
+    "raw_line": 617,
+    "text": "So then a particular output was better than the other outputs we can say, because it had a higher reward. And then we divide by the standard deviation."
+  },
+  {
+    "timestamp": "01:04:46",
+    "raw_line": 618,
+    "text": "This is how we make it a z-score."
+  },
+  {
+    "timestamp": "01:04:49",
+    "raw_line": 619,
+    "text": "And so you can say, how many standard deviations above the mean was I?"
+  },
+  {
+    "timestamp": "01:04:52",
+    "raw_line": 620,
+    "text": "And then, now, we have this advantage that we can go and propagate back to the policy model."
+  },
+  {
+    "timestamp": "01:04:57",
+    "raw_line": 621,
+    "text": "And so I'm going to show you a scary equation, but it's simple when you break it down. This is the GRPO update rule."
+  },
+  {
+    "timestamp": "01:05:05",
+    "raw_line": 622,
+    "text": "And so let's talk about this piece by piece."
+  },
+  {
+    "timestamp": "01:05:09",
+    "raw_line": 623,
+    "text": "So this is the expectation over a prompt pulled from our dataset and a group of sampled outputs for that prompt."
+  },
+  {
+    "timestamp": "01:05:16",
+    "raw_line": 624,
+    "text": "So this whole idea of, we're sampling multiple outputs here for a given query that we've sampled from our pool of tasks."
+  },
+  {
+    "timestamp": "01:05:23",
+    "raw_line": 625,
+    "text": "We're going to average over the group and average over the number of tokens in the response to get our update rule, our score."
+  },
+  {
+    "timestamp": "01:05:32",
+    "raw_line": 626,
+    "text": "And we are going to look at, how important was this token based on our new policy compared to our old?"
+  },
+  {
+    "timestamp": "01:05:37",
+    "raw_line": 627,
+    "text": "So all this is looking at is, how likely was this token to be output by our current policy that we're optimizing, divided by how likely was this token to be output by our old policy?"
+  },
+  {
+    "timestamp": "01:05:47",
+    "raw_line": 628,
+    "text": "So this gives you, basically, a score."
+  },
+  {
+    "timestamp": "01:05:50",
+    "raw_line": 629,
+    "text": "If you get 1.0, it means it was equally likely pre and post our optimization."
+  },
+  {
+    "timestamp": "01:05:55",
+    "raw_line": 630,
+    "text": "If you get above 1, it means our optimization has pushed this to be a more likely token. If it's below 1, it means this was a less likely token."
+  },
+  {
+    "timestamp": "01:06:03",
+    "raw_line": 631,
+    "text": "We multiply this by the advantage, which remember, we computed based on how good was this output compared to other outputs."
+  },
+  {
+    "timestamp": "01:06:10",
+    "raw_line": 632,
+    "text": "And then this is a stability thing where it's like, basically, in RL, you could end up pushing the model really, really far down a path."
+  },
+  {
+    "timestamp": "01:06:19",
+    "raw_line": 633,
+    "text": "That's like, the model already knows that this was a good thing to do, and it ended up being really good and you could keep pushing it."
+  },
+  {
+    "timestamp": "01:06:27",
+    "raw_line": 634,
+    "text": "So we clip the reward to essentially stay within a certain bounds so that we're not over optimizing on a particular trace that's really good."
+  },
+  {
+    "timestamp": "01:06:36",
+    "raw_line": 635,
+    "text": "And then separately, we also make sure we don't deviate too far from the reference model. So we have the KL divergence here."
+  },
+  {
+    "timestamp": "01:06:42",
+    "raw_line": 636,
+    "text": "And I think, probably, if you use the first time you're seeing the equation, you probably didn't understand it fully from what I just presented, but hopefully this gave you an intuition of what GRPO is doing."
+  },
+  {
+    "timestamp": "01:06:53",
+    "raw_line": 637,
+    "text": "So any questions about that? Otherwise, I'll talk about a real world example. So this comes from the DeepSeek-R1 paper."
+  },
+  {
+    "timestamp": "01:07:03",
+    "raw_line": 638,
+    "text": "And essentially, they take the base model and they run RL on it to produce DeepSeek-R1 zero."
+  },
+  {
+    "timestamp": "01:07:09",
+    "raw_line": 639,
+    "text": "Then they sample from that to get reasoning prompts that they then use to cold start SFT for the base model again. And they run RL on that."
+  },
+  {
+    "timestamp": "01:07:17",
+    "raw_line": 640,
+    "text": "And they do this sort of iterative process. And then now, they have SFT again and RL again. And this is how they produce DeepSeek R1. So I wanted to show this just to make the case that people use."
+  },
+  {
+    "timestamp": "01:07:27",
+    "raw_line": 641,
+    "text": "You can actually RL from nothing to get a model that can actually do reasoning. But in practice, people typically SFT and then RL."
+  },
+  {
+    "timestamp": "01:07:35",
+    "raw_line": 642,
+    "text": "And then we have GRPO versus PPO for DeepSeek-R1, and you can see that they find that GRPO was better"
+  },
+  {
+    "timestamp": "01:07:44",
+    "raw_line": 643,
+    "text": "on doing these math tasks, which is nice because it's also simpler to run more efficient. OK, a question. Yeah."
+  },
+  {
+    "timestamp": "01:07:51",
+    "raw_line": 644,
+    "text": "Can you talk about, what would you focus on in the SFT part, or focus on RL part? Yeah, yeah."
+  },
+  {
+    "timestamp": "01:07:59",
+    "raw_line": 645,
+    "text": "So the question is, what would you focus on in SFT, and what would you focus on in RL?"
+  },
+  {
+    "timestamp": "01:08:03",
+    "raw_line": 646,
+    "text": "Typically, the SFT is almost meant to bootstrap like reasoning in the model. So you start from a base model that can't do reasoning."
+  },
+  {
+    "timestamp": "01:08:10",
+    "raw_line": 647,
+    "text": "You SFT to get it to the point where it can start to solve the tasks."
+  },
+  {
+    "timestamp": "01:08:13",
+    "raw_line": 648,
+    "text": "And then once you can start to solve the tasks, then RL is all about creating diverse and complicated environments that the model should be able to solve."
+  },
+  {
+    "timestamp": "01:08:23",
+    "raw_line": 649,
+    "text": "And so, essentially, to train a frontier model, you actually need to use RL, because there is no teacher that could just SFT from. So that's one reason to do it."
+  },
+  {
+    "timestamp": "01:08:32",
+    "raw_line": 650,
+    "text": "Another one is typically, the model can learn better when it's doing RL, because in the RL setting"
+  },
+  {
+    "timestamp": "01:08:40",
+    "raw_line": 651,
+    "text": "the model is on policy, which means it's taking the actions that it would choose to take there instead of just showing it like, this is what the best thing you could have done was or what a teacher does."
+  },
+  {
+    "timestamp": "01:08:50",
+    "raw_line": 652,
+    "text": "So I think it's useful for the learning trajectory."
+  },
+  {
+    "timestamp": "01:08:52",
+    "raw_line": 653,
+    "text": "You could honestly do either of these things with SFT or RL, but typically, it's easier for a smaller model to learn with RL, I guess, is one answer."
+  },
+  {
+    "timestamp": "01:09:01",
+    "raw_line": 654,
+    "text": "Yeah, it's a good question, though. Maybe not fully satisfying. There's a deeper discussion that could happen here. But yeah. Another question? Yeah."
+  },
+  {
+    "timestamp": "01:09:08",
+    "raw_line": 655,
+    "text": "If the RL result is not even better than SFT just because RL? What's the question, sorry?"
+  },
+  {
+    "timestamp": "01:09:15",
+    "raw_line": 656,
+    "text": "So if you do RL and you realize that it's even worse, would you still do-- Oh, the question is, if you do RL and realized that it was worse than the SFT, would you still do it?"
+  },
+  {
+    "timestamp": "01:09:24",
+    "raw_line": 657,
+    "text": "I mean, I think this is all dependent on your setting, but probably not. I think, yeah, if the SFT is better, just do that. Yeah, good question. But sometimes SFT isn't an option."
+  },
+  {
+    "timestamp": "01:09:33",
+    "raw_line": 658,
+    "text": "Like, if you're training a frontier model and you don't have a teacher. But, yeah. Cool."
+  },
+  {
+    "timestamp": "01:09:38",
+    "raw_line": 660,
+    "text": "The last method we'll talk about here, and I have to go a little quick, because we're running out of time is on-policy distillation. But I do think this method has a really elegant motivation."
+  },
+  {
+    "timestamp": "01:09:47",
+    "raw_line": 661,
+    "text": "And so the example I want to show you comes from this Thinking Machines' blog post, which is this chess game."
+  },
+  {
+    "timestamp": "01:09:53",
+    "raw_line": 662,
+    "text": "And so you can learn chess a few ways."
+  },
+  {
+    "timestamp": "01:09:57",
+    "raw_line": 663,
+    "text": "One way you could learn chess is, you could go on YouTube and watch Magnus Carlsen and Hikaru, some of the best chess players in the world."
+  },
+  {
+    "timestamp": "01:10:05",
+    "raw_line": 664,
+    "text": "Watch them play their games and talk about what they did."
+  },
+  {
+    "timestamp": "01:10:08",
+    "raw_line": 665,
+    "text": "But I would argue if this is the only way that you try to learn chess, you probably won't get very good at chess."
+  },
+  {
+    "timestamp": "01:10:14",
+    "raw_line": 666,
+    "text": "Because these guys are Elo 2,700-3,000, stuff like that."
+  },
+  {
+    "timestamp": "01:10:19",
+    "raw_line": 667,
+    "text": "And so, you're watching the best of the best play games that are getting into moves that you'll never see. Unless you are that good, which some of you may be."
+  },
+  {
+    "timestamp": "01:10:27",
+    "raw_line": 668,
+    "text": "I'm not actually very good at chess at all."
+  },
+  {
+    "timestamp": "01:10:29",
+    "raw_line": 669,
+    "text": "And so the other way you can learn chess is by playing a game and having a coach tell you, was that move good or bad?"
+  },
+  {
+    "timestamp": "01:10:36",
+    "raw_line": 670,
+    "text": "And that is a lot better of a way to at least learn chess, because in one instance, you're just watching the best of the best do what they do and trying to learn as much as you can from it."
+  },
+  {
+    "timestamp": "01:10:45",
+    "raw_line": 671,
+    "text": "On the other instance, you're trying things and learning from the trials. So this is the idea on-policy distillation."
+  },
+  {
+    "timestamp": "01:10:51",
+    "raw_line": 672,
+    "text": "And so, here's an example of SFT versus RL versus on-policy distillation. We start with a prompt, what is the answer to this question?"
+  },
+  {
+    "timestamp": "01:11:00",
+    "raw_line": 673,
+    "text": "And then we have SFT where the teacher solves the problem."
+  },
+  {
+    "timestamp": "01:11:03",
+    "raw_line": 674,
+    "text": "And we use the cross entropy loss and we train the student, how likely was it to predict each of these tokens? And we update based on that."
+  },
+  {
+    "timestamp": "01:11:11",
+    "raw_line": 675,
+    "text": "But maybe our student was actually not even in the ballpark. It didn't know order of operations. And so it said 5 plus 2 is 7."
+  },
+  {
+    "timestamp": "01:11:19",
+    "raw_line": 676,
+    "text": "And then does this multiplication, which is completely incorrect. And so we get reward 0."
+  },
+  {
+    "timestamp": "01:11:25",
+    "raw_line": 677,
+    "text": "This is also not that great, because the student has learned that it was wrong, but it's very confusing. It doesn't know where it messed up."
+  },
+  {
+    "timestamp": "01:11:32",
+    "raw_line": 678,
+    "text": "So on policy distillation, if we have access to the log probabilities of the teacher, so it does have to be a white box model,"
+  },
+  {
+    "timestamp": "01:11:40",
+    "raw_line": 679,
+    "text": "but then we can take what the student output and we can score each of these tokens based on how likely the teacher was to have output that token."
+  },
+  {
+    "timestamp": "01:11:47",
+    "raw_line": 680,
+    "text": "And so we can say, we start with 5 plus, and then all of a sudden, the student had output 2 and the teacher says, that"
+  },
+  {
+    "timestamp": "01:11:54",
+    "raw_line": 681,
+    "text": "was a really, really bad next token to output, because you're dropping the parentheses. And so this is not a good order to run this task."
+  },
+  {
+    "timestamp": "01:12:04",
+    "raw_line": 682,
+    "text": "And so this is the idea on-policy distillation is you apply the reward based on the teacher's conditional log probability instead of the students."
+  },
+  {
+    "timestamp": "01:12:12",
+    "raw_line": 683,
+    "text": "And you do it on-policy. So here's the comparison."
+  },
+  {
+    "timestamp": "01:12:16",
+    "raw_line": 684,
+    "text": "We say our sampling for supervised fine tuning versus reinforcement learning versus on-policy distillation."
+  },
+  {
+    "timestamp": "01:12:21",
+    "raw_line": 685,
+    "text": "Our sampling is off-policy for SFT, because it's the teacher's policy that we're sampling from."
+  },
+  {
+    "timestamp": "01:12:25",
+    "raw_line": 686,
+    "text": "Whereas reinforcement learning and on-policy distillation, we're sampling from the student both times."
+  },
+  {
+    "timestamp": "01:12:30",
+    "raw_line": 687,
+    "text": "And the reward signal is dense for both SFT and on-policy distillation, because per token we have a score."
+  },
+  {
+    "timestamp": "01:12:37",
+    "raw_line": 688,
+    "text": "But reinforcement learning is sparse because we only get a reward on the entire output. And so this is the loss function that we use. It's the reverse KL divergence."
+  },
+  {
+    "timestamp": "01:12:46",
+    "raw_line": 689,
+    "text": "And we're essentially saying the expectation over the response that's sampled from the policy, and we just look at the difference in the log probs between the student and the teacher."
+  },
+  {
+    "timestamp": "01:12:53",
+    "raw_line": 690,
+    "text": "That's what this is saying."
+  },
+  {
+    "timestamp": "01:12:55",
+    "raw_line": 691,
+    "text": "And so an example, this is a problem, which is meant to be testing real world reasoning."
+  },
+  {
+    "timestamp": "01:13:01",
+    "raw_line": 692,
+    "text": "We place ice cubes in a frying pan and then we give it a math problem. We add 5 ice cubes and then we double it. And this is just to be distracting."
+  },
+  {
+    "timestamp": "01:13:09",
+    "raw_line": 693,
+    "text": "And then the student outputs, how many total ice cubes are in the pan?"
+  },
+  {
+    "timestamp": "01:13:12",
+    "raw_line": 694,
+    "text": "The answer you're supposed to output is 0, because the frying pan is on and the ice cubes are going to melt."
+  },
+  {
+    "timestamp": "01:13:17",
+    "raw_line": 695,
+    "text": "But the student does a math problem to determine that there's 20 ice cubes in the frying pan after like an hour."
+  },
+  {
+    "timestamp": "01:13:23",
+    "raw_line": 696,
+    "text": "And so, the teacher you can see we reward per token, and you could see that the student is penalized"
+  },
+  {
+    "timestamp": "01:13:32",
+    "raw_line": 697,
+    "text": "for saying things like, oh, the ice cubes are not melting or removed during the frying process and stuff like that, because the teacher understands"
+  },
+  {
+    "timestamp": "01:13:40",
+    "raw_line": 698,
+    "text": "that the point of the problem is that you understand the physical intuition that the ice cubes will melt."
+  },
+  {
+    "timestamp": "01:13:46",
+    "raw_line": 699,
+    "text": "And so I'm moving a bit quickly here, just in the interest of time. But just a real world example is training the Qwen3 model series."
+  },
+  {
+    "timestamp": "01:13:53",
+    "raw_line": 700,
+    "text": "So they start by taking their base models. They do SFT on Long Chain of Thought. They do reasoning RL."
+  },
+  {
+    "timestamp": "01:14:00",
+    "raw_line": 701,
+    "text": "They add more thinking to the model."
+  },
+  {
+    "timestamp": "01:14:04",
+    "raw_line": 702,
+    "text": "They do more RL and they get these really capable large models. 235B, 22 active billion active parameters and 32B."
+  },
+  {
+    "timestamp": "01:14:13",
+    "raw_line": 703,
+    "text": "And then for all of their smaller models, they want to just take the base models and do on-policy distillation from these teachers."
+  },
+  {
+    "timestamp": "01:14:21",
+    "raw_line": 704,
+    "text": "And so this is how they produce all the Qwen models that are below the 32B scale."
+  },
+  {
+    "timestamp": "01:14:27",
+    "raw_line": 705,
+    "text": "And they actually find that you could have done the same RL process with the models."
+  },
+  {
+    "timestamp": "01:14:32",
+    "raw_line": 706,
+    "text": "And so this is looking at off-policy distillation, which is SFT."
+  },
+  {
+    "timestamp": "01:14:39",
+    "raw_line": 707,
+    "text": "And they find that you got like 55% accuracy on AIME. With reinforcement learning, we can get up to 67% accuracy."
+  },
+  {
+    "timestamp": "01:14:46",
+    "raw_line": 708,
+    "text": "But with on-policy distillation, we get highest of 74% accuracy. And it actually was way less expensive to do this. We did it in fewer GPU hours."
+  },
+  {
+    "timestamp": "01:14:55",
+    "raw_line": 709,
+    "text": "So this is a strong motivation for on-policy distillation."
+  },
+  {
+    "timestamp": "01:14:59",
+    "raw_line": 710,
+    "text": "And then this slide is just comparing the three of, where do we get the trajectories, where does the learning signal come from, and what is the objective function?"
+  },
+  {
+    "timestamp": "01:15:06",
+    "raw_line": 711,
+    "text": "So I just put this as a little reference sheet for you, but we covered all of this in the prior slides."
+  },
+  {
+    "timestamp": "01:15:11",
+    "raw_line": 712,
+    "text": "So sorry I'm going a little quick here, but any questions about on-policy distillation? Yeah."
+  },
+  {
+    "timestamp": "01:15:17",
+    "raw_line": 713,
+    "text": "But would enough GPU hours within on-policy distillation and SFT get converge to the same model?"
+  },
+  {
+    "timestamp": "01:15:24",
+    "raw_line": 714,
+    "text": "Yeah, the question is, with enough GPU hours, would on-policy distillation SFT converge to the same model?"
+  },
+  {
+    "timestamp": "01:15:29",
+    "raw_line": 715,
+    "text": "I don't know the theoretical computations behind it, but intuitively, I think, yes, in the limit if you're spending a lot of compute."
+  },
+  {
+    "timestamp": "01:15:37",
+    "raw_line": 716,
+    "text": "Yeah, good question. Any other questions? Cool."
+  },
+  {
+    "timestamp": "01:15:43",
+    "raw_line": 718,
+    "text": "Then I'm going to talk about optimization with agents, which can be a quick section. First of all, we'll talk about self-improvement. So there's this paper called The Darwin Gödel Machine."
+  },
+  {
+    "timestamp": "01:15:52",
+    "raw_line": 719,
+    "text": "And the idea is that the agent modifies its own harness."
+  },
+  {
+    "timestamp": "01:15:55",
+    "raw_line": 720,
+    "text": "And so we start with a archive of all of these things that we've tried. And these are full commits in a repo history."
+  },
+  {
+    "timestamp": "01:16:04",
+    "raw_line": 721,
+    "text": "And then we allow the model-- it's running its own code and it can self-modify."
+  },
+  {
+    "timestamp": "01:16:09",
+    "raw_line": 722,
+    "text": "So we select the parent to self-modify proportional to the performance scores on some benchmark and inversely proportional to the number of children."
+  },
+  {
+    "timestamp": "01:16:16",
+    "raw_line": 723,
+    "text": "So we're trying to explore more. And then we evaluate and we add this as a child."
+  },
+  {
+    "timestamp": "01:16:21",
+    "raw_line": 724,
+    "text": "And so, you could see, we have this sort of branching history of all of these harnesses that we tried."
+  },
+  {
+    "timestamp": "01:16:26",
+    "raw_line": 725,
+    "text": "And we over time learn these are things that you should include in your harness. So on context limit, you should compact."
+  },
+  {
+    "timestamp": "01:16:33",
+    "raw_line": 726,
+    "text": "It was something that it discovered that you should summarize your context."
+  },
+  {
+    "timestamp": "01:16:37",
+    "raw_line": 727,
+    "text": "And things about history of where patch generations more granular file viewing, all of these things are edits that it made to its own code."
+  },
+  {
+    "timestamp": "01:16:45",
+    "raw_line": 728,
+    "text": "And you could see, over time the model over iterations, it self improves and modifies itself,"
+  },
+  {
+    "timestamp": "01:16:52",
+    "raw_line": 729,
+    "text": "and that this open-ended exploration and self-improvement were both necessary."
+  },
+  {
+    "timestamp": "01:16:57",
+    "raw_line": 730,
+    "text": "So the self-improvement idea is the model-- the parent is modifying itself, rather than you have some meta-agent that just modifies all of the potential candidate children."
+  },
+  {
+    "timestamp": "01:17:07",
+    "raw_line": 731,
+    "text": "And the open-ended exploration is that idea of sampling past things in the trace in the history, rather than always building on your latest or greatest model."
+  },
+  {
+    "timestamp": "01:17:16",
+    "raw_line": 732,
+    "text": "And so they find that you get better performance by doing that. And then this meta-harness paper is very similar."
+  },
+  {
+    "timestamp": "01:17:22",
+    "raw_line": 733,
+    "text": "Idea is, an agent is writing harness code, and looking at all of the things that it's tried in the past, and just iterating on harness code."
+  },
+  {
+    "timestamp": "01:17:29",
+    "raw_line": 734,
+    "text": "They find that the meta-harness is better than other evolution strategies and scores highest on this terminal bench."
+  },
+  {
+    "timestamp": "01:17:36",
+    "raw_line": 735,
+    "text": "And so the idea is the agent can optimize itself, and that's all I wanted to convey with that. Another thing to talk about is auto research."
+  },
+  {
+    "timestamp": "01:17:44",
+    "raw_line": 736,
+    "text": "This is like an idea that I think many people have had, but Andrej Karpathy definitely popularized it."
+  },
+  {
+    "timestamp": "01:17:49",
+    "raw_line": 737,
+    "text": "And so the idea is that you have an agent working in a repo, and it can just read all of the context in that repo,"
+  },
+  {
+    "timestamp": "01:17:56",
+    "raw_line": 738,
+    "text": "propose changes, commit them to the repo, and execute experiments, look at if the metrics approved."
+  },
+  {
+    "timestamp": "01:18:03",
+    "raw_line": 739,
+    "text": "If so, accept the change."
+  },
+  {
+    "timestamp": "01:18:05",
+    "raw_line": 740,
+    "text": "If not, revert the change, log it to a log file and just keep repeating."
+  },
+  {
+    "timestamp": "01:18:09",
+    "raw_line": 741,
+    "text": "And so he has a specific prompt that he uses, but the setting that he really initialized using it for was auto research of training models on his nanochat speedrun, nanoGPT speedrun."
+  },
+  {
+    "timestamp": "01:18:20",
+    "raw_line": 742,
+    "text": "And you can see that it's making edits to the code base, like having the batch size changing the warm-down."
+  },
+  {
+    "timestamp": "01:18:27",
+    "raw_line": 743,
+    "text": "Eventually, it gets down all the way here to changing the random seed of training the model."
+  },
+  {
+    "timestamp": "01:18:31",
+    "raw_line": 744,
+    "text": "But you can see that the agent is just trying to propose experiments and try things within the repo. And so agents themselves are relatively capable optimizers."
+  },
+  {
+    "timestamp": "01:18:40",
+    "raw_line": 745,
+    "text": "You can set them up in an environment where they can log results, ideate, execute, and then the metric and evals become the most critical part to control."
+  },
+  {
+    "timestamp": "01:18:49",
+    "raw_line": 746,
+    "text": "So I think I'll pause on questions, because we're at time and I just want to get through the last bit. Which strategy should you use?"
+  },
+  {
+    "timestamp": "01:18:57",
+    "raw_line": 747,
+    "text": "BetterTogether is a paper that shows weight and prompt optimization can work together to solve tasks, and so they find that sometimes you"
+  },
+  {
+    "timestamp": "01:19:04",
+    "raw_line": 748,
+    "text": "should actually first optimize the prompts, then the weights and then the prompts again."
+  },
+  {
+    "timestamp": "01:19:10",
+    "raw_line": 749,
+    "text": "So this is an interesting argument of sometimes using them together is good."
+  },
+  {
+    "timestamp": "01:19:14",
+    "raw_line": 750,
+    "text": "The GEPA paper shows that prompt optimization can be more sample efficient than reinforcement learning. And so this is showing number of rollouts."
+  },
+  {
+    "timestamp": "01:19:22",
+    "raw_line": 751,
+    "text": "And you can see that GEPA in blue here improves a lot faster than GRPO."
+  },
+  {
+    "timestamp": "01:19:26",
+    "raw_line": 752,
+    "text": "And the OpenThoughts-Agent paper shows you that over time weight optimization is data hungry, but you can make use of a lot of examples."
+  },
+  {
+    "timestamp": "01:19:35",
+    "raw_line": 753,
+    "text": "So reasons to use context optimization, optimization on API access models. So some strong models don't provide fine tuning access."
+  },
+  {
+    "timestamp": "01:19:42",
+    "raw_line": 754,
+    "text": "So if you want to use the best models, sometimes you have to do context optimization."
+  },
+  {
+    "timestamp": "01:19:46",
+    "raw_line": 755,
+    "text": "If you need to rerun optimization frequently, like daily, something's changing about your system, context optimization is a lot faster. And environment interactions are expensive."
+  },
+  {
+    "timestamp": "01:19:55",
+    "raw_line": 756,
+    "text": "If every rollout is super expensive, you want something that's sample efficient. Reasons to use weight optimization. Context optimization might fail, especially for small models."
+  },
+  {
+    "timestamp": "01:20:04",
+    "raw_line": 757,
+    "text": "They aren't very prompt sensitive sometimes."
+  },
+  {
+    "timestamp": "01:20:06",
+    "raw_line": 758,
+    "text": "You have a capable teacher, but you want a cheaper model, then you could use distillation. And your context is getting too long."
+  },
+  {
+    "timestamp": "01:20:11",
+    "raw_line": 759,
+    "text": "So sometimes these context optimizations keep adding and adding and adding to your context."
+  },
+  {
+    "timestamp": "01:20:16",
+    "raw_line": 760,
+    "text": "And so you might want to do weight optimization to prevent that from happening. So that's my last slide. This was what we talked about today."
+  },
+  {
+    "timestamp": "01:20:24",
+    "raw_line": 761,
+    "text": "Sorry I went a little bit over, but I appreciate everyone's time. And hopefully, this was very useful to you guys."
+  }
+]
