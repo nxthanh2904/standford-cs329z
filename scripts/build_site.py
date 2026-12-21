@@ -211,6 +211,7 @@ def course_catalog(catalog):
     source = source_link(outline["source_url"], "Lịch CS329Z chính thức")
     return {"LESSONS": '<ol class="lesson-list">' + '\n'.join(rows) + '</ol>', "READY_COUNT": str(len(completed)),
             "PENDING_COUNT": str(len(ids) - len(completed)), "SESSION_COUNT": str(len(ids)),
+            "COURSE_URL": escape(outline["source_url"], quote=True),
             "SCHEDULE_SOURCE": f'{source} · Fall 2026 · đối chiếu {access}'}
 
 
@@ -256,11 +257,8 @@ def build():
             raise ValueError("Unresolved template field")
         output.write_text(page, encoding="utf-8")
         catalog.append((source.stem, title))
-    outline_fields = course_catalog(catalog)
-    start = (f'<a class="primary-action" href="lectures/{catalog[0][0]}.html">Bắt đầu học <span aria-hidden="true">↗</span></a>'
-             if catalog else '<a class="primary-action" href="#bai-hoc">Xem tài liệu nguồn</a>')
     home = (ROOT / "scripts/templates/index.html").read_text(encoding="utf-8")
-    for key, value in {"START": start, **outline_fields}.items():
+    for key, value in course_catalog(catalog).items():
         home = home.replace("@@" + key + "@@", value)
     if re.search(r"@@[A-Z_]+@@", home):
         raise ValueError("Unresolved home template field")
