@@ -248,3 +248,26 @@ Xem [Lecture 09](../content/lecture-09.md).
 | Scalable oversight / Human agency | Giám sát có hiệu quả khi quy mô lớn; khả năng con người hiểu, quyết định và can thiệp vào hệ thống. |
 
 Xem [Lecture 17](../content/lecture-17.md) và các ví dụ thiết kế trợ lý email/lịch.
+
+## Frameworks và orchestration (Lecture 05)
+
+| Thuật ngữ | Giải thích |
+| --- | --- |
+| Framework / Abstraction | Bộ khung phần mềm cung cấp thành phần và giao diện có sẵn; cách mô tả nhiệm vụ qua giao diện đơn giản hơn phần thực thi bên dưới. |
+| Orchestration / Control flow | Tổ chức thứ tự, điều kiện, trạng thái và việc thực thi các bước; quy tắc chỉ định bước nào được thực hiện tiếp theo. |
+| DSPy / Signature | Framework lập trình và tối ưu các lời gọi model; signature mô tả hợp đồng đầu vào, đầu ra, kiểu và hướng dẫn của nhiệm vụ. |
+| Module / Adapter | Thành phần thực hiện nhiệm vụ theo một cách cụ thể, ví dụ Predict hoặc ChainOfThought; adapter tạo thông điệp từ signature và phân tích dữ liệu model trả về. |
+| Optimizer / Gold label | Cơ chế tìm ứng viên tốt hơn dựa trên dữ liệu và metric; đáp án chuẩn dùng để chấm kết quả. |
+| LangGraph / State / Node / Edge | Framework biểu diễn luồng theo đồ thị; state chứa dữ liệu chung, node thực hiện một bước, edge xác định bước tiếp. Conditional edge định tuyến có điều kiện. |
+| Checkpoint | Điểm lưu trạng thái làm cơ sở tiếp tục một lượt chạy khi có hỗ trợ lưu bền vững phù hợp. |
+| Temporal / Durable execution | Hệ thống điều phối có thể lưu lịch sử thực thi; durable execution là khả năng phục hồi tiến trình logic sau gián đoạn. |
+| Activity / Worker / Task queue | Đơn vị công việc có thể thất bại, tiến trình nhận và thực thi công việc, hàng đợi nhiệm vụ. |
+| Event history / Replay | Lịch sử sự kiện theo thứ tự; chạy lại logic workflow dựa trên sự kiện đã ghi để tái dựng trạng thái, dùng lại kết quả activity đã được ghi nhận. |
+| Retry policy / Timeout | Quy tắc số lần, điều kiện và thời gian thử lại; giới hạn thời gian cho một thao tác hoặc một lần thử. |
+| Idempotency / Idempotency key | Thực hiện lại cùng thao tác mà giữ kết quả nghiệp vụ như lần thành công đầu tiên; mã duy nhất giúp dịch vụ nhận ra yêu cầu lặp. |
+| Observability / Telemetry | Khả năng hiểu hành vi bên trong hệ thống từ tín hiệu ghi lại; dữ liệu đo được thu thập khi chạy. |
+| Log / Trace / Span | Bản ghi sự kiện riêng; đường đi của toàn bộ một lượt chạy; một công việc hoặc lời gọi trong trace có thời gian và thuộc tính. |
+| Time horizon (METR) | Thời gian chuyên gia con người cần để làm nhiệm vụ mà Agent được ước tính đạt một ngưỡng xác suất thành công xác định. |
+| Meta-agent | Agent cấp cao tạo, quan sát hoặc quản lý Agent khác; cần đánh giá quyền, độ đúng, độ trễ và chi phí của lớp giám sát. |
+
+Xem [Lecture 05](../content/lecture-05.md) với ví dụ trợ lý lịch và sơ đồ thực thi.

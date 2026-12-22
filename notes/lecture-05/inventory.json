@@ -1,0 +1,43 @@
+{
+  "pdf": "docs/lecture-05/lecture05.pdf",
+  "pages": 132,
+  "segments": 731,
+  "first": "00:00",
+  "last": "01:17:04",
+  "chapters": [
+    {
+      "raw_line": 4,
+      "title": "Phân cảnh 1: Introduction to agent engineering"
+    },
+    {
+      "raw_line": 34,
+      "title": "Phân cảnh 2: Framework landscape and pillars"
+    },
+    {
+      "raw_line": 85,
+      "title": "Phân cảnh 3: Deep dive into DSPy"
+    },
+    {
+      "raw_line": 415,
+      "title": "Phân cảnh 4: LangGraph workflows"
+    },
+    {
+      "raw_line": 543,
+      "title": "Phân cảnh 5: Open source agent harnesses"
+    },
+    {
+      "raw_line": 605,
+      "title": "Phân cảnh 6: Orchestration and telemetry"
+    },
+    {
+      "raw_line": 655,
+      "title": "Phân cảnh 7: Best practices and challenges"
+    }
+  ],
+  "skipped_nonempty_lines": [
+    [
+      2,
+      "Tìm trong bản chép lời"
+    ]
+  ]
+}

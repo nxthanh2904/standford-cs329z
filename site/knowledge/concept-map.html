@@ -30,6 +30,7 @@
 <li><a href="#lecture-18-anh-gia-agent-viet-code">Lecture 18 — đánh giá Agent viết code</a></li>
 <li><a href="#lecture-09-tu-eval-en-cai-tien-he-thong">Lecture 09 — từ eval đến cải tiến hệ thống</a></li>
 <li><a href="#lecture-17-tu-quyen-hanh-ong-toi-anh-gia-an-toan">Lecture 17 — từ quyền hành động tới đánh giá an toàn</a></li>
+<li><a href="#lecture-05-tu-nhiem-vu-ai-en-he-thong-ieu-phoi">Lecture 05 — Từ nhiệm vụ AI đến hệ thống điều phối</a></li>
 </ul>
 </li>
 </ul>
@@ -215,7 +216,55 @@
 </tr>
 </tbody>
 </table></div>
-<p><a href="../lectures/lecture-17.html">Lecture 17</a> đưa những câu hỏi trên vào cùng tình huống trợ lý email/lịch, từ threat modeling đến phòng vệ nhiều lớp.</p></article>
+<p><a href="../lectures/lecture-17.html">Lecture 17</a> đưa những câu hỏi trên vào cùng tình huống trợ lý email/lịch, từ threat modeling đến phòng vệ nhiều lớp.</p>
+<h2 id="lecture-05-tu-nhiem-vu-ai-en-he-thong-ieu-phoi">Lecture 05 — Từ nhiệm vụ AI đến hệ thống điều phối</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Nhu cầu</th>
+<th>Khái niệm liên quan</th>
+<th>Tự kiểm chứng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nhận email, trả phiếu lịch chuẩn</td>
+<td>DSPy signature/adapter, structured output (bài 2, 4)</td>
+<td>Kiểm cả kiểu dữ liệu và ý nghĩa ngày giờ.</td>
+</tr>
+<tr>
+<td>Tối ưu bước trích xuất</td>
+<td>DSPy module, optimizer, GEPA (bài 9)</td>
+<td>Chấm gold label, giữ test độc lập, đo chi phí.</td>
+</tr>
+<tr>
+<td>Thực hiện nhiều bước có điều kiện</td>
+<td>LangGraph state, node, edge (bài 6)</td>
+<td>Theo state qua từng node và thử nhánh thiếu dữ liệu.</td>
+</tr>
+<tr>
+<td>Để AI chọn thao tác tiếp theo</td>
+<td>ReAct (bài 1, 6), harness, memory (bài 7)</td>
+<td>Đọc tool call/observation, giới hạn vòng lặp và quyền.</td>
+</tr>
+<tr>
+<td>Tiếp tục khi lỗi mạng hoặc worker dừng</td>
+<td>Temporal activity, queue, event history, replay</td>
+<td>Giả lập timeout sau khi đã ghi, kiểm trùng và retry.</td>
+</tr>
+<tr>
+<td>Hiểu hệ thống đã làm gì</td>
+<td>Observability, telemetry, trace/span, eval (bài 4, 17, 18)</td>
+<td>So đầu vào, trạng thái, tool observation và kết quả thật.</td>
+</tr>
+<tr>
+<td>Cải thiện cách Agent thực thi</td>
+<td>HarnessTax, Meta-Harness, Shepherd (bài 9, 18)</td>
+<td>So cùng nhiệm vụ và model, xét chi phí và phạm vi tối ưu.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Đọc <a href="../lectures/lecture-05.html">Lecture 05</a> theo ví dụ xuyên suốt email → phiếu lịch → xác nhận → tool ghi lịch → kiểm kết quả.</p></article>
   </main>
 </div>
 </body>

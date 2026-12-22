@@ -12,7 +12,7 @@ Tài liệu đồng hành: [Glossary](https://nxthanh2904.github.io/standford-cs
 
 Stanford CS329Z (Fall 2026) gồm 19 buổi: nền tảng về Agent, các building block (tool, RAG, memory, multi-agent), frameworks và design patterns, tối ưu, dữ liệu, đánh giá, an toàn, coding agents và proactive agents. Trang chủ có đầy đủ lịch, tên bài gốc, mô tả, ngày học và liên kết slide/video/code/readings của cả 19 buổi.
 
-**Đã biên soạn (10 bài):** 01, 02, 03, 04, 06, 07, 08, 09, 17, 18.
+**Đã biên soạn (11 bài):** 01, 02, 03, 04, 05, 06, 07, 08, 09, 17, 18.
 
 | Buổi | Bài giảng | Trạng thái | Nội dung chính |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ Stanford CS329Z (Fall 2026) gồm 19 buổi: nền tảng về Agent, các build
 | 02 | LLMs for Builders | ✅ Đã có | Cách LLM học và sinh token; decoding; Transformer/Attention (full, linear, hybrid); pretraining, SFT, RLHF/RLVR; Prefill/Decode và KV cache; structured I/O; Context Engineering, compaction và recursive LMs. |
 | 03 | Retrieval-Augmented Generation (RAG) | ✅ Đã có | RAG gốc, chunking, Contextual Retrieval, Late Chunking, RAPTOR/GraphRAG; ANN/HNSW; BM25 vs DPR; metrics; hybrid search, reranking, ColBERT; Agentic RAG và chẩn đoán lỗi. |
 | 04 | Tool Use & Function Calling | ✅ Đã có | Từ RAG đến tool; Toolformer, ToolkenGPT, ToolLLM, Gorilla; REST, function calling và MCP (discovery, execution, xác thực); đánh giá tool use, pass@k vs pass^k, đọc trace. |
-| 05 | Frameworks & Orchestration | ⬜ Chưa có | DSPy, LangGraph, agent harnesses, Temporal và observability. |
+| 05 | Frameworks & Orchestration | ✅ Đã có | Model, workflow, agent; DSPy (signature, module, optimizer, ReAct, RLM); LangGraph (state, node, edge); harness, Temporal (durable execution, retry, idempotency), observability và eval nghiệp vụ. 47 hình slide gốc, 3 hình và 16 sơ đồ tiếng Việt tự biên soạn, ví dụ lịch hẹn và bài tập tự học. |
 | 06 | Agent Design Patterns & Scaffolds | ✅ Đã có | Các pattern workflow (chaining, routing, parallelization, orchestrator–workers, evaluator–optimizer) và agent (ReAct, Reflexion/CRITIC, CodeAct, plan-then-execute); context engineering, compaction, context isolation; case study Pi. |
 | 07 | Agent Memory Architectures | ✅ Đã có | Bốn loại memory (working, episodic, semantic, procedural); parametric vs context memory; MemGPT/MemoryOS, phản tư, maintenance; thiết kế record; đánh giá memory (LoCoMo, PersonaMem, LongMemEval-V2, MemoryArena). |
 | 08 | Multi-Agent Systems | ✅ Đã có | Khi nào cần nhiều Agent; kiến trúc điều phối, handoffs; giao tiếp giữa các Agent; shared memory và quản lý trạng thái; chẩn đoán thất bại; đánh giá hiệu quả. |

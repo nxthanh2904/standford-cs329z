@@ -1,0 +1,3657 @@
+[
+  {
+    "timestamp": "00:00",
+    "raw_line": 5,
+    "text": "Today's lecture is on Frameworks and Orchestration."
+  },
+  {
+    "timestamp": "00:09",
+    "raw_line": 6,
+    "text": "It's a very, very practical lecture. So I'm excited for you all."
+  },
+  {
+    "timestamp": "00:12",
+    "raw_line": 7,
+    "text": "We're going to get our hands dirty, with some programming today. So I'm going to start with a quick poll. By a show of hands, who in the room has used PyTorch before?"
+  },
+  {
+    "timestamp": "00:22",
+    "raw_line": 8,
+    "text": "You want to raise your hand. Awesome, so almost everybody. It's fine if you haven't. We're not using PyTorch today."
+  },
+  {
+    "timestamp": "00:27",
+    "raw_line": 9,
+    "text": "But then you'll be familiar with what an abstraction means in a framework."
+  },
+  {
+    "timestamp": "00:32",
+    "raw_line": 10,
+    "text": "So what I'm showing here on this slide is what it would take to write backpropagation by hand, if you were to write it in just Python and NumPy."
+  },
+  {
+    "timestamp": "00:40",
+    "raw_line": 11,
+    "text": "And you have to do all of this math to calculate the derivative."
+  },
+  {
+    "timestamp": "00:45",
+    "raw_line": 12,
+    "text": "And then figure out how we're going to get the derivative, with respect to each of the weights in the model and apply them."
+  },
+  {
+    "timestamp": "00:53",
+    "raw_line": 13,
+    "text": "In PyTorch, all you have to do to write backpropagation is you write your forward pass, where you say what needs to be multiplied together and produce the outputs."
+  },
+  {
+    "timestamp": "01:00",
+    "raw_line": 14,
+    "text": "And then you just call loss.backward."
+  },
+  {
+    "timestamp": "01:02",
+    "raw_line": 15,
+    "text": "And this is nice because there was a lot of underlying math that's still going on, when we write things in PyTorch. And that it's still good to understand."
+  },
+  {
+    "timestamp": "01:10",
+    "raw_line": 16,
+    "text": "But we don't want to have to do this all by hand, every single time."
+  },
+  {
+    "timestamp": "01:12",
+    "raw_line": 17,
+    "text": "And so frameworks abstract away some of the underlying system details."
+  },
+  {
+    "timestamp": "01:18",
+    "raw_line": 18,
+    "text": "And in the rest of the course, our goal is to implement and understand these system details. That's what we're doing, in most of the lectures in this course."
+  },
+  {
+    "timestamp": "01:24",
+    "raw_line": 19,
+    "text": "But our goal for today is to understand these abstractions and the frameworks that make writing code for agents a lot easier."
+  },
+  {
+    "timestamp": "01:31",
+    "raw_line": 20,
+    "text": "So the learning objectives today are going to be to identify common frameworks used in agent system engineering, relate these abstractions introduced by the frameworks"
+  },
+  {
+    "timestamp": "01:40",
+    "raw_line": 21,
+    "text": "back to the underlying system designs-- that we've been discussing throughout the course and we'll continue to discuss-- and assessing the usefulness of different tools for agent orchestration and reliability."
+  },
+  {
+    "timestamp": "01:50",
+    "raw_line": 22,
+    "text": "So hopefully, you'll get a taste of what these different tools can do."
+  },
+  {
+    "timestamp": "01:53",
+    "raw_line": 23,
+    "text": "We're going to start by talking about what does it mean to engineer agents."
+  },
+  {
+    "timestamp": "01:58",
+    "raw_line": 24,
+    "text": "We're going to talk about frameworks for writing workflows and agent programs."
+  },
+  {
+    "timestamp": "02:02",
+    "raw_line": 25,
+    "text": "Open source agent harnesses, that will be a brief summary of what exists in the space."
+  },
+  {
+    "timestamp": "02:07",
+    "raw_line": 26,
+    "text": "And then we'll talk about different libraries for orchestration, telemetry, and observation of agent workflows."
+  },
+  {
+    "timestamp": "02:14",
+    "raw_line": 27,
+    "text": "And then, finally, we'll conclude with some best practices and ongoing challenges in the space. So one thing-- I'll leave this up, for a second."
+  },
+  {
+    "timestamp": "02:22",
+    "raw_line": 28,
+    "text": "So if you want to take a picture or type this into your terminal, we're going to have code, today."
+  },
+  {
+    "timestamp": "02:27",
+    "raw_line": 29,
+    "text": "And if you want to scroll through the code, locally, I've posted the slides on the website. They should be up. And then, also, can use this GitHub repository."
+  },
+  {
+    "timestamp": "02:36",
+    "raw_line": 30,
+    "text": "We have a Jupyter Notebook."
+  },
+  {
+    "timestamp": "02:38",
+    "raw_line": 31,
+    "text": "If you put your open router key in, that we've sent to you all, it should cost less than $1 to run this. So you can follow along with the code."
+  },
+  {
+    "timestamp": "02:46",
+    "raw_line": 32,
+    "text": "But that's up to you, if you want to do that."
+  },
+  {
+    "timestamp": "02:49",
+    "raw_line": 33,
+    "text": "All right, so let's get started with what does it mean to engineer agents? I would say, there are these three pillars of AI systems."
+  },
+  {
+    "timestamp": "02:58",
+    "raw_line": 35,
+    "text": "We talked about this, a little bit, in the first lecture. But there are three things. There's the system, itself. So the language model or the compound AI system or the agent."
+  },
+  {
+    "timestamp": "03:07",
+    "raw_line": 36,
+    "text": "It's something that you have to build. You also have your data."
+  },
+  {
+    "timestamp": "03:10",
+    "raw_line": 37,
+    "text": "This could be like training data rollouts, demonstrations, human feedback-- all of these things that are passed into your system to make it better or actually produced by your system, in the case of rollouts."
+  },
+  {
+    "timestamp": "03:20",
+    "raw_line": 38,
+    "text": "And you also have your evaluation and metric, which you have to define for your system."
+  },
+  {
+    "timestamp": "03:24",
+    "raw_line": 39,
+    "text": "So it could be things like pass rate or we have exact match, if it's like an information extraction task, the LLM as a judge could be your metric."
+  },
+  {
+    "timestamp": "03:33",
+    "raw_line": 40,
+    "text": "And so building an AI system, all that you need is, you can throw a system together. You can build your agent."
+  },
+  {
+    "timestamp": "03:41",
+    "raw_line": 41,
+    "text": "And I'll show you, today, how you can build an agent, without any data or any evals."
+  },
+  {
+    "timestamp": "03:44",
+    "raw_line": 42,
+    "text": "But if you want to engineer an AI system, then you need all three."
+  },
+  {
+    "timestamp": "03:48",
+    "raw_line": 43,
+    "text": "And I'm going to talk about how all of these three are built into the frameworks."
+  },
+  {
+    "timestamp": "03:52",
+    "raw_line": 44,
+    "text": "So we talk about these, throughout the course, just to give you a sense of where we are coming from, where we're headed."
+  },
+  {
+    "timestamp": "03:58",
+    "raw_line": 45,
+    "text": "These are all the lectures that we will be covering in this course. And we're still in the system part of the course."
+  },
+  {
+    "timestamp": "04:03",
+    "raw_line": 46,
+    "text": "But soon enough, we'll be talking about data, metrics, and later, emerging topics."
+  },
+  {
+    "timestamp": "04:08",
+    "raw_line": 47,
+    "text": "So I want this to be clear that when you're engineering AI systems, it's not just about building the system, which is still what we're talking about, right now."
+  },
+  {
+    "timestamp": "04:15",
+    "raw_line": 48,
+    "text": "But you really do have to think about your data and your evaluations. So I'm going to talk about the Framework Landscape."
+  },
+  {
+    "timestamp": "04:23",
+    "raw_line": 49,
+    "text": "So here, let me get my animations up."
+  },
+  {
+    "timestamp": "04:26",
+    "raw_line": 50,
+    "text": "So basically, what we're going to look at, here, is a spectrum of agency. So on the left, we have models."
+  },
+  {
+    "timestamp": "04:35",
+    "raw_line": 51,
+    "text": "These are small parts of a larger system. Then we have workflows or compound AI systems."
+  },
+  {
+    "timestamp": "04:42",
+    "raw_line": 52,
+    "text": "And so this is like, you have multiple model calls strung together to complete a task. There could be some sort of looping and control flow."
+  },
+  {
+    "timestamp": "04:50",
+    "raw_line": 53,
+    "text": "The main thing is, that the control flow lies in the program. So you are writing what goes into the logic. So we need to call the model, three times."
+  },
+  {
+    "timestamp": "04:59",
+    "raw_line": 54,
+    "text": "We need to route to this model, for this case, this model, for the other case."
+  },
+  {
+    "timestamp": "05:03",
+    "raw_line": 55,
+    "text": "So you're writing a program that gets stepped through, and the model is just a piece of that program. And then, finally, all the way to the right, we have agents."
+  },
+  {
+    "timestamp": "05:10",
+    "raw_line": 56,
+    "text": "And here, the control flow is in the AI model, itself. And so, here, you might specify the task."
+  },
+  {
+    "timestamp": "05:18",
+    "raw_line": 57,
+    "text": "But it's actually the model that's deciding, I need to use this tool to complete this task."
+  },
+  {
+    "timestamp": "05:22",
+    "raw_line": 58,
+    "text": "Or I need to make this function call, and I need to call another model."
+  },
+  {
+    "timestamp": "05:27",
+    "raw_line": 59,
+    "text": "So where the control flow lies is what changes on this spectrum. And we have different frameworks for all of these things."
+  },
+  {
+    "timestamp": "05:34",
+    "raw_line": 60,
+    "text": "So we have OpenAI API, Anthropic API, LiteLLM. That's ways you can call a model."
+  },
+  {
+    "timestamp": "05:40",
+    "raw_line": 61,
+    "text": "If you want to build these workflows, where you chain together multiple calls of models to achieve some goal, then you could use something like DSPy or LangGraph."
+  },
+  {
+    "timestamp": "05:48",
+    "raw_line": 62,
+    "text": "And if you want to build an agent-- now, these things do blend together, because I'll show you how you can build agents with DSPy and LangGraph, also."
+  },
+  {
+    "timestamp": "05:55",
+    "raw_line": 63,
+    "text": "But there's specific libraries that are just about building agents. And then we also care about the reliability of these systems."
+  },
+  {
+    "timestamp": "06:03",
+    "raw_line": 64,
+    "text": "So there's tools like Temporal that make sure that the system can run, over long periods of time and stay functional. And then there's observability tools."
+  },
+  {
+    "timestamp": "06:11",
+    "raw_line": 65,
+    "text": "So we want to see what is actually happening, under the system, under the hood. When we're running it, are there errors? What does the trace look like?"
+  },
+  {
+    "timestamp": "06:19",
+    "raw_line": 66,
+    "text": "That's what these Langfuse MLflow type tools are for."
+  },
+  {
+    "timestamp": "06:22",
+    "raw_line": 67,
+    "text": "And so in this lecture, we're going to start, by talking about the workflows of compound AI systems."
+  },
+  {
+    "timestamp": "06:27",
+    "raw_line": 68,
+    "text": "I guess I'm making somewhat of an assumption that you can figure out how to use the OpenAI API for yourself. But we will talk about these workflows and compound systems."
+  },
+  {
+    "timestamp": "06:36",
+    "raw_line": 69,
+    "text": "Then we're going to talk about these open source agent harnesses."
+  },
+  {
+    "timestamp": "06:39",
+    "raw_line": 70,
+    "text": "And finally, we're going to conclude by talking about these reliability and observation observability tools."
+  },
+  {
+    "timestamp": "06:46",
+    "raw_line": 71,
+    "text": "So any questions about the roadmap for this lecture?"
+  },
+  {
+    "timestamp": "06:49",
+    "raw_line": 72,
+    "text": "This slide will come back, as I remind you of where we are on this spectrum. But yeah, any questions, here?"
+  },
+  {
+    "timestamp": "06:56",
+    "raw_line": 73,
+    "text": "Cool, then I think one question I've gotten before is like, well, OK, like, are you just grabbing a bunch of libraries"
+  },
+  {
+    "timestamp": "07:04",
+    "raw_line": 74,
+    "text": "and these are like random projects on GitHub and just showing these to us? I would say no."
+  },
+  {
+    "timestamp": "07:11",
+    "raw_line": 75,
+    "text": "And a quick slide to justify this is, like you can see these are very popular repositories. So they have a lot of stars on GitHub."
+  },
+  {
+    "timestamp": "07:16",
+    "raw_line": 76,
+    "text": "But actually, if you look for jobs in agent engineering and just Google it, you'll see DSPy and LangGraph are like on some job listings."
+  },
+  {
+    "timestamp": "07:23",
+    "raw_line": 77,
+    "text": "They are required skills or recommended skills."
+  },
+  {
+    "timestamp": "07:26",
+    "raw_line": 78,
+    "text": "So these are things that are actually practically used in the industry, if you're going to be an agent engineer."
+  },
+  {
+    "timestamp": "07:32",
+    "raw_line": 79,
+    "text": "So to recap on what we've talked about so far, engineering AI systems requires the three core components-- the data, the system, and the evals."
+  },
+  {
+    "timestamp": "07:41",
+    "raw_line": 80,
+    "text": "The spectrum of agency ranges from the models to the workflows to the agents."
+  },
+  {
+    "timestamp": "07:45",
+    "raw_line": 81,
+    "text": "And that's, where does the agency lie-- does it lie in your code or does it lie in the system deciding what code to run?"
+  },
+  {
+    "timestamp": "07:51",
+    "raw_line": 82,
+    "text": "And then there's frameworks for each level of this spectrum."
+  },
+  {
+    "timestamp": "07:55",
+    "raw_line": 83,
+    "text": "And then there's also frameworks dedicated to the observability and reliability of these systems."
+  },
+  {
+    "timestamp": "08:00",
+    "raw_line": 84,
+    "text": "So now we're going to talk about some of the frameworks for workflows and programs. But before I jump into it, any questions so far?"
+  },
+  {
+    "timestamp": "08:08",
+    "raw_line": 86,
+    "text": "Yes."
+  },
+  {
+    "timestamp": "08:13",
+    "raw_line": 87,
+    "text": "Are you distinct between the observability and the reliability differences? Yeah, that's a good question."
+  },
+  {
+    "timestamp": "08:20",
+    "raw_line": 88,
+    "text": "So the question is, what is the difference between observability and reliability? In practice, a lot of these things blend together."
+  },
+  {
+    "timestamp": "08:26",
+    "raw_line": 89,
+    "text": "So I'm creating a bit of a taxonomy, where there isn't necessarily one."
+  },
+  {
+    "timestamp": "08:31",
+    "raw_line": 90,
+    "text": "But the way I would draw the distinction is that the observability is meant to be about looking at what is happening and traces."
+  },
+  {
+    "timestamp": "08:38",
+    "raw_line": 91,
+    "text": "And if there's errors and stuff like that, it's surfacing it to you to go and fix it. Whereas the reliability tools, they do all of those things."
+  },
+  {
+    "timestamp": "08:46",
+    "raw_line": 92,
+    "text": "But on top of that, it's like I need to make sure that if this crashes, it comes back online."
+  },
+  {
+    "timestamp": "08:51",
+    "raw_line": 93,
+    "text": "And it's automatically healing the system and stuff like that to make sure it continues running."
+  },
+  {
+    "timestamp": "08:55",
+    "raw_line": 94,
+    "text": "So the difference is like, is it surfacing it to you or is it automatically handling it? And then you look at it later, basically. Yeah, good question."
+  },
+  {
+    "timestamp": "09:02",
+    "raw_line": 95,
+    "text": "Any other questions?"
+  },
+  {
+    "timestamp": "09:05",
+    "raw_line": 96,
+    "text": "Cool, then we are going to start, here, on our Framework Landscape."
+  },
+  {
+    "timestamp": "09:09",
+    "raw_line": 97,
+    "text": "So we're going to talk about these workflows and compound AI systems. And first, I'm going to talk about DSPy."
+  },
+  {
+    "timestamp": "09:15",
+    "raw_line": 98,
+    "text": "Now, full disclosure I'm biased because I worked on DSPy for a time, a few years ago. But I think this is a really, really good library."
+  },
+  {
+    "timestamp": "09:23",
+    "raw_line": 99,
+    "text": "So you know I'm coming with a bit of bias, but I think it's really great."
+  },
+  {
+    "timestamp": "09:26",
+    "raw_line": 100,
+    "text": "So we're going to start by talking about what are the three core ideas that you need to know about in DSPy. So the first thing is signatures."
+  },
+  {
+    "timestamp": "09:33",
+    "raw_line": 101,
+    "text": "And don't worry, I'm going to show you code for all of this, in a second."
+  },
+  {
+    "timestamp": "09:36",
+    "raw_line": 102,
+    "text": "So it's not like you have to internalize this and fully understand it, right on this slide. But the signatures are what the language model sees."
+  },
+  {
+    "timestamp": "09:44",
+    "raw_line": 103,
+    "text": "So it's strictly defining the inputs and outputs to the language model. Then we have modules."
+  },
+  {
+    "timestamp": "09:50",
+    "raw_line": 104,
+    "text": "And these define how the model is going to actually do the inference on these signatures."
+  },
+  {
+    "timestamp": "09:55",
+    "raw_line": 105,
+    "text": "So you can compose signatures and program logic into these callable functions. And that's a module."
+  },
+  {
+    "timestamp": "10:02",
+    "raw_line": 106,
+    "text": "And then we have optimizers, which will automatically improve the prompts and the weights in your system. So we're going to do, now, the live programming demo."
+  },
+  {
+    "timestamp": "10:10",
+    "raw_line": 107,
+    "text": "So if you have cloned the repo, you can follow along. If not, no worries. We're going to be doing it, up here. OK, I have a notebook here."
+  },
+  {
+    "timestamp": "10:18",
+    "raw_line": 108,
+    "text": "So we are going to start."
+  },
+  {
+    "timestamp": "10:20",
+    "raw_line": 109,
+    "text": "I'm just going to run some setup code that just loads all of the libraries."
+  },
+  {
+    "timestamp": "10:24",
+    "raw_line": 110,
+    "text": "And it's also going to open up something here that I want to show you all."
+  },
+  {
+    "timestamp": "10:29",
+    "raw_line": 111,
+    "text": "I had Claude build a little calendar application that we're going to refer back to today."
+  },
+  {
+    "timestamp": "10:34",
+    "raw_line": 112,
+    "text": "So this is going to be our external tool calling environment."
+  },
+  {
+    "timestamp": "10:40",
+    "raw_line": 113,
+    "text": "So the tools will be things like adding to the calendar, deleting from the calendar, moving events around and stuff."
+  },
+  {
+    "timestamp": "10:45",
+    "raw_line": 114,
+    "text": "So this is just to make things a little bit more visually interpretable, instead of just like all text, today."
+  },
+  {
+    "timestamp": "10:52",
+    "raw_line": 115,
+    "text": "But we'll come back to this calendar, here. So we're going to start with DSPy."
+  },
+  {
+    "timestamp": "10:59",
+    "raw_line": 116,
+    "text": "And within DSPy we're, going to start with signatures. So right here, this is a signature. And it's very simple."
+  },
+  {
+    "timestamp": "11:07",
+    "raw_line": 117,
+    "text": "I mean, I'll show you a class-based signature in a bit. But this is extremely simple. We're just defining the inputs and outputs."
+  },
+  {
+    "timestamp": "11:12",
+    "raw_line": 118,
+    "text": "We're saying the input to the model is going to be a message, and the output will be a response."
+  },
+  {
+    "timestamp": "11:17",
+    "raw_line": 119,
+    "text": "And so this is like you can imagine a little chat that we've just built here."
+  },
+  {
+    "timestamp": "11:21",
+    "raw_line": 120,
+    "text": "We specify predict-- We'll get into in a moment. But this is a module, here. And this is telling us how we should process the signature."
+  },
+  {
+    "timestamp": "11:30",
+    "raw_line": 121,
+    "text": "But predict is the simplest one."
+  },
+  {
+    "timestamp": "11:31",
+    "raw_line": 122,
+    "text": "So we're just basically giving the model a prompt that's framed around this. And so I'm going to send. I have built my chat module. So I pass a message to it."
+  },
+  {
+    "timestamp": "11:40",
+    "raw_line": 123,
+    "text": "And I say, \"Hello, how are you?\" And I ask for the response. So notice that the response, here, matches this. The message, here, matches this."
+  },
+  {
+    "timestamp": "11:48",
+    "raw_line": 124,
+    "text": "And if I run this, we should see-- well, there we go. \"Hello, I'm doing well."
+  },
+  {
+    "timestamp": "11:54",
+    "raw_line": 125,
+    "text": "Thanks for asking.\" So I'm talking to, I believe, I set this up with GPT-5.4 Nano or something like that."
+  },
+  {
+    "timestamp": "12:01",
+    "raw_line": 126,
+    "text": "And so now the thing that's great about signatures is it's useful for structured input and output."
+  },
+  {
+    "timestamp": "12:07",
+    "raw_line": 127,
+    "text": "So you can imagine, before I would have to write a prompt-- if I want to do sentiment classification I'd have to write a prompt that describes, answer in this format, and make sure you respond in a specific way."
+  },
+  {
+    "timestamp": "12:18",
+    "raw_line": 128,
+    "text": "But if I just say, I want message, and I want to get sentiment, I can run this on I'm happy, I'm angry, I'm confused, I'm confused."
+  },
+  {
+    "timestamp": "12:24",
+    "raw_line": 129,
+    "text": "And we get positive, negative, negative. But something's actually bad, here. I'll answer your question, in a second."
+  },
+  {
+    "timestamp": "12:30",
+    "raw_line": 130,
+    "text": "I just want to point out what's bad is like, look, we've got positive lowercase, negative uppercase, negative-- like we didn't actually do a very strict way of defining what we wanted the output to look like."
+  },
+  {
+    "timestamp": "12:40",
+    "raw_line": 131,
+    "text": "And I'm going to show you, in a second, how we can make this more strict. But there was a question."
+  },
+  {
+    "timestamp": "12:43",
+    "raw_line": 132,
+    "text": "To enforce the signatures, whose libraries, because I see, you have both in the library. Like, what's the [INAUDIBLE] of enforcing the signature?"
+  },
+  {
+    "timestamp": "12:52",
+    "raw_line": 133,
+    "text": "Yeah, yeah, yeah. Is it the same with chat-based base this on the LLM? That's a good question."
+  },
+  {
+    "timestamp": "12:57",
+    "raw_line": 134,
+    "text": "So the question, for anyone who didn't hear is like, how do you actually enforce that it follows the signature?"
+  },
+  {
+    "timestamp": "13:02",
+    "raw_line": 135,
+    "text": "So there's something in DSPy that I'm not going to talk about, today, in depth, but it's called adapters."
+  },
+  {
+    "timestamp": "13:06",
+    "raw_line": 136,
+    "text": "Adapters are what turn your signature into a prompt that allows it to be processed and strictly adhered to."
+  },
+  {
+    "timestamp": "13:13",
+    "raw_line": 137,
+    "text": "Basically the adapter-- and I'll show you what a prompt actually looks like-- but it enforces either JSON following or following a certain format."
+  },
+  {
+    "timestamp": "13:22",
+    "raw_line": 138,
+    "text": "And then DSPy, itself, does the validation to make sure that it hit the format, correctly. Good question. Is there another question? I maybe saw a hand."
+  },
+  {
+    "timestamp": "13:31",
+    "raw_line": 139,
+    "text": "Yes."
+  },
+  {
+    "timestamp": "13:32",
+    "raw_line": 140,
+    "text": "Because when you explained, refusing this messages, just sentiment?"
+  },
+  {
+    "timestamp": "13:36",
+    "raw_line": 141,
+    "text": "Or are we just relying on-- well, it's so the LLM is just assigning what it thinks the sentiment means, like I saw there? So I will show you in just a moment."
+  },
+  {
+    "timestamp": "13:44",
+    "raw_line": 142,
+    "text": "Oh, the question was, is the LLM just deciding what sentiment means?"
+  },
+  {
+    "timestamp": "13:47",
+    "raw_line": 143,
+    "text": "Yes, but I'll show you, in a second, how we can do type enforcement on the outputs. Good question. And in fact, that's the next thing."
+  },
+  {
+    "timestamp": "13:55",
+    "raw_line": 144,
+    "text": "So we can apply types. So here's a type signature."
+  },
+  {
+    "timestamp": "13:59",
+    "raw_line": 145,
+    "text": "I feel that the string signatures are starting to get a little messy, here."
+  },
+  {
+    "timestamp": "14:03",
+    "raw_line": 146,
+    "text": "So in a second we're going to switch this to be something a little more class-based."
+  },
+  {
+    "timestamp": "14:07",
+    "raw_line": 147,
+    "text": "But here, we say the message is a string and the sentiment is a literal, which is positive, negative, neutral."
+  },
+  {
+    "timestamp": "14:14",
+    "raw_line": 148,
+    "text": "And here, I'm actually also adding comma here, which says we want another output. And we want the confidence, which is a float."
+  },
+  {
+    "timestamp": "14:22",
+    "raw_line": 149,
+    "text": "And you could also do things to specify that I want a float between x and y or stuff like that."
+  },
+  {
+    "timestamp": "14:28",
+    "raw_line": 150,
+    "text": "But now, if I run this, we get these predictions, which says sentiment positive, with confidence 0.98; sentiment negative, 0.9."
+  },
+  {
+    "timestamp": "14:38",
+    "raw_line": 151,
+    "text": "So you get this structured output, here. And now to the question of how does this actually get enforced?"
+  },
+  {
+    "timestamp": "14:45",
+    "raw_line": 152,
+    "text": "We can look at how the prompt is actually written."
+  },
+  {
+    "timestamp": "14:48",
+    "raw_line": 153,
+    "text": "So you can see the adapter converted your prompt into something like this, which is your input fields are this, this, and this. All interactions will be structured like this."
+  },
+  {
+    "timestamp": "14:56",
+    "raw_line": 154,
+    "text": "You have message, then the sentiment. This is where you put your sentiment."
+  },
+  {
+    "timestamp": "15:00",
+    "raw_line": 155,
+    "text": "And then you can see respond with the following output fields. And then the response is in this format."
+  },
+  {
+    "timestamp": "15:05",
+    "raw_line": 156,
+    "text": "And then DSPy parses this back into the format-- or the prediction that you can actually use."
+  },
+  {
+    "timestamp": "15:12",
+    "raw_line": 157,
+    "text": "Any questions about how this works or what's going on, here? Yes."
+  },
+  {
+    "timestamp": "15:18",
+    "raw_line": 158,
+    "text": "If, say, the LLM does not follow the prompt, will it catch that, and then force it, like repeat, until it gets something valid?"
+  },
+  {
+    "timestamp": "15:26",
+    "raw_line": 159,
+    "text": "Yeah, the question is, like if the LLM does not follow the prompt, will it catch it and repeat, and how does it handle that? Yes, so the adapters built into DSPy have fallbacks."
+  },
+  {
+    "timestamp": "15:36",
+    "raw_line": 160,
+    "text": "So the chat is the first thing it tries. This is considered the chat adapter. If that fails, it has a JSON adapter. You can also add custom adapters, eventually."
+  },
+  {
+    "timestamp": "15:45",
+    "raw_line": 161,
+    "text": "If it just can't do it, it will error. But yeah, it tries several things to get the output."
+  },
+  {
+    "timestamp": "15:53",
+    "raw_line": 162,
+    "text": "Any other questions? Cool."
+  },
+  {
+    "timestamp": "15:56",
+    "raw_line": 163,
+    "text": "Then all right, so now, how about when your signature gets more complicated, maybe let's stop using a string to define our signature."
+  },
+  {
+    "timestamp": "16:05",
+    "raw_line": 164,
+    "text": "You can do this. Now this is a signature class. And we're saying, the email is a dspy.Input of type string."
+  },
+  {
+    "timestamp": "16:13",
+    "raw_line": 165,
+    "text": "And so this is going to be about extracting event details from an email."
+  },
+  {
+    "timestamp": "16:16",
+    "raw_line": 166,
+    "text": "So let's say you get an email saying, there's a talk at 5:00 PM. Then what this can do is take that email."
+  },
+  {
+    "timestamp": "16:23",
+    "raw_line": 167,
+    "text": "It will extract what is the event name, what is the date. This is just coming from this date-time package."
+  },
+  {
+    "timestamp": "16:30",
+    "raw_line": 168,
+    "text": "And you can see we can do somewhat arbitrary types."
+  },
+  {
+    "timestamp": "16:33",
+    "raw_line": 169,
+    "text": "And DSPy will figure out how to format the model outputs to adhere to these types. So we say the date. We say the time."
+  },
+  {
+    "timestamp": "16:40",
+    "raw_line": 170,
+    "text": "Here we can give it a little hint, like use a 24-hour clock."
+  },
+  {
+    "timestamp": "16:43",
+    "raw_line": 171,
+    "text": "So this also goes into the prompt and gets formatted by DSPy."
+  },
+  {
+    "timestamp": "16:47",
+    "raw_line": 172,
+    "text": "And then we say duration in minutes and how long the event is, if it's in the email. With all of these types, you'll also see I did string or none."
+  },
+  {
+    "timestamp": "16:56",
+    "raw_line": 173,
+    "text": "And this is like, if it's not included, it can also just output none."
+  },
+  {
+    "timestamp": "16:59",
+    "raw_line": 174,
+    "text": "So there's a little bit of a nice complicated type handling, here. Yes, question."
+  },
+  {
+    "timestamp": "17:03",
+    "raw_line": 175,
+    "text": "Is the name of the variable the only thing that gives it a description as to what to look for? Like what if there were two dates in the email? That's a good question."
+  },
+  {
+    "timestamp": "17:11",
+    "raw_line": 176,
+    "text": "So the question is like is the name of the variable all it uses to know what to look for? Or what if there are two dates?"
+  },
+  {
+    "timestamp": "17:19",
+    "raw_line": 177,
+    "text": "Now, the answer to that is, yes, you're limited to the signature."
+  },
+  {
+    "timestamp": "17:25",
+    "raw_line": 178,
+    "text": "So if there was, oh, it would have been really nice to tell the user this other thing about the email, but it's not in the signature-- it can't do that."
+  },
+  {
+    "timestamp": "17:32",
+    "raw_line": 179,
+    "text": "And the other thing is, the only thing it knows that it should put here is this word, \"date.\" Like this is what defines what goes here."
+  },
+  {
+    "timestamp": "17:39",
+    "raw_line": 180,
+    "text": "Now if you add a description, it gets other descriptions of what should go into this slot."
+  },
+  {
+    "timestamp": "17:44",
+    "raw_line": 181,
+    "text": "But otherwise, it's just, literally, using the word \"date\" and its type. It knows its type, too, to decide what goes here."
+  },
+  {
+    "timestamp": "17:50",
+    "raw_line": 182,
+    "text": "So this is maybe the difference between an agentic thing, where it's making a lot of decisions about what it should tell you about versus we've told it, very strictly, this is what we want as inputs and outputs."
+  },
+  {
+    "timestamp": "18:01",
+    "raw_line": 183,
+    "text": "It's a good question. Another question?"
+  },
+  {
+    "timestamp": "18:03",
+    "raw_line": 184,
+    "text": "Like you have like a system prompt, like I know that it says, like this is the name, and is how you extract names, this is where to find it. Yeah, yeah."
+  },
+  {
+    "timestamp": "18:11",
+    "raw_line": 185,
+    "text": "The question is, could you have a system prompt that tells you some of these details about how to do this?"
+  },
+  {
+    "timestamp": "18:16",
+    "raw_line": 186,
+    "text": "So yes, and in fact, this is the equivalent of a system prompt in DSPy. This is a little bit of a weird, like a hack."
+  },
+  {
+    "timestamp": "18:23",
+    "raw_line": 187,
+    "text": "But we take the docstring from the function or the class and use that as a system prompt."
+  },
+  {
+    "timestamp": "18:29",
+    "raw_line": 188,
+    "text": "So if I was like, if there are multiple dates, pick the first one-- like I could put that here, or something like that. So that's how you can do those things."
+  },
+  {
+    "timestamp": "18:37",
+    "raw_line": 189,
+    "text": "Yeah, another question. It's better to be less descriptive with that string? Or is it does that help it? Good question."
+  },
+  {
+    "timestamp": "18:44",
+    "raw_line": 190,
+    "text": "The question is, like is it better to be less descriptive or should you put a lot of detail into that string? I think it depends on your task. Another thing I'll show you, in a moment, is optimizers in DSPy."
+  },
+  {
+    "timestamp": "18:53",
+    "raw_line": 191,
+    "text": "And what optimizers do is take this string and optimize it for you."
+  },
+  {
+    "timestamp": "18:56",
+    "raw_line": 192,
+    "text": "So I think the most important thing is to put every thing that's key and essential to your task here. And then the little details, let the optimizer figure it out."
+  },
+  {
+    "timestamp": "19:06",
+    "raw_line": 193,
+    "text": "Good question. I think I'm going to move on, just in the interest of time. But save your questions. And I'll leave a spot to ask questions, again, in a moment."
+  },
+  {
+    "timestamp": "19:13",
+    "raw_line": 194,
+    "text": "Oh, yeah, so I want to actually run this."
+  },
+  {
+    "timestamp": "19:15",
+    "raw_line": 195,
+    "text": "So you can see here we have a meeting scheduled for this Friday, October 9 at 10:00 AM. And it extracted it. It said the event name is meeting."
+  },
+  {
+    "timestamp": "19:23",
+    "raw_line": 196,
+    "text": "Here's the date. Here is the time. And we don't know the duration. So that's how that worked."
+  },
+  {
+    "timestamp": "19:29",
+    "raw_line": 197,
+    "text": "And then you can see, it did the same thing, where it formatted this into a prompt, where this is what the prompt looked like."
+  },
+  {
+    "timestamp": "19:36",
+    "raw_line": 198,
+    "text": "And then we got the output from the model for that."
+  },
+  {
+    "timestamp": "19:39",
+    "raw_line": 199,
+    "text": "Cool, I guess maybe if there is one question about signatures, just anything that's confusing."
+  },
+  {
+    "timestamp": "19:45",
+    "raw_line": 200,
+    "text": "Anyone have a final question about signatures, before I move on? Cool, OK. Oh, yes. Last question?"
+  },
+  {
+    "timestamp": "19:52",
+    "raw_line": 201,
+    "text": "Does DSPy handle signatures in an LLM way or in a deterministic way?"
+  },
+  {
+    "timestamp": "19:59",
+    "raw_line": 202,
+    "text": "OK, the question is, maybe, if I'm understanding correctly, the question is like is the conversion from the signature"
+  },
+  {
+    "timestamp": "20:06",
+    "raw_line": 203,
+    "text": "code to the prompt done by an LLM or is it done deterministically? The answer is that it's done deterministically, yeah, mm-hmm."
+  },
+  {
+    "timestamp": "20:14",
+    "raw_line": 204,
+    "text": "Cool."
+  },
+  {
+    "timestamp": "20:15",
+    "raw_line": 205,
+    "text": "So modules-- so sometimes you might want a different inference strategy than the default predict that I showed you. So here, I have a chain of thought."
+  },
+  {
+    "timestamp": "20:24",
+    "raw_line": 206,
+    "text": "And so all this does-- I think it's easiest, if I just show you."
+  },
+  {
+    "timestamp": "20:28",
+    "raw_line": 207,
+    "text": "This is the same signature, the extract event one that we just defined."
+  },
+  {
+    "timestamp": "20:32",
+    "raw_line": 208,
+    "text": "And we're going to run this with a chain-of-thought, instead of predict. And you'll see that it added this reasoning. The order, here, kind of matters, actually."
+  },
+  {
+    "timestamp": "20:40",
+    "raw_line": 209,
+    "text": "So if the prediction, the first thing it produced was reasoning, to say, OK, the email stated this, this, this, this-- all of these details-- and now it's going to put these other fields."
+  },
+  {
+    "timestamp": "20:50",
+    "raw_line": 210,
+    "text": "So what chain-of-thought does is it just simply actually adds a reasoning output to make sure that the model reasons through what it's going to output before it says the rest of the output."
+  },
+  {
+    "timestamp": "21:01",
+    "raw_line": 211,
+    "text": "And then I'm going to show you, this is not to demonstrate anything about modules."
+  },
+  {
+    "timestamp": "21:06",
+    "raw_line": 212,
+    "text": "But I just want to have two signatures for the next part, where I compose stuff. So here's another thing."
+  },
+  {
+    "timestamp": "21:12",
+    "raw_line": 213,
+    "text": "This is a signature I wrote to pick one emoji that best represents a calendar event."
+  },
+  {
+    "timestamp": "21:16",
+    "raw_line": 214,
+    "text": "And so we'll say the event name as input and the emoji as output. So I'm going to say dentist."
+  },
+  {
+    "timestamp": "21:22",
+    "raw_line": 215,
+    "text": "And you can see, it decided that a tooth emoji would be something that relates nicely to that. Yeah, we have a quick question."
+  },
+  {
+    "timestamp": "21:30",
+    "raw_line": 216,
+    "text": "I'm just curious, kind of like architectural standpoint."
+  },
+  {
+    "timestamp": "21:32",
+    "raw_line": 217,
+    "text": "Why have that system run it as a-- and not as a comment, rather than another variable that's like prompt? What's the advantage of this message?"
+  },
+  {
+    "timestamp": "21:40",
+    "raw_line": 218,
+    "text": "Yeah, the question is like why have it as a system prompt, instead of another variable? I think that's a reasonable question."
+  },
+  {
+    "timestamp": "21:47",
+    "raw_line": 219,
+    "text": "So my role in the library was about the optimizer. So I didn't have a ton of sway over here."
+  },
+  {
+    "timestamp": "21:53",
+    "raw_line": 220,
+    "text": "I think this is somewhat-- I do think calling out the system prompt, there's only one system prompt per module."
+  },
+  {
+    "timestamp": "22:00",
+    "raw_line": 221,
+    "text": "And calling it out is a very easy to read thing for someone scrolling through."
+  },
+  {
+    "timestamp": "22:04",
+    "raw_line": 222,
+    "text": "Maybe it is intuitively nice, so when you look at the code-- oh, I'll just finish the thing I was going to say, and then you can share. But it's like nice that it's one thing."
+  },
+  {
+    "timestamp": "22:12",
+    "raw_line": 223,
+    "text": "It's when you're looking at the code, you can read, this is exactly what this signature is supposed to do. So there's some properties there."
+  },
+  {
+    "timestamp": "22:18",
+    "raw_line": 224,
+    "text": "But I guess maybe you have-- Under the hood, with that, of course, are dataclasses."
+  },
+  {
+    "timestamp": "22:22",
+    "raw_line": 225,
+    "text": "So what dataclasses do is that they read each of their arguments."
+  },
+  {
+    "timestamp": "22:25",
+    "raw_line": 226,
+    "text": "They read into their fields to do various things with the argument."
+  },
+  {
+    "timestamp": "22:28",
+    "raw_line": 227,
+    "text": "You'll notice, that each of the fields, right now, is some kind of input and output."
+  },
+  {
+    "timestamp": "22:31",
+    "raw_line": 228,
+    "text": "Imagine the validator would then say, oh, OK, we're going to look at the inputs, look at the outputs. And there can be an arbitrary number of them."
+  },
+  {
+    "timestamp": "22:40",
+    "raw_line": 229,
+    "text": "Suppose you wanted to design a scheme for which system prompt, you would have stage colon string is equal to DSPy system prompt, that's just great."
+  },
+  {
+    "timestamp": "22:48",
+    "raw_line": 230,
+    "text": "But then, maybe a different user showed up and say, you know what?"
+  },
+  {
+    "timestamp": "22:51",
+    "raw_line": 231,
+    "text": "What we're going to write is-- user is going to write system prompt, colon, float is equal to DSPy dot system prompt."
+  },
+  {
+    "timestamp": "22:59",
+    "raw_line": 232,
+    "text": "And suddenly, that's a type error."
+  },
+  {
+    "timestamp": "23:00",
+    "raw_line": 233,
+    "text": "And then to be able to guard against this, then the adapter has to expend all of this work."
+  },
+  {
+    "timestamp": "23:04",
+    "raw_line": 234,
+    "text": "Then try to scan across every one of their fields, check the types, check if it's a string. OK, the user uses correctly. The user only get one system prompt, instead of many."
+  },
+  {
+    "timestamp": "23:12",
+    "raw_line": 235,
+    "text": "Or it's like this, structurally, makes it so that a mistake is literally impossible about how to put the system prompt. And so it makes more structural sense to the end user."
+  },
+  {
+    "timestamp": "23:20",
+    "raw_line": 236,
+    "text": "Yeah, that makes sense."
+  },
+  {
+    "timestamp": "23:21",
+    "raw_line": 237,
+    "text": "It's just maybe, it'd be like it blurs the line between executable and non-executable."
+  },
+  {
+    "timestamp": "23:25",
+    "raw_line": 238,
+    "text": "Yeah, yeah, I think it is confusing, a little bit, that it blurs the line between-- you're using documentation as an executable part of code. And I think that's a totally fair point."
+  },
+  {
+    "timestamp": "23:34",
+    "raw_line": 239,
+    "text": "It is kind of an interesting decision, yeah. Cool, all right."
+  },
+  {
+    "timestamp": "23:37",
+    "raw_line": 240,
+    "text": "So the next thing is that we can compose modules and include Python logic. So here, we have a dspy.Module."
+  },
+  {
+    "timestamp": "23:45",
+    "raw_line": 241,
+    "text": "And so I'm calling it update calendar from email."
+  },
+  {
+    "timestamp": "23:48",
+    "raw_line": 242,
+    "text": "So you can imagine what I'm going to try to accomplish here is we're going to call some Python code to update our calendar based on the email."
+  },
+  {
+    "timestamp": "23:54",
+    "raw_line": 243,
+    "text": "So I'm going to initialize it with two modules, here-- self.extract and self.pick_emoji, which is going to be a chain-of-thought for extracting the event and a chain-of-thought for picking the emoji."
+  },
+  {
+    "timestamp": "24:05",
+    "raw_line": 244,
+    "text": "So hopefully, everyone understands like everything that built up to here so, that we can get to this point. We have the signatures, we have the modules."
+  },
+  {
+    "timestamp": "24:12",
+    "raw_line": 245,
+    "text": "And now we're storing them, within this module."
+  },
+  {
+    "timestamp": "24:15",
+    "raw_line": 246,
+    "text": "And now we're going to define a forward pass, which is it's important that you call it a forward pass. This is kind of inspired by PyTorch."
+  },
+  {
+    "timestamp": "24:24",
+    "raw_line": 247,
+    "text": "And so we're going to say, the input is going to be an email, and the output will be a dspy.Prediction."
+  },
+  {
+    "timestamp": "24:32",
+    "raw_line": 248,
+    "text": "And so first thing we're going to do is extract from the email to get these details."
+  },
+  {
+    "timestamp": "24:35",
+    "raw_line": 249,
+    "text": "And so we call this module, here, self.extract with an email. And remember, this will return the date, the time, the name."
+  },
+  {
+    "timestamp": "24:43",
+    "raw_line": 250,
+    "text": "And so what we're going to say is, if the event name is none or the details or the date is none"
+  },
+  {
+    "timestamp": "24:49",
+    "raw_line": 251,
+    "text": "or we don't have a start time-- we'll just say, this is like, you could probably poke holes in my code, here, but this is not something about the library."
+  },
+  {
+    "timestamp": "24:57",
+    "raw_line": 252,
+    "text": "This is like, I've made the decision, if I don't have the date, time, and name, I can't put it on my calendar. And so we're going to say, we're going to return event as None."
+  },
+  {
+    "timestamp": "25:04",
+    "raw_line": 253,
+    "text": "And the status was no event was found in the email."
+  },
+  {
+    "timestamp": "25:07",
+    "raw_line": 254,
+    "text": "So this is just Python, right?"
+  },
+  {
+    "timestamp": "25:11",
+    "raw_line": 255,
+    "text": "So if there was an event found in the email, now I'm going to pick an emoji for it."
+  },
+  {
+    "timestamp": "25:16",
+    "raw_line": 256,
+    "text": "And I will use this tiny calendar API, SDK thing that I had Claude make for me, to say, add event-- which is the title date, start duration, minutes, and an emoji."
+  },
+  {
+    "timestamp": "25:27",
+    "raw_line": 257,
+    "text": "And we'll assume one hour, if it wasn't specified in the email."
+  },
+  {
+    "timestamp": "25:30",
+    "raw_line": 258,
+    "text": "And here, we'll return this event, which is just like some event type returned by tinycal."
+  },
+  {
+    "timestamp": "25:38",
+    "raw_line": 259,
+    "text": "I guess it's a dict. And then we'll say that we added it to the calendar. So let me run this to define the module."
+  },
+  {
+    "timestamp": "25:46",
+    "raw_line": 260,
+    "text": "And now you can see, we create the module."
+  },
+  {
+    "timestamp": "25:49",
+    "raw_line": 261,
+    "text": "And now we can pass-- remember, the input was email. So we're just going to pass an email, here."
+  },
+  {
+    "timestamp": "25:56",
+    "raw_line": 262,
+    "text": "We have a meeting scheduled for this Friday at 10:00 AM. So look quickly at the calendar, here. You can see Friday, there is no events."
+  },
+  {
+    "timestamp": "26:04",
+    "raw_line": 263,
+    "text": "But now, I will run this."
+  },
+  {
+    "timestamp": "26:05",
+    "raw_line": 264,
+    "text": "And you can see-- and the second thing was an email that doesn't have an event. So we ran it."
+  },
+  {
+    "timestamp": "26:12",
+    "raw_line": 265,
+    "text": "The first one said that it added to the calendar with some details about the event. And the other one says None, no event found in email."
+  },
+  {
+    "timestamp": "26:19",
+    "raw_line": 266,
+    "text": "And now if I look back at my calendar, you can see we have a meeting scheduled, here. So any questions about this?"
+  },
+  {
+    "timestamp": "26:28",
+    "raw_line": 267,
+    "text": "Awesome, OK."
+  },
+  {
+    "timestamp": "26:30",
+    "raw_line": 268,
+    "text": "Now we're going to talk about optimizers, which is the part of the DSPy library that I'm actually most familiar with. This is what I did some research on, two or so years ago."
+  },
+  {
+    "timestamp": "26:41",
+    "raw_line": 269,
+    "text": "So the question that I want to motivate you in this section is like, OK, I just did this, but I used GPT-5.4 Nano."
+  },
+  {
+    "timestamp": "26:49",
+    "raw_line": 270,
+    "text": "Is there like-- maybe small is a weird thing to say to compare against Nano because we don't know how big it is and stuff-- but maybe, let's say, can a local or open weights model do this task, too?"
+  },
+  {
+    "timestamp": "26:59",
+    "raw_line": 271,
+    "text": "And let's say it's something that would be efficient enough to be able to run on reasonable hardware."
+  },
+  {
+    "timestamp": "27:05",
+    "raw_line": 272,
+    "text": "So what we're going to do is, I've created 50 synthetic emails that are somewhat realistic. That have these gold labels."
+  },
+  {
+    "timestamp": "27:13",
+    "raw_line": 273,
+    "text": "So I have a folder of all these emails. So if you have the repo, locally, you can look at this."
+  },
+  {
+    "timestamp": "27:18",
+    "raw_line": 274,
+    "text": "But I'll show you an example, here, which is like OK, we have this, Dear Professor, My thesis committee meeting is here, at this time."
+  },
+  {
+    "timestamp": "27:30",
+    "raw_line": 275,
+    "text": "And it will last one hour. And so the gold label for this is thesis committee meeting. The name doesn't matter."
+  },
+  {
+    "timestamp": "27:38",
+    "raw_line": 276,
+    "text": "I'll show you, in a second, what our metric is, but we ignore the name."
+  },
+  {
+    "timestamp": "27:41",
+    "raw_line": 277,
+    "text": "But we want to make sure that we get the date, the start time and the duration correct, for every email in our data set, here."
+  },
+  {
+    "timestamp": "27:47",
+    "raw_line": 278,
+    "text": "So if you think back-- remember, I had the three pillars-- I had the data, the system, and the metric. This is the data, in this case."
+  },
+  {
+    "timestamp": "27:55",
+    "raw_line": 279,
+    "text": "So we have data. We have all these emails that are labeled. And now we're going to turn them into dspy.Examples."
+  },
+  {
+    "timestamp": "28:00",
+    "raw_line": 280,
+    "text": "This is just necessary for making sure that it's the right input format. So the DSPy knows how to operate on it."
+  },
+  {
+    "timestamp": "28:07",
+    "raw_line": 281,
+    "text": "And so we're going to say the inputs are the email field. And then the rest we aren't labeling. So they're going to be our outputs."
+  },
+  {
+    "timestamp": "28:15",
+    "raw_line": 282,
+    "text": "And so what we just do is split this up into a train and test set. So 30 examples in the train set, 20 in the test set."
+  },
+  {
+    "timestamp": "28:22",
+    "raw_line": 283,
+    "text": "And now I'm going to define a metric. And the metric has to have this particular signature."
+  },
+  {
+    "timestamp": "28:28",
+    "raw_line": 284,
+    "text": "So this is actually important for using DSPy metrics. You take the gold as input, the prediction as input."
+  },
+  {
+    "timestamp": "28:36",
+    "raw_line": 285,
+    "text": "Some of these are like you can optionally use them or not. Like trace would show you the actual calls to the model."
+  },
+  {
+    "timestamp": "28:43",
+    "raw_line": 286,
+    "text": "And these, you could have actually ended this, here, because those are the default. So you really just need to care about gold and predicted."
+  },
+  {
+    "timestamp": "28:52",
+    "raw_line": 287,
+    "text": "But I'll leave it just because stuff is cached, in this notebook. So I don't want to change things, right now. And then we'll say, these are the checks."
+  },
+  {
+    "timestamp": "28:59",
+    "raw_line": 288,
+    "text": "So the first check is going to be-- but you don't have to write-- this part is just Python code OK. So you don't have to write this exactly how I wrote it."
+  },
+  {
+    "timestamp": "29:05",
+    "raw_line": 289,
+    "text": "But we said the date-- we want to check that the prediction date matches the gold date."
+  },
+  {
+    "timestamp": "29:10",
+    "raw_line": 290,
+    "text": "We want to check that the start time matches the gold start time and the duration of the event matches. So want this is an exact match metric."
+  },
+  {
+    "timestamp": "29:18",
+    "raw_line": 291,
+    "text": "We're trying to make sure that all the details in the email are the same."
+  },
+  {
+    "timestamp": "29:21",
+    "raw_line": 292,
+    "text": "And so we will just do this all function, which is built into Python, that returns True if every if all the things are True in it."
+  },
+  {
+    "timestamp": "29:28",
+    "raw_line": 293,
+    "text": "And it's just going to loop over these three criteria and say, are these all True and turn it into a float, which would just be 0 or 1."
+  },
+  {
+    "timestamp": "29:35",
+    "raw_line": 294,
+    "text": "If it's wrong, then we can actually format. So this is an optional thing in the DSPy metrics."
+  },
+  {
+    "timestamp": "29:43",
+    "raw_line": 295,
+    "text": "But you can actually format it into plain text feedback."
+  },
+  {
+    "timestamp": "29:46",
+    "raw_line": 296,
+    "text": "And so, here, this is just doing all this formatting to say like what is wrong. You don't have to do that. You just have to return a score."
+  },
+  {
+    "timestamp": "29:52",
+    "raw_line": 297,
+    "text": "But if you return the feedback, it's going to really help the optimizer."
+  },
+  {
+    "timestamp": "29:54",
+    "raw_line": 298,
+    "text": "And we'll have a lecture, specifically, talking about how the optimizers work. But then you can run this dspy.Evaluate on the test set."
+  },
+  {
+    "timestamp": "30:02",
+    "raw_line": 299,
+    "text": "On this event metric, you can just say how many threads and if you want a progress bar. And so I'll run this. And so now we've built our evaluator."
+  },
+  {
+    "timestamp": "30:11",
+    "raw_line": 300,
+    "text": "But you actually you have to call the evaluator. So that's why nothing happened, there. We just initialize the evaluator."
+  },
+  {
+    "timestamp": "30:16",
+    "raw_line": 301,
+    "text": "And so what I'm going to do is take GPT-5.4 Nano and show that if you evaluate it on our test set, we get 100% accuracy."
+  },
+  {
+    "timestamp": "30:26",
+    "raw_line": 302,
+    "text": "So nice."
+  },
+  {
+    "timestamp": "30:27",
+    "raw_line": 303,
+    "text": "Our big quote unquote, in this analogy, big model works great, but let's see if we can get a small model to do the same."
+  },
+  {
+    "timestamp": "30:34",
+    "raw_line": 304,
+    "text": "So we have Gemma 3 12B, which I chose because it was one of the smaller available models on an open router that seemed"
+  },
+  {
+    "timestamp": "30:41",
+    "raw_line": 305,
+    "text": "like it could at least do the task somewhat out of the box, but needs some pushing."
+  },
+  {
+    "timestamp": "30:45",
+    "raw_line": 306,
+    "text": "And so all we do is we make an extract small thing on this extract event. We set the LLM for it."
+  },
+  {
+    "timestamp": "30:54",
+    "raw_line": 307,
+    "text": "And now we score before our optimization. So I will run this. And you see, we got 55%."
+  },
+  {
+    "timestamp": "31:01",
+    "raw_line": 308,
+    "text": "So 11 out of the 20 emails, we got the correct details on."
+  },
+  {
+    "timestamp": "31:05",
+    "raw_line": 309,
+    "text": "And so, again, just to show you the instructions before-- it was just extract event details from the email, which was that doc string, remember, that we specifically typed out."
+  },
+  {
+    "timestamp": "31:16",
+    "raw_line": 310,
+    "text": "We had a little discussion about it, the exact thing in quotes. So this was our instruction. And then we had the full prompt, here."
+  },
+  {
+    "timestamp": "31:22",
+    "raw_line": 311,
+    "text": "So now what we're going to do is optimize with the GEPA optimizer."
+  },
+  {
+    "timestamp": "31:26",
+    "raw_line": 312,
+    "text": "I'm not going to tell you guys how this works, because in two weeks, we'll have a lecture in depth talking about optimizer algorithms."
+  },
+  {
+    "timestamp": "31:31",
+    "raw_line": 313,
+    "text": "But just know that it's going to roll out a bunch of times, reflect, and try to update the prompt. So I'll run this."
+  },
+  {
+    "timestamp": "31:38",
+    "raw_line": 314,
+    "text": "Now if you're following along locally, this is not going to just take 0.6 seconds. It's going to take a lot longer."
+  },
+  {
+    "timestamp": "31:44",
+    "raw_line": 315,
+    "text": "But I have everything cached, so that this can be an efficient lecture. This might take five minutes. And now it rewrote the prompt. And so I run this."
+  },
+  {
+    "timestamp": "31:53",
+    "raw_line": 316,
+    "text": "And you can see, our small model, now, is getting 100% accuracy. And what changed? It's just the instruction."
+  },
+  {
+    "timestamp": "32:01",
+    "raw_line": 317,
+    "text": "So this is the new instruction that it came up with. So it said, you're given a single email. Your job is to extract events. This is how you should format it."
+  },
+  {
+    "timestamp": "32:10",
+    "raw_line": 318,
+    "text": "These are the output fields."
+  },
+  {
+    "timestamp": "32:11",
+    "raw_line": 319,
+    "text": "So you could have written this all by hand and put all the details into your docstring there. But instead, we let the optimizer figure it out."
+  },
+  {
+    "timestamp": "32:20",
+    "raw_line": 320,
+    "text": "And it wrote a prompt that gets us a lot better accuracy on our test set. Or I guess it optimized on the train set, but on the test set."
+  },
+  {
+    "timestamp": "32:28",
+    "raw_line": 321,
+    "text": "Yes. How many tokens does that take? Sorry, how many tokens does it take? So yeah, this is a good question."
+  },
+  {
+    "timestamp": "32:33",
+    "raw_line": 322,
+    "text": "Off the top of my head, I don't know how many tokens this run took."
+  },
+  {
+    "timestamp": "32:37",
+    "raw_line": 323,
+    "text": "But in general, it actually run your thing a couple hundred times."
+  },
+  {
+    "timestamp": "32:45",
+    "raw_line": 324,
+    "text": "It could take on the order of a million or so tokens. Or it depends on what you set your budget to."
+  },
+  {
+    "timestamp": "32:52",
+    "raw_line": 325,
+    "text": "But yes, you want to be careful about this because this is like a cost, for sure."
+  },
+  {
+    "timestamp": "32:56",
+    "raw_line": 326,
+    "text": "But it's something you run once, and then now your system is optimized. So I think there's a trade-off to it. Good question, yeah. Yes. Another question."
+  },
+  {
+    "timestamp": "33:04",
+    "raw_line": 327,
+    "text": "I did overfit to your evaluation set because I believe it's taking the use of in-context learning. Yeah, it can."
+  },
+  {
+    "timestamp": "33:12",
+    "raw_line": 328,
+    "text": "Well, actually, in this case, the prompt that it came up with, here, did not put any examples in it. But some DSPy optimizers will do in-context learning."
+  },
+  {
+    "timestamp": "33:21",
+    "raw_line": 329,
+    "text": "Sorry, to recap, the question was, is this overfit to your set? Train dev test split all still applies."
+  },
+  {
+    "timestamp": "33:28",
+    "raw_line": 330,
+    "text": "Just like you're optimizing, like you would do, if you were training the weights of a model. So this only looked at the train set."
+  },
+  {
+    "timestamp": "33:35",
+    "raw_line": 331,
+    "text": "So that 100% accuracy is on the test set."
+  },
+  {
+    "timestamp": "33:38",
+    "raw_line": 332,
+    "text": "So this is an important thing to be thoughtful of, though, is like designing this, making sure you have a trained dev test split and all of the same practices that apply to any ML engineering question."
+  },
+  {
+    "timestamp": "33:50",
+    "raw_line": 333,
+    "text": "Yes. How much do you optimize prompt, like prompt is stored."
+  },
+  {
+    "timestamp": "33:53",
+    "raw_line": 334,
+    "text": "Like if you run it again, it's going to generate the exact same? So the question is, how is this stored? Like if you run it again, will it generate the same thing?"
+  },
+  {
+    "timestamp": "34:01",
+    "raw_line": 335,
+    "text": "So DSPy has a cache, which I won't talk about too many details about how it works."
+  },
+  {
+    "timestamp": "34:05",
+    "raw_line": 336,
+    "text": "But essentially, every call to a language model, if you use the exact same input, exact same hyperparameters, it will get the exact same output because it saves it to your disk."
+  },
+  {
+    "timestamp": "34:13",
+    "raw_line": 337,
+    "text": "If you did not save that cache, it would not be deterministic. And you would get a different prompt, yeah. Good question. Cool, yes, last question."
+  },
+  {
+    "timestamp": "34:21",
+    "raw_line": 338,
+    "text": "[INAUDIBLE] if the prompt jailbreak random words, like some jailbreaking different [INAUDIBLE]. Good question."
+  },
+  {
+    "timestamp": "34:28",
+    "raw_line": 339,
+    "text": "So the question is, have you seen the prompt just become random words, like it's like some sort of jailbreaking thing? In the past, yes. I have seen weird things."
+  },
+  {
+    "timestamp": "34:36",
+    "raw_line": 340,
+    "text": "So an example I can remember is, one time, I was opti-- or I didn't do this, but somebody else used the optimizer that I wrote to optimize a model to be good at math."
+  },
+  {
+    "timestamp": "34:44",
+    "raw_line": 341,
+    "text": "And it wasn't random words, per se, but it made the model-- it wrote something like, \"You are a captain on a Starfleet.\" Like it wrote this really, really wacky scenario."
+  },
+  {
+    "timestamp": "34:56",
+    "raw_line": 342,
+    "text": "It was like based on Star Trek. And it did make the model better at math. But it is weird that that works."
+  },
+  {
+    "timestamp": "35:02",
+    "raw_line": 343,
+    "text": "[LAUGHTER]"
+  },
+  {
+    "timestamp": "35:02",
+    "raw_line": 344,
+    "text": "This is no longer as much of a problem. Models have gotten better. This was like two years ago."
+  },
+  {
+    "timestamp": "35:07",
+    "raw_line": 345,
+    "text": "I don't see this as much, but it's certainly feasible that you could get a weird prompt out of this. So we don't really care about like, if this prompt exists."
+  },
+  {
+    "timestamp": "35:15",
+    "raw_line": 346,
+    "text": "We only care about the test, if it [INAUDIBLE]. Well, we do care about how that test accuracy and stuff."
+  },
+  {
+    "timestamp": "35:22",
+    "raw_line": 347,
+    "text": "So I think it's like, you should just be careful that your metric and your data is measuring what you care about."
+  },
+  {
+    "timestamp": "35:27",
+    "raw_line": 348,
+    "text": "And then a weird prompt that does better on a good evaluation, maybe, is a good prompt."
+  },
+  {
+    "timestamp": "35:33",
+    "raw_line": 349,
+    "text": "But if your evaluation is hackable, then you might get a bad prompt that isn't doing what you want it to do. So I think that's the part to be careful about. Good question."
+  },
+  {
+    "timestamp": "35:40",
+    "raw_line": 350,
+    "text": "I'm going to move on because I think I'm spending a lot of time on DSPy because I like it so much. But we do have other libraries we want to talk about."
+  },
+  {
+    "timestamp": "35:48",
+    "raw_line": 351,
+    "text": "So now, I just want to show quickly how you build an agent in DSPy. So remember this breakdown of data system evals?"
+  },
+  {
+    "timestamp": "35:56",
+    "raw_line": 352,
+    "text": "There's also the spectrum that I was talking about, model workflow agent."
+  },
+  {
+    "timestamp": "36:00",
+    "raw_line": 353,
+    "text": "So I just showed you how to build a workflow, which is where all of the orchestration logic is in your Python code that described this is the inputs and outputs."
+  },
+  {
+    "timestamp": "36:07",
+    "raw_line": 354,
+    "text": "And this is how I'm going to call the model."
+  },
+  {
+    "timestamp": "36:09",
+    "raw_line": 355,
+    "text": "But what if we wanted the model to actually make decisions about how it calls tools and everything, itself? Well, DSPy has a solution for that."
+  },
+  {
+    "timestamp": "36:16",
+    "raw_line": 356,
+    "text": "You might remember in lecture 1, D introduced the ReAct architecture for agents. So this is built into DSPy."
+  },
+  {
+    "timestamp": "36:25",
+    "raw_line": 357,
+    "text": "If you don't remember, it's OK, because on Monday, I'm going to teach it again, in more depth. But react is an agent architecture."
+  },
+  {
+    "timestamp": "36:34",
+    "raw_line": 358,
+    "text": "It's also built into DSPy, as a module. So now, we say, I want to go from a request to a summary."
+  },
+  {
+    "timestamp": "36:40",
+    "raw_line": 359,
+    "text": "And the way, at least that I interpreted this-- and it seems like DSPy understood what I meant and the model understood what I meant-- is I give a request, you do all of the things I put in the request and produce a summary, at the end."
+  },
+  {
+    "timestamp": "36:50",
+    "raw_line": 360,
+    "text": "But you can imagine, probably doing a better signature. This is a little hand-wavy. And then I specify my tools. So this is tinycal.TOOLS."
+  },
+  {
+    "timestamp": "36:57",
+    "raw_line": 361,
+    "text": "And these are all the tools that are built into tinycal, which is like the calendar thing. And essentially, these are just functions."
+  },
+  {
+    "timestamp": "37:07",
+    "raw_line": 362,
+    "text": "So these are all callable functions."
+  },
+  {
+    "timestamp": "37:08",
+    "raw_line": 363,
+    "text": "They all have their own signatures, all have their own inputs and outputs."
+  },
+  {
+    "timestamp": "37:11",
+    "raw_line": 364,
+    "text": "And essentially, this one line is all that it takes to build an agent in DSPy. So it's very simple."
+  },
+  {
+    "timestamp": "37:19",
+    "raw_line": 365,
+    "text": "And we can say, OK, I want to schedule a 30-minute coffee with John on October 7 in the afternoon, after my lectures and put a book emoji on all my lectures, too."
+  },
+  {
+    "timestamp": "37:29",
+    "raw_line": 366,
+    "text": "So I'm going to run this and let's see."
+  },
+  {
+    "timestamp": "37:33",
+    "raw_line": 367,
+    "text": "It'll take a little bit of time, but not very long because it's just making a few calls, here. And there we go."
+  },
+  {
+    "timestamp": "37:41",
+    "raw_line": 368,
+    "text": "OK, so here's the summary that I wrote. Remember, I wanted a summary. This is the output, as I requested it."
+  },
+  {
+    "timestamp": "37:47",
+    "raw_line": 369,
+    "text": "So it said, I added a book emoji to the two lectures, and I scheduled coffee with John."
+  },
+  {
+    "timestamp": "37:51",
+    "raw_line": 370,
+    "text": "So now if I go back to my calendar, you can see, we now have a book emoji and Coffee with John. So we built a little agent, here."
+  },
+  {
+    "timestamp": "38:00",
+    "raw_line": 371,
+    "text": "And then one other quick thing I'll mention, before moving on, is recursive language models--"
+  },
+  {
+    "timestamp": "38:07",
+    "raw_line": 372,
+    "text": "which I talked about on the language model lecture-- can handle really long contexts, and this is also built into DSPy. So here, I'm loading all of the emails in my data set."
+  },
+  {
+    "timestamp": "38:17",
+    "raw_line": 373,
+    "text": "I'm just joining them together into a really long string."
+  },
+  {
+    "timestamp": "38:19",
+    "raw_line": 374,
+    "text": "And I'm saying, I want to go from my full inbox and a question to a list of event names, as an answer to the question."
+  },
+  {
+    "timestamp": "38:26",
+    "raw_line": 375,
+    "text": "And so my question is, which events are held in the Gates Building and on what dates?"
+  },
+  {
+    "timestamp": "38:30",
+    "raw_line": 376,
+    "text": "And now I'm putting in 50 emails or something like that to the context, which wouldn't saturate the context of a small model."
+  },
+  {
+    "timestamp": "38:36",
+    "raw_line": 377,
+    "text": "But just like imagine, it could-- we could have done like a million emails or something like that."
+  },
+  {
+    "timestamp": "38:41",
+    "raw_line": 378,
+    "text": "And if I run this, it will tell me that there's a thesis defense on this date."
+  },
+  {
+    "timestamp": "38:48",
+    "raw_line": 379,
+    "text": "So it was able to process a really long input by-- I don't expect you to remember how this works, but it was basically like it built"
+  },
+  {
+    "timestamp": "38:55",
+    "raw_line": 380,
+    "text": "a REPL environment, where it could treat the prompt as a variable. And then call tools on the prompt, itself."
+  },
+  {
+    "timestamp": "39:01",
+    "raw_line": 381,
+    "text": "Anyway, I want to move on, because we've spoken about DSPy for quite a while, but any final questions about DSPy?"
+  },
+  {
+    "timestamp": "39:11",
+    "raw_line": 382,
+    "text": "We have two. And then I'll move on. So first, you."
+  },
+  {
+    "timestamp": "39:14",
+    "raw_line": 383,
+    "text": "So for that last thing where you were looking for the emails, were you putting all of the emails in the context or not?"
+  },
+  {
+    "timestamp": "39:20",
+    "raw_line": 384,
+    "text": "So I'm treating context as a fuzzy thing, here. The model, itself, does not read all the emails, actually."
+  },
+  {
+    "timestamp": "39:27",
+    "raw_line": 385,
+    "text": "The model gets a variable that says inbox. Like you have an inbox variable."
+  },
+  {
+    "timestamp": "39:32",
+    "raw_line": 386,
+    "text": "And then it has a code execution environment, where it calls the inbox variable."
+  },
+  {
+    "timestamp": "39:36",
+    "raw_line": 387,
+    "text": "So might have done some sort of grep or something on that to look for the word \"Gates.\" And that's what it's actually doing in that last example."
+  },
+  {
+    "timestamp": "39:43",
+    "raw_line": 388,
+    "text": "Every other example, the context is what the language model sees. Yeah, good question. Other question? Yeah, actually there's two quick questions."
+  },
+  {
+    "timestamp": "39:51",
+    "raw_line": 389,
+    "text": "But the first one is, did you specify the model?"
+  },
+  {
+    "timestamp": "39:54",
+    "raw_line": 390,
+    "text": "Did you specify-- That was in the setup section. I put it at the beginning. There was like dspy.SetLM or something like that. Yeah, yeah, yeah."
+  },
+  {
+    "timestamp": "40:00",
+    "raw_line": 391,
+    "text": "And the second one, like you never really wrote your own prompt, right? That would be like Python code. And then you run this optimizer that creates a system property?"
+  },
+  {
+    "timestamp": "40:09",
+    "raw_line": 392,
+    "text": "Yes."
+  },
+  {
+    "timestamp": "40:10",
+    "raw_line": 393,
+    "text": "OK, can you create your own prompt as well in like-- Yeah. [INAUDIBLE] and things like that?"
+  },
+  {
+    "timestamp": "40:14",
+    "raw_line": 394,
+    "text": "The question is, can you write your own prompt and still use DSPy? And the answer is yes. You would have to put it in the docstring thing."
+  },
+  {
+    "timestamp": "40:24",
+    "raw_line": 395,
+    "text": "I try to find one of these. Yeah, this is where you'd write your own prompt."
+  },
+  {
+    "timestamp": "40:27",
+    "raw_line": 396,
+    "text": "If you didn't want to use an optimizer, you would just write it yourself, here."
+  },
+  {
+    "timestamp": "40:31",
+    "raw_line": 397,
+    "text": "I recommend using the optimizers, but there's reasons why you wouldn't, so yeah. Good question."
+  },
+  {
+    "timestamp": "40:36",
+    "raw_line": 398,
+    "text": "So if you write your own prompt, then use the optimizer, it will like update [INAUDIBLE]. Yes, it will start from your prompt."
+  },
+  {
+    "timestamp": "40:42",
+    "raw_line": 399,
+    "text": "If you write a prompt, and then use the optimizer, it'll start from your prompt and optimize, on top of it, yeah. Cool, all right. Let's move on, in the interest of time."
+  },
+  {
+    "timestamp": "40:51",
+    "raw_line": 400,
+    "text": "I think the other libraries will be quicker, though, because I'm less knowledgeable and less passionate about it."
+  },
+  {
+    "timestamp": "40:57",
+    "raw_line": 401,
+    "text": "But let's me skip to-- I have some slides. This is the code we just went through."
+  },
+  {
+    "timestamp": "41:04",
+    "raw_line": 402,
+    "text": "[VOCALIZES]"
+  },
+  {
+    "timestamp": "41:06",
+    "raw_line": 403,
+    "text": "OK, so ReAct, just to remind you what it was. It was doing a thought, action, observation format."
+  },
+  {
+    "timestamp": "41:14",
+    "raw_line": 404,
+    "text": "So this is what happened when we used dspy.ReAct."
+  },
+  {
+    "timestamp": "41:16",
+    "raw_line": 405,
+    "text": "The RLM was something like this, where it was like, we put the prompt into a variable. And then let the model execute code on it."
+  },
+  {
+    "timestamp": "41:23",
+    "raw_line": 406,
+    "text": "So just so you know what was happening, under the hood. You can find this in lecture 2. You can find this, again, in lecture 1. And I'll talk about it, again, on Monday."
+  },
+  {
+    "timestamp": "41:31",
+    "raw_line": 407,
+    "text": "And so the DSPy summary is that signatures define the inputs and output contracts."
+  },
+  {
+    "timestamp": "41:35",
+    "raw_line": 408,
+    "text": "The modules compose and specify how the signature contract should be fulfilled. Three examples are dspy.Predict, chain-of-thought, BestOfN."
+  },
+  {
+    "timestamp": "41:42",
+    "raw_line": 409,
+    "text": "I didn't show you BestOfN, but there's documentation online, if you want to learn about it."
+  },
+  {
+    "timestamp": "41:46",
+    "raw_line": 410,
+    "text": "Optimizers can improve the prompts and weights of the program, given data in a metric. I showed you a prompt optimizer."
+  },
+  {
+    "timestamp": "41:52",
+    "raw_line": 411,
+    "text": "There's also weight optimizers, if you have access to the model weights. And then DSPy has built-in modules to enable agents."
+  },
+  {
+    "timestamp": "42:00",
+    "raw_line": 412,
+    "text": "So dspy.ReAct, dspy.RLM. Cool, any final questions about DSPy?"
+  },
+  {
+    "timestamp": "42:06",
+    "raw_line": 413,
+    "text": "Yes. For the optimizer, what is the model being used?"
+  },
+  {
+    "timestamp": "42:14",
+    "raw_line": 414,
+    "text": "You specify it. You specify a teacher model for the optimizer. In this case, I use GPT-5.4 Nano. Cool. So we're going to talk about LangGraph, now."
+  },
+  {
+    "timestamp": "42:22",
+    "raw_line": 416,
+    "text": "So this is an outline of what a LangGraph graph workflow looks like."
+  },
+  {
+    "timestamp": "42:28",
+    "raw_line": 417,
+    "text": "LangGraph, I would say, is somewhere between DSPy and some of the orchestration libraries we'll talk about."
+  },
+  {
+    "timestamp": "42:33",
+    "raw_line": 418,
+    "text": "But with LangGraph, the state is a shared workspace for the graph."
+  },
+  {
+    "timestamp": "42:37",
+    "raw_line": 419,
+    "text": "And you can think of it as an object that the graph will modify. So we define state."
+  },
+  {
+    "timestamp": "42:42",
+    "raw_line": 420,
+    "text": "And maybe it's like a set of variables that are fixed, throughout this whole workflow."
+  },
+  {
+    "timestamp": "42:48",
+    "raw_line": 421,
+    "text": "And then you need a start and end node for your graph."
+  },
+  {
+    "timestamp": "42:53",
+    "raw_line": 422,
+    "text": "And then you'll define nodes, which are functions that read from and write to the shared state."
+  },
+  {
+    "timestamp": "43:00",
+    "raw_line": 423,
+    "text": "So let's imagine the state is a list of variables that matter to us."
+  },
+  {
+    "timestamp": "43:05",
+    "raw_line": 424,
+    "text": "Then a node will update one of the variables in the state-- or read from that state to decide how it takes actions."
+  },
+  {
+    "timestamp": "43:12",
+    "raw_line": 425,
+    "text": "And then you have edges that define control flow. And in this figure, I've put dashed edges as conditional."
+  },
+  {
+    "timestamp": "43:18",
+    "raw_line": 426,
+    "text": "Let me do this with my cursor, so online people can see."
+  },
+  {
+    "timestamp": "43:24",
+    "raw_line": 427,
+    "text": "We may start, here, go to this node, and then make a decision that sends us to either this node or the end, for instance."
+  },
+  {
+    "timestamp": "43:33",
+    "raw_line": 428,
+    "text": "And then, here is what a LangGraph agent looks like. It's a very simple graph, here. We have the LLM and tools."
+  },
+  {
+    "timestamp": "43:42",
+    "raw_line": 429,
+    "text": "And you can loop as many times as you need to. And then you finally decide to end. And the state could be something like message history."
+  },
+  {
+    "timestamp": "43:49",
+    "raw_line": 430,
+    "text": "So I have a live programming demo for LangGraph well. Let's make sure to be efficient with it."
+  },
+  {
+    "timestamp": "43:55",
+    "raw_line": 431,
+    "text": "But let's go back. OK, so Defining a Graph."
+  },
+  {
+    "timestamp": "44:04",
+    "raw_line": 432,
+    "text": "So here we go. So structured output is possible in LangGraph, too."
+  },
+  {
+    "timestamp": "44:10",
+    "raw_line": 433,
+    "text": "So that you don't have to re-internalize the program, I'm going to be writing the same program again in LangGraph and Temporal, when we get to Temporal."
+  },
+  {
+    "timestamp": "44:17",
+    "raw_line": 434,
+    "text": "So we have event details, where we are going to extract the event details from an email. And then so this is the same thing."
+  },
+  {
+    "timestamp": "44:26",
+    "raw_line": 435,
+    "text": "We have the event name, date, start time, duration. And then you can lock in your LLM to have a structured output. So we say langchain_llm, which I defined at the top."
+  },
+  {
+    "timestamp": "44:35",
+    "raw_line": 436,
+    "text": "So you can look at how you initialize everything, later. But langchain llm.with structured output. And then you give it this structure, here."
+  },
+  {
+    "timestamp": "44:44",
+    "raw_line": 437,
+    "text": "And so I'll run this. And now we have our LLM that has a structured input and output."
+  },
+  {
+    "timestamp": "44:49",
+    "raw_line": 438,
+    "text": "And then we'll say, the state is going to be an email and details. So remember, the state is shared amongst the whole graph."
+  },
+  {
+    "timestamp": "44:58",
+    "raw_line": 439,
+    "text": "And so I'll run this. And now I want to define a node."
+  },
+  {
+    "timestamp": "45:02",
+    "raw_line": 440,
+    "text": "So the node will take the state as input and update the state as output."
+  },
+  {
+    "timestamp": "45:06",
+    "raw_line": 441,
+    "text": "So I'm going to say, I need an extract node, which will take the state. And it will add this details thing. So I have email, which will already be in the state."
+  },
+  {
+    "timestamp": "45:15",
+    "raw_line": 442,
+    "text": "So I'll use that. And then I will write details."
+  },
+  {
+    "timestamp": "45:18",
+    "raw_line": 443,
+    "text": "And the langchain engine will look at this and say, OK, the only field that you touched was details. So I will update the details field."
+  },
+  {
+    "timestamp": "45:27",
+    "raw_line": 444,
+    "text": "So this is what a node will look like. And then I'm going to build the graph. So I'll make a state graph builder."
+  },
+  {
+    "timestamp": "45:33",
+    "raw_line": 445,
+    "text": "I'll add an extract node, which just is this function. And then I need to add a start and an end."
+  },
+  {
+    "timestamp": "45:38",
+    "raw_line": 446,
+    "text": "And you can see, you're adding, basically, the edges between these. And then you can compile the graph. So I've compiled it."
+  },
+  {
+    "timestamp": "45:45",
+    "raw_line": 447,
+    "text": "And now I think it'll make a lot of sense, if I just show you what the graph looks like, so we can visualize it. It's a very simple graph."
+  },
+  {
+    "timestamp": "45:51",
+    "raw_line": 448,
+    "text": "We start, we go to this extract node that operates on the state, and it goes to the end node. And there's nothing conditional, here. We always follow the same path."
+  },
+  {
+    "timestamp": "45:59",
+    "raw_line": 449,
+    "text": "So I can invoke the graph on an email and say, \"We have a meeting scheduled for this Friday,\" and I'll run it."
+  },
+  {
+    "timestamp": "46:05",
+    "raw_line": 450,
+    "text": "And now you can see that the output is this state. So the state is the email."
+  },
+  {
+    "timestamp": "46:12",
+    "raw_line": 451,
+    "text": "And now the details, which all the extracted details go here. So I know I went a little quicker, here."
+  },
+  {
+    "timestamp": "46:20",
+    "raw_line": 452,
+    "text": "Any questions about LangGraph?"
+  },
+  {
+    "timestamp": "46:22",
+    "raw_line": 453,
+    "text": "And I will do my best to answer them, but I know DSPy a lot better than I know LangGraph. Yes. How would you make an edge conditional?"
+  },
+  {
+    "timestamp": "46:28",
+    "raw_line": 454,
+    "text": "Good question, which is exactly what we'll talk about in a second. No, no, no, a perfect question. I like the transition. Any other questions though, before I do that? Yes."
+  },
+  {
+    "timestamp": "46:36",
+    "raw_line": 455,
+    "text": "What's unique utility of LangGraph or like putting it in this format? Yeah, what's the unique utility of LangGraph? Why would we put it in this format?"
+  },
+  {
+    "timestamp": "46:43",
+    "raw_line": 456,
+    "text": "It's about the orchestration of the graph."
+  },
+  {
+    "timestamp": "46:46",
+    "raw_line": 457,
+    "text": "So you can do things like, oh, retry this node and stuff like that. It's easier for observability. And it's somewhat robust."
+  },
+  {
+    "timestamp": "46:53",
+    "raw_line": 458,
+    "text": "And I think state machines can be a nice way to think of a problem. It's also good for distributed computing, too."
+  },
+  {
+    "timestamp": "46:59",
+    "raw_line": 459,
+    "text": "Like you can have each node operate on a different machine and stuff like that. So there's some perks like that, essentially, but yeah."
+  },
+  {
+    "timestamp": "47:07",
+    "raw_line": 460,
+    "text": "So does LangGraph produce this graph for you? Or does the user need to put in that?"
+  },
+  {
+    "timestamp": "47:12",
+    "raw_line": 461,
+    "text": "So the question is, does LangGraph produce this graph for you or does the user need to put it in?"
+  },
+  {
+    "timestamp": "47:16",
+    "raw_line": 462,
+    "text": "I guess the way I would think about it is, that you define the graph in LangGraph."
+  },
+  {
+    "timestamp": "47:22",
+    "raw_line": 463,
+    "text": "So you have to do everything I did here, you have to do, when you're using LangGraph."
+  },
+  {
+    "timestamp": "47:27",
+    "raw_line": 464,
+    "text": "And then it depends on, do you-- I guess, to ask you a question, do you consider the user to be the person writing code with LangGraph or the person using your agent system?"
+  },
+  {
+    "timestamp": "47:36",
+    "raw_line": 465,
+    "text": "The latter. The latter, the person using your system."
+  },
+  {
+    "timestamp": "47:40",
+    "raw_line": 466,
+    "text": "Then, no, they don't have to touch this graph or anything like that."
+  },
+  {
+    "timestamp": "47:43",
+    "raw_line": 467,
+    "text": "You just hand off your output, and it'll run through the graph and stuff like that, yeah, mm-hmm. OK, so Conditional Edges."
+  },
+  {
+    "timestamp": "47:51",
+    "raw_line": 468,
+    "text": "So now I'm going to define this calendar state, which is going to be the emoji and the status."
+  },
+  {
+    "timestamp": "47:58",
+    "raw_line": 469,
+    "text": "So we're building a new graph here. This has a new state to it. And I'm going to create nodes."
+  },
+  {
+    "timestamp": "48:04",
+    "raw_line": 470,
+    "text": "So pick emoji is going to be a node on this graph and add to calendar is going to be a node on this graph."
+  },
+  {
+    "timestamp": "48:11",
+    "raw_line": 471,
+    "text": "And this will just be an LLM call to reply with emoji."
+  },
+  {
+    "timestamp": "48:16",
+    "raw_line": 472,
+    "text": "And then this is going to be a call to have our tiny calendar at an event."
+  },
+  {
+    "timestamp": "48:20",
+    "raw_line": 473,
+    "text": "So hopefully, you remember what all the nodes do and how that works."
+  },
+  {
+    "timestamp": "48:23",
+    "raw_line": 474,
+    "text": "And then to create a conditional edge, you actually define a function, and the function is going to-- or a method. I guess we're working in Python. So it's a method."
+  },
+  {
+    "timestamp": "48:31",
+    "raw_line": 475,
+    "text": "And we're going to say a route that takes a state as input."
+  },
+  {
+    "timestamp": "48:35",
+    "raw_line": 476,
+    "text": "And the output is going to be the name of the next node that you should go to."
+  },
+  {
+    "timestamp": "48:42",
+    "raw_line": 477,
+    "text": "So if the state contains details, if it has an event, name, date, and start time,"
+  },
+  {
+    "timestamp": "48:49",
+    "raw_line": 478,
+    "text": "then we are going to route to the pick emoji-- because remember that logic that we wrote in Python, earlier, where we tried to extract the event. If we didn't get an event, we say no event."
+  },
+  {
+    "timestamp": "48:58",
+    "raw_line": 479,
+    "text": "If we do, we pick an emoji, and we add it to the calendar. So we're writing that same program, here. And so we say pick emoji, if we have one. Otherwise, route straight to the end."
+  },
+  {
+    "timestamp": "49:07",
+    "raw_line": 480,
+    "text": "And so this is now a conditional edge."
+  },
+  {
+    "timestamp": "49:09",
+    "raw_line": 481,
+    "text": "And we can build the graph, where we say, we're going to add an extract_node, a pick_emoji_node, and add_to_calendar_node."
+  },
+  {
+    "timestamp": "49:15",
+    "raw_line": 482,
+    "text": "And our edges are going to be-- we're going to start, go straight to extract."
+  },
+  {
+    "timestamp": "49:19",
+    "raw_line": 483,
+    "text": "We'll add a conditional edge that goes from extract to the root, which is this function that we defined."
+  },
+  {
+    "timestamp": "49:25",
+    "raw_line": 484,
+    "text": "And now we will go from pick emoji to add to calendar and from add to calendar to end."
+  },
+  {
+    "timestamp": "49:31",
+    "raw_line": 485,
+    "text": "And I think the easiest thing to do is just look at what this looks like. This is the state machine that we've built. So we always extract."
+  },
+  {
+    "timestamp": "49:38",
+    "raw_line": 486,
+    "text": "If we have an event, we pick emoji, add it to calendar. Otherwise, we go straight to the end. Does this make sense?"
+  },
+  {
+    "timestamp": "49:47",
+    "raw_line": 487,
+    "text": "Cool. So now I'm going to invoke this."
+  },
+  {
+    "timestamp": "49:50",
+    "raw_line": 488,
+    "text": "And I'm going to say, the dentist appointment confirmed for this time. And then this was added to the calendar."
+  },
+  {
+    "timestamp": "49:58",
+    "raw_line": 489,
+    "text": "And if you remember our calendar, it should be over here. Now we've added a dentist appointment onto here. Yeah."
+  },
+  {
+    "timestamp": "50:05",
+    "raw_line": 490,
+    "text": "What is the primary difference between LangGraph and DSPy?"
+  },
+  {
+    "timestamp": "50:09",
+    "raw_line": 491,
+    "text": "Is it better for context management because it uses graphs?"
+  },
+  {
+    "timestamp": "50:12",
+    "raw_line": 492,
+    "text": "Yeah, the question is, what is the primary difference between LangGraph and DSPy? I think DSPy is more built around this."
+  },
+  {
+    "timestamp": "50:20",
+    "raw_line": 493,
+    "text": "regular control flow in Python, sort of like optimize your prompts. These are the use cases that people come to DSPy for."
+  },
+  {
+    "timestamp": "50:29",
+    "raw_line": 494,
+    "text": "LangGraph is more about orchestrating, building these robust graphs that follow some certain control flow."
+  },
+  {
+    "timestamp": "50:38",
+    "raw_line": 495,
+    "text": "I think the interesting thing is you could actually compose them."
+  },
+  {
+    "timestamp": "50:41",
+    "raw_line": 496,
+    "text": "Like you could actually have DSPy calls be a node in your LangGraph graph."
+  },
+  {
+    "timestamp": "50:46",
+    "raw_line": 497,
+    "text": "So the use case is like-- they fit similar problems, but you can have different reasons that you would want to use each one."
+  },
+  {
+    "timestamp": "50:54",
+    "raw_line": 498,
+    "text": "And it's somewhat, also, a matter of preference, yeah. Cool. And the last question? Does LangGraph have optimizers? Does LangGraph have optimizers?"
+  },
+  {
+    "timestamp": "51:01",
+    "raw_line": 499,
+    "text": "To my knowledge, it does not. But I don't want to say that with extreme confidence. Yeah, yeah. Cool."
+  },
+  {
+    "timestamp": "51:11",
+    "raw_line": 500,
+    "text": "And then, here, I have an email about open router credits have arrived. This one should not add to the graph."
+  },
+  {
+    "timestamp": "51:17",
+    "raw_line": 501,
+    "text": "So you'll see, this one returned just the event name, but it didn't actually add an event to the calendar. Cool."
+  },
+  {
+    "timestamp": "51:25",
+    "raw_line": 502,
+    "text": "And then how do you do agents in LangGraph?"
+  },
+  {
+    "timestamp": "51:29",
+    "raw_line": 503,
+    "text": "So similar to DSPy, we can make an agent in just two lines, here. We say from langchain.agents."
+  },
+  {
+    "timestamp": "51:35",
+    "raw_line": 504,
+    "text": "I won't get into it, but LangGraph and LangChain are connected. And you can say, create agent."
+  },
+  {
+    "timestamp": "51:44",
+    "raw_line": 505,
+    "text": "And then you say what the LLM is going to be and you list your tools. Very, very similar."
+  },
+  {
+    "timestamp": "51:50",
+    "raw_line": 506,
+    "text": "And I believe, under the hood, it's doing something like ReAct."
+  },
+  {
+    "timestamp": "51:54",
+    "raw_line": 507,
+    "text": "And so the image, here, is we have start, it goes to the model, loops over the tools, conditionally, and gets to the end."
+  },
+  {
+    "timestamp": "52:01",
+    "raw_line": 508,
+    "text": "And now if I say, please move my coffee with John to be 30 minutes later-- just so you remember, the coffee is very shortly after class, so I need a little bit of a breather."
+  },
+  {
+    "timestamp": "52:10",
+    "raw_line": 509,
+    "text": "So we're going to run this. And ideally, it will go. And here's the list of all the actions it took in the messages."
+  },
+  {
+    "timestamp": "52:17",
+    "raw_line": 510,
+    "text": "And it ultimately said, I moved the coffee with John. And let's see that it actually did it. And now it's 3:30 to 4:00."
+  },
+  {
+    "timestamp": "52:23",
+    "raw_line": 511,
+    "text": "So That is LangGraph. Any final questions? Otherwise, I'll move back to the lecture slides."
+  },
+  {
+    "timestamp": "52:32",
+    "raw_line": 512,
+    "text": "Yes."
+  },
+  {
+    "timestamp": "52:33",
+    "raw_line": 513,
+    "text": "[INAUDIBLE]"
+  },
+  {
+    "timestamp": "52:34",
+    "raw_line": 514,
+    "text": "No, yeah, yeah, yeah."
+  },
+  {
+    "timestamp": "52:37",
+    "raw_line": 515,
+    "text": "OK, so if you want-- let's say, you're doing a massive data processing project, I need a consistent output format from the LLMs, which tool would you choose?"
+  },
+  {
+    "timestamp": "52:48",
+    "raw_line": 516,
+    "text": "Yeah the question is, like if you had a massive project-- or massive, lots of data that you want to do data processing, which one would you use?"
+  },
+  {
+    "timestamp": "52:55",
+    "raw_line": 517,
+    "text": "[INAUDIBLE]"
+  },
+  {
+    "timestamp": "52:55",
+    "raw_line": 518,
+    "text": "Consistent format."
+  },
+  {
+    "timestamp": "52:57",
+    "raw_line": 519,
+    "text": "I actually don't think that the strength of either lies in the structured format. I think they both do a pretty good job of that."
+  },
+  {
+    "timestamp": "53:03",
+    "raw_line": 520,
+    "text": "So I would say, the thing that you maybe lean to LangGraph for is you want to execute like a massive thing, distributed parallel, like run like this huge graph orchestration."
+  },
+  {
+    "timestamp": "53:15",
+    "raw_line": 521,
+    "text": "So maybe that would be a reason to use LangGraph."
+  },
+  {
+    "timestamp": "53:19",
+    "raw_line": 522,
+    "text": "And again, though, you could use DSPy within LangGraph, to like optimize your prompts and stuff. And then have the graph do the massive orchestration of that."
+  },
+  {
+    "timestamp": "53:26",
+    "raw_line": 523,
+    "text": "And so that would be one reason to use that. Good question. You had a question, too? Just small."
+  },
+  {
+    "timestamp": "53:33",
+    "raw_line": 524,
+    "text": "First one, I assume you can use chain-of-thought pretty soon? Yeah, yeah. I don't, off the top of my head, I don't know but how to. But yeah, there's a way to do that in LangGraph."
+  },
+  {
+    "timestamp": "53:41",
+    "raw_line": 525,
+    "text": "So you said you could assign those two-- I think it was different. Can you assign different models? To different nodes? Yes, yeah."
+  },
+  {
+    "timestamp": "53:49",
+    "raw_line": 526,
+    "text": "So the question was, can you assign different models to different nodes? Yes. What you do within a node is kind of just freeform code."
+  },
+  {
+    "timestamp": "53:57",
+    "raw_line": 527,
+    "text": "So you can have multiple LLMs and stuff like that. Good question. OK, sweet. I think this is a question. And then I'm going to move on."
+  },
+  {
+    "timestamp": "54:04",
+    "raw_line": 528,
+    "text": "When you're defining the graph for the agent in the new chain, can you modify it to be more than just the model tool loop or is that the only thing that it supports?"
+  },
+  {
+    "timestamp": "54:14",
+    "raw_line": 529,
+    "text": "Yeah, the question is, can you modify the agent in long chain to be more than the model tool loop? Yes, I think so."
+  },
+  {
+    "timestamp": "54:20",
+    "raw_line": 530,
+    "text": "They have some package called deep agents or something like that. And I think that's what fits the use case you're describing."
+  },
+  {
+    "timestamp": "54:27",
+    "raw_line": 531,
+    "text": "I don't know the details on that, but I believe it is possible. Yeah, cool. Let's get back to the slides."
+  },
+  {
+    "timestamp": "54:34",
+    "raw_line": 532,
+    "text": "I think it was valuable because I feel, hopefully, we all learned a lot about how to write these things. But I do have a lot more slides. So let's go to the slides."
+  },
+  {
+    "timestamp": "54:43",
+    "raw_line": 533,
+    "text": "So LangGraph summary. LangGraph operates on this shared state over a graph. Nodes will read and write to the state."
+  },
+  {
+    "timestamp": "54:51",
+    "raw_line": 534,
+    "text": "Edges define the control flow. And some edges can be conditional. And then we have built-in tooling to create agents."
+  },
+  {
+    "timestamp": "54:57",
+    "raw_line": 535,
+    "text": "So the recap is that workflows will compose model calls, tools, program logic into larger AI systems. The frameworks expose different abstractions."
+  },
+  {
+    "timestamp": "55:06",
+    "raw_line": 536,
+    "text": "So DSPy has signatures and modules."
+  },
+  {
+    "timestamp": "55:08",
+    "raw_line": 537,
+    "text": "LangGraph has the states, nodes, edges, but you can use them to solve the same problems."
+  },
+  {
+    "timestamp": "55:14",
+    "raw_line": 538,
+    "text": "Or you could compose them and use the strengths of both of them."
+  },
+  {
+    "timestamp": "55:17",
+    "raw_line": 539,
+    "text": "So we designed the control flow and choose where the model makes decisions within this. And improvement is going to require data and evaluation."
+  },
+  {
+    "timestamp": "55:26",
+    "raw_line": 540,
+    "text": "So DSPy makes this explicit, through the optimizers."
+  },
+  {
+    "timestamp": "55:28",
+    "raw_line": 541,
+    "text": "But even if you were optimizing the system yourself by hand and redesigning the system, you still want the data and evaluations to do that."
+  },
+  {
+    "timestamp": "55:36",
+    "raw_line": 542,
+    "text": "Now we're going to talk about Open Source Agent Harnesses. This is actually a relatively quick section. And if it's taking too long, I may skip some of these."
+  },
+  {
+    "timestamp": "55:43",
+    "raw_line": 544,
+    "text": "But basically, now you are here in the Framework Landscape. So these are like pre-built agents, essentially."
+  },
+  {
+    "timestamp": "55:51",
+    "raw_line": 545,
+    "text": "And so what is an agent harness? This comes from lecture 1. So DSPy-- I don't know."
+  },
+  {
+    "timestamp": "55:58",
+    "raw_line": 546,
+    "text": "I think I'm thinking of DSPy D introduced what an agent looks like, where it has planning and reasoning, memory, tools, all these things."
+  },
+  {
+    "timestamp": "56:07",
+    "raw_line": 547,
+    "text": "Everything except for your external environment is what you would consider the agent harness."
+  },
+  {
+    "timestamp": "56:12",
+    "raw_line": 548,
+    "text": "So it's like things that are built around the LLM to make the agent work. And what differentiates these different agent harnesses?"
+  },
+  {
+    "timestamp": "56:20",
+    "raw_line": 549,
+    "text": "Well, there's a lot of design choices."
+  },
+  {
+    "timestamp": "56:23",
+    "raw_line": 550,
+    "text": "The tools that you provide to the model, the memory management, context management, how the tools are executed, how the tool executions go back into the context after the tool returns."
+  },
+  {
+    "timestamp": "56:35",
+    "raw_line": 551,
+    "text": "Different harnesses make different trade-offs."
+  },
+  {
+    "timestamp": "56:38",
+    "raw_line": 552,
+    "text": "And a good harness must balance the success on the task at hand, the cost, the latency, what level of user control there is."
+  },
+  {
+    "timestamp": "56:46",
+    "raw_line": 553,
+    "text": "And this all depends on the use case."
+  },
+  {
+    "timestamp": "56:47",
+    "raw_line": 554,
+    "text": "Like Claude Code, for instance, it matters quite a bit how the user interacts with it."
+  },
+  {
+    "timestamp": "56:52",
+    "raw_line": 555,
+    "text": "But some agent harnesses that we'll discuss are really meant to be just like solving tasks and stuff like that. So it actually doesn't matter how much the user is involved."
+  },
+  {
+    "timestamp": "57:01",
+    "raw_line": 556,
+    "text": "So the first one I'm going to talk about is Mini SWE-Agent. This one is very simple. It doesn't have any tools, other than bash."
+  },
+  {
+    "timestamp": "57:09",
+    "raw_line": 557,
+    "text": "The history to the agent, so the context, is built, literally, by just stacking everything that is seen. So you have a tool call, you add it to the context."
+  },
+  {
+    "timestamp": "57:17",
+    "raw_line": 558,
+    "text": "You read a file, you add it to the context. So there isn't any super complicated context management. It's just, basically, what you are familiar with."
+  },
+  {
+    "timestamp": "57:25",
+    "raw_line": 559,
+    "text": "Like if you chat with ChatGPT, how it always adds to the conversation. That's how it handles context in Mini SWE-Agent."
+  },
+  {
+    "timestamp": "57:31",
+    "raw_line": 560,
+    "text": "It executes actions with a subprocess.run, which means that instead of having a stateful shell,"
+  },
+  {
+    "timestamp": "57:38",
+    "raw_line": 561,
+    "text": "which is like the agent writes something to the terminal, all of the state is preserved, the next time it writes to the terminal--"
+  },
+  {
+    "timestamp": "57:45",
+    "raw_line": 562,
+    "text": "in Mini SWE-Agent, it's actually every single time it's starting up a new terminal, which means you don't have to worry about all these complicated"
+  },
+  {
+    "timestamp": "57:53",
+    "raw_line": 563,
+    "text": "things for evaluating agents with Docker environments and stuff like that. So this is meant to be like a minimalist agent."
+  },
+  {
+    "timestamp": "58:00",
+    "raw_line": 564,
+    "text": "We have Open Hands. This is one where it stores every step as this event. And then rebuilds the context from these events."
+  },
+  {
+    "timestamp": "58:08",
+    "raw_line": 565,
+    "text": "So it has this whole lookup of events to put these together."
+  },
+  {
+    "timestamp": "58:13",
+    "raw_line": 566,
+    "text": "And so instead of that linear history, this is a more complicated way of managing the context."
+  },
+  {
+    "timestamp": "58:17",
+    "raw_line": 567,
+    "text": "In this case, it keeps the persistent terminal which is the contrast of Mini SWE-Agent."
+  },
+  {
+    "timestamp": "58:22",
+    "raw_line": 568,
+    "text": "And it has different ways of stopping itself, if it's failing. So I put a few of these details in. I mean, I think you get the idea."
+  },
+  {
+    "timestamp": "58:31",
+    "raw_line": 569,
+    "text": "Like Pi Agent is another simple one. It only has four tool calls, no permissions system."
+  },
+  {
+    "timestamp": "58:37",
+    "raw_line": 570,
+    "text": "This one stores the context history as a tree, instead of a list. Very simple."
+  },
+  {
+    "timestamp": "58:42",
+    "raw_line": 571,
+    "text": "And then you've probably heard of OpenClaw, which is very mainstream."
+  },
+  {
+    "timestamp": "58:50",
+    "raw_line": 572,
+    "text": "People beyond the community of AI engineers, is like something that people have set up, where this is an agent that operates on your machine."
+  },
+  {
+    "timestamp": "58:58",
+    "raw_line": 573,
+    "text": "It wakes itself up every 30 minutes. That's an interesting design decision."
+  },
+  {
+    "timestamp": "59:02",
+    "raw_line": 574,
+    "text": "It runs as one long process, where it's like consistently coming back to the main agent that's running."
+  },
+  {
+    "timestamp": "59:09",
+    "raw_line": 575,
+    "text": "Builds its own identity from these markdown files. Stores memories, every night. So they tried to make like something kind of unique, here."
+  },
+  {
+    "timestamp": "59:17",
+    "raw_line": 576,
+    "text": "But these are different design decisions."
+  },
+  {
+    "timestamp": "59:19",
+    "raw_line": 577,
+    "text": "So my point in showing you all of these was just to say, these are design decisions that go into an agent harness. There is no one way to build an agent harness."
+  },
+  {
+    "timestamp": "59:27",
+    "raw_line": 578,
+    "text": "And it's very interesting. You can put a lot of trade-offs into what goes into it. And it also does make a big difference."
+  },
+  {
+    "timestamp": "59:34",
+    "raw_line": 579,
+    "text": "So I think I showed this figure before, on lecture 2."
+  },
+  {
+    "timestamp": "59:38",
+    "raw_line": 580,
+    "text": "But basically, this was showing that Pi, Codex, Claude Code, you run the models on it-- and the success rate on Terminal-Bench, which is this agent terminal benchmark"
+  },
+  {
+    "timestamp": "59:48",
+    "raw_line": 581,
+    "text": "evaluation, changes based on which harness you use and which model. So these are things to check and optimize for."
+  },
+  {
+    "timestamp": "59:57",
+    "raw_line": 582,
+    "text": "And then another interesting type harness-- this one's from a research paper-- is Meta-Harness."
+  },
+  {
+    "timestamp": "01:00:05",
+    "raw_line": 583,
+    "text": "And the idea here is, the LLM can write its own code to write its own harness."
+  },
+  {
+    "timestamp": "01:00:11",
+    "raw_line": 584,
+    "text": "And you can then, basically, optimize for downstream tasks."
+  },
+  {
+    "timestamp": "01:00:15",
+    "raw_line": 585,
+    "text": "So you have, I want an agent that's really good at writing code for science. And so you set up some evals, some science evals. And you say, write your own harness."
+  },
+  {
+    "timestamp": "01:00:23",
+    "raw_line": 586,
+    "text": "And it builds its own tools. That's like, oh, I need tools that have to do with chemistry. I need to build these things and stuff."
+  },
+  {
+    "timestamp": "01:00:28",
+    "raw_line": 587,
+    "text": "And they show that on TerminalBench-2, which is the same benchmark I was showing on the other side. It can evolve to make itself better at this task."
+  },
+  {
+    "timestamp": "01:00:36",
+    "raw_line": 588,
+    "text": "Although, I would say comparisons between a Meta-Harness and Claude Code and stuff is a little unfair because the way they do this is like they look at tasks from TerminalBench and optimize it to be good at TerminalBench."
+  },
+  {
+    "timestamp": "01:00:47",
+    "raw_line": 589,
+    "text": "Whereas, Claude Code is supposed to be good at everything. So take some of that with a grain of salt."
+  },
+  {
+    "timestamp": "01:00:51",
+    "raw_line": 590,
+    "text": "But it's just an interesting research idea I wanted to expose you all to. So to bring it together, there's no one way to build an agent."
+  },
+  {
+    "timestamp": "01:00:58",
+    "raw_line": 591,
+    "text": "In this course, you'll be experimenting with the design decisions. And that's what homework 1 is all about. So you are building an agent harness for homework 1."
+  },
+  {
+    "timestamp": "01:01:06",
+    "raw_line": 592,
+    "text": "And you will have to think about these things, about how do you manage context, what tools to expose. Although we tell you some required tools."
+  },
+  {
+    "timestamp": "01:01:12",
+    "raw_line": 593,
+    "text": "How do I handle memory, all of these things, we'll go into the agent harness."
+  },
+  {
+    "timestamp": "01:01:16",
+    "raw_line": 594,
+    "text": "And so hopefully, you can build the next popular agent harness, if it's something you desire to do. Any questions about that?"
+  },
+  {
+    "timestamp": "01:01:25",
+    "raw_line": 595,
+    "text": "Cool, OK. Yeah, one question."
+  },
+  {
+    "timestamp": "01:01:27",
+    "raw_line": 596,
+    "text": "Just [INAUDIBLE] so are there like existing processes that actually uses like, let's say, on Claude subscription credits instead of individual API calls?"
+  },
+  {
+    "timestamp": "01:01:42",
+    "raw_line": 597,
+    "text": "Oh, good question."
+  },
+  {
+    "timestamp": "01:01:43",
+    "raw_line": 598,
+    "text": "Is there some that use your subscription, instead of using API calls?"
+  },
+  {
+    "timestamp": "01:01:46",
+    "raw_line": 599,
+    "text": "So they'd have a subscription, instead of like paying, every time. Yeah, yeah, I think this sort of works."
+  },
+  {
+    "timestamp": "01:01:54",
+    "raw_line": 600,
+    "text": "I think there are people that have set up stuff to do this."
+  },
+  {
+    "timestamp": "01:01:58",
+    "raw_line": 601,
+    "text": "It's maybe against the terms of service of some of these providers. So you have to be careful to read into that. But I mean, a very simple answer to your question is Claude Code."
+  },
+  {
+    "timestamp": "01:02:07",
+    "raw_line": 602,
+    "text": "I mean, it works with your subscription, instead. But open harnesses?"
+  },
+  {
+    "timestamp": "01:02:11",
+    "raw_line": 603,
+    "text": "Maybe not in a way that abides by the terms of service, I guess, yeah. Cool."
+  },
+  {
+    "timestamp": "01:02:18",
+    "raw_line": 604,
+    "text": "I'm going to talk quickly about Orchestration and Telemetry. So this is, here, on the Framework Landscape."
+  },
+  {
+    "timestamp": "01:02:26",
+    "raw_line": 606,
+    "text": "And so why is orchestration and telemetry needed?"
+  },
+  {
+    "timestamp": "01:02:30",
+    "raw_line": 607,
+    "text": "This is a plot that shows you LLM release date on the x-axis and task duration on the y-axis."
+  },
+  {
+    "timestamp": "01:02:36",
+    "raw_line": 608,
+    "text": "And you can see that LLMs are solving longer and longer tasks."
+  },
+  {
+    "timestamp": "01:02:40",
+    "raw_line": 609,
+    "text": "Now, one thing that is important, if you look closely at this, you'll notice this is human time on the y-axis, not model time."
+  },
+  {
+    "timestamp": "01:02:47",
+    "raw_line": 610,
+    "text": "But you can imagine, these are things that take a longer time to solve, too. So we have models trying to solve longer and longer tasks."
+  },
+  {
+    "timestamp": "01:02:55",
+    "raw_line": 611,
+    "text": "And so agents are running for long periods of time."
+  },
+  {
+    "timestamp": "01:02:57",
+    "raw_line": 612,
+    "text": "And so the infra supporting them must be reliable-- or else you're certainly going to fail the task, if the machine running the agent has some issue."
+  },
+  {
+    "timestamp": "01:03:06",
+    "raw_line": 613,
+    "text": "So it's useful to have logs and observability for debugging these long-running processes."
+  },
+  {
+    "timestamp": "01:03:12",
+    "raw_line": 614,
+    "text": "And this is also lessons that are taught from software engineering that transfers over to agent engineering. So I'm going to talk about Temporal."
+  },
+  {
+    "timestamp": "01:03:21",
+    "raw_line": 615,
+    "text": "And so Temporal has your code, on one side of this. And the server will be on the other."
+  },
+  {
+    "timestamp": "01:03:29",
+    "raw_line": 616,
+    "text": "And we have these activities, which are functional units that can fail."
+  },
+  {
+    "timestamp": "01:03:34",
+    "raw_line": 617,
+    "text": "And so you build workflows by linking these activities together. And then you have workers."
+  },
+  {
+    "timestamp": "01:03:41",
+    "raw_line": 618,
+    "text": "So every activity can have its own worker. Every workflow can have its own worker. And these are actually executing the code."
+  },
+  {
+    "timestamp": "01:03:50",
+    "raw_line": 619,
+    "text": "And then on the server, you have a cue that says, OK, next I'm going to dispatch to this worker and this worker, based on everything that you've linked together."
+  },
+  {
+    "timestamp": "01:03:57",
+    "raw_line": 620,
+    "text": "And it stores all the execution history in state."
+  },
+  {
+    "timestamp": "01:04:00",
+    "raw_line": 621,
+    "text": "So I think based on how much time we have, I don't actually think we have time to run the Temporal code."
+  },
+  {
+    "timestamp": "01:04:06",
+    "raw_line": 622,
+    "text": "But maybe what I'll just quickly do is a quick demo."
+  },
+  {
+    "timestamp": "01:04:09",
+    "raw_line": 623,
+    "text": "I think if you want to learn how to use Temporal, it's a very, very popular tool. I've spoken to many agent engineers that use this."
+  },
+  {
+    "timestamp": "01:04:17",
+    "raw_line": 624,
+    "text": "So I do recommend you take a look at this, but I'm just going to run it and show you what the output is. So essentially, I'll run these three things."
+  },
+  {
+    "timestamp": "01:04:27",
+    "raw_line": 625,
+    "text": "And I want to pull up the Temporal server, so I can show you the observability aspect. So suffice it to say, I rewrote the same program in Temporal."
+  },
+  {
+    "timestamp": "01:04:36",
+    "raw_line": 626,
+    "text": "So if you're looking at it, on your own time, we did the same thing where we add events to the calendar."
+  },
+  {
+    "timestamp": "01:04:41",
+    "raw_line": 627,
+    "text": "And I'm going to go, I think, up at the top here, I have a local host server that was set up for Temporal."
+  },
+  {
+    "timestamp": "01:04:49",
+    "raw_line": 628,
+    "text": "So let me open this up and make sure I have the correct port. OK, should be localhost 8233."
+  },
+  {
+    "timestamp": "01:04:59",
+    "raw_line": 629,
+    "text": "So now I will go back here and open this up. And so when I go, here, you'll see the interface for Temporal."
+  },
+  {
+    "timestamp": "01:05:08",
+    "raw_line": 630,
+    "text": "And you can see all the things that we ran."
+  },
+  {
+    "timestamp": "01:05:11",
+    "raw_line": 631,
+    "text": "And some of the things were like adding things to the calendar, under a flaky worker."
+  },
+  {
+    "timestamp": "01:05:18",
+    "raw_line": 632,
+    "text": "So you can imagine let's say, my pick emoji function fails, every once in a while."
+  },
+  {
+    "timestamp": "01:05:23",
+    "raw_line": 633,
+    "text": "I can look at this retry workflow, and you can see I started by extracting the event."
+  },
+  {
+    "timestamp": "01:05:28",
+    "raw_line": 634,
+    "text": "And then I had to retry selecting the emoji, three times, before I added it to the calendar, which took two seconds. And then it finally did it."
+  },
+  {
+    "timestamp": "01:05:35",
+    "raw_line": 635,
+    "text": "And so you can do things like this to look at it and try to debug."
+  },
+  {
+    "timestamp": "01:05:38",
+    "raw_line": 636,
+    "text": "Look through the event history and see how the timestamps of everything and how things executed. So this helps you observe what happened."
+  },
+  {
+    "timestamp": "01:05:48",
+    "raw_line": 637,
+    "text": "And also it has these robust mechanisms built in, to retry when parts of the system fail."
+  },
+  {
+    "timestamp": "01:05:54",
+    "raw_line": 638,
+    "text": "So I encourage you, if you have some of your own time to clone the repo and try this out or at least just look at the code."
+  },
+  {
+    "timestamp": "01:06:00",
+    "raw_line": 639,
+    "text": "But you can see, this is another example, I guess, of what a timeline will look like."
+  },
+  {
+    "timestamp": "01:06:07",
+    "raw_line": 640,
+    "text": "So how it extracted the event and different things to look at, here."
+  },
+  {
+    "timestamp": "01:06:12",
+    "raw_line": 641,
+    "text": "But I think I want to make sure we finish talking about all the things I have prepared for today. So I won't go through the code for Temporal, at the moment."
+  },
+  {
+    "timestamp": "01:06:21",
+    "raw_line": 642,
+    "text": "So the last topic, I wanted to talk about the Different Observability Frameworks."
+  },
+  {
+    "timestamp": "01:06:31",
+    "raw_line": 643,
+    "text": "So essentially, we have other things, like MLflow. You can see these are all doing similar things. Like it's showing you the inputs and outputs."
+  },
+  {
+    "timestamp": "01:06:38",
+    "raw_line": 644,
+    "text": "You can look in and look at what actually executed. We have LangSmith. This one is related to the LangGraph ecosystem."
+  },
+  {
+    "timestamp": "01:06:46",
+    "raw_line": 645,
+    "text": "So it's for observing LangGraph programs, especially. But you can see it ran. You can see how many tokens it used, the latency."
+  },
+  {
+    "timestamp": "01:06:55",
+    "raw_line": 646,
+    "text": "You can look at evaluation scores."
+  },
+  {
+    "timestamp": "01:06:57",
+    "raw_line": 647,
+    "text": "So these are all about debugging your system, understanding your system better."
+  },
+  {
+    "timestamp": "01:07:01",
+    "raw_line": 648,
+    "text": "LangFuse is another one that you can use to measure, like look over time. Like how reliable was your system?"
+  },
+  {
+    "timestamp": "01:07:08",
+    "raw_line": 649,
+    "text": "How expensive were things?"
+  },
+  {
+    "timestamp": "01:07:11",
+    "raw_line": 650,
+    "text": "So these are just this is the point of observability frameworks is to be able to look and appear behind what is happening under the hood and under your system."
+  },
+  {
+    "timestamp": "01:07:22",
+    "raw_line": 651,
+    "text": "So the recap is orchestration keeps agents reliable and observability enables debugging and monitoring."
+  },
+  {
+    "timestamp": "01:07:29",
+    "raw_line": 652,
+    "text": "We pull best practices and tools from software engineering. And these carry over into engineering."
+  },
+  {
+    "timestamp": "01:07:35",
+    "raw_line": 653,
+    "text": "And then setting up the evals, monitoring durable execution, that's the things that separate building agents from engineering agents."
+  },
+  {
+    "timestamp": "01:07:45",
+    "raw_line": 654,
+    "text": "So last topic I want to talk about is just best practices. And I felt this was important. So I did want to leave some time to talk about it. But are there any questions?"
+  },
+  {
+    "timestamp": "01:07:53",
+    "raw_line": 656,
+    "text": "I know, sorry that we had to skip the code demo for Temporal. Hopefully, it's interpretable at home, if you want to."
+  },
+  {
+    "timestamp": "01:07:59",
+    "raw_line": 657,
+    "text": "Cool, all right."
+  },
+  {
+    "timestamp": "01:08:04",
+    "raw_line": 658,
+    "text": "So Best Practices-- first of all, I would say, keep it simple."
+  },
+  {
+    "timestamp": "01:08:09",
+    "raw_line": 659,
+    "text": "So you might not always need to build an agent to solve your task."
+  },
+  {
+    "timestamp": "01:08:14",
+    "raw_line": 660,
+    "text": "You may want to actually build a workflow, instead, or a compound system."
+  },
+  {
+    "timestamp": "01:08:18",
+    "raw_line": 661,
+    "text": "There's a lot more reliability and ability to debug a system, when you have a workflow."
+  },
+  {
+    "timestamp": "01:08:25",
+    "raw_line": 662,
+    "text": "And so if you have a very niche thing, like for all my emails, I want them added to my calendar, that is a case, where I feel a workflow is a good fit."
+  },
+  {
+    "timestamp": "01:08:33",
+    "raw_line": 663,
+    "text": "Whereas, like if you have some more open-ended things like, oh, I want an assistant to manage my calendar for me, that's a little harder to find."
+  },
+  {
+    "timestamp": "01:08:42",
+    "raw_line": 664,
+    "text": "Maybe, then, you do need to build an agentic system."
+  },
+  {
+    "timestamp": "01:08:45",
+    "raw_line": 665,
+    "text": "When you do build an agent, you should think carefully about what tools you should include in the agent."
+  },
+  {
+    "timestamp": "01:08:52",
+    "raw_line": 666,
+    "text": "And if you have a lot of data, you actually might find yourself back all the way on the left. It does depend on the tasks, how many steps there are."
+  },
+  {
+    "timestamp": "01:09:00",
+    "raw_line": 667,
+    "text": "But sometimes, you might find yourself wanting to have something where I just have one input, one output, and it's a model that's been specifically trained for this task."
+  },
+  {
+    "timestamp": "01:09:10",
+    "raw_line": 668,
+    "text": "I think an example could be some things around like information extraction or something like that."
+  },
+  {
+    "timestamp": "01:09:15",
+    "raw_line": 669,
+    "text": "Instead of building a workflow that has multiple chain steps to extract a document, if you wanted to fine-tune a model to be really good at extracting information"
+  },
+  {
+    "timestamp": "01:09:22",
+    "raw_line": 670,
+    "text": "from a document-- like that might be a case where you find yourself all the way on the left, where you actually want to train a model, if you have the data for it."
+  },
+  {
+    "timestamp": "01:09:29",
+    "raw_line": 671,
+    "text": "Another tip is to make failures observable and recoverable."
+  },
+  {
+    "timestamp": "01:09:33",
+    "raw_line": 672,
+    "text": "And this is where the observability frameworks come in."
+  },
+  {
+    "timestamp": "01:09:35",
+    "raw_line": 673,
+    "text": "So you should always be tracing the model calls, tool calls, state changes, errors, logging these, somewhere."
+  },
+  {
+    "timestamp": "01:09:42",
+    "raw_line": 674,
+    "text": "You should be setting timeouts, having retry limits, execution budgets, log the outputs, diagnose failures, and then just overall monitor the state of your system."
+  },
+  {
+    "timestamp": "01:09:52",
+    "raw_line": 675,
+    "text": "An example here is in Claude Code, for instance."
+  },
+  {
+    "timestamp": "01:09:58",
+    "raw_line": 676,
+    "text": "Well, one thing is, you can raise the error to the agent to try again. So you may be familiar."
+  },
+  {
+    "timestamp": "01:10:02",
+    "raw_line": 677,
+    "text": "I'm not sure you can read this, but basically, the model executed a tool call. It failed."
+  },
+  {
+    "timestamp": "01:10:07",
+    "raw_line": 678,
+    "text": "And then the Claude Code harness passed that back to the model, and said like, look, this tool call failed or this code failed, try again."
+  },
+  {
+    "timestamp": "01:10:15",
+    "raw_line": 679,
+    "text": "And so this is another way you can make things recoverable in agents. So this is just a good practice. An example of this is Shepherd."
+  },
+  {
+    "timestamp": "01:10:24",
+    "raw_line": 680,
+    "text": "So this is again like Meta Harness. I'm showing a research example."
+  },
+  {
+    "timestamp": "01:10:27",
+    "raw_line": 681,
+    "text": "Although this lecture is very practical industry kind of focused. But here's another research example."
+  },
+  {
+    "timestamp": "01:10:33",
+    "raw_line": 682,
+    "text": "So Shepherd defines these meta-agents, which will do which will do the observability layer for you. So it's actually an agent that does the observability."
+  },
+  {
+    "timestamp": "01:10:42",
+    "raw_line": 683,
+    "text": "And you can have your agent that does a tool call. It may have a bug. The meta-agent can intercept this and say, OK, try again."
+  },
+  {
+    "timestamp": "01:10:49",
+    "raw_line": 684,
+    "text": "Fork this into another branch. And then suddenly things work."
+  },
+  {
+    "timestamp": "01:10:54",
+    "raw_line": 685,
+    "text": "So you have a meta-agent that oversees what's going on and does this observability layer."
+  },
+  {
+    "timestamp": "01:11:00",
+    "raw_line": 686,
+    "text": "And so these are just different coding benchmarks, again."
+  },
+  {
+    "timestamp": "01:11:05",
+    "raw_line": 687,
+    "text": "And you can see, that they show that, as compared to without having this meta-agent observing what the task agent is doing, then you get lower performance."
+  },
+  {
+    "timestamp": "01:11:17",
+    "raw_line": 688,
+    "text": "So you want to have some sort of observability layer. And that's the idea with this. And the next tip is to run evaluations."
+  },
+  {
+    "timestamp": "01:11:26",
+    "raw_line": 689,
+    "text": "So I think the best way to make design decisions about your agent is to ground them in evals. And evaluations enable optimization."
+  },
+  {
+    "timestamp": "01:11:34",
+    "raw_line": 690,
+    "text": "So earlier, I showed you, we can define data for a task. And we run an optimizer to make our system better at that task."
+  },
+  {
+    "timestamp": "01:11:42",
+    "raw_line": 691,
+    "text": "This is all possible because we built in evaluation. We had defined that exact match score for our email data. And now we can actually optimize, on top of it."
+  },
+  {
+    "timestamp": "01:11:51",
+    "raw_line": 692,
+    "text": "So building a proper evaluation is one of the most important steps in building an AI system."
+  },
+  {
+    "timestamp": "01:11:56",
+    "raw_line": 693,
+    "text": "And with your project proposals, I really, really encourage you to deeply think about what the evaluation is going to look like for your project, because this is like a somewhat underrated thing."
+  },
+  {
+    "timestamp": "01:12:06",
+    "raw_line": 694,
+    "text": "To build a good system absolutely need a good evaluation."
+  },
+  {
+    "timestamp": "01:12:09",
+    "raw_line": 695,
+    "text": "Otherwise, you're just kind of shooting in the dark, like I think this would be a good way to build this."
+  },
+  {
+    "timestamp": "01:12:13",
+    "raw_line": 696,
+    "text": "So if you have a good evaluation, you can test your hypothesis and see is it actually helping. So spend a lot of time on your evals."
+  },
+  {
+    "timestamp": "01:12:20",
+    "raw_line": 697,
+    "text": "Probably one of the first things you should do in your project, too, is really build a good eval. And so definitely think, deeply, about this."
+  },
+  {
+    "timestamp": "01:12:27",
+    "raw_line": 698,
+    "text": "I'd also say choose your metrics, wisely. Obvious things would be things, like accuracy."
+  },
+  {
+    "timestamp": "01:12:32",
+    "raw_line": 699,
+    "text": "But depending on your application-- the cost, latency-- all of these might matter, too, especially if it's user-facing for latency."
+  },
+  {
+    "timestamp": "01:12:39",
+    "raw_line": 700,
+    "text": "And then make sure that when you're testing, you test representative cases, diverse cases, edge cases, different failure scenarios, and put your system into these really challenging scenarios."
+  },
+  {
+    "timestamp": "01:12:50",
+    "raw_line": 701,
+    "text": "So don't just put it on the happy path-- because you might make design decisions incorrectly, if you think it's always going to work a certain way."
+  },
+  {
+    "timestamp": "01:12:58",
+    "raw_line": 702,
+    "text": "One thing I'll mention is it can be tempting to look at these headline benchmarks that all the companies run their agents on and say, that's what I need to optimize for."
+  },
+  {
+    "timestamp": "01:13:07",
+    "raw_line": 703,
+    "text": "I would actually argue, you should focus on your custom domain."
+  },
+  {
+    "timestamp": "01:13:11",
+    "raw_line": 704,
+    "text": "So whatever you're trying to build, in particular-- like for your project or something-- if you're trying to build an agent that's really good"
+  },
+  {
+    "timestamp": "01:13:17",
+    "raw_line": 705,
+    "text": "at helping you schedule your calendar-- I'm on this because that's what we just talked about-- then you should build a calendar eval."
+  },
+  {
+    "timestamp": "01:13:26",
+    "raw_line": 706,
+    "text": "Don't try to show that your agent is really good at SWE bench because that's not what matters. That's not what you're using your agent for. Now, I have this caveat."
+  },
+  {
+    "timestamp": "01:13:34",
+    "raw_line": 707,
+    "text": "If you're building a general coding agent harness, yes, these are the right benchmarks because that's what the purpose of these benchmarks is."
+  },
+  {
+    "timestamp": "01:13:40",
+    "raw_line": 708,
+    "text": "But if you have a specific domain that you're optimizing for, that's the type of eval that you should be running."
+  },
+  {
+    "timestamp": "01:13:47",
+    "raw_line": 709,
+    "text": "Last point, here, is on Challenges and Limitations."
+  },
+  {
+    "timestamp": "01:13:52",
+    "raw_line": 710,
+    "text": "So abstractions are lifting you further from the underlying system details. I showed you this, with PyTorch, earlier."
+  },
+  {
+    "timestamp": "01:13:59",
+    "raw_line": 711,
+    "text": "Somebody who just learned PyTorch can write a neural network, without having to ever learn backpropagation. But it's important, sometimes, to know backpropagation."
+  },
+  {
+    "timestamp": "01:14:08",
+    "raw_line": 712,
+    "text": "And so similarly, you could use the frameworks I just showed you today and write code for an agent without having taken this class."
+  },
+  {
+    "timestamp": "01:14:16",
+    "raw_line": 713,
+    "text": "But hopefully, you should want to peer under the underlying system and understand how it works."
+  },
+  {
+    "timestamp": "01:14:22",
+    "raw_line": 714,
+    "text": "And I think it's important because you can build better systems, when you really understand what's going on. And that is the point of this class."
+  },
+  {
+    "timestamp": "01:14:28",
+    "raw_line": 715,
+    "text": "So I guess you already understand this, but it is an important limitation to bring up about frameworks."
+  },
+  {
+    "timestamp": "01:14:33",
+    "raw_line": 716,
+    "text": "Also, when building a complex AI system, it can be challenging to identify where the failures come from. So I showed you very simple systems, today."
+  },
+  {
+    "timestamp": "01:14:41",
+    "raw_line": 717,
+    "text": "But let's imagine we're stringing together a dozen or 100 language model calls. It's important to look at the traces. And you can use observability tools to help with this."
+  },
+  {
+    "timestamp": "01:14:49",
+    "raw_line": 718,
+    "text": "You can also use agents to help you do this."
+  },
+  {
+    "timestamp": "01:14:52",
+    "raw_line": 719,
+    "text": "So make sure you try to really understand where failures are coming from and diagnose them."
+  },
+  {
+    "timestamp": "01:14:57",
+    "raw_line": 720,
+    "text": "And then building on top of frameworks adds dependencies and reliance on external libraries to be maintained."
+  },
+  {
+    "timestamp": "01:15:02",
+    "raw_line": 721,
+    "text": "So the three libraries I showed you, today, are very actively maintained."
+  },
+  {
+    "timestamp": "01:15:06",
+    "raw_line": 722,
+    "text": "And they can be good picks, but maybe some library comes along that does something in a really elegant way that you really like."
+  },
+  {
+    "timestamp": "01:15:12",
+    "raw_line": 723,
+    "text": "Another consideration is just like, if I'm building this system that I want to last for five years, 10 years, more-- is this library going to always be around?"
+  },
+  {
+    "timestamp": "01:15:21",
+    "raw_line": 724,
+    "text": "And is this always going to be maintained? So there's a limitation there."
+  },
+  {
+    "timestamp": "01:15:24",
+    "raw_line": 725,
+    "text": "And I showed-- I have this little meme from a blog post that's talking about some of the limitations of frameworks."
+  },
+  {
+    "timestamp": "01:15:28",
+    "raw_line": 726,
+    "text": "Where it's like, oh, look, we have a framework that does this magic stuff with LLMs. And it's like, well, you should understand it. Like, make sure you know what's actually happening."
+  },
+  {
+    "timestamp": "01:15:36",
+    "raw_line": 727,
+    "text": "Show me the prompt is the headline the blog post had."
+  },
+  {
+    "timestamp": "01:15:40",
+    "raw_line": 728,
+    "text": "So to recap, you engineer AI agents by building, running, evaluating, improving. This is like a cycle here."
+  },
+  {
+    "timestamp": "01:15:47",
+    "raw_line": 729,
+    "text": "You build the agent, you run the agent, run your evals, improve the agent, and then just iterate on that."
+  },
+  {
+    "timestamp": "01:15:52",
+    "raw_line": 730,
+    "text": "Don't just think that the first system you build is going to be the one that you should ship. Start simple and justify any added complexity."
+  },
+  {
+    "timestamp": "01:16:01",
+    "raw_line": 731,
+    "text": "You should design for failure and recovery."
+  },
+  {
+    "timestamp": "01:16:03",
+    "raw_line": 732,
+    "text": "Use tools like Temporal, for instance, that will help you recover from failures. And think about what you're going to do, if a system fails."
+  },
+  {
+    "timestamp": "01:16:14",
+    "raw_line": 733,
+    "text": "And then use evidence and evaluation to assess quality, cost, and latency."
+  },
+  {
+    "timestamp": "01:16:18",
+    "raw_line": 734,
+    "text": "So my point here is set up your evals, run the evals, make your design decisions based on the evals."
+  },
+  {
+    "timestamp": "01:16:24",
+    "raw_line": 735,
+    "text": "And just, overall, fully understand how your system works, because if something breaks, it might have been an underlying thing."
+  },
+  {
+    "timestamp": "01:16:30",
+    "raw_line": 736,
+    "text": "The same motivation I had for giving the lecture on LLMs, we should understand how the system works. The same applies here."
+  },
+  {
+    "timestamp": "01:16:36",
+    "raw_line": 737,
+    "text": "So in summary, today we talked about what does it mean to engineer agents. We talked about frameworks for workflows and programs. We spent a lot of time on DSPy."
+  },
+  {
+    "timestamp": "01:16:44",
+    "raw_line": 738,
+    "text": "So hopefully, I've converted you all to be interested. We talked about open source agent harnesses. We briefly talked about orchestration and telemetry."
+  },
+  {
+    "timestamp": "01:16:53",
+    "raw_line": 739,
+    "text": "So if you're interested in more there, I do recommend you check out the repo and read the code, yourself."
+  },
+  {
+    "timestamp": "01:16:58",
+    "raw_line": 740,
+    "text": "And then lastly, we went over the best practices and challenges that go along with using frameworks."
+  },
+  {
+    "timestamp": "01:17:04",
+    "raw_line": 741,
+    "text": "So that's the end of my presentation today, and I'll remain after, for questions."
+  }
+]

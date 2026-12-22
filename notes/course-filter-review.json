@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "sessions": 19,
-  "published": 7,
-  "pending": 12,
+  "published": 11,
+  "pending": 8,
   "events": 0,
   "readings": 57,
   "source_links": "PASS: all saved slide/video/code/reading URLs appear in the correct session",
   "keyboard": "PASS: native select filtering, all reading summaries, original Agent loop",
-  "filter": "PASS: all/ready, dynamic counts, hidden pending/events, restore all, print selected subset",
+  "filter": "PASS: ready by default, all/ready, dynamic counts, hidden pending/events, restore all, print selected subset",
   "weeks_removed": true,
   "widths": [
     360,

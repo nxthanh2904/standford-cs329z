@@ -201,3 +201,18 @@ Xem [bài 9](../content/lecture-09.md) và [phạm vi đọc và đính chính n
 | Mirtaheri & Belkin, Catching Rationalization in the Act | [2026](https://arxiv.org/abs/2603.17199) | Activation probing và motivated reasoning. |
 
 Xem [bài 17](../content/lecture-17.md) và [ghi chú nghiên cứu đầy đủ](../notes/lecture-17/research.md).
+
+## Lecture 05 — Frameworks & Orchestration
+
+Đối chiếu 22/12/2026, xem [ghi chú nghiên cứu bài 5](../notes/lecture-05/research.md) và [bài học](../content/lecture-05.md).
+
+| Nguồn | Phạm vi đọc và nội dung sử dụng |
+| --- | --- |
+| Khattab et al., [DSPy](https://arxiv.org/abs/2310.03714), ICLR 2024 | Abstract, lập trình module và tối ưu theo metric. |
+| LangChain, [Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api), [Overview](https://docs.langchain.com/oss/python/langgraph/overview) | Tài liệu web, state/node/edge và runtime lưu trạng thái. |
+| Temporal, [Workflows](https://docs.temporal.io/workflows), [Activities](https://docs.temporal.io/activities) | Tài liệu web, event history, replay, activity có thể retry, idempotency. |
+| Arena.ai, [HarnessTax](https://arena.ai/blog/coding-agents-harness-tax) | Thiết kế phép thử 21 cặp model–harness; tỷ lệ hoàn thành và chi phí. |
+| Lee et al., [Meta-Harness](https://arxiv.org/abs/2603.28052), 2026 | Abstract và hình trên slide, agent đề xuất mã harness từ lịch sử thử nghiệm. |
+| METR, [Time Horizons](https://metr.org/time-horizons/) | Định nghĩa 50%/80% time horizon và thời gian chuyên gia con người. |
+| Yu et al., [Shepherd](https://arxiv.org/abs/2605.10913), 2026 | Abstract và hình trên slide, meta-agent can thiệp, revert/fork execution trace. |
+| Zhang et al., [Recursive Language Models](https://arxiv.org/abs/2512.24601) | Abstract, đọc dữ liệu dài bằng môi trường code và đệ quy; đính chính ghi công slide 50. |

@@ -1,0 +1,39 @@
+{
+  "build": {
+    "exit": 1,
+    "output": "Built 11 lessons, 3 knowledge pages and course index\nPASS: 15 HTML pages; tags, IDs, local links, anchors and assets\nERROR: Integrity mismatch: C:\\Users\\ACER\\OneDrive\\Documents\\standford-cs329z\\docs\\lecture-03\\lecture03.pdf\n"
+  },
+  "repeat": {
+    "exit": 1,
+    "output": "Built 11 lessons, 3 knowledge pages and course index\nPASS: 15 HTML pages; tags, IDs, local links, anchors and assets\nERROR: Integrity mismatch: C:\\Users\\ACER\\OneDrive\\Documents\\standford-cs329z\\docs\\lecture-03\\lecture03.pdf\n"
+  },
+  "check": {
+    "exit": 1,
+    "output": "PASS: 15 HTML pages; tags, IDs, local links, anchors and assets\nERROR: Integrity mismatch: C:\\Users\\ACER\\OneDrive\\Documents\\standford-cs329z\\docs\\lecture-03\\lecture03.pdf\n"
+  },
+  "repeat_identical": true,
+  "verified_files": 484,
+  "mismatches": [
+    {
+      "path": "docs/lecture-03/lecture03.pdf",
+      "expected": "7122e4166f03337c4ff9763646506fd25b30979c076b7649fa7fb07117bf5fab",
+      "actual": "ccd38d2a4604428b7e2574eafe00908ae55c375d010f2e138f9d1a968f1cce16"
+    }
+  ],
+  "lecture05_entries": 49,
+  "lecture05_mismatches": 0,
+  "illustrations": [
+    {
+      "path": "site/assets/images/lecture-05/illustration-calendar-move.png",
+      "sha256": "d8af56c0c527d59ab6e59988b42e45d123c638e91f42352b22a621ef2e31dc65"
+    },
+    {
+      "path": "site/assets/images/lecture-05/illustration-email-calendar.png",
+      "sha256": "864a322b191d8dbbcc25598cad413669997c7a42ad1462418af1e53c830ff51d"
+    },
+    {
+      "path": "site/assets/images/lecture-05/illustration-retry-timeline.png",
+      "sha256": "db82a7a29145a19141511c161df2f4f4340b09be343ff9d5758b67ba7124162a"
+    }
+  ]
+}

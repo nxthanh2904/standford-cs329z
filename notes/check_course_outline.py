@@ -1,5 +1,6 @@
 """Authoring-only checks for the schedule rendered on the home page."""
 from pathlib import Path
+from datetime import date
 import importlib.util
 import json
 import sys
@@ -56,7 +57,7 @@ with sync_playwright() as p:
     assert f'{pending} buổi chưa biên soạn' in page.locator('.catalog-count').inner_text()
     filter_control = page.locator('#lesson-filter')
     assert filter_control.is_visible()
-    filter_control.select_option('ready')
+    assert filter_control.input_value() == 'ready'
     assert page.locator('.lesson:visible').count() == published
     assert page.locator('.lesson-pending:visible, .schedule-event:visible').count() == 0
     assert f'{published} bài đã biên soạn' in page.locator('#filter-result').inner_text()
@@ -142,11 +143,11 @@ with sync_playwright() as p:
     nojs.close()
     assert not errors, errors
     assert not external, external
-    results = {'date': '2026-12-15', 'sessions': 19, 'published': published, 'pending': pending, 'events': 0,
+    results = {'date': date.today().isoformat(), 'sessions': 19, 'published': published, 'pending': pending, 'events': 0,
                'readings': sum(len(s.get('readings', [])) + len(s.get('additional', [])) for s in sessions),
                'source_links': 'PASS: all saved slide/video/code/reading URLs appear in the correct session',
                'keyboard': 'PASS: native select filtering, all reading summaries, original Agent loop',
-               'filter': 'PASS: all/ready, dynamic counts, hidden pending/events, restore all, print selected subset',
+               'filter': 'PASS: ready by default, all/ready, dynamic counts, hidden pending/events, restore all, print selected subset',
                'weeks_removed': True,
                'widths': [360, 390, 768, 1440], 'no_js': 'PASS: full schedule and native readings',
                'print': 'PASS: readings visible and select hidden; selected subset preserved; no PDF pagination review',

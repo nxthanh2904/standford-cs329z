@@ -33,6 +33,7 @@
 <li><a href="#coding-agents-bai-18">Coding &amp; Software Agents ở bài 18</a></li>
 <li><a href="#optimization-bai-9">Optimization ở bài 9</a></li>
 <li><a href="#agent-safety-bai-17">Agent Safety &amp; Guardrails ở bài 17</a></li>
+<li><a href="#frameworks-va-orchestration-lecture-05">Frameworks và orchestration (Lecture 05)</a></li>
 </ul>
 </li>
 </ul>
@@ -858,7 +859,83 @@
 </tr>
 </tbody>
 </table></div>
-<p>Xem <a href="../lectures/lecture-17.html">Lecture 17</a> và các ví dụ thiết kế trợ lý email/lịch.</p></article>
+<p>Xem <a href="../lectures/lecture-17.html">Lecture 17</a> và các ví dụ thiết kế trợ lý email/lịch.</p>
+<h2 id="frameworks-va-orchestration-lecture-05">Frameworks và orchestration (Lecture 05)</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Thuật ngữ</th>
+<th>Giải thích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Framework / Abstraction</td>
+<td>Bộ khung phần mềm cung cấp thành phần và giao diện có sẵn; cách mô tả nhiệm vụ qua giao diện đơn giản hơn phần thực thi bên dưới.</td>
+</tr>
+<tr>
+<td>Orchestration / Control flow</td>
+<td>Tổ chức thứ tự, điều kiện, trạng thái và việc thực thi các bước; quy tắc chỉ định bước nào được thực hiện tiếp theo.</td>
+</tr>
+<tr>
+<td>DSPy / Signature</td>
+<td>Framework lập trình và tối ưu các lời gọi model; signature mô tả hợp đồng đầu vào, đầu ra, kiểu và hướng dẫn của nhiệm vụ.</td>
+</tr>
+<tr>
+<td>Module / Adapter</td>
+<td>Thành phần thực hiện nhiệm vụ theo một cách cụ thể, ví dụ Predict hoặc ChainOfThought; adapter tạo thông điệp từ signature và phân tích dữ liệu model trả về.</td>
+</tr>
+<tr>
+<td>Optimizer / Gold label</td>
+<td>Cơ chế tìm ứng viên tốt hơn dựa trên dữ liệu và metric; đáp án chuẩn dùng để chấm kết quả.</td>
+</tr>
+<tr>
+<td>LangGraph / State / Node / Edge</td>
+<td>Framework biểu diễn luồng theo đồ thị; state chứa dữ liệu chung, node thực hiện một bước, edge xác định bước tiếp. Conditional edge định tuyến có điều kiện.</td>
+</tr>
+<tr>
+<td>Checkpoint</td>
+<td>Điểm lưu trạng thái làm cơ sở tiếp tục một lượt chạy khi có hỗ trợ lưu bền vững phù hợp.</td>
+</tr>
+<tr>
+<td>Temporal / Durable execution</td>
+<td>Hệ thống điều phối có thể lưu lịch sử thực thi; durable execution là khả năng phục hồi tiến trình logic sau gián đoạn.</td>
+</tr>
+<tr>
+<td>Activity / Worker / Task queue</td>
+<td>Đơn vị công việc có thể thất bại, tiến trình nhận và thực thi công việc, hàng đợi nhiệm vụ.</td>
+</tr>
+<tr>
+<td>Event history / Replay</td>
+<td>Lịch sử sự kiện theo thứ tự; chạy lại logic workflow dựa trên sự kiện đã ghi để tái dựng trạng thái, dùng lại kết quả activity đã được ghi nhận.</td>
+</tr>
+<tr>
+<td>Retry policy / Timeout</td>
+<td>Quy tắc số lần, điều kiện và thời gian thử lại; giới hạn thời gian cho một thao tác hoặc một lần thử.</td>
+</tr>
+<tr>
+<td>Idempotency / Idempotency key</td>
+<td>Thực hiện lại cùng thao tác mà giữ kết quả nghiệp vụ như lần thành công đầu tiên; mã duy nhất giúp dịch vụ nhận ra yêu cầu lặp.</td>
+</tr>
+<tr>
+<td>Observability / Telemetry</td>
+<td>Khả năng hiểu hành vi bên trong hệ thống từ tín hiệu ghi lại; dữ liệu đo được thu thập khi chạy.</td>
+</tr>
+<tr>
+<td>Log / Trace / Span</td>
+<td>Bản ghi sự kiện riêng; đường đi của toàn bộ một lượt chạy; một công việc hoặc lời gọi trong trace có thời gian và thuộc tính.</td>
+</tr>
+<tr>
+<td>Time horizon (METR)</td>
+<td>Thời gian chuyên gia con người cần để làm nhiệm vụ mà Agent được ước tính đạt một ngưỡng xác suất thành công xác định.</td>
+</tr>
+<tr>
+<td>Meta-agent</td>
+<td>Agent cấp cao tạo, quan sát hoặc quản lý Agent khác; cần đánh giá quyền, độ đúng, độ trễ và chi phí của lớp giám sát.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Xem <a href="../lectures/lecture-05.html">Lecture 05</a> với ví dụ trợ lý lịch và sơ đồ thực thi.</p></article>
   </main>
 </div>
 </body>

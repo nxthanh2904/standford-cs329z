@@ -13,3 +13,9 @@ Yêu cầu: bỏ các tuần trên mục lục, thêm bộ lọc chọn bài đ�
 - Kết quả máy: [course-filter-review.json](course-filter-review.json). Script kiểm: [check_course_outline.py](check_course_outline.py).
 
 Nguồn sửa: scripts/build_site.py, scripts/templates/index.html, site/assets/css/home.css và site/assets/js/home.js; site/index.html sinh bằng builder.
+
+## Cập nhật 22/12/2026
+
+- Theo yêu cầu người dùng, mặc định select chọn “Đã biên soạn”. Khi mở trang chủ có JavaScript, 11 bài đã biên soạn hiển thị và dòng thông báo có số lượng tương ứng. Có thể chọn “Tất cả bài học” để xem 19 bài. Khi JavaScript tắt, toàn bộ lịch vẫn đọc được.
+- Cập nhật template, build lại và bổ sung kiểm tra giá trị mặc định trong script browser hiện có. Edge kiểm tra đạt ở 360/390/768/1440px, chuyển hai chế độ, thao tác bàn phím, in và no-JS. Kết quả trong [course-filter-review.json](course-filter-review.json).
+- Build lặp cho HTML giống hệt, kiểm tra 15 trang HTML và liên kết đạt; lỗi integrity PDF bài 3 đã có từ trước vẫn trả exit 1. Xem [course-filter-build-review.json](course-filter-build-review.json).

@@ -1,0 +1,17 @@
+{
+  "browser": "Microsoft Edge headless file://",
+  "viewport_checks": [
+    360,
+    390,
+    768,
+    1440
+  ],
+  "figures": 50,
+  "dialogs": 50,
+  "keyboard": true,
+  "print": true,
+  "no_js": true,
+  "errors": [],
+  "mobile_nav": true,
+  "home_ready": true
+}

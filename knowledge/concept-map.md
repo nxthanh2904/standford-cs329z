@@ -186,3 +186,17 @@ Một observation ghi “test fail” là episodic evidence; procedure “kiểm
 | Guard model lọt tấn công hoặc chặn quá rộng | AgentDojo, design patterns bài 6 | So utility và ASR, thử mô phỏng trước khi triển khai, kiểm policy ở tool. |
 
 [Lecture 17](../content/lecture-17.md) đưa những câu hỏi trên vào cùng tình huống trợ lý email/lịch, từ threat modeling đến phòng vệ nhiều lớp.
+
+## Lecture 05 — Từ nhiệm vụ AI đến hệ thống điều phối
+
+| Nhu cầu | Khái niệm liên quan | Tự kiểm chứng |
+| --- | --- | --- |
+| Nhận email, trả phiếu lịch chuẩn | DSPy signature/adapter, structured output (bài 2, 4) | Kiểm cả kiểu dữ liệu và ý nghĩa ngày giờ. |
+| Tối ưu bước trích xuất | DSPy module, optimizer, GEPA (bài 9) | Chấm gold label, giữ test độc lập, đo chi phí. |
+| Thực hiện nhiều bước có điều kiện | LangGraph state, node, edge (bài 6) | Theo state qua từng node và thử nhánh thiếu dữ liệu. |
+| Để AI chọn thao tác tiếp theo | ReAct (bài 1, 6), harness, memory (bài 7) | Đọc tool call/observation, giới hạn vòng lặp và quyền. |
+| Tiếp tục khi lỗi mạng hoặc worker dừng | Temporal activity, queue, event history, replay | Giả lập timeout sau khi đã ghi, kiểm trùng và retry. |
+| Hiểu hệ thống đã làm gì | Observability, telemetry, trace/span, eval (bài 4, 17, 18) | So đầu vào, trạng thái, tool observation và kết quả thật. |
+| Cải thiện cách Agent thực thi | HarnessTax, Meta-Harness, Shepherd (bài 9, 18) | So cùng nhiệm vụ và model, xét chi phí và phạm vi tối ưu. |
+
+Đọc [Lecture 05](../content/lecture-05.md) theo ví dụ xuyên suốt email → phiếu lịch → xác nhận → tool ghi lịch → kiểm kết quả.

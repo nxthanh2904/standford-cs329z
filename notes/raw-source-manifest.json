@@ -134,6 +134,18 @@
       "sha256": "93607e4f955053ee1071262e648ca0560295121bd4397c31e6e90738f41b01ad",
       "captured_on": "2026-12-22",
       "scope": "Baseline before authoring lecture 17"
+    },
+    {
+      "path": "docs/lecture-05/lecture05.pdf",
+      "bytes": 14413415,
+      "sha256": "51c0176f7956e88339e083c5a404d45fea56af66a5c320aff6e1affd1a454055",
+      "captured_on": "2026-12-22"
+    },
+    {
+      "path": "docs/lecture-05/transcript.txt",
+      "bytes": 98579,
+      "sha256": "710aef9c552295c2489bafa4a68a582b17a4a922fd74624e58670ca02a2a394b",
+      "captured_on": "2026-12-22"
     }
   ]
 }
