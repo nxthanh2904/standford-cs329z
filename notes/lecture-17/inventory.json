@@ -1,0 +1,77 @@
+{
+  "pdf": "docs/lecture-17/lecture17.pdf",
+  "pages": 64,
+  "segments": 650,
+  "first": "00:00",
+  "last": "01:16:59",
+  "chapters": [
+    {
+      "raw_line": 2,
+      "title": "Phân cảnh 1: Introduction: Safety Risks for AI Agents"
+    },
+    {
+      "raw_line": 16,
+      "title": "Phân cảnh 2: Case Studies: Agent Accidents vs. Attacks"
+    },
+    {
+      "raw_line": 76,
+      "title": "Phân cảnh 3: Why Agents Change the Risk Picture"
+    },
+    {
+      "raw_line": 100,
+      "title": "Phân cảnh 4: Threat Modeling and the STRIDE Checklist"
+    },
+    {
+      "raw_line": 128,
+      "title": "Phân cảnh 5: Q&A: Sandboxes, Reward Hacking, Message Boards"
+    },
+    {
+      "raw_line": 151,
+      "title": "Phân cảnh 6: Agent Accidents: Reward Hacking"
+    },
+    {
+      "raw_line": 208,
+      "title": "Phân cảnh 7: Wrong Actions: Overeager Agents, Privacy Leaks"
+    },
+    {
+      "raw_line": 268,
+      "title": "Phân cảnh 8: Wrong Context and Wrong Reports"
+    },
+    {
+      "raw_line": 352,
+      "title": "Phân cảnh 9: Prompt Injection and Indirect Injection"
+    },
+    {
+      "raw_line": 449,
+      "title": "Phân cảnh 10: Misuse and Misalignment in AI Agents"
+    },
+    {
+      "raw_line": 493,
+      "title": "Phân cảnh 11: Emergent Collusion Among Multiple Agents"
+    },
+    {
+      "raw_line": 564,
+      "title": "Phân cảnh 12: Defenses, Guard Models, and Adaptive Attacks"
+    },
+    {
+      "raw_line": 593,
+      "title": "Phân cảnh 13: Secure Design Patterns: Plan-Execute, Dual LLM"
+    },
+    {
+      "raw_line": 642,
+      "title": "Phân cảnh 14: Risk Discovery, Monitoring, and Open Problems"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/lecture-17/lecture17.pdf",
+      "bytes": 6196614,
+      "sha256": "ac04e7032abd2ba9b0393eb179e83154545dffaa3106bdd21667f74c1be974ad"
+    },
+    {
+      "path": "docs/lecture-17/transcript.txt",
+      "bytes": 80242,
+      "sha256": "93607e4f955053ee1071262e648ca0560295121bd4397c31e6e90738f41b01ad"
+    }
+  ]
+}

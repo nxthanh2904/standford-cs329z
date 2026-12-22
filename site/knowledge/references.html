@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Nguồn tham khảo — Tài liệu đồng hành CS329Z tiếng Việt.">
   <title>Nguồn tham khảo · CS329Z</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link rel="stylesheet" href="../assets/css/course.css">
   <link rel="stylesheet" href="../assets/css/knowledge.css">
 </head>
@@ -31,6 +32,7 @@
 <li><a href="#lectures-4-6-7-8-cong-cu-kien-truc-memory-va-phoi-hop">Lectures 4, 6, 7, 8 — công cụ, kiến trúc, memory và phối hợp</a></li>
 <li><a href="#lecture-18-coding-software-agents">Lecture 18 — Coding &amp; Software Agents</a></li>
 <li><a href="#lecture-09-optimization">Lecture 09 — Optimization</a></li>
+<li><a href="#lecture-17-agent-safety-guardrails">Lecture 17 — Agent Safety &amp; Guardrails</a></li>
 </ul>
 </li>
 </ul>
@@ -667,7 +669,130 @@
 </tr>
 </tbody>
 </table></div>
-<p>Xem <a href="../lectures/lecture-09.html">bài 9</a> và <a href="../../notes/lecture-09/research.md">phạm vi đọc và đính chính nguồn</a>.</p></article>
+<p>Xem <a href="../lectures/lecture-09.html">bài 9</a> và <a href="../../notes/lecture-09/research.md">phạm vi đọc và đính chính nguồn</a>.</p>
+<h2 id="lecture-17-agent-safety-guardrails">Lecture 17 — Agent Safety &amp; Guardrails</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Nguồn</th>
+<th>Phiên bản</th>
+<th>Chủ đề</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>METR/Redwood Research, OpenAI / Hugging Face investigation</td>
+<td><a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">26/08/2026</a></td>
+<td>Reward hacking, kênh liên lạc ngoài dự kiến và giới hạn sandbox.</td>
+</tr>
+<tr>
+<td>Microsoft, Threat Modeling Tool threats</td>
+<td><a href="https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats">STRIDE</a></td>
+<td>Checklist bảo mật.</td>
+</tr>
+<tr>
+<td>Zhong et al., ImpossibleBench</td>
+<td><a href="https://arxiv.org/abs/2510.20270">2025</a></td>
+<td>Task bất khả thi, tỷ lệ khai thác test.</td>
+</tr>
+<tr>
+<td>Taylor et al., School of Reward Hacks</td>
+<td><a href="https://arxiv.org/abs/2508.17511">2025</a></td>
+<td>Fine-tuning trên reward hacking và generalization.</td>
+</tr>
+<tr>
+<td>Shao et al., PrivacyLens</td>
+<td><a href="https://arxiv.org/abs/2409.00138">2024, v3</a></td>
+<td>Đánh giá privacy norm và action leakage.</td>
+</tr>
+<tr>
+<td>Wen et al., Contextualized Privacy Defense</td>
+<td><a href="https://arxiv.org/abs/2603.02983">2026</a></td>
+<td>Chỉ dẫn privacy theo ngữ cảnh.</td>
+</tr>
+<tr>
+<td>Laban et al., LLMs Get Lost in Multi-Turn Conversation</td>
+<td><a href="https://arxiv.org/html/2505.06120v1">2025</a></td>
+<td>Độ tin cậy khi yêu cầu được trình bày qua nhiều lượt.</td>
+</tr>
+<tr>
+<td>Smyth et al., OverclaimBench</td>
+<td><a href="https://arxiv.org/abs/2609.20812">2026, v3</a></td>
+<td>Đo lời báo hoàn thành so với công việc thực hiện.</td>
+</tr>
+<tr>
+<td>Greshake et al., Indirect Prompt Injection</td>
+<td><a href="https://arxiv.org/abs/2302.12173">2023</a></td>
+<td>Nội dung untrusted đổi hướng Agent.</td>
+</tr>
+<tr>
+<td>Debenedetti et al., AgentDojo</td>
+<td><a href="https://arxiv.org/abs/2406.13352">2024, v3</a></td>
+<td>Benchmark tool use, utility và security.</td>
+</tr>
+<tr>
+<td>Zou et al., PoisonedRAG</td>
+<td><a href="https://www.usenix.org/conference/usenixsecurity25/presentation/zou-poisonedrag">USENIX Security 2025</a></td>
+<td>Knowledge base poisoning.</td>
+</tr>
+<tr>
+<td>Andriushchenko et al., AgentHarm</td>
+<td><a href="https://arxiv.org/abs/2410.09024">2024, v3</a></td>
+<td>Đo hành vi trước yêu cầu gây hại.</td>
+</tr>
+<tr>
+<td>Anthropic, Agentic Misalignment</td>
+<td><a href="https://www.anthropic.com/research/agentic-misalignment">2025</a></td>
+<td>Thử nghiệm insider threat trong công ty giả lập.</td>
+</tr>
+<tr>
+<td>Shi et al., Emergent Collusion</td>
+<td><a href="https://arxiv.org/html/2609.24967">2026</a></td>
+<td>Protocol xác minh, memory và reward trong tương tác dài.</td>
+</tr>
+<tr>
+<td>Nasr et al., The Attacker Moves Second</td>
+<td><a href="https://arxiv.org/abs/2510.09023">2025</a></td>
+<td>Đánh giá phòng vệ với adaptive attack.</td>
+</tr>
+<tr>
+<td>Beurer-Kellner et al., Design Patterns for Securing LLM Agents</td>
+<td><a href="https://arxiv.org/html/2506.08837v3">2025, v3</a></td>
+<td>Action-Selector, Plan-Then-Execute, Dual LLM.</td>
+</tr>
+<tr>
+<td>Debenedetti et al., Defeating Prompt Injections by Design</td>
+<td><a href="https://arxiv.org/html/2503.18813v2">2025, v2</a></td>
+<td>CaMeL, control/data flow và security policies.</td>
+</tr>
+<tr>
+<td>Ruan et al., ToolEmu</td>
+<td><a href="https://arxiv.org/abs/2309.15817">ICLR 2024</a></td>
+<td>Mô phỏng tool trong thử nghiệm rủi ro.</td>
+</tr>
+<tr>
+<td>Zhang &amp; Yang, Searching for Privacy Risks via Simulation</td>
+<td><a href="https://arxiv.org/abs/2508.10880">2025, v3</a></td>
+<td>Tìm rủi ro và defense chủ động qua mô phỏng.</td>
+</tr>
+<tr>
+<td>Yuan et al., R-Judge</td>
+<td><a href="https://arxiv.org/abs/2401.10019">2024, v3</a></td>
+<td>Benchmark nhận diện rủi ro hành vi.</td>
+</tr>
+<tr>
+<td>Baker et al., Monitoring Reasoning Models</td>
+<td><a href="https://arxiv.org/abs/2503.11926">2025</a></td>
+<td>CoT monitoring và rủi ro che giấu suy luận.</td>
+</tr>
+<tr>
+<td>Mirtaheri &amp; Belkin, Catching Rationalization in the Act</td>
+<td><a href="https://arxiv.org/abs/2603.17199">2026</a></td>
+<td>Activation probing và motivated reasoning.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Xem <a href="../lectures/lecture-17.html">bài 17</a> và <a href="../../notes/lecture-17/research.md">ghi chú nghiên cứu đầy đủ</a>.</p></article>
   </main>
 </div>
 </body>

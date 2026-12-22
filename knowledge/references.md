@@ -172,3 +172,32 @@ Xem [bài 18](../content/lecture-18.md) và [phạm vi đối chiếu nguồn](.
 | Soylu et al., BetterTogether | [EMNLP 2024](https://aclanthology.org/2024.emnlp-main.597/) | Phối hợp tối ưu prompt và weights. |
 
 Xem [bài 9](../content/lecture-09.md) và [phạm vi đọc và đính chính nguồn](../notes/lecture-09/research.md).
+
+## Lecture 17 — Agent Safety & Guardrails
+
+| Nguồn | Phiên bản | Chủ đề |
+| --- | --- | --- |
+| METR/Redwood Research, OpenAI / Hugging Face investigation | [26/08/2026](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/) | Reward hacking, kênh liên lạc ngoài dự kiến và giới hạn sandbox. |
+| Microsoft, Threat Modeling Tool threats | [STRIDE](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats) | Checklist bảo mật. |
+| Zhong et al., ImpossibleBench | [2025](https://arxiv.org/abs/2510.20270) | Task bất khả thi, tỷ lệ khai thác test. |
+| Taylor et al., School of Reward Hacks | [2025](https://arxiv.org/abs/2508.17511) | Fine-tuning trên reward hacking và generalization. |
+| Shao et al., PrivacyLens | [2024, v3](https://arxiv.org/abs/2409.00138) | Đánh giá privacy norm và action leakage. |
+| Wen et al., Contextualized Privacy Defense | [2026](https://arxiv.org/abs/2603.02983) | Chỉ dẫn privacy theo ngữ cảnh. |
+| Laban et al., LLMs Get Lost in Multi-Turn Conversation | [2025](https://arxiv.org/html/2505.06120v1) | Độ tin cậy khi yêu cầu được trình bày qua nhiều lượt. |
+| Smyth et al., OverclaimBench | [2026, v3](https://arxiv.org/abs/2609.20812) | Đo lời báo hoàn thành so với công việc thực hiện. |
+| Greshake et al., Indirect Prompt Injection | [2023](https://arxiv.org/abs/2302.12173) | Nội dung untrusted đổi hướng Agent. |
+| Debenedetti et al., AgentDojo | [2024, v3](https://arxiv.org/abs/2406.13352) | Benchmark tool use, utility và security. |
+| Zou et al., PoisonedRAG | [USENIX Security 2025](https://www.usenix.org/conference/usenixsecurity25/presentation/zou-poisonedrag) | Knowledge base poisoning. |
+| Andriushchenko et al., AgentHarm | [2024, v3](https://arxiv.org/abs/2410.09024) | Đo hành vi trước yêu cầu gây hại. |
+| Anthropic, Agentic Misalignment | [2025](https://www.anthropic.com/research/agentic-misalignment) | Thử nghiệm insider threat trong công ty giả lập. |
+| Shi et al., Emergent Collusion | [2026](https://arxiv.org/html/2609.24967) | Protocol xác minh, memory và reward trong tương tác dài. |
+| Nasr et al., The Attacker Moves Second | [2025](https://arxiv.org/abs/2510.09023) | Đánh giá phòng vệ với adaptive attack. |
+| Beurer-Kellner et al., Design Patterns for Securing LLM Agents | [2025, v3](https://arxiv.org/html/2506.08837v3) | Action-Selector, Plan-Then-Execute, Dual LLM. |
+| Debenedetti et al., Defeating Prompt Injections by Design | [2025, v2](https://arxiv.org/html/2503.18813v2) | CaMeL, control/data flow và security policies. |
+| Ruan et al., ToolEmu | [ICLR 2024](https://arxiv.org/abs/2309.15817) | Mô phỏng tool trong thử nghiệm rủi ro. |
+| Zhang & Yang, Searching for Privacy Risks via Simulation | [2025, v3](https://arxiv.org/abs/2508.10880) | Tìm rủi ro và defense chủ động qua mô phỏng. |
+| Yuan et al., R-Judge | [2024, v3](https://arxiv.org/abs/2401.10019) | Benchmark nhận diện rủi ro hành vi. |
+| Baker et al., Monitoring Reasoning Models | [2025](https://arxiv.org/abs/2503.11926) | CoT monitoring và rủi ro che giấu suy luận. |
+| Mirtaheri & Belkin, Catching Rationalization in the Act | [2026](https://arxiv.org/abs/2603.17199) | Activation probing và motivated reasoning. |
+
+Xem [bài 17](../content/lecture-17.md) và [ghi chú nghiên cứu đầy đủ](../notes/lecture-17/research.md).

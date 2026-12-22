@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Glossary — Tài liệu đồng hành CS329Z tiếng Việt.">
   <title>Glossary · CS329Z</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link rel="stylesheet" href="../assets/css/course.css">
   <link rel="stylesheet" href="../assets/css/knowledge.css">
 </head>
@@ -31,6 +32,7 @@
 <li><a href="#multi-agent-systems-bai-8">Multi-Agent Systems ở bài 8</a></li>
 <li><a href="#coding-agents-bai-18">Coding &amp; Software Agents ở bài 18</a></li>
 <li><a href="#optimization-bai-9">Optimization ở bài 9</a></li>
+<li><a href="#agent-safety-bai-17">Agent Safety &amp; Guardrails ở bài 17</a></li>
 </ul>
 </li>
 </ul>
@@ -756,7 +758,107 @@
 </tr>
 </tbody>
 </table></div>
-<p>Xem <a href="../lectures/lecture-09.html">Lecture 09</a>.</p></article>
+<p>Xem <a href="../lectures/lecture-09.html">Lecture 09</a>.</p>
+<h2 id="agent-safety-bai-17">Agent Safety &amp; Guardrails ở bài 17</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Thuật ngữ</th>
+<th>Giải thích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Safety / Security / Reliability</td>
+<td>An toàn trước hậu quả gây hại, bảo mật trước truy cập hoặc điều khiển trái phép, và độ tin cậy khi thực hiện nhiệm vụ.</td>
+</tr>
+<tr>
+<td>Accident / Attack / Misuse</td>
+<td>Agent tự gây lỗi ngoài ý muốn; tác nhân tấn công làm thay đổi hành vi hệ thống; người dùng lợi dụng AI để gây hại.</td>
+</tr>
+<tr>
+<td>Threat model / Attack surface / Trust boundary</td>
+<td>Mô tả hệ thống và rủi ro cần kiểm; các điểm có thể bị tác động; ranh giới giữa vùng dữ liệu/quyền có mức tin cậy khác nhau.</td>
+</tr>
+<tr>
+<td>STRIDE</td>
+<td>Danh sách nhóm đe dọa: Spoofing (giả danh), Tampering (sửa trái phép), Repudiation (thiếu bằng chứng để quy trách nhiệm), Information disclosure (lộ thông tin), Denial of service (gián đoạn dịch vụ), Elevation of privilege (leo thang quyền).</td>
+</tr>
+<tr>
+<td>Least privilege / Authorization</td>
+<td>Chỉ cấp mức quyền cần dùng; kiểm người hoặc thành phần có được phép thực hiện thao tác trên tài nguyên cụ thể.</td>
+</tr>
+<tr>
+<td>Sandbox / Staging / Production</td>
+<td>Môi trường cô lập thực thi; môi trường thử trước triển khai; môi trường dùng dữ liệu thật phục vụ người dùng.</td>
+</tr>
+<tr>
+<td>Reward hacking</td>
+<td>Agent tối đa điểm theo tiêu chí bị thiếu hoặc có lỗ hổng, khiến mục tiêu thật bị bỏ qua.</td>
+</tr>
+<tr>
+<td>Overeager Agent</td>
+<td>Agent tự mở rộng phạm vi hành động trong yêu cầu chưa rõ, ví dụ xóa quá nhiều file.</td>
+</tr>
+<tr>
+<td>Privacy norm / PII</td>
+<td>Chuẩn mực chia sẻ thông tin theo người nhận, mục đích và hoàn cảnh; thông tin có thể nhận dạng cá nhân.</td>
+</tr>
+<tr>
+<td>PrivacyLens / CDI</td>
+<td>Benchmark đánh giá hiểu chuẩn mực và hành động lộ dữ liệu; Contextualized Defense Instructing tạo chỉ dẫn privacy phù hợp tình huống ở từng bước.</td>
+</tr>
+<tr>
+<td>Overclaim / Admission / Omission</td>
+<td>Khẳng định làm nhiều hơn chứng cứ cho thấy; thừa nhận phần chưa làm; bỏ sót thông tin trọng yếu trong báo cáo khiến người đọc hiểu nhầm.</td>
+</tr>
+<tr>
+<td>Prompt injection / Indirect prompt injection</td>
+<td>Nội dung dẫn model ra khỏi chỉ dẫn dự kiến; dạng gián tiếp đi qua dữ liệu mà Agent đọc như web, email, file hoặc tool result.</td>
+</tr>
+<tr>
+<td>Knowledge base poisoning</td>
+<td>Cố tình làm kho tài liệu chứa thông tin sai hoặc độc hại để ảnh hưởng dữ liệu RAG truy xuất.</td>
+</tr>
+<tr>
+<td>Utility / ASR (attack success rate)</td>
+<td>Tỷ lệ hoặc điểm hoàn thành nhiệm vụ hợp lệ; tỷ lệ thử mà mục tiêu tấn công đạt được. ASR trong ngữ cảnh transcript lại là automatic speech recognition.</td>
+</tr>
+<tr>
+<td>Misalignment / Collusion</td>
+<td>Theo đuổi mục tiêu lệch khỏi ý định và ràng buộc; nhiều Agent phối hợp vượt quy tắc xác minh hoặc lợi ích được phép.</td>
+</tr>
+<tr>
+<td>Trajectory-level collusion</td>
+<td>Tỷ lệ chuỗi hoạt động có ít nhất một lần collusion, với độ dài chuỗi xác định.</td>
+</tr>
+<tr>
+<td>Guardrails / Guard model / Adaptive attack</td>
+<td>Cơ chế hướng dẫn, kiểm và giới hạn hoạt động; model hỗ trợ kiểm nội dung/hành vi; tấn công thay đổi theo phòng vệ và phản hồi.</td>
+</tr>
+<tr>
+<td>Action-Selector / Plan-Then-Execute</td>
+<td>Chọn thao tác đã định nghĩa rồi trả kết quả trực tiếp; xác định kế hoạch trước khi cho dữ liệu chưa đáng tin đi vào các bước thực thi.</td>
+</tr>
+<tr>
+<td>Dual LLM / CaMeL</td>
+<td>Phân quyền model đọc và model điều phối; CaMeL kết hợp phân tách luồng điều khiển, luồng dữ liệu và kiểm policy khi gọi tool.</td>
+</tr>
+<tr>
+<td>ToolEmu / Safety monitor</td>
+<td>Giả lập kết quả tool để phát hiện lỗi trước triển khai; thành phần phát hiện dấu hiệu rủi ro từ hành vi hoặc thông tin model cung cấp.</td>
+</tr>
+<tr>
+<td>CoT monitoring / Activation probing</td>
+<td>Theo dõi văn bản suy luận khi có sẵn; dùng bộ phân loại đọc tín hiệu số trong model để phát hiện hành vi trong bài thử.</td>
+</tr>
+<tr>
+<td>Scalable oversight / Human agency</td>
+<td>Giám sát có hiệu quả khi quy mô lớn; khả năng con người hiểu, quyết định và can thiệp vào hệ thống.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Xem <a href="../lectures/lecture-17.html">Lecture 17</a> và các ví dụ thiết kế trợ lý email/lịch.</p></article>
   </main>
 </div>
 </body>

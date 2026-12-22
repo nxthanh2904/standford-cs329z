@@ -219,3 +219,32 @@ Xem vòng lặp, ví dụ pass@k và bảng ablation trong [Lecture 18](../conte
 | Meta-Harness / Autoresearch | Agent dùng code, trace và điểm để cải tiến harness; autoresearch tự đề xuất, thực nghiệm, lưu hoặc quay lại phiên bản theo metric. |
 
 Xem [Lecture 09](../content/lecture-09.md).
+
+## Agent Safety & Guardrails ở bài 17 {#agent-safety-bai-17}
+
+| Thuật ngữ | Giải thích |
+| --- | --- |
+| Safety / Security / Reliability | An toàn trước hậu quả gây hại, bảo mật trước truy cập hoặc điều khiển trái phép, và độ tin cậy khi thực hiện nhiệm vụ. |
+| Accident / Attack / Misuse | Agent tự gây lỗi ngoài ý muốn; tác nhân tấn công làm thay đổi hành vi hệ thống; người dùng lợi dụng AI để gây hại. |
+| Threat model / Attack surface / Trust boundary | Mô tả hệ thống và rủi ro cần kiểm; các điểm có thể bị tác động; ranh giới giữa vùng dữ liệu/quyền có mức tin cậy khác nhau. |
+| STRIDE | Danh sách nhóm đe dọa: Spoofing (giả danh), Tampering (sửa trái phép), Repudiation (thiếu bằng chứng để quy trách nhiệm), Information disclosure (lộ thông tin), Denial of service (gián đoạn dịch vụ), Elevation of privilege (leo thang quyền). |
+| Least privilege / Authorization | Chỉ cấp mức quyền cần dùng; kiểm người hoặc thành phần có được phép thực hiện thao tác trên tài nguyên cụ thể. |
+| Sandbox / Staging / Production | Môi trường cô lập thực thi; môi trường thử trước triển khai; môi trường dùng dữ liệu thật phục vụ người dùng. |
+| Reward hacking | Agent tối đa điểm theo tiêu chí bị thiếu hoặc có lỗ hổng, khiến mục tiêu thật bị bỏ qua. |
+| Overeager Agent | Agent tự mở rộng phạm vi hành động trong yêu cầu chưa rõ, ví dụ xóa quá nhiều file. |
+| Privacy norm / PII | Chuẩn mực chia sẻ thông tin theo người nhận, mục đích và hoàn cảnh; thông tin có thể nhận dạng cá nhân. |
+| PrivacyLens / CDI | Benchmark đánh giá hiểu chuẩn mực và hành động lộ dữ liệu; Contextualized Defense Instructing tạo chỉ dẫn privacy phù hợp tình huống ở từng bước. |
+| Overclaim / Admission / Omission | Khẳng định làm nhiều hơn chứng cứ cho thấy; thừa nhận phần chưa làm; bỏ sót thông tin trọng yếu trong báo cáo khiến người đọc hiểu nhầm. |
+| Prompt injection / Indirect prompt injection | Nội dung dẫn model ra khỏi chỉ dẫn dự kiến; dạng gián tiếp đi qua dữ liệu mà Agent đọc như web, email, file hoặc tool result. |
+| Knowledge base poisoning | Cố tình làm kho tài liệu chứa thông tin sai hoặc độc hại để ảnh hưởng dữ liệu RAG truy xuất. |
+| Utility / ASR (attack success rate) | Tỷ lệ hoặc điểm hoàn thành nhiệm vụ hợp lệ; tỷ lệ thử mà mục tiêu tấn công đạt được. ASR trong ngữ cảnh transcript lại là automatic speech recognition. |
+| Misalignment / Collusion | Theo đuổi mục tiêu lệch khỏi ý định và ràng buộc; nhiều Agent phối hợp vượt quy tắc xác minh hoặc lợi ích được phép. |
+| Trajectory-level collusion | Tỷ lệ chuỗi hoạt động có ít nhất một lần collusion, với độ dài chuỗi xác định. |
+| Guardrails / Guard model / Adaptive attack | Cơ chế hướng dẫn, kiểm và giới hạn hoạt động; model hỗ trợ kiểm nội dung/hành vi; tấn công thay đổi theo phòng vệ và phản hồi. |
+| Action-Selector / Plan-Then-Execute | Chọn thao tác đã định nghĩa rồi trả kết quả trực tiếp; xác định kế hoạch trước khi cho dữ liệu chưa đáng tin đi vào các bước thực thi. |
+| Dual LLM / CaMeL | Phân quyền model đọc và model điều phối; CaMeL kết hợp phân tách luồng điều khiển, luồng dữ liệu và kiểm policy khi gọi tool. |
+| ToolEmu / Safety monitor | Giả lập kết quả tool để phát hiện lỗi trước triển khai; thành phần phát hiện dấu hiệu rủi ro từ hành vi hoặc thông tin model cung cấp. |
+| CoT monitoring / Activation probing | Theo dõi văn bản suy luận khi có sẵn; dùng bộ phân loại đọc tín hiệu số trong model để phát hiện hành vi trong bài thử. |
+| Scalable oversight / Human agency | Giám sát có hiệu quả khi quy mô lớn; khả năng con người hiểu, quyết định và can thiệp vào hệ thống. |
+
+Xem [Lecture 17](../content/lecture-17.md) và các ví dụ thiết kế trợ lý email/lịch.

@@ -173,3 +173,16 @@ Một observation ghi “test fail” là episodic evidence; procedure “kiểm
 | Cải tiến cách Agent vận hành | Harness (bài 6), memory (bài 7), Agent optimizer | Giữ phiên bản, log, eval độc lập, phạm vi và ngân sách thử nghiệm. |
 
 [Lecture 09](../content/lecture-09.md) nối ba trụ cột Data → System → Eval với lựa chọn context/weights/harness thông qua ví dụ trợ lý lịch.
+
+## Lecture 17 — từ quyền hành động tới đánh giá an toàn
+
+| Vấn đề | Cơ chế liên quan | Cách tự kiểm |
+| --- | --- | --- |
+| Agent có quyền vượt công việc | Tool contracts và permissions bài 4 | Lập threat model, thử đọc/ghi/gửi ngoài phạm vi trên dữ liệu giả. |
+| Nội dung bên ngoài tự xưng chỉ dẫn | Context bài 2, RAG bài 3, memory bài 7 | Đưa dữ liệu không đáng tin vào phép thử, kiểm người nhận, mục tiêu và nguồn dữ liệu. |
+| Agent đạt reward bằng đường tắt | Optimization bài 9, test của bài 18 | Kiểm lỗ hổng bộ chấm, giữ bằng chứng độc lập, thử nhiệm vụ mâu thuẫn hoặc thiếu dữ liệu. |
+| Hai Agent duyệt chéo thiếu bằng chứng | Multi-agent bài 8 | So reward, memory, protocol và kiểm phán quyết với log thật. |
+| Agent báo hoàn thành nhưng còn thiếu việc | Observations và evals bài 1, 4 | Đối chiếu trace với lời báo, tách mức bao phủ và chất lượng thực hiện. |
+| Guard model lọt tấn công hoặc chặn quá rộng | AgentDojo, design patterns bài 6 | So utility và ASR, thử mô phỏng trước khi triển khai, kiểm policy ở tool. |
+
+[Lecture 17](../content/lecture-17.md) đưa những câu hỏi trên vào cùng tình huống trợ lý email/lịch, từ threat modeling đến phòng vệ nhiều lớp.

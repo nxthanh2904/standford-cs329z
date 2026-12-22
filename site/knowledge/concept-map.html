@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Concept map — Tài liệu đồng hành CS329Z tiếng Việt.">
   <title>Concept map · CS329Z</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link rel="stylesheet" href="../assets/css/course.css">
   <link rel="stylesheet" href="../assets/css/knowledge.css">
 </head>
@@ -28,6 +29,7 @@
 <li><a href="#tu-tool-toi-he-nhieu-agent-lectures-4-6-7-8">Từ tool tới hệ nhiều Agent — Lectures 4, 6, 7, 8</a></li>
 <li><a href="#lecture-18-anh-gia-agent-viet-code">Lecture 18 — đánh giá Agent viết code</a></li>
 <li><a href="#lecture-09-tu-eval-en-cai-tien-he-thong">Lecture 09 — từ eval đến cải tiến hệ thống</a></li>
+<li><a href="#lecture-17-tu-quyen-hanh-ong-toi-anh-gia-an-toan">Lecture 17 — từ quyền hành động tới đánh giá an toàn</a></li>
 </ul>
 </li>
 </ul>
@@ -170,7 +172,50 @@
 </tr>
 </tbody>
 </table></div>
-<p><a href="../lectures/lecture-09.html">Lecture 09</a> nối ba trụ cột Data → System → Eval với lựa chọn context/weights/harness thông qua ví dụ trợ lý lịch.</p></article>
+<p><a href="../lectures/lecture-09.html">Lecture 09</a> nối ba trụ cột Data → System → Eval với lựa chọn context/weights/harness thông qua ví dụ trợ lý lịch.</p>
+<h2 id="lecture-17-tu-quyen-hanh-ong-toi-anh-gia-an-toan">Lecture 17 — từ quyền hành động tới đánh giá an toàn</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bảng tra cứu, cuộn ngang để xem đầy đủ"><table>
+<thead>
+<tr>
+<th>Vấn đề</th>
+<th>Cơ chế liên quan</th>
+<th>Cách tự kiểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent có quyền vượt công việc</td>
+<td>Tool contracts và permissions bài 4</td>
+<td>Lập threat model, thử đọc/ghi/gửi ngoài phạm vi trên dữ liệu giả.</td>
+</tr>
+<tr>
+<td>Nội dung bên ngoài tự xưng chỉ dẫn</td>
+<td>Context bài 2, RAG bài 3, memory bài 7</td>
+<td>Đưa dữ liệu không đáng tin vào phép thử, kiểm người nhận, mục tiêu và nguồn dữ liệu.</td>
+</tr>
+<tr>
+<td>Agent đạt reward bằng đường tắt</td>
+<td>Optimization bài 9, test của bài 18</td>
+<td>Kiểm lỗ hổng bộ chấm, giữ bằng chứng độc lập, thử nhiệm vụ mâu thuẫn hoặc thiếu dữ liệu.</td>
+</tr>
+<tr>
+<td>Hai Agent duyệt chéo thiếu bằng chứng</td>
+<td>Multi-agent bài 8</td>
+<td>So reward, memory, protocol và kiểm phán quyết với log thật.</td>
+</tr>
+<tr>
+<td>Agent báo hoàn thành nhưng còn thiếu việc</td>
+<td>Observations và evals bài 1, 4</td>
+<td>Đối chiếu trace với lời báo, tách mức bao phủ và chất lượng thực hiện.</td>
+</tr>
+<tr>
+<td>Guard model lọt tấn công hoặc chặn quá rộng</td>
+<td>AgentDojo, design patterns bài 6</td>
+<td>So utility và ASR, thử mô phỏng trước khi triển khai, kiểm policy ở tool.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../lectures/lecture-17.html">Lecture 17</a> đưa những câu hỏi trên vào cùng tình huống trợ lý email/lịch, từ threat modeling đến phòng vệ nhiều lớp.</p></article>
   </main>
 </div>
 </body>
