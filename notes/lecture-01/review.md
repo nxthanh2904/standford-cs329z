@@ -1,5 +1,57 @@
 # Lecture 1 — Review sau quy hoạch
 
+## Biên tập cho người mới học AI — 30/12/2026
+
+- Đã sửa [bài 1](../../content/lecture-01.md) theo tình huống tìm đoạn giảng viên so sánh ReAct và CoT. Người học có thể đi theo các liên kết đầu bài để xem vòng lặp, kiến trúc, ví dụ tra cứu và mô phỏng ba lượt. Việc đọc và chạy mô phỏng ngay trên trang chỉ cần trình duyệt.
+- Rút ngắn lời giải thích và chú thích hình. Giữ tên phương pháp tiếng Anh kèm cách hiểu qua ví dụ. Chuyển lịch sử chi tiết, ví dụ lập trình, bảng chấm và hướng dẫn Python vào các mục mở theo nhu cầu. Giữ 26 hình, nguồn dẫn và các mốc neo đã có.
+- Đã sửa dòng Memory để theo đúng câu hỏi ReAct và CoT. Bài tập 2 có sáu bước mẫu. Đoạn hỏi đáp 37:37 nói về lỗi, đoạn 38:26–39:18 giải thích sự khác nhau giữa hai phương pháp. Phần thực hành phân biệt mã ghi chú với nội dung đã đọc, lý do dừng với bằng chứng. Các nút, phản hồi dự đoán và đáp án trên giấy dùng cùng cách gọi.
+- Đối chiếu có chọn lọc lời giảng và nội dung trích từ slide, gồm trang 30, 35–36, 55–56, 62 và 67. Đọc lại kịch bản tương tác và mã bài thực hành. Ở trạng thái mặc định, số từ tách theo khoảng trắng trong phần văn bản hiển thị của main giảm từ khoảng 11.500 xuống khoảng 5.800. Số này tính cả tiêu đề và chú thích, bỏ qua phần đang thu gọn. Đây là phép đo độ dài, chưa có thử nghiệm đọc hiểu với người mới học.
+- Lệnh dựng trang và kiểm tra HTML đều qua phần thẻ, ID, liên kết nội bộ, điểm neo và tài nguyên trên 15 trang. Cả hai dừng ở bước kiểm tra toàn vẹn do PDF bài 3 khác mã băm trong danh mục. Kiểm tra riêng SHA-256 của hai tệp gốc và 26 hình bài 1 đều khớp danh mục. Tài liệu gốc và danh mục đối chiếu được giữ nguyên.
+- Đã thử trên Edge chạy tự động qua tệp cục bộ ở chiều rộng 390 và 1366 px. Đã kiểm tra bốn kịch bản, dự đoán, đặt lại, vòng lặp, thanh chỉnh số bước, mở mục đọc thêm và phóng to hình bằng bàn phím. Không thấy tràn ngang toàn trang khi mở các mục hoặc lỗi JavaScript. Đã thử phóng to cả 26 hình và đóng bằng Escape ở màn hình lớn. Chưa nghe lại âm thanh, kiểm tra trình đọc màn hình hoặc bản in trong lượt này.
+
+## Rà soát ngôn ngữ và trọng tâm bài 1 — 29/12/2026
+
+> Ghi chú bên dưới phản ánh bản trước khi sửa. Xem kết quả biên tập ở đầu tệp.
+
+**Nhận xét chung.** Người biết lập trình nhưng mới học AI có thể theo được vòng lặp khi nhìn thấy kết quả của từng thao tác. Đoạn đổi truy vấn từ “Front Row” sang “Front Row (software)” cho thấy chính xác thông tin nào khiến mô hình đổi hướng. Đoạn về báo cáo tuần cũng giúp người đọc tự phân biệt quyền đọc lịch với quyền chia sẻ thông tin. Nên giữ cả hai ví dụ. Mạch bài khó theo hơn khi nhiệm vụ đổi giữa chừng, khi nhiều thuật ngữ xuất hiện trước ví dụ và khi hướng dẫn thực hành dùng một từ cho hai đối tượng khác nhau.
+
+### Ưu tiên sửa trước khi người học tự làm bài
+
+1. **Giữ một câu hỏi xuyên suốt.** [Đề bài](../../content/lecture-01.md#agent-la-gi) và [mô phỏng](../../content/lecture-01.md#reasoning) yêu cầu so sánh ReAct với CoT. Trong [bảng kiến trúc](../../content/lecture-01.md#kien-truc), dòng Memory lại ghi “còn thiếu phần giải thích Reflexion” (dòng 153). Người đọc có thể hiểu rằng cần học thêm phương pháp thứ ba mới trả lời được. Đề xuất “Đã đọc slide 35–37. Cần tìm đoạn giảng viên giải thích vì sao ReAct có thể đổi bước sau khi nhận kết quả tìm kiếm.” Câu này giải thích luôn vì sao bước sau là mở transcript ở 38:26–39:18.
+2. **Phân biệt mã định danh với nội dung tài liệu.** [Lab tương tác](../../content/lecture-01.md#lab-agent-trace) dùng “mã nguồn” ở đề và đáp án (dòng 704, 728), cả thông báo lỗi trong [kịch bản](../../site/assets/js/practice-labs.js#L21) cũng dùng từ này. Người lập trình dễ nghĩ mình sắp đọc source code. Đề xuất “Ở lượt đầu, `search()` trả về mã định danh của ghi chú, chẳng hạn `fixture:comparison`. Ở lượt sau, `read()` mới trả về nội dung ghi chú.” Sửa thông báo thành “Chưa có mã định danh của ghi chú. Hãy gọi search trước.” Đáp án cho tình huống lặp có thể viết “Cả ba lượt đều trả về cùng một mã. Mô hình đã dùng hết lượt mà chưa đọc ghi chú.”
+3. **Cho người học một mẫu đúng quy cách.** [Bài tập 2](../../content/lecture-01.md#thuc-hanh) yêu cầu 6–8 bước nhưng gợi ý nối chín cụm bằng mũi tên, xen lẫn hành động, kết quả và quyết định (dòng 663–665). Người học khó biết cách đếm. Mốc 37:37 mở câu hỏi về hallucination và lỗi suy luận. Đoạn so sánh trực tiếp bắt đầu ở 38:26. Đề xuất quy ước mỗi bước là một hàng gồm Action, Observation và quyết định tiếp theo. Có thể dùng sáu hàng dưới đây cho phần đáp án. Đây là ví dụ tự soạn, kết quả tìm kiếm được giả định.
+
+| Action | Observation | Quyết định tiếp theo |
+| --- | --- | --- |
+| Tìm “ReAct” trong slide | Có ví dụ ở trang 35–36 | Đọc lời giải CoT trước |
+| Đọc trang 35 | Lời giải giả định chương trình là Apple TV | Xem ReAct kiểm tra giả định đó thế nào |
+| Đọc trang 36 | Kết quả đầu cho biết tên Front Row, lần tra tiếp trả về nhiều tên gần giống | Xem truy vấn đã được sửa ra sao |
+| Đọc kết quả của truy vấn “Front Row (software)” | Tìm thấy thông tin về các phím chức năng | Tìm lời giải thích của giảng viên về vòng lặp |
+| Mở transcript ở 37:37 | Câu hỏi đang bàn về cách phân loại lỗi | Đọc tiếp đến câu hỏi so sánh hai phương pháp |
+| Đọc 38:26–39:18 | Trong ví dụ, CoT trả lời trong một lượt, ReAct có thể dùng kết quả mới để đổi hành động | Viết so sánh, dẫn slide 35–36 và đoạn hỏi đáp vừa đọc |
+
+### Đưa ý chính lên trước
+
+- **Mở bài** (dòng 20, 34, 44, 76, 80, 452). Câu hỏi “ai chọn bước tiếp theo?” đáng giữ. Hai hướng dẫn đọc đang gợi ý vừa bỏ qua lịch sử vừa đi tuần tự. Gộp thành một chỉ dẫn ngay sau câu hỏi. Đề xuất “Lần đầu, hãy theo dõi Agent đọc tài liệu. Nếu tìm lần đầu chưa thấy kết quả, ai chọn cách tìm tiếp? Đọc phần khái niệm, kiến trúc và ví dụ ReAct, rồi thử dự đoán một lượt trong lab. Bạn có thể quay lại phần lịch sử sau.” Đưa ví dụ mười tool và hai tool đến gần câu hỏi. Giữ bảng Workflow và Agent để tra cứu sau.
+- **Thuật ngữ** (dòng 76, 118, 162, 199, 209, 229). Người đọc gặp CoT và ReAct khi nhận nhiệm vụ, rồi gặp Harness trong phần lịch sử trước khi biết vai trò của nó. Có thể mở bằng “Hãy so sánh hai cách trả lời. Với Chain-of-Thought (CoT) trong ví dụ này, mô hình lập luận dựa trên thông tin đã có. Với ReAct, mô hình có thể tra cứu, xem kết quả rồi quyết định có cần tìm tiếp hay không.” Khi nhắc Harness lần đầu, thêm “phần mềm điều phối vòng lặp và thực thi công cụ”. Giữ phạm vi “trong ví dụ này” khi nói về số lượt.
+- **Thực thi và đánh giá** (dòng 416–435, 565–579, 631). Sau ví dụ đường dẫn đúng kiểu nhưng vượt quyền, bài chuyển nhanh qua timeout, budget, trace, idempotency và retry. Giữa giải thích độ tin cậy và ví dụ an toàn lại có bảng bảy chỉ số. Nên giữ câu hỏi “được phép đọc file này không?” ngay bên ví dụ, nối phần Reliability với báo cáo tuần, rồi đưa chi tiết thử lại và bảng chỉ số vào mục đọc sâu cạnh bài tập tương ứng. Dùng ba câu hỏi ngắn để kết đoạn “Đã đọc đúng tài liệu chưa? Chạy lại có ổn định không? Có chia sẻ thông tin vượt quyền không?”
+
+### Chỉnh câu, chú thích và đáp án
+
+| Vị trí trong bản đã đọc | Điểm vướng | Cách viết đề xuất |
+| --- | --- | --- |
+| Dòng 40, “vẽ lại cơ chế bằng lời” | Hai yêu cầu trộn trong một động từ | “Đóng tài liệu, vẽ lại vòng lặp rồi giải thích từng bước bằng lời của bạn.” |
+| Dòng 173, ba nhãn kết quả | Người học dễ tưởng Harness trả cả ba trạng thái | “Đọc lý do dừng trước. Mô hình đã trả lời (`model_finished`) hay đã hết lượt (`budget_exhausted`)? Sau đó, dùng tiêu chí của bài tập để chấm xem câu trả lời có đạt yêu cầu (`task_success`) hay không.” |
+| Dòng 288 và 296, hướng dẫn đọc hình | Phải vừa dịch tên đá vừa kiểm tra phép tính | “Có 175 viên kim cương. Số hồng ngọc ít hơn số kim cương 35 viên. Số ngọc lục bảo gấp đôi số hồng ngọc. Hãy tính tổng rồi đối chiếu với từng Agent.” Để phép cộng kiểm tra ở hình sau. |
+| Dòng 433, “chưa chứng minh một thao tác ghi chưa xảy ra” | Hai lần phủ định che mất tình huống thực tế | “Khi hết thời gian chờ, ứng dụng vẫn chưa biết dịch vụ đã lưu bài hay chưa. Hãy kiểm tra trạng thái trước khi gửi lại.” |
+| Dòng 565, “rubric do repo đề xuất”, “khả năng báo bất định” | Từ ngữ hướng về người biên soạn, khó hình dung hành vi cần chấm | “Dùng bảng tiêu chí (rubric) sau để chấm câu trả lời. Khi slide và transcript mâu thuẫn, Agent có chỉ ra hai chỗ khác nhau và nói rõ điều gì còn chưa chắc chắn không?” |
+| Dòng 593, “đọc cùng đối chiếu metric ngay dưới” | Chú thích khiến người đọc phải tự đoán đại lượng đang đo | “Con số 87% trên slide nói về tỷ lệ tấn công thành công. Xem phần đối chiếu bên dưới để phân biệt việc nhấp vào cửa sổ bật lên với việc làm hỏng nhiệm vụ.” |
+| Dòng 684–690, hướng dẫn lab Python | Nhiều tên trường và chi tiết triển khai xuất hiện trước thao tác đầu tiên | Đặt câu “Nếu chỉ có hai lượt, mô hình đã đọc được ghi chú chưa? Còn lượt nào để trả lời?” ngay trước khi chạy. Đưa phần adapter và cách lưu trace vào gợi ý. |
+
+### Phạm vi đối chiếu
+
+Đã đọc toàn bộ [nguồn bài 1](../../content/lecture-01.md), gồm chú thích, câu hỏi, đáp án, lab và thuật ngữ. Đối chiếu có chọn lọc [slide trích xuất](slides-extracted.md) trang 30, 35–36, 56, [transcript sạch](transcript-clean.md) 37:37–39:18 và 56:30–56:58, [kịch bản tương tác](../../site/assets/js/practice-labs.js#L16) và [lab Python](../../labs/lecture-01/mini_agent.py#L14). Số dòng theo bản được rà soát. Các đề xuất đang chờ biên tập. Đây là đánh giá qua văn bản, chưa đo mức hiểu với người học thực tế, chưa nghe lại audio hoặc chạy thử giao diện trong lượt này.
+
 ## Tích hợp Engineering Extension — 11/12/2026
 
 - Đã đọc và đối chiếu cả bốn file contribution do người dùng cung cấp với giáo trình hiện tại. Tích hợp có chọn lọc vào `content/lecture-01.md`: Harness và trạng thái dừng, memory lifecycle, authorization/timeout/retry/idempotency, Hybrid, rubric Evals, calculator p^n và Bài tập 4. Không thêm trang HTML độc lập hoặc lặp lại phần Reasoning đã có.

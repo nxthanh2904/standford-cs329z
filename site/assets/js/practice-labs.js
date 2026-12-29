@@ -13,26 +13,26 @@
     const get = name => trace.querySelector(`[data-trace="${name}"]`);
     const scenarios = {
       success: [
-        ['search()', 'ok: fixture:comparison', 'search → ok: fixture:comparison'],
-        ['read()', 'ok: ReAct xen kẽ action và observation.', 'read → ok: ReAct xen kẽ action và observation.'],
-        ['final', 'model_finished: ReAct dùng observation để quyết định tiếp.', null]
+        ['search() · tìm', 'ok: mã ghi chú fixture:comparison', 'search → ok: mã ghi chú fixture:comparison'],
+        ['read() · đọc', 'ok: Ở ví dụ này, CoT trả lời trong một lượt. ReAct có thể dùng kết quả tra cứu để chọn bước tiếp theo.', 'read → ok: Ở ví dụ này, CoT trả lời trong một lượt. ReAct có thể dùng kết quả tra cứu để chọn bước tiếp theo.'],
+        ['final', 'Trả lời · Trong ví dụ này, CoT trả lời một lượt. ReAct xem kết quả tra cứu rồi chọn bước tiếp theo.', null]
       ],
       recovery: [
-        ['read()', 'tool_error: chưa có mã nguồn; model có thể thử search.', 'read → tool_error: chưa có mã nguồn'],
-        ['search()', 'ok: fixture:comparison', 'search → ok: fixture:comparison'],
-        ['read()', 'ok: ReAct xen kẽ action và observation.', 'read → ok: ReAct xen kẽ action và observation.'],
-        ['final', 'model_finished: ReAct dùng observation để quyết định tiếp.', null]
+        ['read() · đọc', 'Lỗi đọc · chưa có mã ghi chú; hãy tìm trước.', 'read → Lỗi đọc · chưa có mã ghi chú'],
+        ['search() · tìm', 'ok: mã ghi chú fixture:comparison', 'search → ok: mã ghi chú fixture:comparison'],
+        ['read() · đọc', 'ok: Ở ví dụ này, CoT trả lời trong một lượt. ReAct có thể dùng kết quả tra cứu để chọn bước tiếp theo.', 'read → ok: Ở ví dụ này, CoT trả lời trong một lượt. ReAct có thể dùng kết quả tra cứu để chọn bước tiếp theo.'],
+        ['final', 'Trả lời · Trong ví dụ này, CoT trả lời một lượt. ReAct xem kết quả tra cứu rồi chọn bước tiếp theo.', null]
       ],
-      loop: Array.from({length: 3}, () => ['search()', 'ok: fixture:comparison; chưa đọc nội dung.', 'search → ok: fixture:comparison']),
-      early: [['final', 'model_finished: ReAct dùng tools. Chưa có bằng chứng đã đọc.', null]]
+      loop: Array.from({length: 3}, () => ['search() · tìm', 'ok: mã ghi chú fixture:comparison; chưa đọc nội dung.', 'search → ok: mã ghi chú fixture:comparison']),
+      early: [['final', 'Trả lời · ReAct dùng công cụ. Chưa có bằng chứng đã đọc.', null]]
     };
     let step, events, history, tools;
     const reset = () => {
       step = 0; tools = 0;
-      history = ['System: chỉ đọc nguồn, tối đa 3 model calls.', 'User: ReAct khác CoT ở đâu?'];
-      events = ['User: ReAct khác CoT ở đâu?'];
+      history = ['Quy tắc: chỉ được đọc tài liệu, tối đa 3 lượt.', 'Bạn: ReAct khác CoT ở đâu?'];
+      events = ['Bạn: ReAct khác CoT ở đâu?'];
       list(get('messages'), history); list(get('events'), events);
-      get('status').textContent = 'Chưa chạy · 0/3 model calls · 0 tool calls.';
+      get('status').textContent = 'Chưa chạy · 0/3 lượt · 0 lần dùng công cụ.';
       get('next').disabled = false; get('feedback').textContent = ''; get('prediction').value = '';
     };
     get('next').addEventListener('click', () => {
@@ -40,26 +40,28 @@
       // Render the input BEFORE appending the current response and observation.
       list(get('messages'), [...history]);
       const [decision, result, observation] = script[step];
-      events.push(`Model call ${step + 1}: ${decision}`, result);
-      history.push(`Assistant: ${decision}`);
-      if (observation) { tools++; history.push(`Observation: ${observation}`); }
+      events.push(`Lượt ${step + 1}: ${decision}`, result);
+      history.push(`Agent: ${decision}`);
+      if (observation) { tools++; history.push(`Kết quả · Observation: ${observation}`); }
       step++;
       const done = decision === 'final';
       const exhausted = !done && step === 3;
       const state = done ? 'model_finished' : exhausted ? 'budget_exhausted' : 'Đang chạy';
-      get('status').textContent = `${state} · ${step}/3 model calls · ${tools} tool calls.`;
-      if (exhausted) events.push('Harness dừng trước model call tiếp theo: budget_exhausted.');
+      const reason = done ? 'Đã trả lời' : exhausted ? 'Hết lượt' : 'Đang chạy';
+      get('status').textContent = `${reason} · ${step}/3 lượt · ${tools} lần dùng công cụ (${state})`;
+      if (exhausted) events.push('Đã hết ba lượt. Agent dừng tại đây.');
       list(get('events'), events);
       get('next').disabled = done || exhausted;
     });
     get('check').addEventListener('click', () => {
       const finished = ['success', 'early'].includes(get('scenario').value);
       const expected = finished ? 'model_finished' : 'budget_exhausted';
-      get('feedback').textContent = (get('prediction').value === expected ? 'Đúng. ' : `Chưa đúng: ${expected}. `)
-        + ({success: 'Cần ba lượt: search, read, final. Bằng chứng chỉ vào input từ lượt 3.',
-          recovery: 'Tool lỗi không tự kết thúc. Lượt 3 đọc được nguồn nhưng chưa còn lượt trả final.',
-          loop: 'Ba lượt search đã dùng hết budget; vẫn chưa đọc bằng chứng.',
-          early: 'Model tự kết thúc ở lượt 1; trạng thái này chưa chứng minh Task success.'}[get('scenario').value]);
+      const reason = finished ? 'đã trả lời' : 'hết lượt';
+      get('feedback').textContent = (get('prediction').value === expected ? 'Đúng. ' : `Chưa đúng. Agent ${reason}. `)
+        + ({success: 'Cần ba lượt để tìm, đọc rồi trả lời. Đến lượt ba, Agent mới có nội dung làm bằng chứng.',
+          recovery: 'Đến lượt ba, Agent mới đọc được ghi chú. Muốn trả lời, nó cần thêm một lượt.',
+          loop: 'Cả ba lượt đều nhận cùng một mã. Agent vẫn chưa mở ghi chú.',
+          early: 'Agent trả lời ngay ở lượt đầu nên chưa có bằng chứng từ tài liệu.'}[get('scenario').value]);
     });
     get('scenario').addEventListener('change', reset);
     get('reset').addEventListener('click', reset);
