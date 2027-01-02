@@ -16,7 +16,7 @@ Stanford CS329Z (Fall 2026) gồm 19 buổi: nền tảng về Agent, các build
 
 | Buổi | Bài giảng | Trạng thái | Nội dung chính |
 | --- | --- | --- | --- |
-| 01 | Introduction — What Are Agentic Systems? | ✅ Đã có | Theo ví dụ tra cứu bài giảng để hiểu cách Agent chọn bước tiếp theo, dùng công cụ và kiểm tra bằng chứng. Có mô phỏng ba lượt ngay trên trang, phần đọc thêm và bài tập Python tự chọn. |
+| 01 | Introduction — What Are Agentic Systems? | ✅ Đã có | Theo dõi cách Agent tìm và đọc hai ghi chú, chọn bước tiếp theo và kiểm tra bằng chứng. Có mô phỏng ba lượt, câu hỏi tự kiểm tra và bài tập Python tự chọn. |
 | 02 | LLMs for Builders | ✅ Đã có | Cách LLM học và sinh token; decoding; Transformer/Attention (full, linear, hybrid); pretraining, SFT, RLHF/RLVR; Prefill/Decode và KV cache; structured I/O; Context Engineering, compaction và recursive LMs. |
 | 03 | Retrieval-Augmented Generation (RAG) | ✅ Đã có | RAG gốc, chunking, Contextual Retrieval, Late Chunking, RAPTOR/GraphRAG; ANN/HNSW; BM25 vs DPR; metrics; hybrid search, reranking, ColBERT; Agentic RAG và chẩn đoán lỗi. |
 | 04 | Tool Use & Function Calling | ✅ Đã có | Từ RAG đến tool; Toolformer, ToolkenGPT, ToolLLM, Gorilla; REST, function calling và MCP (discovery, execution, xác thực); đánh giá tool use, pass@k vs pass^k, đọc trace. |

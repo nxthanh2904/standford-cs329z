@@ -1,5 +1,34 @@
 # Lecture 1 — Review sau quy hoạch
 
+## Bản tự học dành cho người mới · 02/01/2027
+
+- Đối chiếu slide và transcript bài 1, gồm ví dụ Apple Remote ở trang 35–36, phần mô hình rút kinh nghiệm và giới hạn khi tóm tắt.
+- Mở đầu bằng định nghĩa và tóm tắt lý thuyết. Đưa ví dụ hai ghi chú A, B vào phần vòng lặp và dùng lại khi giải thích công cụ, bộ nhớ, quy trình, kiểm chứng và bài tập. Mô phỏng dùng một ghi chú tổng hợp. Chuyển lịch sử sang phần đọc thêm, gom mốc đối chiếu video và PDF ở cuối bài.
+- Đã dựng HTML và chạy kiểm tra lại bằng --check. Cả hai lượt kiểm tra cấu trúc, liên kết và tài nguyên đều đạt trên 15 trang. Kiểm tra toàn vẹn vẫn báo lệch mã băm PDF bài 3. Giữ nguyên dữ liệu gốc.
+- Đã thử trên Edge ở chiều rộng 390 và 1366 px. Khi mở phần đọc thêm, chiều rộng trang bằng chiều rộng cửa sổ. Đã thử bốn kịch bản mô phỏng, kiểm tra dự đoán và đặt lại, chạy từng bước và đặt lại vòng lặp, thay đổi số bước tính độ tin cậy, mở và đóng hình bằng bàn phím. Chưa thử với người mới học thực tế.
+
+## Viết lại bài 1 theo hướng đọc độc lập — 31/12/2026
+
+- Phạm vi lượt này chỉ là [bài 1](../../content/lecture-01.md); không sửa nội dung các bài khác. Mục tiêu là viết lại thử nghiệm thành bài học tự đứng được, dựa trên slide và transcript nhưng không kể lại buổi giảng.
+- Mở bài bằng tình huống trợ lý AI trả lời tự tin kèm một trang có thể không hề nói điều đó. Thêm ba câu hỏi dẫn dắt (ai chọn bước tiếp theo, bằng chứng đọc nằm ở đâu, hoàn thành có an toàn không) và một lộ trình đọc ngắn. Bỏ ngôn ngữ “giảng viên nói/giảng viên giải thích”, “slide hỏi”, “trong phần hỏi đáp”, “giảng viên lưu ý” khỏi mạch kể.
+- Làm rõ chuỗi CoT → ReAct: cả hai câu trả lời trên slide 35 đều sai vì cùng dựa vào tiền đề Apple TV, còn chương trình gốc là Front Row; ReAct sửa truy vấn thành “Front Row (software)” nhờ kết quả tra cứu mới. Bổ sung đoạn phân biệt hallucination với reasoning error và nhấn mạnh CoT một lượt khác ReAct vòng lặp.
+- Rà lại các chỗ dễ gây hiểu nhầm: Reflexion không cập nhật weights; memory phân biệt ba loại theo nội dung; tool call đúng schema vẫn cần kiểm tra ý nghĩa và quyền; MCP chuẩn hóa kết nối chứ không tự bảo đảm an toàn; nêu rõ giới hạn của phép tính Reliability. Giữ nguyên cảnh báo 87% trên hình và 86% trong abstract, tỷ lệ hoàn thành giảm 47%, cùng ghi chú phạm vi điều tra METR.
+- Giữ 26 hình, toàn bộ ID section/hình, các control của lab trace (`data-practice="trace"`, `#trace-list`, `#reliability-steps`, `#reliability-rate`, `#reliability-result`) và liên kết nguồn. Cập nhật chân bài với ngày rà soát 31/12/2026.
+- Kiểm tra tự động: `python scripts/build_site.py` dựng 11 bài, 3 trang knowledge và trang khóa học; lệnh kiểm tra báo `PASS: 15 HTML pages; tags, IDs, local links, anchors and assets`. Cả hai lệnh vẫn dừng ở lỗi toàn vẹn đã biết của `docs/lecture-03/lecture03.pdf` (không liên quan và không chỉnh sửa). Kiểm tra mã nguồn bài 1: 0 lần xuất hiện “giảng viên”; vẫn đủ 15 section ID, 26 hình và các ID tương tác.
+- Chưa chạy lại kiểm tra tương tác trong trình duyệt ở lượt này; thay đổi tập trung ở văn bản, còn mã JavaScript và cấu trúc điều khiển của lab được giữ nguyên. Chưa đánh giá độ dễ đọc với người học mới.
+
+## Tóm tắt lý thuyết đầu bài 1
+
+- Thay ba câu hỏi và tình huống tra bài giảng trong phần mở đầu bằng định nghĩa AI Agent, cách chọn bước tiếp theo và vai trò của mô hình ngôn ngữ, bộ nhớ, công cụ. Phần tổng quan nêu mục tiêu phân biệt quy trình định sẵn và đánh giá kết quả. Ví dụ bắt đầu ở phần giải thích cơ chế. Đã gộp câu hỏi trùng về slide 35 trong đoạn so sánh CoT và ReAct.
+- Ba liên kết đọc nhanh đến vòng lặp, kiến trúc và lập luận đã được lược khỏi phần mở đầu. Người đọc vẫn tới các phần này qua mục lục. Giữ các mã định danh, đường dẫn nguồn và hình.
+- Đã dựng lại trang. 15 trang qua kiểm tra HTML và liên kết. Kiểm tra toàn vẹn PDF bài 3 tiếp tục báo khác mã băm. Kiểm tra tự động trên Edge ở chiều rộng 390 và 1366 px xác nhận phần tóm tắt hiển thị, trang không tràn ngang, nút bắt đầu và liên kết đến nguồn dùng được bằng bàn phím. Kiểm tra hiển thị đoạn dẫn và đề mục trên chế độ in. Chưa khảo sát khả năng đọc hiểu với người học.
+
+## Đặt ý chính lên đầu bài 1 — 30/12/2026
+
+- [Bản đọc thử](../../site/lectures/lecture-01.html#dinh-huong) mở bằng cách Agent chọn bước tiếp theo qua ví dụ tra bài giảng. Ba câu hỏi giúp người học nhận ra ai quyết định, bằng chứng nằm ở đâu và hành động nào cần xin phép. Ví dụ tự biên soạn có nhãn Diễn giải.
+- Chuyển phần tự kiểm tra xuống gần cuối phần bài tập, giải thích LLM và Tool trong phần vòng lặp. Gộp hai đoạn trùng ý về số trang và nội dung đã đọc. Đối chiếu với các mục kiến trúc, quy trình và an toàn trong bài. Lượt này chỉ biên tập bài 1 để người dùng xem trước.
+- Đã dựng trang và chạy kiểm tra lại. Cả hai lần qua phần HTML trên 15 trang. Kiểm tra toàn kho vẫn báo PDF gốc bài 3 lệch mã băm đã lưu. Đã thử bằng bàn phím trên Edge tự động ở chiều rộng 390 và 1366 px với nút bắt đầu và các liên kết nội trang ở phần định hướng. Đoạn dẫn và ba ý chính hiển thị trong chế độ in. Chưa thử đọc hiểu với người học mới.
+
 ## Biên tập cho người mới học AI — 30/12/2026
 
 - Đã sửa [bài 1](../../content/lecture-01.md) theo tình huống tìm đoạn giảng viên so sánh ReAct và CoT. Người học có thể đi theo các liên kết đầu bài để xem vòng lặp, kiến trúc, ví dụ tra cứu và mô phỏng ba lượt. Việc đọc và chạy mô phỏng ngay trên trang chỉ cần trình duyệt.
